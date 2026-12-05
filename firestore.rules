@@ -1,0 +1,58 @@
+// Firestore rules of the chess project — the players' accounts (src/game/account.js).
+// Published by themselves: a push to main that changes this file — GitHub Actions (tools/rules/deploy.js, README → "Sign-in").
+// By hand (if needed): Firebase console → Firestore Database → "Rules" tab → replace everything with this → Publish.
+// The row: users/<accountId>, accountId = 'google:<Firebase uid>' or 'telegram:<Telegram user number>'.
+// Telegram: the browser has an anonymous Firebase user, not tied to the number — any signed-in user passes
+// for telegram:* rows (accepted risk, as in «Λόγος»; see src/game/account.js).
+// The progress: users/<accountId>/data/family — all players of the family, gzip in gz or JSON as a string in json.
+// Deleting rows, writing anything else and extra fields are not allowed.
+// The project owner sees everything in the console — the rules don't apply there.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{accountId} {
+      function mine() {
+        return request.auth != null
+          && (accountId == 'google:' + request.auth.uid || accountId.matches('telegram:[0-9]+'));
+      }
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['accountId', 'provider', 'providerName', 'email', 'tgId', 'tgUsername', 'photo', 'browserId',
+                                 'createdAt', 'lastLoginAt', 'updatedAt'])
+          && d.accountId == accountId
+          && (accountId.matches('google:.*') ? d.provider == 'google' : (d.provider == 'telegram' && d.tgId == accountId.split(':')[1]))
+          && d.providerName is string && d.providerName.size() <= 200
+          && (d.email == null || (d.email is string && d.email.size() <= 200))
+          && (d.photo == null || (d.photo is string && d.photo.size() <= 1000))
+          && (d.tgId == null || (d.tgId is string && d.tgId.size() <= 40))
+          && (d.tgUsername == null || (d.tgUsername is string && d.tgUsername.size() <= 64))
+          && d.browserId is string && d.browserId.size() <= 60;
+      }
+      allow read: if mine();
+      allow create: if mine() && valid();
+      allow update: if mine() && valid() && request.resource.data.createdAt == resource.data.createdAt;   // the sign-up date can't be rewritten
+      allow delete: if false;
+
+      // the family's progress: one document
+      match /data/{part} {
+        function validPart() {
+          let d = request.resource.data;
+          return part in ['family']
+            && d.keys().hasOnly(['gz', 'json', 'size', 'browserId', 'updatedAt'])
+            && (d.gz is bytes || d.json is string)
+            && (!('gz' in d) || d.gz.size() <= 1000000)
+            && (!('json' in d) || d.json.size() <= 1000000)
+            && d.size is int
+            && d.browserId is string && d.browserId.size() <= 60;
+        }
+        allow read: if mine();
+        allow create, update: if mine() && validPart();
+        allow delete: if false;
+      }
+    }
+    // everything else is closed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

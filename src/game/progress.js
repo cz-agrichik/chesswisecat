@@ -12,8 +12,8 @@ const Progress = (function () {
   const validAvatar = a => AVATARS.includes(a) || LEGACY_AVATARS.includes(a);
   const SCHEMA = 2;
   const NAME_MAX = 14;
-  const HISTORY_MAX = 400;
-  const RATING_MAX = 3000;   // a rating set by hand: 0 … RATING_MAX   // last puzzles kept per player for the history screen
+  const HISTORY_MAX = 400;   // last puzzles kept per player for the history screen
+  const LEVEL_MAX = 3000;   // the puzzle level set by hand: 0 … LEVEL_MAX
   const S = { players: [], currentId: null, muted: !CONFIG.soundOnByDefault, lang: 'en', deleted: {} };
   const listeners = new Set();
   const changed = () => listeners.forEach(fn => fn());
@@ -21,6 +21,10 @@ const Progress = (function () {
   /* ---------- player records ---------- */
   const int = (x, min = 0) => (Number.isFinite(+x) ? Math.max(min, Math.round(+x)) : min);
   const cleanName = s => String(s || '').trim().slice(0, NAME_MAX);
+  /** The puzzle level: a whole number 0 … LEVEL_MAX, or null (by the rating). */
+  const cleanLevel = x => (x === null || x === undefined || x === '' || !Number.isFinite(+x) ? null : Math.min(LEVEL_MAX, Math.max(0, Math.round(+x))));
+  /** What the puzzles are picked by: the level set by hand, else the rating. */
+  const levelOf = p => (p && p.level != null ? p.level : p ? p.rating : CONFIG.rating.start);
 
   function fresh(id, name, avatar, now = Date.now()) {
     return {
@@ -28,6 +32,7 @@ const Progress = (function () {
       rating: CONFIG.rating.start, bestRating: CONFIG.rating.start,
       points: 0, played: 0, clean: 0, best: {}, recent: [], lesson: null, lessonsDone: 0,
       pauseSec: CONFIG.mistakePauseSec, lang: 'en', gender: 'n', history: [], openings: {},
+      level: null,   // the puzzle level set by a grown-up (null — by the rating); the rating itself is never edited
       createdAt: now, updatedAt: now,
     };
   }
@@ -40,6 +45,7 @@ const Progress = (function () {
     if (v.pauseSec !== undefined) p.pauseSec = Math.min(30, int(v.pauseSec));
     if (Texts.isLang(v.lang)) p.lang = v.lang;
     if (Texts.isGender(v.gender)) p.gender = v.gender;
+    p.level = cleanLevel(v.level);
     if (v.v !== SCHEMA) return p;
     p.rating = int(v.rating, CONFIG.rating.floor);
     p.bestRating = Math.max(p.rating, int(v.bestRating));
@@ -58,7 +64,7 @@ const Progress = (function () {
   }
   /** One history entry: t time (ms), id puzzle, v book id, r puzzle rating, s points (2 clean / 1 mistakes / 0 arrows),
       d rating change, R rating after. Newest first. An opening run: k 'o', id the opening, s its points.
-      A rating set by hand: k 'r', id 'set', r the rating before, d the change, R the new rating. */
+      A rating set by hand (only in old histories — the rating can't be edited any more): k 'r', id 'set', r before, d the change, R after. */
   function cleanEntry(e) {
     if (!e || typeof e !== 'object' || typeof e.id !== 'string') return null;
     const o = e.k === 'o';   // an opening run: s = points earned, not 0..2
@@ -89,30 +95,50 @@ const Progress = (function () {
   }
   function save() {
     try { localStorage.setItem(CONFIG.storageKey, JSON.stringify({ players: S.players, currentId: S.currentId, muted: S.muted, lang: S.lang, deleted: S.deleted })); } catch (e) { /* ignore */ }
+    if (typeof Account !== 'undefined') Account.progressSaved();   // signed in: the family goes to the account (game/account.js)
+  }
+
+  /* ---------- the family as one whole (game/account.js keeps it in the Google account) ---------- */
+  /** JSON with the keys sorted: the same data → the same text, whatever order the fields were set in. */
+  function canon(v) {
+    return JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)
+      ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x));
+  }
+  /** All players with everything they have — what moves between devices. Who is chosen now and the sound stay here. */
+  const family = () => ({ players: S.players.map(p => { const o = Object.assign({}, p); delete o.synced; return o; }) });
+  const hasProgress = p => !!(p && (p.played || p.points || p.lessonsDone || (p.history || []).length || Object.keys(p.openings || {}).length));
+  /** Nothing to lose: no player has played anything (names and avatars alone don't count). */
+  const familyEmpty = v => !v || !(v.players || []).some(hasProgress);
+  /** Replace the whole family with v (from the account). */
+  function applyFamily(v) {
+    S.players = (v && Array.isArray(v.players) ? v.players : []).map(p => { const x = sanitize(p && p.id, p); if (x) x.synced = false; return x; }).filter(Boolean);
+    ensureCurrent(); if (current()) S.lang = current().lang;
+    save(); changed();
   }
   function ensureCurrent() { if (!S.players.find(p => p.id === S.currentId)) S.currentId = S.players[0] ? S.players[0].id : null; }
   const current = () => S.players.find(p => p.id === S.currentId) || null;
   function setCurrent(id) { S.currentId = id; const p = current(); if (p) S.lang = p.lang; save(); }
-  const cleanRating = x => Math.min(RATING_MAX, int(x, CONFIG.rating.floor));
-  function addPlayer(name, avatarIdx, pauseSec, lang, gender, rating) {
+  function addPlayer(name, avatarIdx, pauseSec, lang, gender, level) {
     const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const p = fresh(id, cleanName(name) || Texts.avName(avatarIdx), AVATARS[avatarIdx]);
     if (pauseSec !== undefined) p.pauseSec = Math.min(30, int(pauseSec));
     if (Texts.isLang(lang)) p.lang = S.lang = lang;
     if (Texts.isGender(gender)) p.gender = gender;
-    if (rating !== undefined && rating !== '' && Number.isFinite(+rating)) p.rating = p.bestRating = cleanRating(rating);
+    if (level !== undefined) p.level = cleanLevel(level);
     p.synced = false;
     S.players.push(p); S.currentId = p.id; save(); Cloud.push(p, 50);
     return p;
   }
   /** Rename / change avatar / settings. Progress stays attached to the id. */
-  function updatePlayer(id, { name, avatarIdx, pauseSec, lang, gender }) {
+  /** level: a number — puzzles of that level; null — by the rating; undefined — leave as is. */
+  function updatePlayer(id, { name, avatarIdx, pauseSec, lang, gender, level }) {
     const p = S.players.find(x => x.id === id); if (!p) return null;
     if (name !== undefined) p.name = cleanName(name) || p.name;
     if (avatarIdx !== undefined && AVATARS[avatarIdx]) p.avatar = AVATARS[avatarIdx];
     if (pauseSec !== undefined) p.pauseSec = Math.min(30, int(pauseSec));
     if (Texts.isLang(lang)) { p.lang = lang; if (p.id === S.currentId) S.lang = lang; }
     if (Texts.isGender(gender)) p.gender = gender;
+    if (level !== undefined) p.level = cleanLevel(level);
     touch(p);
     return p;
   }
@@ -127,19 +153,6 @@ const Progress = (function () {
     ensureCurrent(); if (current()) S.lang = current().lang;
     save(); changed();
     Cloud.markDeleted(id);
-    return true;
-  }
-  /** Set the rating by hand (a grown-up, in the player's settings). It goes to the history
-      as its own row; the best rating follows it up; the current lesson's start moves by
-      the same amount, so the lesson still shows only what was won in play. */
-  function setRating(p, rating) {
-    const R = cleanRating(rating), before = p.rating;
-    if (R === before) return false;
-    p.rating = R; p.bestRating = Math.max(p.bestRating, R);
-    if (p.lesson) p.lesson.r0 = Math.max(0, p.lesson.r0 + R - before);
-    p.history.unshift({ t: Date.now(), id: 'set', v: '', r: before, s: 0, d: R - before, R, k: 'r' });
-    if (p.history.length > HISTORY_MAX) p.history.length = HISTORY_MAX;
-    touch(p);
     return true;
   }
   function touch(p) { p.updatedAt = Date.now(); p.synced = false; save(); Cloud.push(p); }
@@ -225,8 +238,9 @@ const Progress = (function () {
   }
 
   return {
-    AVATARS, NAME_MAX, HISTORY_MAX, RATING_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, setRating, removePlayer, setMuted,
+    AVATARS, NAME_MAX, HISTORY_MAX, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
     record, recordOpening, openingWindow, pointsFor, expected, lessonOf, volumeStats,
+    family, familyEmpty, applyFamily, canon, hasProgress,
     initCloud: () => Cloud.init(), markBusy: (id, on) => Cloud.markBusy(id, on),
     onChange: fn => listeners.add(fn),
     // for game/cloud.js only

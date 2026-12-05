@@ -1,0 +1,15 @@
+{
+  "name": "The Wise Chess Cat",
+  "short_name": "Chess Cat",
+  "description": "Chess puzzles and openings for children, with the Wise Cat.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#A9E4F7",
+  "theme_color": "#A9E4F7",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

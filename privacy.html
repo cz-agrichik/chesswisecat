@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy · The Wise Chess Cat</title>
+  <meta name="theme-color" content="#A9E4F7">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <!-- The privacy policy of the app: the Google sign-in screen links to it (Google Cloud → Google Auth Platform → Branding)
+       and so does the card "Progress in the account" (app/account-ui.js). When the data changes (sync, new services) —
+       update this text and the date. -->
+  <style>
+    :root { --sky: #A9E4F7; --paper: #fff; --ink: #23264A; --muted: #555A8A; --sun: #FFE59A; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--sky); color: var(--ink); font-family: "Andika", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.55; }
+    header { padding: 12px 16px; }
+    header .in { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    header a { color: var(--ink); font-weight: 800; text-decoration: none; padding: 6px 14px; border-radius: 999px; background: var(--paper); border: 3px solid var(--ink); }
+    main { max-width: 760px; margin: 0 auto 40px; padding: 20px 18px 32px; background: var(--paper); border: 3px solid var(--ink); border-radius: 24px; }
+    @media (max-width: 800px) { main { margin: 0 16px 40px; } }
+    h1 { font-size: 26px; margin: 4px 0; line-height: 1.25; }
+    h2 { font-size: 18px; margin: 26px 0 6px; }
+    .dim { color: var(--muted); font-size: 14px; }
+    .short { background: var(--sun); border-radius: 14px; padding: 10px 14px; margin: 16px 0; }
+    ul { padding-left: 22px; } li { margin: 4px 0; }
+    a { color: #1A3A8F; }
+    .ru { margin-top: 40px; padding-top: 8px; border-top: 2px dashed var(--muted); }
+  </style>
+</head>
+<body>
+  <header><div class="in"><b>🐱 The Wise Chess Cat</b><a href="./">← To the game</a></div></header>
+  <main>
+    <h1>Privacy policy</h1>
+    <div class="dim">The Wise Chess Cat — chess puzzles and openings for children · updated 3 December 2026</div>
+
+    <div class="short"><b>In short.</b> The app works in your browser and keeps the progress there. Signing in with Google or Telegram is optional
+      and meant for a grown-up: then the progress of the whole family is also kept in the grown-up's account, so that it opens on other devices.
+      We sell nothing, there are no ads, no tracking and no analytics, and data goes to no one except the services listed below.</div>
+
+    <h2>1. What is kept in your browser</h2>
+    <p>Everything the game needs is in the browser's storage (localStorage) on your device:</p>
+    <ul>
+      <li>players: the name or nickname you typed, the avatar, language, "boy / girl / doesn't matter", the pause after a mistake;</li>
+      <li>progress: rating, points, lessons, results of puzzles and openings, a short history;</li>
+      <li>signing in: a random number of this browser in the game and, if a grown-up signed in, the name, e-mail (Google) or username (Telegram) and profile photo link.</li>
+    </ul>
+    <p>Other browsers and devices don't see this. It can be removed by clearing the site's data in the browser, or player by player in the game (✏️ → Delete).</p>
+
+    <h2>2. Signing in with Google</h2>
+    <p>Signing in works through Firebase Authentication (a Google service). On the first sign-in Google asks for consent and gives the app
+      the name, e-mail, profile photo and Google account ID. We never see the Google password. Firebase keeps the sign-in record:
+      ID, e-mail, name, photo, the dates of sign-up and of the last sign-in. More — in the
+      <a href="https://policies.google.com/privacy" rel="noopener">Google privacy policy</a> and the
+      <a href="https://firebase.google.com/support/privacy" rel="noopener">Firebase documents</a>.</p>
+
+    <h2>3. Signing in with Telegram</h2>
+    <p>Signing in works through the official "Log In With Telegram". Telegram gives the app your Telegram ID, name, username and profile photo
+      (we don't ask for the phone number or for the right to message you). To store the account, the browser creates an anonymous
+      Firebase Authentication record — no name, no e-mail, only a technical ID.</p>
+
+    <h2>4. The progress in the account</h2>
+    <p>For a grown-up who signed in, the family's progress is kept in Firebase Firestore (Google) as well: one row for the account
+      (sign-in method, name, e-mail (Google) or Telegram ID and username, photo link, the number of the device that writes now, dates) and one document with all players —
+      exactly what is in the browser (section 1, except who is chosen now and the sound). The row and the progress are written by the game
+      in the grown-up's browser; the whole list is visible only to the site owner.</p>
+
+    <h2>5. Children</h2>
+    <p>The game is made for children, but children don't need any account: a grown-up creates the players on the device and decides whether
+      to sign in. For a player we ask only for a name or a nickname (a nickname is fine) and an avatar; no age, no e-mail, no photos of the child.
+      Please don't type a child's full name.</p>
+
+    <h2>6. What else comes from other servers</h2>
+    <ul>
+      <li>fonts — from Google Fonts;</li>
+      <li>the sign-in libraries — from Google (Firebase) and Telegram, only when signing in or signed in;</li>
+      <li>a puzzle in the history opens on lichess.org (the puzzles come from the Lichess puzzle database) — only if you tap it.</li>
+    </ul>
+    <p>These servers, like any, see your IP address and the page the request came from.</p>
+
+    <h2>7. Your rights</h2>
+    <p>You can sign out at any time (the players screen → "Sign out"), remove players and the data in the browser (section 1), and ask us to delete
+      the account row, the progress in the account and the sign-in record in Firebase, or to tell what is stored about you — write to us.</p>
+
+    <h2>8. "As is"</h2>
+    <p>The game and the site are provided free of charge and "as is", without warranties of any kind, including availability and preservation
+      of progress or data. We try to keep everything working and nothing lost, but are not liable for any damages from their use, including loss of progress.</p>
+
+    <h2>9. Contact</h2>
+    <p>Questions about data and requests to delete it: <a href="mailto:grichikandrey@gmail.com">grichikandrey@gmail.com</a>.</p>
+
+    <div class="ru">
+      <h2>Коротко по-русски</h2>
+      <p>Игра работает в браузере и хранит прогресс там же. Вход через Google или Telegram необязателен и рассчитан на взрослого: тогда прогресс всей семьи
+        хранится ещё и в его аккаунте (Firebase Firestore, Google) — чтобы открываться на других устройствах. Google при входе передаёт имя, почту,
+        фото и идентификатор аккаунта; Telegram — идентификатор, имя, имя пользователя и фото (телефон не запрашиваем), а браузер заводит
+        в Firebase анонимную учётную запись. От детей нужно только имя или прозвище и аватар — ни возраста, ни почты, ни фото. Мы ничего не продаём,
+        рекламы, слежки и аналитики нет. Шрифты грузятся с Google Fonts, библиотеки входа — с серверов Google и Telegram, только при входе.
+        Выйти можно на экране игроков, а удалить данные из аккаунта — написав на
+        <a href="mailto:grichikandrey@gmail.com">grichikandrey@gmail.com</a>. Игра предоставляется бесплатно и «как есть», без гарантий.</p>
+    </div>
+  </main>
+</body>
+</html>

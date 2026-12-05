@@ -527,3 +527,35 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 @keyframes goodblink { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
 .pc.back { animation: backin .3s ease-out; }
 @keyframes backin { from { opacity: 0; } }
+
+/* ---------- progress in the Google account (app/account-ui.js) ---------- */
+.acccard { margin-top: 20px; }
+.acccard h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 8px; }
+.acccard p { margin: 6px 0 12px; font-weight: 600; }
+.acccard .btn.small { margin-top: 2px; }
+.accbtns { display: grid; gap: 10px; }
+.accbtn .g { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #4285F4; font-weight: 900; border: 2px solid var(--ink); }
+.acc-telegram .g { background: #2AABEE; color: #fff; font-size: 15px; }
+.accbtn.off { opacity: .55; }
+.accbtn small { font-weight: 700; font-size: .8rem; }
+.accwho { display: flex; align-items: center; gap: 12px; }
+.accwho img, .accav { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 2.5px solid var(--ink); display: grid; place-items: center; font-size: 24px; background: var(--paper-2); object-fit: cover; }
+.accwho div { min-width: 0; display: flex; flex-direction: column; }
+.accwho b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.accwho small { color: var(--muted); font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.accwho .accpend { color: #B7791F; }
+.accprivacy { display: inline-block; margin-top: 12px; color: var(--muted); font-weight: 700; font-size: .85rem; }
+.acc-bd { z-index: 120; }
+.accmodal { width: min(620px, 100%); }
+.accmodal h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; }
+.accmodal p { font-weight: 600; }
+.accmodal ul { margin: 6px 0; padding-left: 20px; font-weight: 700; }
+.accvers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+@media (max-width: 560px) { .accvers { grid-template-columns: 1fr; } }
+.accver { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 2.5px solid var(--ink); border-radius: 16px; background: var(--paper-2); }
+.accver .btn { margin-top: 6px; }
+.acclost, .accloss { color: #C62F4B; font-weight: 700; font-size: .9rem; }
+.accloss { padding: 10px 12px; border: 2.5px solid #C62F4B; border-radius: 14px; margin-bottom: 10px; }
+.accmodal .row2 { margin-top: 12px; }
+.acccard .btn.small + .accprivacy { margin-left: 14px; }
+.accmodal .row2 .btn { white-space: normal; }

@@ -108,6 +108,7 @@ const App = (function () {
   function boot() {
     UI.injectSprite();
     Progress.load();
+    AccountUI.init();   // signed in with Google: compare with the account / write to it (game/account.js)
     UI.sound.setMuted(Progress.state.muted);
     Progress.onChange(refresh);
     screen = Progress.current() ? 'home' : 'players';

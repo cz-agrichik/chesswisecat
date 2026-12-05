@@ -103,7 +103,8 @@ const PuzzleSource = (function () {
   function pickNext(vol, player) {
     const all = vol.puzzles; if (!all.length) return null;
     const best = (player && player.best) || {};
-    const x = player && Number.isFinite(player.rating) ? player.rating : CONFIG.rating.start;
+    // the puzzle level set by a grown-up, else the rating (game/progress.js → levelOf)
+    const x = player && Number.isFinite(player.level) ? player.level : player && Number.isFinite(player.rating) ? player.rating : CONFIG.rating.start;
     const recent = new Set(((player && player.recent) || []).slice(0, Math.min(CONFIG.avoidRecent, all.length - 1)));
     const pool = all.filter(z => !recent.has(z.id));
     const weight = z => ratingWeight(z.rating, x);

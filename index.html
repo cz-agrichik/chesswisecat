@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- like an app on a phone or tablet: the icon, the bar colour; "Install" in Chrome / "Add to Home Screen"
+     opens the game full screen (manifest.webmanifest, assets/icon-*.png — drawn from the Cat, as in «Λόγος») -->
 <meta name="theme-color" content="#A9E4F7">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Chess Cat">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<script>if (/^https?:/.test(location.protocol)) document.write('<link rel="manifest" href="manifest.webmanifest">');   // from disk the manifest can't be read</script>
+<meta name="referrer" content="strict-origin-when-cross-origin"><!-- the Telegram sign-in window needs the site's address -->
 <title>The Wise Chess Cat — chess puzzles</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,10 +24,11 @@
 <script>
   /* VERSION — поднимать при каждом изменении файлов в src/: новый номер = новые адреса,
      и браузер не возьмёт старые скрипты из кеша. Порядок FILES важен. */
-  const VERSION = '55';
+  const VERSION = '59';
   const FILES = [
     'styles.css',
     'config.js',
+    'account-config.js',      // signing in with Google (game/account.js)
     'data/books.js',          // the shelf; it loads data/books/<id>.js itself
     'data/openings.js',
     'core/chess.js',
@@ -34,6 +44,7 @@
     'game/opening-controller.js',
     'game/progress.js',
     'game/cloud.js',
+    'game/account.js',
     'app/app.js',
     'app/home.js',
     'app/volume.js',
@@ -42,6 +53,7 @@
     'app/history.js',
     'app/players.js',
     'app/openings.js',
+    'app/account-ui.js',
     'app/main.js'
   ];
   for (const f of FILES) document.write(f.endsWith('.css')
