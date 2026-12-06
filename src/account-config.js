@@ -23,7 +23,7 @@ const ACCOUNT_CONFIG = {
   // Login Widget → Allowed URLs: the site's origin with https:// (and the same with / at the end).
   // clientId — the bot's numeric id (the digits of its token before the colon; never put the token itself here).
   // Firebase → Authentication → Sign-in method: Anonymous on (the Telegram sign-in gets its database session that way).
-  telegram: { clientId: null },
+  telegram: { clientId: 9109979110 },   // the bot's numeric id (Login Widget → Allowed URLs: https://wisecatchess.com)
 
   // where the sign-in libraries come from (only on "Sign in" and for those signed in)
   firebaseSdk: 'https://www.gstatic.com/firebasejs/10.12.2/',
