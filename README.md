@@ -170,6 +170,8 @@ privacy.html                 политика конфиденциальност
    всё содержимое файла ключа. Файл ключа после этого удалить. Дальше правила публикуются сами при push
    в main, где поменялся `firestore.rules`; первый раз — Actions → «Firestore rules» → Run workflow.
    Вручную: консоль → Firestore → Rules → вставить `firestore.rules` → Publish.
+   Или Firebase CLI / Firebase MCP из корня репозитория: `npx firebase-tools deploy --only firestore`
+   (firebase.json и .firebaserc с проектом wisecatchess лежат в репозитории).
 7. **Telegram.** @BotFather → бот (новый или существующий) → Bot Settings → Login Widget → Allowed URLs:
    `https://cz-agrichik.github.io` и `https://cz-agrichik.github.io/` (иначе окно входа пишет «origin required»).
    Client ID — id бота: цифры его токена до двоеточия; вписать в `src/account-config.js` → `telegram.clientId`.
