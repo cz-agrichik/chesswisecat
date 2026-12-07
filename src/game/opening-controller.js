@@ -42,7 +42,10 @@ class OpeningController {
     this.board = board;
     this.game = game;
     this.player = game.player;
-    this.lines = Pgn.lines(game.root, game.player, rnd);   // in the order they are learned
+    // a chapter that continues another one starts where its own moves start (Pgn.startNode);
+    // the moves before that are played on the board by themselves at the beginning
+    this.startNode = game.start || game.root;
+    this.lines = Pgn.lines(this.startNode, game.player, rnd);   // in the order they are learned
     this.order = this.lines.map((_, i) => i);
     this.total = this.lines.reduce((a, l) => a + l.moves.length, 0);
     this.lives = lives; this.startLives = lives;
@@ -78,7 +81,14 @@ class OpeningController {
     if (!prev) {
       this.pos = L.from;
       this.board.setPosition(this.game.root.state, this.player);
-      return this.later(800, () => this._advance(true));
+      const intro = [];
+      for (let n = this.startNode; n.parent; n = n.parent) intro.unshift(n);
+      const step = () => {
+        if (!intro.length) return this.later(intro.done ? 700 : 800, () => this._advance(true));
+        this._play(intro.shift()); intro.done = true;
+        this.later(420, step);
+      };
+      return this.later(intro.length ? 600 : 0, step);
     }
     // take the moves back, one by one, to where the two lines part …
     let common = 0;
@@ -188,7 +198,7 @@ class OpeningController {
 
   /** The most points a study can give: every line with lives left + all lives at the end. */
   static max(game) {
-    const P = CONFIG.openings, n = Pgn.lines(game.root, game.player).length;
+    const P = CONFIG.openings, n = Pgn.lines(game.start || game.root, game.player).length;
     return P.mainLine + (n - 1) * P.sideLine + P.lives * P.perLife;
   }
 }

@@ -127,7 +127,8 @@ Texts.add('ru', { name: "Русский", locale: 'ru-RU',
   accToastIn: who => `☁️ Вы вошли: ${who}.`, accToastPending: 'С аккаунтом сверимся, как только будет связь.',
   accToastOut: 'Вы вышли. Прогресс остался на этом устройстве.', accToastCancel: 'Вход отменён — всё осталось как было.',
   accToastLater: 'Хорошо, спросим в следующий раз.', accToastLocal: 'В аккаунте теперь — как на этом устройстве.', accToastRemote: 'На этом устройстве теперь — как в аккаунте.',
-  openingNames: { italian: 'Королевская пешка', 'queens-gambit': 'Ферзевая пешка', sicilian: 'Сицилианская защита' },
+  openingNames: { italian: 'Королевская пешка', 'queens-gambit': 'Ферзевая пешка', sicilian: 'Сицилианская защита', 'a-center-main': 'Центральный дебют: главная линия', 'a-center-nf6': 'Центральный дебют: 4…Nf6 и длинная рокировка', 'a-center-d6': 'Центральный дебют: 4…d6, 4…Be7, 4…g6', 'a-center-b6': 'Центральный дебют: 4…b6, 4…Bb4+', 'a-center-qe7': 'Центральный дебют: 4…Qe7', 'a-center-declined': 'Центральный дебют без взятия: 2…Nc6, 2…d6, 2…Nf6', 'a-sicilian-bb5': 'Сицилианская: 2.Nc3 Nc6 3.Bb5 Nd4', 'a-sicilian-bb5-other': 'Сицилианская, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6', 'a-sicilian-d6': 'Сицилианская: 2…d6 — Nge2 и g3', 'a-sicilian-e6': 'Сицилианская: 2…e6, 2…g6', 'a-french-classical': 'Французская: классический вариант, 4.Bg5', 'a-french-bb4': 'Французская: 3…Bb4, 3…dxe4, 3…c5', 'a-caro-c4': 'Каро-Канн: 2.c4', 'a-caro-qxd5': 'Каро-Канн, 2.c4: 4…Qxd5', 'a-scandinavian': 'Скандинавская: 2.Nc3', 'a-pirc-modern': 'Защита Пирца и современная: 1…d6, 1…g6', 'a-alekhine-etc': 'Алехин и редкие: 1…Nf6, 1…Nc6, 1…b6' },
+  adultOpenings: 'Взрослые дебюты', adultOpeningsSub: 'Для Папакота: дебюты за белых, рапид около 2000. Те же правила, что у детских.',
   openingMain: { italian: 'главная линия: атака «жареная печень»', 'queens-gambit': 'главная линия: принятый ферзевый гамбит' },
   books: {
     // book titles (book page) and, when they differ, the shorter text for the spine

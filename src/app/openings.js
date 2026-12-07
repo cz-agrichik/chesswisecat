@@ -1,6 +1,7 @@
-/* app/openings.js — the "Openings" mode: the list of openings to learn ('openings')
-   and learning one of them ('opening'). The rules are in game/opening-controller.js;
-   the studies are in data/openings.js. Points go to the lesson like puzzle points. */
+/* app/openings.js — the "Openings" mode: the list of openings to learn ('openings';
+   arg 'adult' — the grown-up openings, only for «Папакот») and learning one of them
+   ('opening'). The rules are in game/opening-controller.js; the studies are in
+   data/openings.js and data/openings-adult.js. Points go to the lesson like puzzle points. */
 (function () {
   const { h, esc, $ } = UI;
   const T = Texts;
@@ -8,26 +9,33 @@
   let games = null;            // parsed studies, by id
   let run = null;              // { id, board, ctrl } while an opening is being learned
 
+  const ADULT = typeof ADULT_OPENINGS !== 'undefined' ? ADULT_OPENINGS : [];
   function gameOf(id) {
     if (!games) {
       games = {};
       for (const o of OPENINGS) {
-        try { games[o.id] = Object.assign(Pgn.parseGame(o.pgn), { id: o.id, icon: o.icon }); }
+        try { games[o.id] = Object.assign(Pgn.parseGame(o.pgn), { id: o.id, icon: o.icon, kind: 'kids' }); }
         catch (e) { console.warn('Opening skipped (bad PGN):', o.id, e.message); }
+      }
+      // the grown-up study: one chapter = one opening, starting where the chapter's own moves start
+      if (ADULT.length) {
+        const chapters = (() => { try { return Pgn.parseStudy(ADULT_STUDY); } catch (e) { console.warn('Grown-up study skipped:', e.message); return []; } })();
+        ADULT.forEach((o, i) => { const g = chapters[i]; if (g) games[o.id] = Object.assign(g, { id: o.id, icon: o.icon, main: o.main, kind: 'adult', start: Pgn.startNode(g.root) }); });
       }
     }
     return games[id] || null;
   }
-  const movesToLearn = g => Pgn.lines(g.root, g.player).reduce((a, l) => a + l.moves.length, 0);
+  const movesToLearn = g => Pgn.lines(g.start || g.root, g.player).reduce((a, l) => a + l.moves.length, 0);
 
   /* ---------- the list ---------- */
-  function listScreen() {
+  function listScreen(kind) {
     const pl = Progress.current();
-    const el = h(`<section class="page openings"><h1></h1><p class="muted opsub"></p><div class="oplist"></div></section>`);
-    el.querySelector('h1').textContent = T.t('openings');
-    el.querySelector('.opsub').textContent = T.t('openingsSub');
+    const adult = kind === 'adult' && App.isPapakot(pl);
+    const el = h(`<section class="page openings ${adult ? 'adultlist' : ''}"><h1></h1><p class="muted opsub"></p><div class="oplist"></div></section>`);
+    el.querySelector('h1').textContent = T.t(adult ? 'adultOpenings' : 'openings');
+    el.querySelector('.opsub').textContent = T.t(adult ? 'adultOpeningsSub' : 'openingsSub');
     const list = el.querySelector('.oplist');
-    for (const o of OPENINGS) {
+    for (const o of adult ? ADULT : OPENINGS) {
       const g = gameOf(o.id); if (!g) continue;
       const st = (pl.openings || {})[o.id];
       const card = h(`<button class="card opcard">
@@ -36,7 +44,7 @@
         <span class="opking ${g.player}" aria-hidden="true">${UI.piece(g.player === 'w' ? 'K' : 'k')}</span></button>`);
       card.querySelector('b').textContent = T.openingName(o.id);
       card.querySelector('.opside').textContent = `${T.t(g.player === 'w' ? 'forWhite' : 'forBlack')} · ${T.t('opMoves', movesToLearn(g))}`;
-      const main = (T.t('openingMain') || {})[o.id], mEl = card.querySelector('.opmain');
+      const main = g.main || (T.t('openingMain') || {})[o.id], mEl = card.querySelector('.opmain');
       if (main) mEl.textContent = main; else mEl.remove();
       const w = Progress.openingWindow(pl, o.id), MAX = OpeningController.max(g);
       card.querySelector('.opbest').textContent = w && w.got ? T.t('opWindow', w.got, MAX, Math.max(1, Math.ceil((w.ends - Date.now()) / 3600e3)))
@@ -83,11 +91,13 @@
       </div>
     </section>`);
     el.querySelector('.ptxt b').textContent = `${run.g.icon || ''} ${T.openingName(run.id)}`;
-    el.querySelector('[data-quit]').onclick = () => UI.confirm(T.t('quitConfirm'), T.t('quit'), () => App.go('openings'));
+    el.querySelector('[data-quit]').onclick = () => UI.confirm(T.t('quitConfirm'), T.t('quit'), () => App.go('openings', listArg()));
     run.board = new BoardController(el.querySelector('#board'));
     return el;
   }
 
+  /** Back to the list the opening came from. */
+  const listArg = () => (run && run.g.kind === 'adult' ? 'adult' : undefined);
   function say(text) { const b = $('#say'); if (!b) return; b.textContent = text; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
   function hearts(lives, animate) {
     const el = $('.hearts'); if (!el) return;
@@ -154,7 +164,7 @@
     sh.querySelector('[data-again]').onclick = () => start(run.id);
     sh.querySelector('[data-next]').onclick = () => {
       if (rec.lessonDone) { end(); run = null; App.show('results', Object.assign({ vol: PuzzleSource.getMixed() }, rec.lessonDone)); UI.sound.big(); }
-      else App.go('openings');
+      else App.go('openings', listArg());
     };
     sh.querySelector('[data-next]').focus({ preventScroll: true });
   }

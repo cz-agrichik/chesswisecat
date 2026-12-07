@@ -62,7 +62,7 @@
 
   /** An opening run: its name and the points it gave. */
   function openingRow(e, fmtTime) {
-    const o = (typeof OPENINGS !== 'undefined' ? OPENINGS : []).find(x => x.id === e.id);
+    const o = (typeof OPENINGS !== 'undefined' ? OPENINGS : []).concat(typeof ADULT_OPENINGS !== 'undefined' ? ADULT_OPENINGS : []).find(x => x.id === e.id);
     const row = h(`<div class="hrow op"><small class="htime">${fmtTime.format(new Date(e.t))}</small>
       <i class="hicon" aria-hidden="true">${o && o.icon || '♞'}</i><span class="hbook"></span><span class="hpr"></span>
       <span class="hpts">+${e.s} ⭐</span></div>`);

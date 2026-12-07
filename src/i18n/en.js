@@ -125,7 +125,8 @@ Texts.add('en', { name: "English", locale: 'en-GB',
   accToastIn: who => `☁️ Signed in: ${who}.`, accToastPending: 'We\'ll check with the account when there is a network.',
   accToastOut: 'Signed out. The progress stays on this device.', accToastCancel: 'Not signed in — everything stays as it was.',
   accToastLater: 'OK, we\'ll ask next time.', accToastLocal: 'The account now has the same as this device.', accToastRemote: 'This device now has the same as the account.',
-  openingNames: { italian: "King's Pawn", 'queens-gambit': "Queen's Pawn", sicilian: 'Sicilian Defence' },
+  openingNames: { italian: "King's Pawn", 'queens-gambit': "Queen's Pawn", sicilian: 'Sicilian Defence', 'a-center-main': 'Center Game: main line', 'a-center-nf6': 'Center Game: 4…Nf6 and long castling', 'a-center-d6': 'Center Game: 4…d6, 4…Be7, 4…g6', 'a-center-b6': 'Center Game: 4…b6, 4…Bb4+', 'a-center-qe7': 'Center Game: 4…Qe7', 'a-center-declined': 'Center Game declined: 2…Nc6, 2…d6, 2…Nf6', 'a-sicilian-bb5': 'Sicilian: 2.Nc3 Nc6 3.Bb5 Nd4', 'a-sicilian-bb5-other': 'Sicilian, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6', 'a-sicilian-d6': 'Sicilian: 2…d6 — Nge2 and g3', 'a-sicilian-e6': 'Sicilian: 2…e6, 2…g6', 'a-french-classical': 'French: Classical, 4.Bg5', 'a-french-bb4': 'French: 3…Bb4, 3…dxe4, 3…c5', 'a-caro-c4': 'Caro-Kann: 2.c4', 'a-caro-qxd5': 'Caro-Kann, 2.c4: 4…Qxd5', 'a-scandinavian': 'Scandinavian: 2.Nc3', 'a-pirc-modern': 'Pirc and Modern: 1…d6, 1…g6', 'a-alekhine-etc': 'Alekhine and rare: 1…Nf6, 1…Nc6, 1…b6' },
+  adultOpenings: 'Grown-up openings', adultOpeningsSub: 'For Papakot: openings for White, rapid around 2000. The same rules as the children\'s ones.',
   openingMain: { italian: 'main line: the Fried Liver Attack', 'queens-gambit': "main line: the Queen's Gambit Accepted" },
   books: {
     // book titles (book page) and, when they differ, the shorter text for the spine

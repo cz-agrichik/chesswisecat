@@ -24,9 +24,15 @@ const App = (function () {
   /** Switch screens without the leave hook (a screen handing over to the next one itself). */
   function show(name, arg) { screen = name; screenArg = arg; render(); window.scrollTo(0, 0); }
 
+  /** The Easter egg: the player named «Папакот» (any case, spaces or dashes) gets the grown-up
+      openings and the grown-up board (classic pieces and colours, <html class="adult">). */
+  const PAPAKOT = ['папакот', 'papakot'];
+  const isPapakot = pl => !!pl && PAPAKOT.includes(String(pl.name || '').toLowerCase().replace(/ё/g, 'е').replace(/[\s\-_.]/g, ''));
+
   /** Language and gender of the current player (or the last language used when nobody is chosen). */
   function applyLang() {
     const pl = Progress.current();
+    document.documentElement.classList.toggle('adult', isPapakot(pl));
     T.setLang(pl ? pl.lang : Progress.state.lang);
     T.setGender(pl ? pl.gender : 'n');
     document.documentElement.lang = T.lang();
@@ -119,7 +125,7 @@ const App = (function () {
   }
 
   return {
-    screen: register, go, show, render, refresh, applyLang, boot,
+    screen: register, go, show, render, refresh, applyLang, boot, isPapakot,
     current: () => screen,
     GOAL, bookColor, spineInk, lessonView, allBooks, pauseSecOf, resultMark, showPause, hidePause,
     debug: () => ({ screen, session: App.play && App.play.session() }),

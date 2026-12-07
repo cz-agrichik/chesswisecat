@@ -109,7 +109,7 @@ class BoardController {
     const hw = 9, hl = 38, hh = 28;
     const pts = `0,${-hw} ${len - hl},${-hw} ${len - hl},${-hh} ${len},0 ${len - hl},${hh} ${len - hl},${hw} 0,${hw}`;
     const fill = kind === 'hint' ? '#FFC83D' : '#5CC181';
-    this.arrows.insertAdjacentHTML('beforeend', `<polygon points="${pts}" transform="translate(${x1} ${y1}) rotate(${ang})" fill="${fill}" stroke="#23264A" stroke-width="5" stroke-linejoin="round" opacity=".95"/>`);
+    this.arrows.insertAdjacentHTML('beforeend', `<polygon class="arrow ${kind}" points="${pts}" transform="translate(${x1} ${y1}) rotate(${ang})" fill="${fill}" stroke="#23264A" stroke-width="5" stroke-linejoin="round" opacity=".95"/>`);
   }
 
   /** A move mark from the study (!, !?, !! …) as a round badge in the corner of a square. */

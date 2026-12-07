@@ -85,6 +85,18 @@ module.exports = {
       assert(Math.abs(f[0] - 0.6) < 0.02 && Math.abs(f[1] - 0.2) < 0.02 && Math.abs(f[2] - 0.2) < 0.02, 'weighted pick: ' + f.join());
     }
 
+    // the grown-up study: a chapter for every opening, each has lines to learn and a name in every language
+    {
+      const ch = ctx.Pgn.parseStudy(ctx.ADULT_STUDY);
+      assert(ch.length === ctx.ADULT_OPENINGS.length, `grown-up study: ${ch.length} chapters for ${ctx.ADULT_OPENINGS.length} openings`);
+      ctx.ADULT_OPENINGS.forEach((o, i) => {
+        const L = ctx.Pgn.lines(ctx.Pgn.startNode(ch[i].root), ch[i].player);
+        assert(L.length && L.every(l => l.moves.length), `grown-up ${o.id}: nothing to learn`);
+        for (const code of langs) { T.setLang(code); assert(T.openingName(o.id) !== o.id, `i18n/${code}.js: no name for opening '${o.id}'`); }
+      });
+      T.setLang('en');
+    }
+
     // index.html loads files that exist
     for (const f of pageFiles()) assert(fs.existsSync(path.join(SRC, f)), `index.html loads missing src/${f}`);
   },

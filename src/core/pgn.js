@@ -60,7 +60,8 @@ const Pgn = (function () {
     let cur = root, last = null;
     const stack = [];
     for (const tok of tokens) {
-      if (tok[0] === '{' || tok[0] === ';' || /^\d+\.+$/.test(tok) || /^(\*|1-0|0-1|1\/2-1\/2)$/.test(tok)) continue;
+      if (tok[0] === '{' || tok[0] === ';') { if (last) last.comment = true; continue; }   // the text is skipped; Pgn.startNode needs to know it was there
+      if (/^\d+\.+$/.test(tok) || /^(\*|1-0|0-1|1\/2-1\/2)$/.test(tok)) continue;
       if (tok === '(') { if (!last) throw new Error('variation without a move'); stack.push({ cur, last }); cur = last.parent; last = null; continue; }
       if (tok === ')') { const s = stack.pop(); if (!s) throw new Error('unbalanced )'); cur = s.cur; last = s.last; continue; }
       if (tok[0] === '$') { if (last) last.nag = NAGS[tok.slice(1)] || last.nag; continue; }
@@ -83,6 +84,15 @@ const Pgn = (function () {
     const o = (headers.Orientation || '').toLowerCase();
     const player = o === 'black' ? 'b' : 'w';
     return { headers, root, player };
+  }
+
+  /** Where a chapter's own moves start: a chapter that continues another one repeats the moves
+      that lead to it, with no branches and no comments — they are not to learn again. Follows the
+      only move while it has no comment; the node returned is where the learning starts. */
+  function startNode(root) {
+    let n = root;
+    while (n.children.length === 1 && !n.children[0].comment) n = n.children[0];
+    return n;
   }
 
   /** A whole study (several games) → array of games. */
@@ -141,5 +151,5 @@ const Pgn = (function () {
   /** The other good moves at a node where the child is to move (all but the main one). */
   const alternatives = node => node.parent.children.filter(n => n !== node);
 
-  return { san, moveFromSan, parseGame, parseStudy, lines, weightedShuffle, alternatives };
+  return { san, moveFromSan, parseGame, parseStudy, startNode, lines, weightedShuffle, alternatives };
 })();

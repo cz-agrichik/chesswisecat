@@ -83,7 +83,10 @@ const UI = (function () {
   function injectSprite() { if (!document.getElementById('pc-p')) document.body.insertAdjacentHTML('afterbegin', SPRITE); }
 
   const cat = (cls = '') => `<svg class="cat ${cls}" viewBox="0 0 120 120" aria-hidden="true"><use href="#cat"/></svg>`;
-  const piece = p => `<svg class="piece-svg" viewBox="0 0 100 100"><use href="#pc-${p.toLowerCase()}"/></svg>`;
+  /** A piece: the cartoon SVG; on the grown-up board (<html class="adult">, App.isPapakot) the classic set (ui/pieces-classic.js). */
+  const piece = p => (document.documentElement.classList.contains('adult') && typeof PIECES_CLASSIC !== 'undefined' && PIECES_CLASSIC[p]
+    ? `<img class="piece-img" src="${PIECES_CLASSIC[p]}" alt="" draggable="false">`
+    : `<svg class="piece-svg" viewBox="0 0 100 100"><use href="#pc-${p.toLowerCase()}"/></svg>`);
   const star = cls => `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${cls}" d="M12 1.8l3 6.4 7 .8-5.2 4.8 1.4 6.9L12 17.2l-6.2 3.5 1.4-6.9L2 9l7-.8z"/></svg>`;
   const heart = cls => `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${cls}" d="M12 21s-8.5-5.3-8.5-11.4C3.5 6.5 5.8 4.5 8.3 4.5c1.7 0 3 .9 3.7 2.2.7-1.3 2-2.2 3.7-2.2 2.5 0 4.8 2 4.8 5.1C20.5 15.7 12 21 12 21z"/></svg>`;
   const miniStars = n => '★'.repeat(n) + '☆'.repeat(3 - n);

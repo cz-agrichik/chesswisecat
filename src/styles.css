@@ -559,3 +559,24 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .accmodal .row2 { margin-top: 12px; }
 .acccard .btn.small + .accprivacy { margin-left: 14px; }
 .accmodal .row2 .btn { white-space: normal; }
+
+/* ---------- the grown-up board (App.isPapakot → <html class="adult">): classic pieces and colours ---------- */
+.adult #board, .adult .board { --sq-l: #EBECD0; --sq-d: #739552; --coord-l: #739552; --coord-d: #EBECD0; --dot: rgba(0, 0, 0, .14);
+  background: #739552; border: 0; border-radius: 3px; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
+.adult .board .sqs { border-radius: 3px; }
+.adult .sq.last::after { background: rgba(255, 255, 51, .42); }
+.adult .sq.sel::after { background: rgba(255, 255, 51, .6); }
+.adult .sq.check { background-image: radial-gradient(circle, #f00 0, rgba(231, 0, 0, .65) 38%, rgba(231, 0, 0, 0) 72%); }
+.adult .sq.dot::before { width: 32%; height: 32%; }
+.adult .sq.cap::before { inset: 3%; border-width: 6px; }
+.adult .sq.hint { box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .8); animation: none; }
+.adult .coord { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; }
+.pc img.piece-img { width: 112%; height: 112%; margin: -6%; max-width: none; display: block; transition: transform .12s; -webkit-user-drag: none; user-select: none; }
+.pc.drag img.piece-img { transform: scale(1.18) translateY(-10%); filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .3)); }
+.adult .arrows polygon.arrow { fill: rgba(255, 170, 0, .82); stroke: none; }
+.adult .arrows polygon.arrow.hint { fill: rgba(21, 120, 27, .75); }
+.adult .board.paused .sqs, .adult .board.paused .pcs { filter: grayscale(.6); opacity: .7; }
+.adult .promo-btn { background: #EBECD0; border-radius: 6px; }
+.adult .opking { background: #EBECD0; }
+.opking img.piece-img { width: 34px; height: 34px; }
+.adultbtn { background: #312E2B; color: #fff; }
