@@ -82,7 +82,15 @@ const Drill = (function () {
     }
     return out;
   }
-  function pick(p) { const c = cards(p); return c.length ? c[Math.floor(Math.random() * c.length)] : null; }
+  /** A random red card — not the same as the last one when there is another (with few cards a plain random
+      pick often repeats and feels like "in a row"). */
+  let last = null;
+  function pick(p) {
+    const all = cards(p), c = all.length > 1 ? all.filter(x => x.g.id + ' ' + x.key !== last) : all;
+    const it = c.length ? c[Math.floor(Math.random() * c.length)] : null;
+    last = it && it.g.id + ' ' + it.key;
+    return it;
+  }
   /** Every move of ours the checked openings have in this position (uci). */
   function accepted(p, state) {
     const key = keyOf(state), set = new Set();
