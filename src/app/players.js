@@ -29,7 +29,7 @@
   /** Create (p = null) or edit a player. Changing the language redraws the form in
       that language straight away; closing without saving goes back to the player's own. */
   function playerModal(p, draft) {
-    const d = draft || { name: p ? p.name : '', av: p ? Progress.AVATARS.indexOf(p.avatar) : 0, ps: App.pauseSecOf(p), lang: p ? p.lang : T.lang(), gender: p ? p.gender : 'n', lv: p && p.level != null ? p.level : '' };
+    const d = draft || { name: p ? p.name : '', av: p ? Progress.AVATARS.indexOf(p.avatar) : 0, ps: App.pauseSecOf(p), lang: p ? p.lang : T.lang(), gender: p ? p.gender : 'n', lv: p && p.level != null ? p.level : '', sh: p && Number.isFinite(p.openingShare) ? p.openingShare : CONFIG.drill.defaultShare };
     T.setLang(d.lang); T.setGender(d.gender);
     const el = h(`<form autocomplete="off"><h2>${esc(T.t(p ? 'editPlayer' : 'newPlayer'))}</h2>
       <p class="field" style="margin:0">${esc(T.t('language'))}</p>
@@ -41,11 +41,14 @@
       <div class="avs">${Progress.AVATARS.map((a, i) => `<button type="button" class="avb ${i === d.av ? 'on' : ''}" data-i="${i}" aria-label="${esc(T.avName(i))}">${a}</button>`).join('')}</div>
       <p class="field" style="margin:0">${esc(T.t('pauseLabel'))}</p>
       <div class="seg ps" role="radiogroup" aria-label="${esc(T.t('pauseLabel'))}">${CONFIG.pauseOptions.map(s => `<button type="button" class="segb" data-s="${s}" role="radio">${esc(s ? T.t('sec', s) : T.t('none'))}</button>`).join('')}</div>
+      <p class="field" style="margin:0">♞ ${esc(T.t('drillShareLabel'))}</p>
+      <div class="seg sh" role="radiogroup" aria-label="${esc(T.t('drillShareLabel'))}">${CONFIG.drill.shares.map((x, i) => `<button type="button" class="segb" data-sh="${x}" role="radio">${esc(T.t('drillShares')[i])}<small>${x}%</small></button>`).join('')}</div>
       <label class="field">🎯 ${esc(T.t('levelLabel'))}<input name="lv" type="number" inputmode="numeric" min="0" max="${Progress.LEVEL_MAX}" step="50" placeholder="${esc(T.t('levelAuto'))}"><small class="muted fieldhint">${esc(T.t('levelHint', p ? p.rating : CONFIG.rating.start))}</small></label>
       <button class="btn wide" type="submit">${esc(T.t(p ? 'save' : 'done'))}</button>
       ${p ? `<button type="button" class="linkbtn danger" data-del>🗑 ${esc(T.t('delPlayer'))}</button>` : ''}</form>`);
     const mark = (sel, attr, val) => el.querySelectorAll(sel).forEach(x => { const on = x.dataset[attr] === String(val); x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
-    mark('.ps .segb', 's', d.ps); mark('.lang .segb', 'l', d.lang); mark('.gen .segb', 'g', d.gender);
+    mark('.ps .segb', 's', d.ps); mark('.sh .segb', 'sh', d.sh);
+    el.querySelectorAll('.sh .segb').forEach(b => b.onclick = () => { d.sh = +b.dataset.sh; mark('.sh .segb', 'sh', d.sh); }); mark('.lang .segb', 'l', d.lang); mark('.gen .segb', 'g', d.gender);
     el.querySelectorAll('.gen .segb').forEach(b => b.onclick = () => { d.gender = b.dataset.g; T.setGender(d.gender); mark('.gen .segb', 'g', d.gender); });
     el.querySelectorAll('.ps .segb').forEach(b => b.onclick = () => { d.ps = +b.dataset.s; mark('.ps .segb', 's', d.ps); });
     el.nm.value = d.name;
@@ -63,8 +66,8 @@
     el.onsubmit = e => {
       e.preventDefault();
       const lv = String(d.lv).trim() === '' || !Number.isFinite(+d.lv) ? null : +d.lv;   // empty — by the rating
-      if (p) { Progress.updatePlayer(p.id, { name: d.name, avatarIdx: d.av, pauseSec: d.ps, lang: d.lang, gender: d.gender, level: lv }); close(true); App.render(); }
-      else { Progress.addPlayer(d.name, d.av, d.ps, d.lang, d.gender, lv); close(true); App.go('home'); }
+      if (p) { Progress.updatePlayer(p.id, { name: d.name, avatarIdx: d.av, pauseSec: d.ps, lang: d.lang, gender: d.gender, level: lv, openingShare: d.sh }); close(true); App.render(); }
+      else { Progress.addPlayer(d.name, d.av, d.ps, d.lang, d.gender, lv, d.sh); close(true); App.go('home'); }
     };
   }
 

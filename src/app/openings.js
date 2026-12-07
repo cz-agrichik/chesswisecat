@@ -1,30 +1,16 @@
-/* app/openings.js — the "Openings" mode: the list of openings to learn ('openings';
-   arg 'adult' — the grown-up openings, only for «Папакот») and learning one of them
-   ('opening'). The rules are in game/opening-controller.js; the studies are in
-   data/openings.js and data/openings-adult.js. Points go to the lesson like puzzle points. */
+/* app/openings.js — the openings screen ('openings'; arg 'adult' — the grown-up openings, only
+   for «Папакот») and the old "go through the whole opening" mode ('opening').
+   A section per opening: "learn in lessons" (the opening cards of game/drill.js), how much is
+   learned, the moves viewer (the study as moves, our moves coloured by level; figurines or
+   letters), and "go through" — learning the whole opening at once (game/opening-controller.js). */
 (function () {
   const { h, esc, $ } = UI;
   const T = Texts;
   const P = CONFIG.openings;
-  let games = null;            // parsed studies, by id
-  let run = null;              // { id, board, ctrl } while an opening is being learned
+  let run = null;              // { id, g, board, ctrl } while an opening is gone through
+  let figurine = true;         // the viewer: ♘ or N
 
-  const ADULT = typeof ADULT_OPENINGS !== 'undefined' ? ADULT_OPENINGS : [];
-  function gameOf(id) {
-    if (!games) {
-      games = {};
-      for (const o of OPENINGS) {
-        try { games[o.id] = Object.assign(Pgn.parseGame(o.pgn), { id: o.id, icon: o.icon, kind: 'kids' }); }
-        catch (e) { console.warn('Opening skipped (bad PGN):', o.id, e.message); }
-      }
-      // the grown-up study: one chapter = one opening, starting where the chapter's own moves start
-      if (ADULT.length) {
-        const chapters = (() => { try { return Pgn.parseStudy(ADULT_STUDY); } catch (e) { console.warn('Grown-up study skipped:', e.message); return []; } })();
-        ADULT.forEach((o, i) => { const g = chapters[i]; if (g) games[o.id] = Object.assign(g, { id: o.id, icon: o.icon, main: o.main, kind: 'adult', start: Pgn.startNode(g.root) }); });
-      }
-    }
-    return games[id] || null;
-  }
+  const gameOf = id => OpeningBook.get(id);
   const movesToLearn = g => Pgn.lines(g.start || g.root, g.player).reduce((a, l) => a + l.moves.length, 0);
 
   /* ---------- the list ---------- */
@@ -35,24 +21,113 @@
     el.querySelector('h1').textContent = T.t(adult ? 'adultOpenings' : 'openings');
     el.querySelector('.opsub').textContent = T.t(adult ? 'adultOpeningsSub' : 'openingsSub');
     const list = el.querySelector('.oplist');
-    for (const o of adult ? ADULT : OPENINGS) {
-      const g = gameOf(o.id); if (!g) continue;
-      const st = (pl.openings || {})[o.id];
-      const card = h(`<button class="card opcard">
-        <span class="opicon" aria-hidden="true">${o.icon || '♞'}</span>
-        <span class="optxt"><b></b><small class="opside"></small><small class="opmain"></small><small class="opbest"></small></span>
-        <span class="opking ${g.player}" aria-hidden="true">${UI.piece(g.player === 'w' ? 'K' : 'k')}</span></button>`);
-      card.querySelector('b').textContent = T.openingName(o.id);
-      card.querySelector('.opside').textContent = `${T.t(g.player === 'w' ? 'forWhite' : 'forBlack')} · ${T.t('opMoves', movesToLearn(g))}`;
-      const main = g.main || (T.t('openingMain') || {})[o.id], mEl = card.querySelector('.opmain');
-      if (main) mEl.textContent = main; else mEl.remove();
-      const w = Progress.openingWindow(pl, o.id), MAX = OpeningController.max(g);
-      card.querySelector('.opbest').textContent = w && w.got ? T.t('opWindow', w.got, MAX, Math.max(1, Math.ceil((w.ends - Date.now()) / 3600e3)))
-        : st && st.n ? T.t('opBest', st.best, MAX) : T.t('opNotYet');
-      card.onclick = () => { UI.sound.unlock(); start(o.id); };
-      list.append(card);
-    }
+    for (const g of OpeningBook.list(adult ? 'adult' : 'kids')) list.append(section(pl, g));
     return el;
+  }
+
+  /** One opening: name, "learn in lessons", how much is learned, the moves, go through. */
+  function section(pl, g) {
+    const st = (pl.openings || {})[g.id], M = Drill.mastery(pl, g);
+    const el = h(`<section class="card opsec">
+      <div class="ophead"><span class="opicon" aria-hidden="true">${g.icon || '♞'}</span>
+        <span class="optxt"><b></b><small class="opside"></small><small class="opmain"></small></span>
+        <span class="opking ${g.player}" aria-hidden="true">${UI.piece(g.player === 'w' ? 'K' : 'k')}</span></div>
+      <label class="opcheck"><input type="checkbox"><span></span></label>
+      <div class="opmastery"><div class="mbar" aria-hidden="true"><i class="m3"></i><i class="m12"></i></div><small></small></div>
+      <div class="row2"><button class="btn ghost small" data-view>📖 ${esc(T.t('opView'))}</button><button class="btn small" data-run>▶ ${esc(T.t('opRun'))}</button></div>
+      <small class="opbest muted"></small>
+    </section>`);
+    el.querySelector('b').textContent = T.openingName(g.id);
+    el.querySelector('.opside').textContent = `${T.t(g.player === 'w' ? 'forWhite' : 'forBlack')} · ${T.t('opMoves', movesToLearn(g))}`;
+    const main = g.main || (T.t('openingMain') || {})[g.id], mEl = el.querySelector('.opmain');
+    if (main) mEl.textContent = main; else mEl.remove();
+    const cb = el.querySelector('.opcheck input');
+    cb.checked = Drill.isOn(pl, g.id);
+    el.querySelector('.opcheck span').textContent = T.t('opLearnInLessons');
+    cb.onchange = () => { Progress.setDrillOn(pl, g.id, cb.checked); el.classList.toggle('on', cb.checked); };
+    el.classList.toggle('on', cb.checked);
+    const pct = x => (M.total ? Math.round(x / M.total * 100) : 0) + '%';
+    el.querySelector('.m3').style.width = pct(M.learned);
+    el.querySelector('.m12').style.width = pct(M.studying);
+    el.querySelector('.opmastery small').textContent = T.t('opMastery', M.learned, M.total, M.studying);
+    const w = Progress.openingWindow(pl, g.id), MAX = OpeningController.max(g);
+    el.querySelector('.opbest').textContent = w && w.got ? T.t('opWindow', w.got, MAX, Math.max(1, Math.ceil((w.ends - Date.now()) / 3600e3)))
+      : st && st.n ? T.t('opBest', st.best, MAX) : T.t('opNotYet');
+    el.querySelector('[data-view]').onclick = () => viewer(pl, g);
+    el.querySelector('[data-run]').onclick = () => { UI.sound.unlock(); start(g.id); };
+    return el;
+  }
+
+  /* ---------- the moves viewer ---------- */
+  const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
+  const sanOf = (n, fig) => {
+    let s = n.san;
+    if (fig) s = s.replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
+    return s + (n.nag || '');
+  };
+  /** The study as moves (paragraphs). Our moves are coloured by Drill.colour: grey — later, red — to
+      learn, yellow — learned, green — known for sure (played by itself in the cards). */
+  function movesHtml(pl, g, fig) {
+    const before = new Set(); for (let n = g.start; n && n.parent; n = n.parent) before.add(n);
+    const cls = n => {
+      if (before.has(n)) return 'pre';
+      if (n.parent.state.turn !== g.player) return 'opp';
+      if (n !== n.parent.children[0]) return 'alt';
+      return { grey: 'lv0', red: 'lv1', yellow: 'lv3', light: 'lv5', green: 'lv6', dark: 'lv7' }[Drill.colour(pl, g, Drill.keyOf(n.parent.state))];
+    };
+    const num = (n, force) => {
+      const s = n.parent.state;
+      return s.turn === 'w' ? `<span class="mn">${s.full}.</span>` : force ? `<span class="mn">${s.full}…</span>` : '';
+    };
+    const mv = (n, force) => `${num(n, force)}<span class="mv ${cls(n)}">${esc(sanOf(n, fig))}</span>`;
+    // our other good moves are not shown; the opponent's other replies are. A reply line with no
+    // branches of its own goes in brackets; one with branches gets its own paragraph (indented,
+    // starting from its first move), and the line it left goes on in a new paragraph — so there
+    // are never brackets inside brackets.
+    const kids = n => (n.state.turn === g.player ? n.children.slice(0, 1) : n.children);
+    const complex = a => { for (let x = a; kids(x).length; x = kids(x)[0]) if (kids(x).length > 1) return true; return false; };
+    const paras = [];
+    const para = depth => { const P = { depth, t: [] }; paras.push(P); return P; };
+    (function walk(n, depth, P, force) {
+      while (kids(n).length) {
+        const [main, ...rest] = kids(n);
+        P.t.push(mv(main, force)); force = false;
+        const alts = rest.filter(a => !complex(a)).concat(rest.filter(complex));   // the bracketed ones first
+        for (const a of alts) {
+          if (!complex(a)) {
+            const t = [mv(a, true)]; for (let x = a; kids(x).length; x = kids(x)[0]) t.push(mv(kids(x)[0], false));
+            P.t.push(`<span class="var">(${t.join(' ')})</span>`);
+          } else {
+            const Q = para(depth + 1); Q.t.push(mv(a, true)); walk(a, depth + 1, Q, false);
+            P = para(depth);
+          }
+          force = true;
+        }
+        n = main;
+      }
+    })(g.root, 0, para(0), true);
+    return paras.filter(P => P.t.length).map(P => `<p class="opline" style="--d:${P.depth}">${P.t.join(' ')}</p>`).join('');
+  }
+  function viewer(pl, g) {
+    const M = Drill.mastery(pl, g);
+    const el = h(`<div class="opview"><h2></h2>
+      <div class="seg opfig" role="radiogroup"><button type="button" class="segb" data-f="1">♘ ♗ ♖</button><button type="button" class="segb" data-f="0">N B R</button></div>
+      <div class="oplegend"><span class="mv lv0"></span><span class="mv lv1"></span><span class="mv lv3"></span><span class="mv lv5"></span><span class="mv lv7"></span></div>
+      <div class="opmoves"></div><small class="muted"></small>
+      <button class="btn wide" data-close></button></div>`);
+    el.querySelector('h2').textContent = T.openingName(g.id);
+    const [l0, l1, l3, l5, l7] = el.querySelectorAll('.oplegend .mv');
+    l0.textContent = T.t('opLv0'); l1.textContent = T.t('opLv1'); l3.textContent = T.t('opLv3'); l5.textContent = T.t('opLv5'); l7.textContent = T.t('opLv7');
+    el.querySelector('small.muted').textContent = T.t('opMastery', M.learned, M.total, M.studying);
+    el.querySelector('[data-close]').textContent = T.t('done');
+    const draw = () => {
+      el.querySelector('.opmoves').innerHTML = movesHtml(pl, g, figurine);
+      el.querySelectorAll('.opfig .segb').forEach(b => { const on = (b.dataset.f === '1') === figurine; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    };
+    el.querySelectorAll('.opfig .segb').forEach(b => b.onclick = () => { figurine = b.dataset.f === '1'; draw(); });
+    draw();
+    const close = UI.modal(el);
+    el.querySelector('[data-close]').onclick = () => close();
   }
 
   /* ---------- learning one opening ---------- */
@@ -171,5 +246,5 @@
 
   App.screen('openings', listScreen);
   App.screen('opening', runScreen, () => { end(); run = null; });
-  App.openings = { start, run: () => run };
+  App.openings = { start, run: () => run, movesHtml };
 })();

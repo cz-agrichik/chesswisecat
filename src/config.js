@@ -39,6 +39,21 @@ const CONFIG = {
   // that window (best 7 so far, now 11 → +4); after windowHours the full points again.
   openings: { lives: 5, mainLine: 3, sideLine: 1, perLife: 2, tourBonus: 2, windowHours: 12 },
 
+  // Opening cards inside a lesson (game/drill.js). Each player chooses how often a lesson gives an
+  // opening card instead of a puzzle (%): shares[i] with the names in i18n → drillShares.
+  // Every move of ours in a checked opening has a level. A card is one move to learn (the target):
+  // the card starts at the start position, the moves on the way are played — ours that are learned
+  // (maxLevel…greenLevel−1) by the child (+1 level each), ours at greenLevel by themselves; reaching the
+  // target gives +points. The target: level 0 — shown with an arrow (→ 1); level 1–2 — right or another
+  // good move +points and +1 level, a mistake −1 level. A mistake on the way: the arrow, then the card
+  // ends (that move −1 level). A move can be learned once all our moves before it are learned.
+  // Green moves (greenLevel and up) are still asked now and then, like yellow ones: level L with the
+  // chance 1 / askBase^(L − greenLevel + 1) (5 — 1/3, 6 — 1/9, 7 — 1/27 …); right → +1 level (up to
+  // topLevel), a mistake → back to greenLevel − 1 (yellow). From darkLevel they are played on the way
+  // fastSpeed times faster.
+  drill: { shares: [0, 20, 28, 36, 50, 100], defaultShare: 0, maxLevel: 3, greenLevel: 5, darkLevel: 7, topLevel: 20,
+    askBase: 3, fastSpeed: 3, points: 1 },
+
   soundOnByDefault: true,
   storageKey: 'chesswisecat.v1',
   legacyStorageKeys: ['shakhmatyata.v2'],   // names and avatars are carried over from these

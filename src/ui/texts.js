@@ -39,7 +39,7 @@ const Texts = (function () {
   const isLang = c => !!D[c];
 
   // Lists that are data, not "pick one at random".
-  const KEEP = new Set(['pointsW', 'lessonsW', 'puzzlesW', 'avatars', 'pieceName', 'genders']);   // objects (nag, openingNames, openingMain) are returned as they are
+  const KEEP = new Set(['pointsW', 'lessonsW', 'puzzlesW', 'avatars', 'pieceName', 'genders', 'drillShares']);   // objects (nag, openingNames, openingMain) are returned as they are
   function t(key, ...args) {
     let v = D[lang] && D[lang][key];
     if (v === undefined) v = D.en && D.en[key];

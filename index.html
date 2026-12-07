@@ -24,7 +24,7 @@
 <script>
   /* VERSION — поднимать при каждом изменении файлов в src/: новый номер = новые адреса,
      и браузер не возьмёт старые скрипты из кеша. Порядок FILES важен. */
-  const VERSION = '61';
+  const VERSION = '67';
   const FILES = [
     'styles.css',
     'config.js',
@@ -44,6 +44,8 @@
     'ui/board.js',
     'game/puzzle-controller.js',
     'game/opening-controller.js',
+    'game/opening-book.js',   // all openings, parsed once
+    'game/drill.js',          // opening cards inside lessons
     'game/progress.js',
     'game/cloud.js',
     'game/account.js',

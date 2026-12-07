@@ -1,10 +1,11 @@
-/* app/play.js — solving: the board, the cat's lines, hearts, hints, the think-pause
-   after a mistake and the result sheet after each puzzle. Glues BoardController and
-   PuzzleController to Progress; owns no chess logic itself. */
+/* app/play.js — a lesson: the board, the cat's lines, hearts, hints, the think-pause
+   after a mistake and the result sheet after each card. A card is a puzzle
+   (PuzzleController) or, with the player's share, an opening card (DrillController,
+   game/drill.js) — while the checked openings have moves to learn. Owns no chess logic. */
 (function () {
   const { h, esc, $ } = UI;
   const T = Texts;
-  let session = null;     // { vol, board, puzzle, z } while a lesson is open
+  let session = null;     // { vol, board, puzzle, z, card } while a lesson is open (card — an opening card)
 
   function start(vol) {
     const pl = Progress.current();
@@ -64,6 +65,10 @@
   function loadPuzzle() {
     App.hidePause();
     const pl = Progress.current();
+    const card = Drill.maybe(pl);
+    if (card) return loadCard(card);
+    session.card = null;
+    $('.hearts').hidden = false; $('#hintBtn').hidden = false;
     const z = session.z = PuzzleSource.pickNext(session.vol, pl);
     if (session.puzzle) session.puzzle.dispose();
     $('#sheet').hidden = true; $('#tools').hidden = false; $('#hintBtn').disabled = true;
@@ -91,6 +96,62 @@
     });
     pc.start();
   }
+  /* ---------- an opening card (game/drill.js): the way from the start, then the target move ---------- */
+  function loadCard(card) {
+    const pl = Progress.current();
+    if (session.puzzle) session.puzzle.dispose();
+    session.z = null; session.card = card;
+    $('#sheet').hidden = true; $('#tools').hidden = false; $('#hintBtn').disabled = true;
+    $('.hearts').hidden = true; $('#hintBtn').hidden = true;
+    updateHeader();
+    const name = T.openingName(card.g.id);
+    const dc = session.puzzle = new DrillController(session.board, card, {
+      player: pl,
+      pauseMs: App.pauseSecOf(pl) * 1000,
+      onEvent: (type, d) => {
+        if (type === 'start') say(card.path.some(n => n.parent.state.turn === card.g.player) ? T.t('drillWay', name) : T.t('drillIntro', name));
+        else if (type === 'route-turn') say(T.t('drillRoute'));
+        else if (type === 'route-ok') { UI.sound.good(); say(T.cat.correct()); }
+        else if (type === 'reached') { if (d.point) { UI.sound.win(); UI.confetti(70); say(T.t('drillReached')); } }
+        else if (type === 'your-turn') say(d.arrow ? T.t('drillArrow', name) : T.t('drillPlay', name, card.g.player));
+        else if (type === 'alt') { UI.sound.good(); blink(d.ms); say(T.t('opAlt')); }
+        else if (type === 'wrong') { UI.sound.bad(); UI.vibrate(90); say(T.t(d.route ? 'drillWrongRoute' : 'drillWrong')); }
+        else if (type === 'pause') App.showPause(session.board.el, d.ms);
+        else if (type === 'resume') { App.hidePause(); say(T.cat.guideTurn()); }
+        else if (type === 'guide-turn') say(T.cat.guideTurn());
+        else if (type === 'done') onCardDone(card, d);
+      },
+    });
+    dc.start();
+  }
+  /** A short green blink of the board: a good move, just not the one we learn. */
+  function blink(ms) {
+    const b = session && session.board && session.board.el; if (!b) return;
+    b.classList.remove('good'); void b.offsetWidth; b.classList.add('good');
+    setTimeout(() => b.classList.remove('good'), ms);
+  }
+  function onCardDone(card, d) {
+    const pl = Progress.current(), kind = d.kind;
+    const rec = Progress.recordDrill(pl, card, d);
+    updateHeader(rec.lesson);
+    // fireworks only for points; meeting a new move (no points) — just the cat's kind words
+    if (rec.points) { UI.sound.win(); UI.confetti(rec.learned ? 110 : 60); UI.vibrate(40); }
+    else if (kind === 'shown') UI.sound.good();
+    say(rec.lessonDone ? T.cat.lessonDone() : rec.routeFail ? T.t('drillRouteFail') : rec.learned ? T.t('drillLearned')
+      : T.t(kind === 'shown' ? 'drillShown' : kind === 'wrong' ? 'drillAfterWrong' : 'drillGood'));
+    const sh = $('#sheet');
+    const badge = rec.points ? Array.from({ length: rec.points }, () => UI.star('on')).join('')
+      : kind === 'shown' ? '<span class="sprout" aria-hidden="true">🤝</span>' : '<span class="sprout" aria-hidden="true">🌱</span>';
+    sh.innerHTML = `<div class="res-row">
+        <div class="starrow" role="img" aria-label="${esc('+' + T.points(rec.points))}">${badge}</div>
+        ${rec.routeFail ? '' : `<div class="res-rating drill-lv"><small>${esc(T.t('drillLevel'))}</small><b>${'●'.repeat(Math.min(rec.level, CONFIG.drill.maxLevel))}${'○'.repeat(Math.max(0, CONFIG.drill.maxLevel - rec.level))}</b></div>`}
+      </div>
+      <div class="row2"><button class="btn" data-next>${esc(rec.lessonDone ? T.t('lessonSummary') : T.t('next'))}</button></div>`;
+    sh.hidden = false; $('#tools').hidden = true;
+    sh.querySelector('[data-next]').onclick = () => (rec.lessonDone ? finishLesson(rec.lessonDone) : loadPuzzle());
+    sh.querySelector('[data-next]').focus({ preventScroll: true });
+  }
+
   function onHint() {
     const pc = session && session.puzzle; if (!pc) return;
     UI.sound.unlock();

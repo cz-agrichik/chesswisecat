@@ -33,6 +33,8 @@ const Progress = (function () {
       points: 0, played: 0, clean: 0, best: {}, recent: [], lesson: null, lessonsDone: 0,
       pauseSec: CONFIG.mistakePauseSec, lang: 'en', gender: 'n', history: [], openings: {},
       level: null,   // the puzzle level set by a grown-up (null — by the rating); the rating itself is never edited
+      openingShare: CONFIG.drill.defaultShare,   // % of a lesson's cards that are opening cards (game/drill.js)
+      drill: { on: {}, lv: {} },   // openings studied in lessons (on[id]) and the level of each studied move (lv[id][position])
       createdAt: now, updatedAt: now,
     };
   }
@@ -46,7 +48,15 @@ const Progress = (function () {
     if (Texts.isLang(v.lang)) p.lang = v.lang;
     if (Texts.isGender(v.gender)) p.gender = v.gender;
     p.level = cleanLevel(v.level);
+    if (CONFIG.drill.shares.includes(+v.openingShare)) p.openingShare = +v.openingShare;
     if (v.v !== SCHEMA) return p;
+    if (v.drill && typeof v.drill === 'object') {
+      for (const id of Object.keys(v.drill.on || {}).slice(0, 200)) if (v.drill.on[id]) p.drill.on[String(id).slice(0, 40)] = true;
+      for (const id of Object.keys(v.drill.lv || {}).slice(0, 200)) {
+        const src = v.drill.lv[id] || {}, dst = p.drill.lv[String(id).slice(0, 40)] = {};
+        for (const k of Object.keys(src).slice(0, 2000)) dst[String(k).slice(0, 100)] = Math.min(CONFIG.drill.topLevel, int(src[k]));
+      }
+    }
     p.rating = int(v.rating, CONFIG.rating.floor);
     p.bestRating = Math.max(p.rating, int(v.bestRating));
     p.points = int(v.points); p.played = int(v.played); p.clean = int(v.clean); p.lessonsDone = int(v.lessonsDone);
@@ -64,6 +74,8 @@ const Progress = (function () {
   }
   /** One history entry: t time (ms), id puzzle, v book id, r puzzle rating, s points (2 clean / 1 mistakes / 0 arrows),
       d rating change, R rating after. Newest first. An opening run: k 'o', id the opening, s its points.
+      An opening card: k 'd', id the opening, v the position (FEN), m our move ('1…c5'), x how it went
+      ('shown' — introduced, 'ok' — played right, 'fail' — a mistake), r the move's level after, s points (0/1).
       A rating set by hand (only in old histories — the rating can't be edited any more): k 'r', id 'set', r before, d the change, R after. */
   function cleanEntry(e) {
     if (!e || typeof e !== 'object' || typeof e.id !== 'string') return null;
@@ -72,6 +84,11 @@ const Progress = (function () {
       d: Number.isFinite(+e.d) ? Math.round(+e.d) : 0, R: int(e.R) };
     if (o) out.k = 'o';
     if (e.k === 'r') { out.k = 'r'; out.s = 0; }
+    if (e.k === 'd') {
+      out.k = 'd'; out.v = String(e.v || '').slice(0, 100);
+      if (e.m) out.m = String(e.m).slice(0, 24);
+      if (['shown', 'ok', 'fail'].includes(e.x)) out.x = e.x;
+    }
     return out;
   }
 
@@ -106,7 +123,8 @@ const Progress = (function () {
   }
   /** All players with everything they have — what moves between devices. Who is chosen now and the sound stay here. */
   const family = () => ({ players: S.players.map(p => { const o = Object.assign({}, p); delete o.synced; return o; }) });
-  const hasProgress = p => !!(p && (p.played || p.points || p.lessonsDone || (p.history || []).length || Object.keys(p.openings || {}).length));
+  const hasProgress = p => !!(p && (p.played || p.points || p.lessonsDone || (p.history || []).length || Object.keys(p.openings || {}).length
+    || Object.keys((p.drill && p.drill.lv) || {}).length));
   /** Nothing to lose: no player has played anything (names and avatars alone don't count). */
   const familyEmpty = v => !v || !(v.players || []).some(hasProgress);
   /** Replace the whole family with v (from the account). */
@@ -118,20 +136,21 @@ const Progress = (function () {
   function ensureCurrent() { if (!S.players.find(p => p.id === S.currentId)) S.currentId = S.players[0] ? S.players[0].id : null; }
   const current = () => S.players.find(p => p.id === S.currentId) || null;
   function setCurrent(id) { S.currentId = id; const p = current(); if (p) S.lang = p.lang; save(); }
-  function addPlayer(name, avatarIdx, pauseSec, lang, gender, level) {
+  function addPlayer(name, avatarIdx, pauseSec, lang, gender, level, openingShare) {
     const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const p = fresh(id, cleanName(name) || Texts.avName(avatarIdx), AVATARS[avatarIdx]);
     if (pauseSec !== undefined) p.pauseSec = Math.min(30, int(pauseSec));
     if (Texts.isLang(lang)) p.lang = S.lang = lang;
     if (Texts.isGender(gender)) p.gender = gender;
     if (level !== undefined) p.level = cleanLevel(level);
+    if (CONFIG.drill.shares.includes(+openingShare)) p.openingShare = +openingShare;
     p.synced = false;
     S.players.push(p); S.currentId = p.id; save(); Cloud.push(p, 50);
     return p;
   }
   /** Rename / change avatar / settings. Progress stays attached to the id. */
   /** level: a number — puzzles of that level; null — by the rating; undefined — leave as is. */
-  function updatePlayer(id, { name, avatarIdx, pauseSec, lang, gender, level }) {
+  function updatePlayer(id, { name, avatarIdx, pauseSec, lang, gender, level, openingShare }) {
     const p = S.players.find(x => x.id === id); if (!p) return null;
     if (name !== undefined) p.name = cleanName(name) || p.name;
     if (avatarIdx !== undefined && AVATARS[avatarIdx]) p.avatar = AVATARS[avatarIdx];
@@ -139,6 +158,7 @@ const Progress = (function () {
     if (Texts.isLang(lang)) { p.lang = lang; if (p.id === S.currentId) S.lang = lang; }
     if (Texts.isGender(gender)) p.gender = gender;
     if (level !== undefined) p.level = cleanLevel(level);
+    if (openingShare !== undefined && CONFIG.drill.shares.includes(+openingShare)) p.openingShare = +openingShare;
     touch(p);
     return p;
   }
@@ -226,6 +246,48 @@ const Progress = (function () {
     return { award, total, before, lesson: lessonDone || Object.assign({}, L), lessonDone };
   }
 
+  /* ---------- opening cards (game/drill.js) ---------- */
+  /** Study an opening in lessons, or stop. */
+  function setDrillOn(p, id, on) {
+    p.drill = p.drill || { on: {}, lv: {} };
+    if (on) p.drill.on[id] = true; else delete p.drill.on[id];
+    touch(p);
+  }
+  /** A finished opening card (game/drill.js). r = { kind, okKeys, failNode, point }:
+      kind — the target: 'shown' (met, level 0 → 1) | 'clean' | 'alt' (+points, +1 level) | 'wrong'
+      (−1 level), or 'route-fail' (a mistake on the way: that move −1 level, a green one back to yellow);
+      okKeys — our moves on the way played right (+1 level each, up to topLevel); point — the way
+      was played to the target (+points). Points go to the player and the lesson (no rating change).
+      History: the target's result, or the move missed on the way (a right way is not written). */
+  function recordDrill(p, card, r) {
+    const D = CONFIG.drill, L = lessonOf(p);
+    p.drill = p.drill || { on: {}, lv: {} };
+    const lv = p.drill.lv[card.g.id] = p.drill.lv[card.g.id] || {};
+    for (const k of r.okKeys || []) lv[k] = Math.min(D.topLevel, Math.max(D.maxLevel, (lv[k] || 0) + 1));
+    const label = n => `${n.parent.state.full}${n.parent.state.turn === 'w' ? '.' : '…'}${n.san}`;
+    const entry = (n, x, after, s) => ({ t: Date.now(), id: card.g.id, v: ChessCore.toFEN(n.parent.state), m: label(n), x, r: after, s, d: 0, R: p.rating, k: 'd' });
+    let pts = r.point ? D.points : 0, before = lv[card.key] || 0, after = before, e;
+    if (r.kind === 'route-fail') {
+      const k = ChessCore.toFEN(r.failNode.parent.state).split(' ').slice(0, 4).join(' ');
+      // a green move missed: back to yellow (greenLevel − 1); a yellow one: one level down
+      lv[k] = (lv[k] || 0) >= D.greenLevel ? D.greenLevel - 1 : Math.max(0, (lv[k] || 0) - 1);
+      e = entry(r.failNode, 'fail', lv[k], 0);
+    } else {
+      after = r.kind === 'shown' ? Math.max(before, 1) : r.kind === 'wrong' ? Math.max(0, before - 1) : Math.min(D.maxLevel, before + 1);
+      if (r.kind === 'clean' || r.kind === 'alt') pts += D.points;
+      lv[card.key] = after;
+      e = entry(card.move, r.kind === 'shown' ? 'shown' : r.kind === 'wrong' ? 'fail' : 'ok', after, pts);
+    }
+    e.s = pts;
+    p.points += pts; L.pts += pts;
+    p.history.unshift(e);
+    if (p.history.length > HISTORY_MAX) p.history.length = HISTORY_MAX;
+    const lessonDone = closeLesson(p, L);
+    touch(p);
+    return { points: pts, before, level: after, learned: r.kind !== 'route-fail' && after >= D.maxLevel, routeFail: r.kind === 'route-fail',
+      lesson: lessonDone || Object.assign({}, L), lessonDone };
+  }
+
   /** Ticks for a volume: how many puzzles were met / solved / solved cleanly. */
   function volumeStats(p, vol) {
     let seen = 0, solved = 0, clean = 0;
@@ -239,7 +301,7 @@ const Progress = (function () {
 
   return {
     AVATARS, NAME_MAX, HISTORY_MAX, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
-    record, recordOpening, openingWindow, pointsFor, expected, lessonOf, volumeStats,
+    record, recordOpening, openingWindow, setDrillOn, recordDrill, pointsFor, expected, lessonOf, volumeStats,
     family, familyEmpty, applyFamily, canon, hasProgress,
     initCloud: () => Cloud.init(), markBusy: (id, on) => Cloud.markBusy(id, on),
     onChange: fn => listeners.add(fn),

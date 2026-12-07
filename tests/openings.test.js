@@ -36,9 +36,9 @@ module.exports = {
     // ten times faster: the pauses between moves are for children, not for tests
     await p.evaluate(() => { const orig = OpeningController.prototype.later; OpeningController.prototype.later = function (ms, fn) { return orig.call(this, ms / 10, fn); }; });
     await p.click('.opbtn'); await p.waitForTimeout(200);
-    assert((await p.$$('.opcard')).length === 3, 'three openings in the list');
+    assert((await p.$$('.opsec')).length === 3, 'three openings in the list');
     await shot(p, 'openings-list');
-    await p.click('.opcard >> nth=0'); await p.waitForTimeout(300);
+    await p.click('.opsec >> nth=0 >> [data-run]'); await p.waitForTimeout(300);
     let s = await waitPlayer(p);
     assert(s.lives === 5 && s.li === 0, 'start: 5 lives, the first line');
 

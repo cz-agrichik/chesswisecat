@@ -47,6 +47,7 @@
     const list = h('<div class="card hlist"></div>');
     for (const e of g.items) {
       if (e.k === 'o') { list.append(openingRow(e, fmtTime)); continue; }
+      if (e.k === 'd') { list.append(drillRow(e, fmtTime)); continue; }
       if (e.k === 'r') { list.append(ratingRow(e, fmtTime)); continue; }
       const vol = PuzzleSource.getVolume(e.v), res = App.resultMark(e.s);
       const row = h(`<a class="hrow" target="_blank" rel="noopener" href="https://lichess.org/training/${encodeURIComponent(e.id)}">
@@ -66,7 +67,24 @@
     const row = h(`<div class="hrow op"><small class="htime">${fmtTime.format(new Date(e.t))}</small>
       <i class="hicon" aria-hidden="true">${o && o.icon || '♞'}</i><span class="hbook"></span><span class="hpr"></span>
       <span class="hpts">+${e.s} ⭐</span></div>`);
-    row.querySelector('.hbook').textContent = `${T.t('openings')}: ${T.openingName(e.id)}`;
+    row.querySelector('.hbook').textContent = e.k === 'd' ? T.t('histDrill', T.openingName(e.id)) : `${T.t('openings')}: ${T.openingName(e.id)}`;
+    return row;
+  }
+
+  /** An opening card: the opening and how it went with our move ("Introduced to 1…c5" / "Right: …" /
+      "Missed: …"); opens the position on Lichess (the analysis board, from our side). */
+  const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
+  function drillRow(e, fmtTime) {
+    const o = (typeof OPENINGS !== 'undefined' ? OPENINGS : []).concat(typeof ADULT_OPENINGS !== 'undefined' ? ADULT_OPENINGS : []).find(x => x.id === e.id);
+    const fen = e.v && e.v.split(' ').length >= 4 ? e.v : '';
+    const side = fen.split(' ')[1] === 'b' ? 'black' : 'white';
+    const row = h(fen ? `<a class="hrow op" target="_blank" rel="noopener" href="https://lichess.org/analysis/standard/${encodeURIComponent(fen.replace(/ /g, '_')).replace(/%2F/g, '/')}?color=${side}"></a>` : '<div class="hrow op"></div>');
+    row.innerHTML = `<small class="htime">${fmtTime.format(new Date(e.t))}</small><i class="hicon" aria-hidden="true">${o && o.icon || '♞'}</i>
+      <span class="hbook"><b></b><br><span class="hsit"></span></span><span class="hpr"></span><span class="hpts">${e.s ? `+${e.s} ⭐` : ''}</span>`;
+    row.querySelector('.hbook b').textContent = T.openingName(e.id);
+    const move = (e.m || '').replace(/(^|[.…])([KQRBN])/, (_, a, c) => a + FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
+    row.querySelector('.hsit').textContent = move ? T.t(e.x === 'shown' ? 'histDrillShown' : e.x === 'fail' ? 'histDrillFail' : 'histDrillOk', move) : T.t('histDrill', '');
+    if (e.x) row.classList.add('d-' + e.x);
     return row;
   }
 

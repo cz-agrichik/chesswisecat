@@ -580,3 +580,44 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .adult .opking { background: #EBECD0; }
 .opking img.piece-img { width: 34px; height: 34px; }
 .adultbtn { background: #312E2B; color: #fff; }
+
+/* ---------- the openings screen: a section per opening (app/openings.js) ---------- */
+.opsec { display: grid; gap: 10px; padding: 14px 16px; }
+.opsec.on { background: var(--sun-soft); }
+.ophead { display: flex; align-items: center; gap: 14px; }
+.opcheck { display: flex; align-items: center; gap: 10px; font-weight: 800; cursor: pointer; }
+.opcheck input { width: 26px; height: 26px; accent-color: #23874A; flex: none; }
+.opmastery { display: grid; gap: 4px; }
+.opmastery small { color: var(--muted); font-weight: 700; }
+.mbar { display: flex; height: 12px; border-radius: 99px; background: var(--grey); border: 2.5px solid var(--ink); overflow: hidden; }
+.mbar i { display: block; height: 100%; }
+.mbar .m3 { background: #F5C518; }
+.mbar .m12 { background: #E2563F; }
+.opsec .row2 .btn { min-height: 46px; }
+.opbest { font-weight: 700; }
+.seg.sh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg.sh .segb { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 2px; white-space: normal; line-height: 1.1; }
+.seg.sh .segb small { font-size: .72rem; color: var(--muted); font-weight: 700; }
+/* the moves viewer */
+.opview h2 { margin-bottom: 10px; }
+.opview .seg.opfig { margin: 0 0 10px; }
+.oplegend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: .85rem; }
+.opmoves { font-weight: 700; line-height: 2; font-size: 1.02rem; margin: 6px 0 12px; max-height: 52vh; overflow-y: auto; overflow-wrap: anywhere; }
+.opmoves .opline { margin: 0 0 6px; }
+.opmoves .opline:not([style*="--d:0"]) { border-left: 3px solid var(--grey); margin-left: calc((var(--d) - 1) * 16px); padding-left: 10px; }
+.opmoves .mn { color: var(--muted); font-weight: 600; margin-right: 2px; }
+.opmoves .var { color: var(--muted); }
+.mv { display: inline-block; padding: 0 5px; border-radius: 6px; white-space: nowrap; }
+.mv.opp, .mv.pre { color: var(--text); padding: 0 2px; }
+.mv.pre { opacity: .6; }
+.mv.alt { color: var(--muted); font-style: italic; font-weight: 600; padding: 0 2px; }
+.mv.lv0 { background: #D5D8E4; color: #23264A; }
+.mv.lv1 { background: #F7A99B; color: #5B1408; }
+.mv.lv3 { background: #FFE066; color: #4A3A00; }
+.mv.lv5 { background: #C6F0CF; color: #0F4A22; }
+.mv.lv6 { background: #6CCB86; color: #0B3A1A; }
+.mv.lv7 { background: #1F7A3E; color: #fff; }
+.drill-lv b { letter-spacing: 2px; color: #E2563F; }
+
+.hrow .hsit { color: var(--muted); font-weight: 700; font-size: .82rem; }
+.hrow.d-ok .hsit { color: #1F8A4C; } .hrow.d-fail .hsit { color: #D23B55; }

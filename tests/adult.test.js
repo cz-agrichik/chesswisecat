@@ -16,13 +16,13 @@ module.exports = {
     assert(await p.evaluate(() => document.documentElement.classList.contains('adult')), '«Папа Кот» → the grown-up board');
     assert(await p.isVisible('[data-adult]'), 'the grown-up openings button');
     await p.click('[data-adult]'); await p.waitForTimeout(200);
-    const n = (await p.$$('.opcard')).length;
+    const n = (await p.$$('.opsec')).length;
     assert(n === 17, 'seventeen grown-up openings, got ' + n);
-    assert((await p.innerText('.opcard >> nth=1')).includes('Центральный дебют'), 'named by its content');
+    assert((await p.innerText('.opsec >> nth=1')).includes('Центральный дебют'), 'named by its content');
     await shot(p, 'adult-list');
 
     // chapter 2 continues chapter 1: 1.e4 e5 2.d4 exd4 3.Qxd4 Nc6 4.Qe3 Nf6 are played by themselves
-    await p.click('.opcard >> nth=1');
+    await p.click('.opsec >> nth=1 >> [data-run]');
     let s = await waitPlayer(p);
     const pos = await p.evaluate(() => { const c = App.openings.run().ctrl; return { fen: ChessCore.toFEN(c.board.state), start: ChessCore.toFEN(c.startNode.state), imgs: document.querySelectorAll('#board img.piece-img').length }; });
     assert(s.phase === 'player' && pos.fen === pos.start, 'the board starts where the chapter starts: ' + JSON.stringify(pos));
@@ -37,7 +37,7 @@ module.exports = {
     assert(s.phase === 'done' && s.done === s.total, 'the chapter is gone through: ' + JSON.stringify(s));
     await p.waitForTimeout(300);
     await p.click('[data-next]'); await p.waitForTimeout(200);
-    assert((await p.$$('.opcard')).length === 17, 'back to the grown-up list');
+    assert((await p.$$('.opsec')).length === 17, 'back to the grown-up list');
 
     // another name: no button, the children's board
     await p.evaluate(() => { Progress.updatePlayer(Progress.current().id, { name: 'Тёма' }); App.go('home'); });
