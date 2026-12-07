@@ -108,7 +108,10 @@ const Account = {
   },
   snapshot() { const o = {}; for (const k in this.parts) o[k] = this.parts[k].get(); return o; },
   fromRow(row) { const o = {}; for (const k in this.parts) o[k] = this.parts[k].row(row); return o; },
-  same(a, b) { return Progress.canon(a) === Progress.canon(b); },
+  /** The same family — as this version of the app sees them (a version written by an older or newer app may
+   *  have fields this one doesn't keep: that is not a difference, or adopting it would never end). */
+  sameAll(a, b) { return Object.keys(this.parts).every(k => this.same(a[k], b[k])); },
+  same(a, b) { return a === b || (a != null && b != null && Progress.canon(Progress.normFamily(a)) === Progress.canon(Progress.normFamily(b))); },
   /** What victim loses if winner's version is taken: parts where victim has something and winner (if it has the part) differs. */
   losses(victim, winner) {
     return Object.keys(this.parts).filter(k => !this.parts[k].empty(victim[k]) && winner[k] != null && !this.same(victim[k], winner[k]));
@@ -116,7 +119,7 @@ const Account = {
   /** 'push' browser → account, 'pull' account → browser, 'same', 'ask' the grown-up. */
   decide(local, remote) {
     if (!remote) return 'push';
-    if (this.same(local, remote)) return 'same';
+    if (this.sameAll(local, remote)) return 'same';
     if (!this.losses(local, remote).length) return 'pull';
     if (!this.losses(remote, local).length) return 'push';
     return 'ask';
@@ -226,8 +229,8 @@ const Account = {
     if (!this.linked()) return this.link();
     try {
       const remote = await this.readRow(s);
-      if (remote && remote.browserId !== s.id) return { result: this.goStale() };
-      if (!remote || s.profilePending || !this.same(this.snapshot(), this.fromRow(remote))) await this.push();
+      if (remote && remote.browserId !== s.id) return { result: this.goStale(remote) };
+      if (!remote || s.profilePending || !this.sameAll(this.snapshot(), this.fromRow(remote))) await this.push();
       this.watch();
       return { result: 'ok' };
     } catch (e) {
@@ -239,16 +242,29 @@ const Account = {
     if (!this.linked()) return this.link();
     try { await this.push(); return { result: 'push' }; } catch (e) { return { result: e === 'stale' ? 'stale' : this.failed(e) }; }
   },
-  /** This browser is stale: take the account's version (the account wins, no questions) and be the main one again. */
+  /** This browser is stale: take the account's version (the account wins, no questions) and be the main one again.
+   *  The account's version was just taken whole, so writing it back is confirmed (claim … true). */
   async adopt() {
     try {
       const remote = await this.readRow(this.state);
       if (remote) this.takeRemote(remote, true);
-      await this.claim(remote, false);
+      await this.claim(remote, false, true);
       return { ok: true };
-    } catch (e) { this.warn(e); return { ok: false, error: 'offline' }; }
+    } catch (e) { this.warn(e); return { ok: false, error: e === 'tooBig' ? 'tooBig' : 'offline', detail: String((e && (e.code || e.message)) || e) }; }
   },
-  goStale() {
+  /** Where this browser is: "Chrome · Windows" (+ the site when it isn't the usual one) — shown on the stale screen of the others. */
+  deviceName() {
+    const ua = navigator.userAgent || '';
+    const br = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /YaBrowser/.test(ua) ? 'Yandex' : /Firefox\//.test(ua) ? 'Firefox'
+      : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+    const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac'
+      : /Linux/.test(ua) ? 'Linux' : '';
+    const app = window.matchMedia && matchMedia('(display-mode: standalone)').matches ? 'app' : '';
+    const site = /(^|\.)wisecatchess\.com$/.test(location.hostname) && location.protocol === 'https:' ? '' : location.protocol + '//' + location.host;
+    return [br, os, app, site].filter(Boolean).join(' · ').slice(0, 100);
+  },
+  goStale(row) {
+    if (row) this.staleRow = { device: row.device || null, at: this.millis(row.updatedAt) };
     if (!this.stale && this.signedIn()) {
       this.stale = true;
       this.unwatchRow();
@@ -337,7 +353,7 @@ const Account = {
     this.sent = { row: this.rowKey(row), family: json && Progress.canon(row._family) };
     return row;
   },
-  rowKey(r) { return JSON.stringify(['accountId', 'provider', 'providerName', 'email', 'tgId', 'tgUsername', 'photo', 'browserId'].map(k => (r[k] == null ? null : r[k]))); },
+  rowKey(r) { return JSON.stringify(['accountId', 'provider', 'providerName', 'email', 'tgId', 'tgUsername', 'photo', 'browserId', 'device'].map(k => (r[k] == null ? null : r[k]))); },
   /** A data document: JSON gzip-compressed (Firestore Bytes, field gz); no CompressionStream — JSON as a string (json). */
   async packDoc(json) {
     const doc = { size: json.length, browserId: this.state.id, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
@@ -370,7 +386,8 @@ const Account = {
     const tg = s.provider === 'telegram';
     const cut = (v, n) => (v ? String(v).slice(0, n) : null);   // the same limits as firestore.rules
     const data = { accountId: s.accountId, provider: s.provider, providerName: cut(s.providerName, 200) || '', email: cut(s.email, 200),
-      tgId: tg ? cut(s.uid, 40) : null, tgUsername: tg ? cut(s.username, 64) : null, photo: cut(s.photo, 1000), browserId: s.id, updatedAt: ts };
+      tgId: tg ? cut(s.uid, 40) : null, tgUsername: tg ? cut(s.username, 64) : null, photo: cut(s.photo, 1000), browserId: s.id,
+      device: this.deviceName(), updatedAt: ts };
     if (login) data.lastLoginAt = ts;
     if (!remote) data.createdAt = ts;
     return data;
@@ -406,14 +423,14 @@ const Account = {
     let other = false, rowKey = sent.row;
     await this.within(db.runTransaction(async t => {
       const snap = await t.get(ref), row = snap.exists ? snap.data() : null;
-      other = !!(row && row.browserId !== s.id);
+      other = row && row.browserId !== s.id ? row : null;
       if (other) return;
       const data = this.rowData(row, false);
       rowKey = this.rowKey(data);
       if (!row || rowKey !== this.rowKey(row) || p.family) t.set(ref, data, { merge: true });
       this.writePlan(t, db, s.accountId, p);
     }), 30000);
-    if (other) { this.goStale(); throw 'stale'; }
+    if (other) { this.goStale(other); throw 'stale'; }
     this.sent = this.sentAfter(sent, p, rowKey);
     this.failing = false;
     if (rev === this.rev) delete s.profilePending; else { s.profilePending = true; this.later(); }
@@ -426,7 +443,7 @@ const Account = {
     try {
       this.unwatch = firebase.firestore().collection('users').doc(this.state.accountId).onSnapshot(snap => {
         const row = snap.exists ? snap.data() : null;
-        if (row && row.browserId && row.browserId !== this.state.id) this.goStale();
+        if (row && row.browserId && row.browserId !== this.state.id) this.goStale(row);
       }, e => this.warn(e));
     } catch (e) { this.warn(e); }
   },

@@ -128,7 +128,7 @@ module.exports = {
       await shot(A, 'account-guest');
       await A.click('.acc-google'); await A.waitForTimeout(500);
       const row = fsd.get(ROW);
-      assert(row && row.provider === 'google' && row.browserId === (await A.evaluate(() => Account.state.id)), 'row written by A: ' + JSON.stringify(row));
+      assert(row && row.provider === 'google' && /Chrome/.test(row.device) && row.browserId === (await A.evaluate(() => Account.state.id)), 'row written by A: ' + JSON.stringify(row));
       assert(names(fam()) === 'Маша', 'the family is in the account');
       assert(await A.isVisible('.acccard.on'), 'the card shows the signed-in account');
       await shot(A, 'account-in');
@@ -160,6 +160,7 @@ module.exports = {
       // A goes stale at once (watch) and offers only "Load from the account"
       await A.waitForTimeout(300);
       assert(await A.isVisible('.accstale [data-adopt]'), 'A shows "out of date"');
+      assert(/Chrome/.test(await A.innerText('.accstale .accwhere')), 'the stale screen says which device took over: ' + await A.innerText('.accstale'));
       await shot(A, 'account-stale');
       // B changes something, then A adopts it and becomes the main one; B goes stale
       await B.evaluate(() => Progress.updatePlayer(Progress.current().id, { level: 888 })); await B.waitForTimeout(500);
@@ -179,6 +180,24 @@ module.exports = {
       assert(names(await C.evaluate(() => Progress.family())) === 'Маша' && fsd.get(ROW).browserId === (await C.evaluate(() => Account.state.id)), 'an empty device takes the account without asking');
       await A.waitForTimeout(300);
       assert(await A.isVisible('.accstale'), 'A is stale again');
+      // the account holds a family written by another version of the app (fields this version doesn't keep / adds
+      // differently): A still adopts it and becomes the main one — no loop of "out of date"
+      {
+        const f = fam(); f.players.forEach(x => { delete x.drill; delete x.openingShare; x.oldField = 1; });
+        const d = fsd.get(FAM); d.gz = { __blob: Array.from(require('zlib').gzipSync(JSON.stringify(f))) }; fsd.docs.set(FAM, d);
+      }
+      await Promise.all([A.waitForNavigation(), A.click('.accstale [data-adopt]')]);
+      await reloadWait(A);
+      assert(fsd.get(ROW).browserId === (await A.evaluate(() => Account.state.id)) && !(await A.isVisible('.accstale')), 'A adopted a family of another version');
+      await reloadWait(C); await C.waitForTimeout(300);
+      // no network: adopt says so and stays (no reload into the same screen)
+      await C.evaluate(() => { window.__fsOffline = true; }); await C.click('.accstale [data-adopt]'); await C.waitForTimeout(400);
+      assert(await C.isVisible('.accstale .accerr') && await C.isEnabled('.accstale [data-adopt]'), 'a failed adopt is shown, the button is back');
+      await C.evaluate(() => { window.__fsOffline = false; });
+      // and back to C for the rest (an adopt by C)
+      await Promise.all([C.waitForNavigation(), C.click('.accstale [data-adopt]')]);
+      await reloadWait(C);
+      assert(fsd.get(ROW).browserId === (await C.evaluate(() => Account.state.id)), 'C is the main one again');
 
       // no network on C: the change waits (yellow line), then goes
       await C.evaluate(() => { window.__fsOffline = true; Progress.updatePlayer(Progress.current().id, { level: 900 }); }); await C.waitForTimeout(500);

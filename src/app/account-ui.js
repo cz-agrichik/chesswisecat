@@ -187,10 +187,20 @@ const AccountUI = (function () {
   /* ---------- "This device is out of date" ---------- */
   function showStale() {
     App.hidePause();
-    const el = sticky(`<h2>${esc(T.t('accStaleTitle'))}</h2><p>${esc(T.t('accStaleText'))}</p><button class="btn wide" data-adopt>${esc(T.t('accAdopt'))}</button>`);
+    const r = Account.staleRow, me = Account.deviceName();
+    // who took over: the device and when (rows written before v68 have no device)
+    const whoTook = r && (r.device || r.at) ? `<p class="accwhere"><small>${esc(T.t('accStaleWho', r.device || '?', r.at > 1e12 ? new Date(r.at).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : ''))}<br>${esc(T.t('accStaleHere', me))}</small></p>` : '';
+    const el = sticky(`<h2>${esc(T.t('accStaleTitle'))}</h2><p>${esc(T.t('accStaleText'))}</p>${whoTook}<p class="accerr" hidden></p><button class="btn wide" data-adopt>${esc(T.t('accAdopt'))}</button>`);
     el.classList.add('accstale');
-    const b = el.querySelector('[data-adopt]');
-    b.onclick = async () => { b.disabled = true; b.textContent = T.t('accAdopting'); await Account.adopt(); location.reload(); };
+    const b = el.querySelector('[data-adopt]'), err = el.querySelector('.accerr');
+    b.onclick = async () => {
+      b.disabled = true; b.textContent = T.t('accAdopting'); err.hidden = true;
+      const res = await Account.adopt();
+      if (res.ok) return location.reload();
+      // not loaded: say so and stay here (reloading would only show this screen again)
+      err.textContent = T.t('accAdoptFailed') + (res.detail ? ` (${res.detail})` : '');
+      err.hidden = false; b.disabled = false; b.textContent = T.t('accAdopt');
+    };
   }
 
   return { init, card, showChoice, startSync: () => startSync };

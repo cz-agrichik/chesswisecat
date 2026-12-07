@@ -123,6 +123,10 @@ const Progress = (function () {
   }
   /** All players with everything they have — what moves between devices. Who is chosen now and the sound stay here. */
   const family = () => ({ players: S.players.map(p => { const o = Object.assign({}, p); delete o.synced; return o; }) });
+  /** The family as this version keeps it (what applyFamily would make of it): to compare versions written by
+      different versions of the app — fields one keeps and another doesn't are not a difference. */
+  const normFamily = v => ({ players: (v && Array.isArray(v.players) ? v.players : []).map(p => sanitize(p && p.id, p)).filter(Boolean)
+    .map(x => { delete x.synced; return x; }) });
   const hasProgress = p => !!(p && (p.played || p.points || p.lessonsDone || (p.history || []).length || Object.keys(p.openings || {}).length
     || Object.keys((p.drill && p.drill.lv) || {}).length));
   /** Nothing to lose: no player has played anything (names and avatars alone don't count). */
@@ -302,7 +306,7 @@ const Progress = (function () {
   return {
     AVATARS, NAME_MAX, HISTORY_MAX, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
     record, recordOpening, openingWindow, setDrillOn, recordDrill, pointsFor, expected, lessonOf, volumeStats,
-    family, familyEmpty, applyFamily, canon, hasProgress,
+    family, normFamily, familyEmpty, applyFamily, canon, hasProgress,
     initCloud: () => Cloud.init(), markBusy: (id, on) => Cloud.markBusy(id, on),
     onChange: fn => listeners.add(fn),
     // for game/cloud.js only

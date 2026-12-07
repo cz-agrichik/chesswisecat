@@ -17,7 +17,7 @@ service cloud.firestore {
       }
       function valid() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['accountId', 'provider', 'providerName', 'email', 'tgId', 'tgUsername', 'photo', 'browserId',
+        return d.keys().hasOnly(['accountId', 'provider', 'providerName', 'email', 'tgId', 'tgUsername', 'photo', 'browserId', 'device',
                                  'createdAt', 'lastLoginAt', 'updatedAt'])
           && d.accountId == accountId
           && (accountId.matches('google:.*') ? d.provider == 'google' : (d.provider == 'telegram' && d.tgId == accountId.split(':')[1]))
@@ -26,7 +26,8 @@ service cloud.firestore {
           && (d.photo == null || (d.photo is string && d.photo.size() <= 1000))
           && (d.tgId == null || (d.tgId is string && d.tgId.size() <= 40))
           && (d.tgUsername == null || (d.tgUsername is string && d.tgUsername.size() <= 64))
-          && d.browserId is string && d.browserId.size() <= 60;
+          && d.browserId is string && d.browserId.size() <= 60
+          && (!('device' in d) || (d.device is string && d.device.size() <= 100));   // "Chrome · Windows": shown on the other devices' "out of date"
       }
       allow read: if mine();
       allow create: if mine() && valid();
