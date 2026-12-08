@@ -130,6 +130,13 @@
     b.classList.remove('good'); void b.offsetWidth; b.classList.add('good');
     setTimeout(() => b.classList.remove('good'), ms);
   }
+  /** The move's level after a card: dots while it is being learned, then its colour (learned / for sure / perfectly). */
+  function levelHtml(lv) {
+    const D = CONFIG.drill;
+    if (lv < D.maxLevel) return `<b>${'●'.repeat(lv)}${'○'.repeat(D.maxLevel - lv)}</b>`;
+    const [cls, key] = lv >= D.darkLevel ? ['lv7', 'opLv7'] : lv > D.greenLevel ? ['lv6', 'opLv5'] : lv >= D.greenLevel ? ['lv5', 'opLv5'] : ['lv3', 'opLv3'];
+    return `<b class="mv ${cls}">${esc(T.t(key))}</b>`;
+  }
   function onCardDone(card, d) {
     const pl = Progress.current(), kind = d.kind;
     const rec = Progress.recordDrill(pl, card, d);
@@ -144,7 +151,7 @@
       : kind === 'shown' ? '<span class="sprout" aria-hidden="true">🤝</span>' : '<span class="sprout" aria-hidden="true">🌱</span>';
     sh.innerHTML = `<div class="res-row">
         <div class="starrow" role="img" aria-label="${esc('+' + T.points(rec.points))}">${badge}</div>
-        ${rec.routeFail ? '' : `<div class="res-rating drill-lv"><small>${esc(T.t('drillLevel'))}</small><b>${'●'.repeat(Math.min(rec.level, CONFIG.drill.maxLevel))}${'○'.repeat(Math.max(0, CONFIG.drill.maxLevel - rec.level))}</b></div>`}
+        ${rec.routeFail ? '' : `<div class="res-rating drill-lv"><small>${esc(T.t('drillLevel'))}</small>${levelHtml(rec.level)}</div>`}
       </div>
       <div class="row2"><button class="btn" data-next>${esc(rec.lessonDone ? T.t('lessonSummary') : T.t('next'))}</button></div>`;
     sh.hidden = false; $('#tools').hidden = true;

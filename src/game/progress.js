@@ -52,6 +52,7 @@ const Progress = (function () {
     if (v.v !== SCHEMA) return p;
     if (v.drill && typeof v.drill === 'object') {
       for (const id of Object.keys(v.drill.on || {}).slice(0, 200)) if (v.drill.on[id]) p.drill.on[String(id).slice(0, 40)] = true;
+      for (const id of Object.keys(v.drill.fam || {}).slice(0, 200)) if (v.drill.fam[id]) (p.drill.fam = p.drill.fam || {})[String(id).slice(0, 40)] = true;
       for (const id of Object.keys(v.drill.lv || {}).slice(0, 200)) {
         const src = v.drill.lv[id] || {}, dst = p.drill.lv[String(id).slice(0, 40)] = {};
         for (const k of Object.keys(src).slice(0, 2000)) dst[String(k).slice(0, 100)] = Math.min(CONFIG.drill.topLevel, int(src[k]));
@@ -257,6 +258,14 @@ const Progress = (function () {
     if (on) p.drill.on[id] = true; else delete p.drill.on[id];
     touch(p);
   }
+  /** "All familiar" for an opening: its moves skip meeting by the arrow (at least level 1). */
+  function setDrillFam(p, id, on) {
+    p.drill = p.drill || { on: {}, lv: {} };
+    p.drill.fam = p.drill.fam || {};
+    if (on) p.drill.fam[id] = true; else delete p.drill.fam[id];
+    if (!Object.keys(p.drill.fam).length) delete p.drill.fam;
+    touch(p);
+  }
   /** A finished opening card (game/drill.js). r = { kind, okKeys, failNode, point }:
       kind — the target: 'shown' (met, level 0 → 1) | 'clean' | 'alt' (+points, +1 level) | 'wrong'
       (−1 level), or 'route-fail' (a mistake on the way: that move −1 level, a green one back to yellow);
@@ -270,14 +279,17 @@ const Progress = (function () {
     for (const k of r.okKeys || []) lv[k] = Math.min(D.topLevel, Math.max(D.maxLevel, (lv[k] || 0) + 1));
     const label = n => `${n.parent.state.full}${n.parent.state.turn === 'w' ? '.' : '…'}${n.san}`;
     const entry = (n, x, after, s) => ({ t: Date.now(), id: card.g.id, v: ChessCore.toFEN(n.parent.state), m: label(n), x, r: after, s, d: 0, R: p.rating, k: 'd' });
-    let pts = r.point ? D.points : 0, before = lv[card.key] || 0, after = before, e;
+    // a missed move: a green one back to yellow (greenLevel − 1), others one level down
+    const down = x => (x >= D.greenLevel ? D.greenLevel - 1 : Math.max(0, x - 1));
+    let pts = r.point ? D.points : 0, before = Drill.levelOf(p, card.g.id, card.key), after = before, e;
     if (r.kind === 'route-fail') {
-      const k = ChessCore.toFEN(r.failNode.parent.state).split(' ').slice(0, 4).join(' ');
-      // a green move missed: back to yellow (greenLevel − 1); a yellow one: one level down
-      lv[k] = (lv[k] || 0) >= D.greenLevel ? D.greenLevel - 1 : Math.max(0, (lv[k] || 0) - 1);
+      const k = Drill.keyOf(r.failNode.parent.state);
+      lv[k] = down(Drill.levelOf(p, card.g.id, k));
       e = entry(r.failNode, 'fail', lv[k], 0);
     } else {
-      after = r.kind === 'shown' ? Math.max(before, 1) : r.kind === 'wrong' ? Math.max(0, before - 1) : Math.min(D.maxLevel, before + 1);
+      // the target: a red move up to maxLevel; a yellow or green leaf further (up to topLevel)
+      after = r.kind === 'shown' ? Math.max(before, 1) : r.kind === 'wrong' ? down(before)
+        : Math.min(before < D.maxLevel ? D.maxLevel : D.topLevel, before + 1);
       if (r.kind === 'clean' || r.kind === 'alt') pts += D.points;
       lv[card.key] = after;
       e = entry(card.move, r.kind === 'shown' ? 'shown' : r.kind === 'wrong' ? 'fail' : 'ok', after, pts);
@@ -288,7 +300,7 @@ const Progress = (function () {
     if (p.history.length > HISTORY_MAX) p.history.length = HISTORY_MAX;
     const lessonDone = closeLesson(p, L);
     touch(p);
-    return { points: pts, before, level: after, learned: r.kind !== 'route-fail' && after >= D.maxLevel, routeFail: r.kind === 'route-fail',
+    return { points: pts, before, level: after, learned: r.kind !== 'route-fail' && before < D.maxLevel && after >= D.maxLevel, routeFail: r.kind === 'route-fail',
       lesson: lessonDone || Object.assign({}, L), lessonDone };
   }
 
@@ -305,7 +317,7 @@ const Progress = (function () {
 
   return {
     AVATARS, NAME_MAX, HISTORY_MAX, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
-    record, recordOpening, openingWindow, setDrillOn, recordDrill, pointsFor, expected, lessonOf, volumeStats,
+    record, recordOpening, openingWindow, setDrillOn, setDrillFam, recordDrill, pointsFor, expected, lessonOf, volumeStats,
     family, normFamily, familyEmpty, applyFamily, canon, hasProgress,
     initCloud: () => Cloud.init(), markBusy: (id, on) => Cloud.markBusy(id, on),
     onChange: fn => listeners.add(fn),

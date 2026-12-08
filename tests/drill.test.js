@@ -140,6 +140,58 @@ module.exports = {
     assert(last.x === 'fail' && last.v.startsWith('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w'), 'the miss is in the history');
     await p.evaluate(() => { window.__rnd = 0.99; });
 
+    // the leaves (our last move of a line) keep coming back: yellow ones like red, green ones less often
+    const W = await p.evaluate(() => {
+      const pl = Progress.current(), g = OpeningBook.get('italian'), its = Drill.items(g), lv = pl.drill.lv.italian = {};
+      for (const it of its) lv[it.key] = 3;
+      const leaves = its.filter(it => it.leaf), c3 = Drill.cards(pl);
+      const okLeaves = c3.length === leaves.length && c3.every(c => c.leaf && c.weight === 1);
+      for (const it of its) lv[it.key] = 5;
+      const c5 = Drill.cards(pl).map(c => c.weight);
+      lv[leaves[0].key] = 7;
+      const w7 = Drill.cards(pl).find(c => c.key === leaves[0].key).weight;
+      Progress.save();
+      return { n: its.length, leaves: leaves.length, okLeaves, c5: [...new Set(c5)], w7, key: leaves[0].key, deep: leaves[0].before.length };
+    });
+    assert(W.leaves > 1 && W.leaves < W.n && W.okLeaves, 'all yellow: only the leaves are cards, as likely as red ones ' + JSON.stringify(W));
+    assert(W.c5.length === 1 && Math.abs(W.c5[0] - 1 / 3) < 1e-9 && Math.abs(W.w7 - 1 / 27) < 1e-9, 'green leaves: 1/3 at 5, 1/27 at 7 ' + JSON.stringify(W));
+    await p.evaluate(k => { const lv = Progress.current().drill.lv.italian, its = Drill.items(OpeningBook.get('italian'));
+      its.slice(0, 4).forEach(it => { lv[it.key] = 6; }); its.slice(4, 7).forEach(it => { lv[it.key] = 3; }); its.slice(7, 9).forEach(it => { lv[it.key] = 1; }); lv[its[0].key] = 8; App.go('openings'); });
+    await p.waitForTimeout(150);
+    const widths = await p.$$eval('.opsec >> nth=0 >> .mbar i', is => is.map(i => i.style.width));
+    assert(widths.filter(w => parseFloat(w) > 0).length === 5, 'the bar: dark, green, light, yellow, red — ' + widths);
+    await shot(p, 'drill-bar-green');
+    await p.evaluate(k => { const lv = Progress.current().drill.lv.italian, its = Drill.items(OpeningBook.get('italian'));
+      for (const it of its) lv[it.key] = 5; lv[k] = 7; Progress.save(); }, W.key);
+    // a green leaf card (the way by itself): right → +1 (7 → 8), then a mistake → back to yellow (4)
+    await p.evaluate(() => App.go('home'));
+    await want(p, W.key); await p.click('[data-go]'); await p.waitForTimeout(200);
+    await card(p, W.key, ['wait', 'wait', 'main']);   // a long way: all by itself
+    const lvi = k => p.evaluate(k => Progress.current().drill.lv.italian[k], k);
+    assert(await lvi(W.key) === 8, 'a green leaf right: 7 → 8, got ' + await lvi(W.key));
+    assert(await p.isVisible('#sheet .drill-lv b.mv.lv7'), 'the level shows as "know perfectly"');
+    await card(p, W.key, ['wait', 'wait', 'bad', 'main']);
+    assert(await lvi(W.key) === 4, 'a green leaf missed: back to 4, got ' + await lvi(W.key));
+
+    // "All familiar": every move at least level 1 — no meeting by the arrow
+    await p.evaluate(() => { const pl = Progress.current(); pl.drill.lv.italian = {}; Progress.save(); App.go('openings'); });
+    await p.waitForTimeout(150);
+    const famBox = '.opsec >> nth=0 >> .opfam input';
+    assert(!(await p.isChecked(famBox)), '"all familiar" is off at first');
+    await p.check(famBox); await p.waitForTimeout(100);
+    const F = await p.evaluate(() => { const pl = Progress.current(), g = OpeningBook.get('italian');
+      return { fam: Drill.isFam(pl, 'italian'), lv: Drill.levelOf(pl, 'italian', Drill.items(g)[0].key), card: Drill.cards(pl).map(c => c.level) }; });
+    assert(F.fam && F.lv === 1 && F.card.length === 1 && F.card[0] === 1, '"all familiar": level 1, no arrow ' + JSON.stringify(F));
+    assert(/(учим|1)/.test(await p.innerText('.opsec >> nth=0 >> .opmastery small')), 'the mastery line');
+    await shot(p, 'drill-familiar');
+    await p.evaluate(() => App.go('home'));
+    await want(p, START); await p.click('[data-go]'); await p.waitForTimeout(200);
+    const cf = await waitTurn(p);
+    assert(cf.key === START && !cf.arrow, 'a familiar move is asked by heart at once');
+    await card(p, START, ['main']);
+    assert(await lv(p, START) === 2, 'familiar 1 → 2');
+    await p.evaluate(() => { Progress.setDrillFam(Progress.current(), 'italian', false); });
+
     // share 0: no opening cards even with moves to learn
     await p.evaluate(() => { Progress.updatePlayer(Progress.current().id, { openingShare: 0 }); delete Drill.maybe; App.go('home'); });
     assert(!p.errors.length, p.errors.join('\n'));

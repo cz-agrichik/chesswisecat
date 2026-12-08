@@ -16,6 +16,14 @@
    level 0 — the arrow (0 → 1); level 1–2 — right or another good move +points and +1 level, a
    mistake −1 level.
 
+   Which card comes: a random one of the red moves, the yellow LEAVES (our last move of a line — no
+   move of ours after it, so no card would play it on the way) with the same chance, and the green
+   leaves with a smaller one (1/3 of it at 5, 1/9 at 6, …). So the drill never ends: the ends of the
+   lines keep coming back now and then. A yellow or green target: right → +1 level, a mistake → one
+   level down (a green one — back to yellow).
+   "All familiar" (drill.fam[id]): every move of that opening is at least level 1 — no meeting by the
+   arrow, the moves are learned by heart at once.
+
    Other good moves: every move the checked openings play (or allow) in the same position counts as
    good — the same position can be in several openings.
 
@@ -42,6 +50,9 @@ const Drill = (function () {
         walk(n.children[0], before.concat(key));
       } else n.children.forEach(c => walk(c, before));
     })(g.start || g.root, []);
+    // a leaf: no move of ours after it (no item has it as the last move of its way)
+    const inner = new Set(items.map(it => it.before[it.before.length - 1]).filter(Boolean));
+    for (const it of items) it.leaf = !inner.has(it.key);
     const r = { items, moves, byKey };
     cache.set(g.id, r);
     return r;
@@ -50,8 +61,10 @@ const Drill = (function () {
 
   const D = () => CONFIG.drill;
   const levels = (p, id) => ((p.drill && p.drill.lv && p.drill.lv[id]) || {});
-  const levelOf = (p, id, key) => levels(p, id)[key] || 0;
   const isOn = (p, id) => !!(p.drill && p.drill.on && p.drill.on[id]);
+  /** "All familiar": no meeting by the arrow — every move of the opening is at least level 1. */
+  const isFam = (p, id) => !!(p.drill && p.drill.fam && p.drill.fam[id]);
+  const levelOf = (p, id, key) => Math.max(levels(p, id)[key] || 0, isFam(p, id) ? 1 : 0);
   const checked = p => OpeningBook.visible(App.isPapakot(p)).filter(g => isOn(p, g.id));
   const ready = (p, it) => it.before.every(k => levelOf(p, it.g.id, k) >= D().maxLevel);
 
@@ -72,12 +85,21 @@ const Drill = (function () {
     return path;
   }
   /** Red moves of the checked openings — what a card can ask now. */
+  /** How likely a move is to be a card (0 — never): red 1, a yellow leaf 1, a green leaf 1/3 at 5, 1/9 at 6, … */
+  function weight(p, it) {
+    const lv = levelOf(p, it.g.id, it.key);
+    if (!ready(p, it)) return 0;
+    if (lv < D().maxLevel) return 1;
+    if (!it.leaf) return 0;
+    return lv < D().greenLevel ? 1 : Math.pow(D().askBase, -(lv - D().greenLevel + 1));
+  }
+  /** What a card can ask now: red moves and the leaves (with their weights). */
   function cards(p) {
     const out = [];
     for (const g of checked(p)) {
       for (const it of items(g)) {
-        const lv = levelOf(p, g.id, it.key);
-        if (lv < D().maxLevel && ready(p, it)) out.push(Object.assign({ level: lv, path: pathTo(it) }, it));
+        const w = weight(p, it);
+        if (w > 0) out.push(Object.assign({ level: levelOf(p, g.id, it.key), weight: w, path: pathTo(it) }, it));
       }
     }
     return out;
@@ -87,7 +109,8 @@ const Drill = (function () {
   let last = null;
   function pick(p) {
     const all = cards(p), c = all.length > 1 ? all.filter(x => x.g.id + ' ' + x.key !== last) : all;
-    const it = c.length ? c[Math.floor(Math.random() * c.length)] : null;
+    let r = Math.random() * c.reduce((s, x) => s + x.weight, 0), it = null;
+    for (const x of c) { it = x; if ((r -= x.weight) < 0) break; }
     last = it && it.g.id + ' ' + it.key;
     return it;
   }
@@ -97,15 +120,14 @@ const Drill = (function () {
     for (const g of checked(p)) { const m = index(g).moves.get(key); if (m) m.forEach(u => set.add(u)); }
     return set;
   }
-  /** How much of an opening is learned: { learned (yellow + green), green, studying (red, met), total }. */
+  /** How much of an opening is learned: { learned (yellow + green), green (all shades), studying (red),
+      by colour: red, yellow, light, green6 (plain green), dark; total }. */
   function mastery(p, g) {
-    let learned = 0, green = 0, studying = 0;
+    const c = { grey: 0, red: 0, yellow: 0, light: 0, green: 0, dark: 0 };
     const its = items(g);
-    for (const it of its) {
-      const lv = levelOf(p, g.id, it.key);
-      if (lv >= D().maxLevel) { learned++; if (lv >= D().greenLevel) green++; } else if (lv > 0) studying++;
-    }
-    return { learned, green, studying, total: its.length };
+    for (const it of its) c[colour(p, g, it.key)]++;
+    const green = c.light + c.green + c.dark;
+    return { learned: c.yellow + green, green, studying: c.red, red: c.red, yellow: c.yellow, light: c.light, green6: c.green, dark: c.dark, total: its.length };
   }
   /** A lesson's next card: an opening card with the player's share (%) if there is one, else null. */
   function maybe(p) {
@@ -113,7 +135,7 @@ const Drill = (function () {
     if (share <= 0 || Math.random() * 100 >= share) return null;
     return pick(p);
   }
-  return { keyOf, items, cards, pick, maybe, accepted, mastery, levelOf, isOn, checked, colour, pathTo };
+  return { keyOf, items, cards, pick, maybe, accepted, mastery, levelOf, isOn, isFam, checked, colour, pathTo, weight };
 })();
 
 /* DrillController — one opening card on a BoardController (see the top of the file).

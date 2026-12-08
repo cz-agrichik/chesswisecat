@@ -27,13 +27,14 @@
 
   /** One opening: name, "learn in lessons", how much is learned, the moves, go through. */
   function section(pl, g) {
-    const st = (pl.openings || {})[g.id], M = Drill.mastery(pl, g);
+    const st = (pl.openings || {})[g.id];
     const el = h(`<section class="card opsec">
       <div class="ophead"><span class="opicon" aria-hidden="true">${g.icon || '♞'}</span>
         <span class="optxt"><b></b><small class="opside"></small><small class="opmain"></small></span>
         <span class="opking ${g.player}" aria-hidden="true">${UI.piece(g.player === 'w' ? 'K' : 'k')}</span></div>
       <label class="opcheck"><input type="checkbox"><span></span></label>
-      <div class="opmastery"><div class="mbar" aria-hidden="true"><i class="m3"></i><i class="m12"></i></div><small></small></div>
+      <label class="opcheck opfam"><input type="checkbox"><span></span></label>
+      <div class="opmastery"><div class="mbar" aria-hidden="true"><i class="m7"></i><i class="m6"></i><i class="m5"></i><i class="m3"></i><i class="m12"></i></div><small></small></div>
       <div class="row2"><button class="btn ghost small" data-view>📖 ${esc(T.t('opView'))}</button><button class="btn small" data-run>▶ ${esc(T.t('opRun'))}</button></div>
       <small class="opbest muted"></small>
     </section>`);
@@ -41,15 +42,22 @@
     el.querySelector('.opside').textContent = `${T.t(g.player === 'w' ? 'forWhite' : 'forBlack')} · ${T.t('opMoves', movesToLearn(g))}`;
     const main = g.main || (T.t('openingMain') || {})[g.id], mEl = el.querySelector('.opmain');
     if (main) mEl.textContent = main; else mEl.remove();
-    const cb = el.querySelector('.opcheck input');
+    const cb = el.querySelector('.opcheck:not(.opfam) input');
     cb.checked = Drill.isOn(pl, g.id);
-    el.querySelector('.opcheck span').textContent = T.t('opLearnInLessons');
+    el.querySelector('.opcheck:not(.opfam) span').textContent = T.t('opLearnInLessons');
+    // "All familiar": the moves skip meeting by the arrow (level 1 at least); the bar and the colours follow
+    const fam = el.querySelector('.opfam input');
+    fam.checked = Drill.isFam(pl, g.id);
+    el.querySelector('.opfam span').textContent = T.t('opFamiliar');
+    fam.onchange = () => { Progress.setDrillFam(pl, g.id, fam.checked); bar(); };
     cb.onchange = () => { Progress.setDrillOn(pl, g.id, cb.checked); el.classList.toggle('on', cb.checked); };
     el.classList.toggle('on', cb.checked);
-    const pct = x => (M.total ? Math.round(x / M.total * 100) : 0) + '%';
-    el.querySelector('.m3').style.width = pct(M.learned);
-    el.querySelector('.m12').style.width = pct(M.studying);
-    el.querySelector('.opmastery small').textContent = T.t('opMastery', M.learned, M.total, M.studying);
+    const bar = () => {
+      const M = Drill.mastery(pl, g), pct = x => (M.total ? x / M.total * 100 : 0).toFixed(2) + '%';
+      for (const [c, n] of [['m7', M.dark], ['m6', M.green6], ['m5', M.light], ['m3', M.yellow], ['m12', M.red]]) el.querySelector('.' + c).style.width = pct(n);
+      el.querySelector('.opmastery small').textContent = T.t('opMastery', M.learned, M.total, M.studying, M.green);
+    };
+    bar();
     const w = Progress.openingWindow(pl, g.id), MAX = OpeningController.max(g);
     el.querySelector('.opbest').textContent = w && w.got ? T.t('opWindow', w.got, MAX, Math.max(1, Math.ceil((w.ends - Date.now()) / 3600e3)))
       : st && st.n ? T.t('opBest', st.best, MAX) : T.t('opNotYet');
@@ -118,7 +126,7 @@
     el.querySelector('h2').textContent = T.openingName(g.id);
     const [l0, l1, l3, l5, l7] = el.querySelectorAll('.oplegend .mv');
     l0.textContent = T.t('opLv0'); l1.textContent = T.t('opLv1'); l3.textContent = T.t('opLv3'); l5.textContent = T.t('opLv5'); l7.textContent = T.t('opLv7');
-    el.querySelector('small.muted').textContent = T.t('opMastery', M.learned, M.total, M.studying);
+    el.querySelector('small.muted').textContent = T.t('opMastery', M.learned, M.total, M.studying, M.green);
     el.querySelector('[data-close]').textContent = T.t('done');
     const draw = () => {
       el.querySelector('.opmoves').innerHTML = movesHtml(pl, g, figurine);
