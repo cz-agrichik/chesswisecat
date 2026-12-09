@@ -27,6 +27,12 @@
    Other good moves: every move the checked openings play (or allow) in the same position counts as
    good — the same position can be in several openings.
 
+   What is learned is a MOVE IN A POSITION, not a move of an opening: the level is kept per
+   "<position> <uci>" (drill.mv, Drill.moveKey) — the same move in the same position is the same knowledge
+   in every opening (regrouping or renaming openings keeps it). Which move a card asks is the one of the
+   card's opening; the others there are "also good". Old progress (drill.lv[opening][position]) is
+   converted when a player is loaded (Progress → Drill.migrate).
+
    Drill.cards(player) — red moves of the checked openings; Drill.pick / maybe — one card;
    Drill.accepted(player, state) — good moves (uci); Drill.colour(player, game, key);
    DrillController — one card on a board. */
@@ -60,11 +66,42 @@ const Drill = (function () {
   const items = g => index(g).items;
 
   const D = () => CONFIG.drill;
-  const levels = (p, id) => ((p.drill && p.drill.lv && p.drill.lv[id]) || {});
   const isOn = (p, id) => !!(p.drill && p.drill.on && p.drill.on[id]);
   /** "All familiar": no meeting by the arrow — every move of the opening is at least level 1. */
   const isFam = (p, id) => !!(p.drill && p.drill.fam && p.drill.fam[id]);
-  const levelOf = (p, id, key) => Math.max(levels(p, id)[key] || 0, isFam(p, id) ? 1 : 0);
+  /** The knowledge: the position (keyOf, 4 FEN fields) + our move (uci). */
+  const moveKey = (key, uci) => key + ' ' + uci;
+  /** The knowledge key of the opening's move in the position `key` (null — the opening has no move there). */
+  function moveKeyOf(gid, key) {
+    const g = OpeningBook.get(gid), it = g && index(g).byKey.get(key);
+    return it ? moveKey(key, it.move.uci) : null;
+  }
+  /** The stored level of the opening's move in the position (without "all familiar"). */
+  const stored = (p, gid, key) => { const mk = moveKeyOf(gid, key); return (mk && p.drill && p.drill.mv && p.drill.mv[mk]) || 0; };
+  const levelOf = (p, id, key) => Math.max(stored(p, id, key), isFam(p, id) ? 1 : 0);
+  function setLevel(p, gid, key, lv) {
+    const mk = moveKeyOf(gid, key);
+    if (!mk) return;
+    p.drill = p.drill || { on: {}, mv: {} };
+    (p.drill.mv = p.drill.mv || {})[mk] = lv;
+  }
+  /** Old progress drill.lv[opening id][position] → drill.mv[position + move] (the higher level when two
+      openings had it). What can't be converted (an opening or a position not in data/ now) stays in lv. */
+  function migrate(p) {
+    const old = p && p.drill && p.drill.lv;
+    if (!old) return;
+    const mv = p.drill.mv = p.drill.mv || {};
+    for (const id of Object.keys(old)) {
+      for (const key of Object.keys(old[id] || {})) {
+        const mk = moveKeyOf(id, key);
+        if (!mk) continue;
+        mv[mk] = Math.max(mv[mk] || 0, old[id][key]);
+        delete old[id][key];
+      }
+      if (!Object.keys(old[id] || {}).length) delete old[id];
+    }
+    if (!Object.keys(old).length) delete p.drill.lv;
+  }
   const checked = p => OpeningBook.visible(App.isPapakot(p)).filter(g => isOn(p, g.id));
   const ready = (p, it) => it.before.every(k => levelOf(p, it.g.id, k) >= D().maxLevel);
 
@@ -95,9 +132,12 @@ const Drill = (function () {
   }
   /** What a card can ask now: red moves and the leaves (with their weights). */
   function cards(p) {
-    const out = [];
+    const out = [], seen = new Set();
     for (const g of checked(p)) {
       for (const it of items(g)) {
+        const mk = moveKey(it.key, it.move.uci);
+        if (seen.has(mk)) continue;   // the same move in another checked opening: one card
+        seen.add(mk);
         const w = weight(p, it);
         if (w > 0) out.push(Object.assign({ level: levelOf(p, g.id, it.key), weight: w, path: pathTo(it) }, it));
       }
@@ -108,10 +148,10 @@ const Drill = (function () {
       pick often repeats and feels like "in a row"). */
   let last = null;
   function pick(p) {
-    const all = cards(p), c = all.length > 1 ? all.filter(x => x.g.id + ' ' + x.key !== last) : all;
+    const all = cards(p), c = all.length > 1 ? all.filter(x => moveKey(x.key, x.move.uci) !== last) : all;
     let r = Math.random() * c.reduce((s, x) => s + x.weight, 0), it = null;
     for (const x of c) { it = x; if ((r -= x.weight) < 0) break; }
-    last = it && it.g.id + ' ' + it.key;
+    last = it && moveKey(it.key, it.move.uci);
     return it;
   }
   /** Every move of ours the checked openings have in this position (uci). */
@@ -135,7 +175,8 @@ const Drill = (function () {
     if (share <= 0 || Math.random() * 100 >= share) return null;
     return pick(p);
   }
-  return { keyOf, items, cards, pick, maybe, accepted, mastery, levelOf, isOn, isFam, checked, colour, pathTo, weight };
+  return { keyOf, items, cards, pick, maybe, accepted, mastery, levelOf, stored, setLevel, moveKey, moveKeyOf, migrate,
+    isOn, isFam, checked, colour, pathTo, weight };
 })();
 
 /* DrillController — one opening card on a BoardController (see the top of the file).

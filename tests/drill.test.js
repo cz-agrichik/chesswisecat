@@ -25,13 +25,13 @@ const play = (p, kind) => p.evaluate(kind => {
   dc._attempt(m); return !!m;
 }, kind);
 const want = (p, key) => p.evaluate(k => { window.__want = k; }, key);
-const lv = (p, key) => p.evaluate(k => (Progress.current().drill.lv.italian || {})[k] || 0, key);
+const lv = (p, key) => p.evaluate(k => Drill.stored(Progress.current(), 'italian', k), key);
 async function card(p, key, actions) {
   await want(p, key);
   await p.evaluate(() => { const s = App.play.session(); if (!s.card || s.puzzle.phase === 'done') document.querySelector('#sheet [data-next]').click(); });
   await p.waitForTimeout(150);
   let c = await waitTurn(p);
-  if (c.key !== key) throw new Error(`the card for ${key}, got ${JSON.stringify(c)}; levels ${JSON.stringify(await p.evaluate(() => Progress.current().drill.lv))}`);
+  if (c.key !== key) throw new Error(`the card for ${key}, got ${JSON.stringify(c)}; levels ${JSON.stringify(await p.evaluate(() => Progress.current().drill.mv))}`);
   for (const a of actions) {
     if (a === 'wait') { await p.waitForTimeout(1200); c = await waitTurn(p); continue; }
     assert(await play(p, a), 'no move for ' + a);
@@ -69,6 +69,9 @@ module.exports = {
     await p.click('.opview [data-close]'); await p.waitForTimeout(100);
 
     // the lesson; the test chooses which card comes (window.__want)
+    // levels by the opening's position, as the test thinks of them (stored per move: Drill.setLevel / stored)
+    await p.evaluate(() => { window.LV = (pl, reset) => { if (reset) pl.drill.mv = {};
+      return new Proxy({}, { set: (_, k, v) => { Drill.setLevel(pl, 'italian', k, v); return true; }, get: (_, k) => Drill.stored(pl, 'italian', k) }); }; });
     await p.evaluate(() => { DrillController.prototype.rnd = () => (window.__rnd ?? 0.99); Drill.maybe = pl => { const c = Drill.cards(pl); return c.find(x => x.key === window.__want) || null; }; App.go('home'); });
     await want(p, START);
     await p.click('[data-go]'); await p.waitForTimeout(200);
@@ -128,7 +131,7 @@ module.exports = {
     await card(p, await lesson(), ['main', 'main', 'main']);
     assert(await lv(p, START) === 6, 'a green move asked and played right: 5 → 6, got ' + await lv(p, START));
     // a dark move (10) asked and missed: back to yellow (4), the card ends, a fail row in the history
-    await p.evaluate(k => { Progress.current().drill.lv.italian[k] = 10; Progress.save(); }, START);
+    await p.evaluate(k => { Drill.setLevel(Progress.current(), 'italian', k, 10); Progress.save(); }, START);
     await p.evaluate(() => App.go('openings')); await p.waitForTimeout(150);
     await p.click('.opsec >> nth=0 >> [data-view]'); await p.waitForTimeout(150);
     assert((await p.$$('.opmoves .mv.lv7')).length === 1, 'level 10: dark green');
@@ -142,7 +145,7 @@ module.exports = {
 
     // the leaves (our last move of a line) keep coming back: yellow ones like red, green ones less often
     const W = await p.evaluate(() => {
-      const pl = Progress.current(), g = OpeningBook.get('italian'), its = Drill.items(g), lv = pl.drill.lv.italian = {};
+      const pl = Progress.current(), g = OpeningBook.get('italian'), its = Drill.items(g), lv = LV(pl, true);
       for (const it of its) lv[it.key] = 3;
       const leaves = its.filter(it => it.leaf), c3 = Drill.cards(pl);
       const okLeaves = c3.length === leaves.length && c3.every(c => c.leaf && c.weight === 1);
@@ -155,26 +158,26 @@ module.exports = {
     });
     assert(W.leaves > 1 && W.leaves < W.n && W.okLeaves, 'all yellow: only the leaves are cards, as likely as red ones ' + JSON.stringify(W));
     assert(W.c5.length === 1 && Math.abs(W.c5[0] - 1 / 3) < 1e-9 && Math.abs(W.w7 - 1 / 27) < 1e-9, 'green leaves: 1/3 at 5, 1/27 at 7 ' + JSON.stringify(W));
-    await p.evaluate(k => { const lv = Progress.current().drill.lv.italian, its = Drill.items(OpeningBook.get('italian'));
+    await p.evaluate(k => { const lv = LV(Progress.current()), its = Drill.items(OpeningBook.get('italian'));
       its.slice(0, 4).forEach(it => { lv[it.key] = 6; }); its.slice(4, 7).forEach(it => { lv[it.key] = 3; }); its.slice(7, 9).forEach(it => { lv[it.key] = 1; }); lv[its[0].key] = 8; App.go('openings'); });
     await p.waitForTimeout(150);
     const widths = await p.$$eval('.opsec >> nth=0 >> .mbar i', is => is.map(i => i.style.width));
     assert(widths.filter(w => parseFloat(w) > 0).length === 5, 'the bar: dark, green, light, yellow, red — ' + widths);
     await shot(p, 'drill-bar-green');
-    await p.evaluate(k => { const lv = Progress.current().drill.lv.italian, its = Drill.items(OpeningBook.get('italian'));
+    await p.evaluate(k => { const lv = LV(Progress.current()), its = Drill.items(OpeningBook.get('italian'));
       for (const it of its) lv[it.key] = 5; lv[k] = 7; Progress.save(); }, W.key);
     // a green leaf card (the way by itself): right → +1 (7 → 8), then a mistake → back to yellow (4)
     await p.evaluate(() => App.go('home'));
     await want(p, W.key); await p.click('[data-go]'); await p.waitForTimeout(200);
     await card(p, W.key, ['wait', 'wait', 'main']);   // a long way: all by itself
-    const lvi = k => p.evaluate(k => Progress.current().drill.lv.italian[k], k);
+    const lvi = k => p.evaluate(k => Drill.stored(Progress.current(), 'italian', k), k);
     assert(await lvi(W.key) === 8, 'a green leaf right: 7 → 8, got ' + await lvi(W.key));
     assert(await p.isVisible('#sheet .drill-lv b.mv.lv7'), 'the level shows as "know perfectly"');
     await card(p, W.key, ['wait', 'wait', 'bad', 'main']);
     assert(await lvi(W.key) === 4, 'a green leaf missed: back to 4, got ' + await lvi(W.key));
 
     // "All familiar": every move at least level 1 — no meeting by the arrow
-    await p.evaluate(() => { const pl = Progress.current(); pl.drill.lv.italian = {}; Progress.save(); App.go('openings'); });
+    await p.evaluate(() => { const pl = Progress.current(); pl.drill.mv = {}; Progress.save(); App.go('openings'); });
     await p.waitForTimeout(150);
     const famBox = '.opsec >> nth=0 >> .opfam input';
     assert(!(await p.isChecked(famBox)), '"all familiar" is off at first');

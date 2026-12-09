@@ -34,7 +34,7 @@ const Progress = (function () {
       pauseSec: CONFIG.mistakePauseSec, lang: 'en', gender: 'n', history: [], openings: {},
       level: null,   // the puzzle level set by a grown-up (null — by the rating); the rating itself is never edited
       openingShare: CONFIG.drill.defaultShare,   // % of a lesson's cards that are opening cards (game/drill.js)
-      drill: { on: {}, lv: {} },   // openings studied in lessons (on[id]) and the level of each studied move (lv[id][position])
+      drill: { on: {}, mv: {} },   // openings studied in lessons (on[id]) and the level of each learned move (mv['<position> <uci>'])
       createdAt: now, updatedAt: now,
     };
   }
@@ -53,10 +53,14 @@ const Progress = (function () {
     if (v.drill && typeof v.drill === 'object') {
       for (const id of Object.keys(v.drill.on || {}).slice(0, 200)) if (v.drill.on[id]) p.drill.on[String(id).slice(0, 40)] = true;
       for (const id of Object.keys(v.drill.fam || {}).slice(0, 200)) if (v.drill.fam[id]) (p.drill.fam = p.drill.fam || {})[String(id).slice(0, 40)] = true;
+      // the levels: "<position> <move>" → level (game/drill.js)
+      for (const k of Object.keys(v.drill.mv || {}).slice(0, 10000)) p.drill.mv[String(k).slice(0, 140)] = Math.min(CONFIG.drill.topLevel, int(v.drill.mv[k]));
+      // the old format (per opening) — converted to mv right here when the openings are loaded
       for (const id of Object.keys(v.drill.lv || {}).slice(0, 200)) {
-        const src = v.drill.lv[id] || {}, dst = p.drill.lv[String(id).slice(0, 40)] = {};
+        const src = v.drill.lv[id] || {}, dst = (p.drill.lv = p.drill.lv || {})[String(id).slice(0, 40)] = {};
         for (const k of Object.keys(src).slice(0, 2000)) dst[String(k).slice(0, 100)] = Math.min(CONFIG.drill.topLevel, int(src[k]));
       }
+      try { if (typeof Content !== 'undefined' && Content.ready()) Drill.migrate(p); } catch (e) { /* stays as it is */ }
     }
     p.rating = int(v.rating, CONFIG.rating.floor);
     p.bestRating = Math.max(p.rating, int(v.bestRating));
@@ -129,7 +133,7 @@ const Progress = (function () {
   const normFamily = v => ({ players: (v && Array.isArray(v.players) ? v.players : []).map(p => sanitize(p && p.id, p)).filter(Boolean)
     .map(x => { delete x.synced; return x; }) });
   const hasProgress = p => !!(p && (p.played || p.points || p.lessonsDone || (p.history || []).length || Object.keys(p.openings || {}).length
-    || Object.keys((p.drill && p.drill.lv) || {}).length));
+    || Object.keys((p.drill && p.drill.mv) || {}).length || Object.keys((p.drill && p.drill.lv) || {}).length));
   /** Nothing to lose: no player has played anything (names and avatars alone don't count). */
   const familyEmpty = v => !v || !(v.players || []).some(hasProgress);
   /** Replace the whole family with v (from the account). */
@@ -260,7 +264,7 @@ const Progress = (function () {
   }
   /** "All familiar" for an opening: its moves skip meeting by the arrow (at least level 1). */
   function setDrillFam(p, id, on) {
-    p.drill = p.drill || { on: {}, lv: {} };
+    p.drill = p.drill || { on: {}, mv: {} };
     p.drill.fam = p.drill.fam || {};
     if (on) p.drill.fam[id] = true; else delete p.drill.fam[id];
     if (!Object.keys(p.drill.fam).length) delete p.drill.fam;
@@ -274,9 +278,10 @@ const Progress = (function () {
       History: the target's result, or the move missed on the way (a right way is not written). */
   function recordDrill(p, card, r) {
     const D = CONFIG.drill, L = lessonOf(p);
-    p.drill = p.drill || { on: {}, lv: {} };
-    const lv = p.drill.lv[card.g.id] = p.drill.lv[card.g.id] || {};
-    for (const k of r.okKeys || []) lv[k] = Math.min(D.topLevel, Math.max(D.maxLevel, (lv[k] || 0) + 1));
+    p.drill = p.drill || { on: {}, mv: {} };
+    // levels are per move in a position (Drill.setLevel → drill.mv), whatever opening the card came from
+    const gid = card.g.id, set = (k, x) => Drill.setLevel(p, gid, k, x);
+    for (const k of r.okKeys || []) set(k, Math.min(D.topLevel, Math.max(D.maxLevel, Drill.stored(p, gid, k) + 1)));
     const label = n => `${n.parent.state.full}${n.parent.state.turn === 'w' ? '.' : '…'}${n.san}`;
     const entry = (n, x, after, s) => ({ t: Date.now(), id: card.g.id, v: ChessCore.toFEN(n.parent.state), m: label(n), x, r: after, s, d: 0, R: p.rating, k: 'd' });
     // a missed move: a green one back to yellow (greenLevel − 1), others one level down
@@ -284,14 +289,15 @@ const Progress = (function () {
     let pts = r.point ? D.points : 0, before = Drill.levelOf(p, card.g.id, card.key), after = before, e;
     if (r.kind === 'route-fail') {
       const k = Drill.keyOf(r.failNode.parent.state);
-      lv[k] = down(Drill.levelOf(p, card.g.id, k));
-      e = entry(r.failNode, 'fail', lv[k], 0);
+      const after1 = down(Drill.levelOf(p, gid, k));
+      set(k, after1);
+      e = entry(r.failNode, 'fail', after1, 0);
     } else {
       // the target: a red move up to maxLevel; a yellow or green leaf further (up to topLevel)
       after = r.kind === 'shown' ? Math.max(before, 1) : r.kind === 'wrong' ? down(before)
         : Math.min(before < D.maxLevel ? D.maxLevel : D.topLevel, before + 1);
       if (r.kind === 'clean' || r.kind === 'alt') pts += D.points;
-      lv[card.key] = after;
+      set(card.key, after);
       e = entry(card.move, r.kind === 'shown' ? 'shown' : r.kind === 'wrong' ? 'fail' : 'ok', after, pts);
     }
     e.s = pts;
