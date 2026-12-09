@@ -24,14 +24,12 @@
 <script>
   /* VERSION — поднимать при каждом изменении файлов в src/: новый номер = новые адреса,
      и браузер не возьмёт старые скрипты из кеша. Порядок FILES важен. */
-  const VERSION = '70';
+  const VERSION = '71';
   const FILES = [
     'styles.css',
     'config.js',
     'account-config.js',      // signing in with Google (game/account.js)
-    'data/books.js',          // the shelf; it loads data/books/<id>.js itself
-    'data/openings.js',
-    'data/openings-adult.js', // the grown-up openings (only for «Папакот»)
+    'core/content.js',        // books and openings: data/ (downloaded at start, app/main.js)
     'core/chess.js',
     'core/puzzle-source.js',
     'core/pgn.js',

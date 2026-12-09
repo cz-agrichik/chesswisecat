@@ -63,7 +63,7 @@
 
   /** An opening run: its name and the points it gave. */
   function openingRow(e, fmtTime) {
-    const o = (typeof OPENINGS !== 'undefined' ? OPENINGS : []).concat(typeof ADULT_OPENINGS !== 'undefined' ? ADULT_OPENINGS : []).find(x => x.id === e.id);
+    const o = Content.opening(e.id);
     const row = h(`<div class="hrow op"><small class="htime">${fmtTime.format(new Date(e.t))}</small>
       <i class="hicon" aria-hidden="true">${o && o.icon || '♞'}</i><span class="hbook"></span><span class="hpr"></span>
       <span class="hpts">+${e.s} ⭐</span></div>`);
@@ -75,7 +75,7 @@
       "Missed: …"); opens the position on Lichess (the analysis board, from our side). */
   const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
   function drillRow(e, fmtTime) {
-    const o = (typeof OPENINGS !== 'undefined' ? OPENINGS : []).concat(typeof ADULT_OPENINGS !== 'undefined' ? ADULT_OPENINGS : []).find(x => x.id === e.id);
+    const o = Content.opening(e.id);
     const fen = e.v && e.v.split(' ').length >= 4 ? e.v : '';
     const side = fen.split(' ')[1] === 'b' ? 'black' : 'white';
     const row = h(fen ? `<a class="hrow op" target="_blank" rel="noopener" href="https://lichess.org/analysis/standard/${encodeURIComponent(fen.replace(/ /g, '_')).replace(/%2F/g, '/')}?color=${side}"></a>` : '<div class="hrow op"></div>');

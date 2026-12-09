@@ -58,10 +58,10 @@ const PuzzleSource = (function () {
   /** Books on the shelf, in order. */
   function getVolumes() {
     if (cache) return cache;
-    // BOOKS (data/books.js) gives the order and colours; each book's CSV is in data/books/<id>.js.
-    // Titles are in i18n/*.js (Texts.bookTitle).
-    cache = (Array.isArray(BOOKS) ? BOOKS : []).map((def, i) => (
-      { id: def.id, index: i, color: def.color || null, puzzles: parseBook(PUZZLE_CSV[def.id] || '', def.id) }
+    // the books from data/ (core/content.js): order, colours, titles (Texts.bookTitle); the puzzles there are
+    // checked already (tools/build-data.js uses parseCSV / isValid below)
+    cache = Content.books().map((def, i) => (
+      { id: def.id, index: i, color: def.color || null, puzzles: Content.puzzles(def.id).map(p => Object.assign({ vol: def.id }, p)) }
     )).filter(v => v.puzzles.length);
     return cache;
   }
@@ -122,5 +122,5 @@ const PuzzleSource = (function () {
     return near[Math.floor(Math.random() * near.length)];
   }
 
-  return { getVolumes, getVolume, getMixed, pickNext, ratingWeight, parseCSV, isValid };
+  return { getVolumes, getVolume, getMixed, pickNext, ratingWeight, parseCSV, isValid, parseBook };
 })();

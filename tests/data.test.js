@@ -1,37 +1,37 @@
-/* Data and texts, no browser: every book on the shelf has its file and a title in every
-   language; every puzzle is playable; every language has
+/* Data and texts, no browser: data/ is built from content/ and up to date; every book has a title
+   and every opening a name in every language; every puzzle is playable; every opening tree is legal
+   and its FEN are right; every language has
    every key English has; the first line of a puzzle never hints at its theme. */
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), vm = require('vm');
 const { loadCore, pageFiles, SRC } = require('../tools/load-core');
 const { assert } = require('./helpers');
 
 module.exports = {
   name: 'data: books, puzzles, translations',
   run() {
-    const ctx = loadCore();
-    const ids = ctx.BOOKS.map(b => b.id);
-    assert(new Set(ids).size === ids.length, 'duplicate book id in data/books.js');
-    const files = fs.readdirSync(path.join(SRC, 'data', 'books')).map(f => f.replace(/\.js$/, ''));
-    for (const id of ids) assert(files.includes(id), `data/books/${id}.js is missing`);
-    for (const f of files) assert(ids.includes(f), `data/books/${f}.js is not on the shelf (data/books.js)`);
-    for (const id of ids) assert(ctx.PUZZLE_CSV[id], `data/books/${id}.js does not set PUZZLE_CSV['${id}']`);
+    const ctx = loadCore(), C = ctx.Content;
+    // data/ is built from content/ and up to date (tools/build-data.js)
+    const B = require('../tools/build-data');
+    const stale = B.diff(B.build());
+    assert(!stale.length, 'data/ is out of date — run node tools/build-data.js: ' + stale.join(', '));
+    const ids = C.books().map(b => b.id).concat(C.openings().map(o => o.id));
+    assert(new Set(ids).size === ids.length, 'duplicate id in the catalog');
 
-    // every puzzle is valid (parseBook would silently drop invalid ones). The same puzzle
-    // may sit in two books (Lichess themes overlap); the mixed "Solve" pool counts it once.
-    for (const b of ctx.BOOKS) {
-      const raw = ctx.PuzzleSource.parseCSV(ctx.PUZZLE_CSV[b.id]);
-      const bad = raw.filter(p => !ctx.PuzzleSource.isValid(p)).map(p => p.id);
-      assert(!bad.length, `${b.id}: invalid puzzles ${bad.slice(0, 5).join(', ')}`);
+    // every puzzle is valid. The same puzzle may sit in two books (Lichess themes overlap); the mixed
+    // "Solve" pool counts it once.
+    for (const b of C.books()) {
+      const bad = C.puzzles(b.id).filter(p => !ctx.PuzzleSource.isValid(p)).map(p => p.id);
+      assert(C.puzzles(b.id).length === b.count && !bad.length, `${b.id}: invalid puzzles ${bad.slice(0, 5).join(', ')}`);
     }
 
     // translations: same keys as English, a title for every book
     const T = ctx.Texts, langs = T.LANGS.map(l => l.code);
     assert(langs.includes('en'), 'no English');
     for (const code of langs) {
-      for (const b of ctx.BOOKS) {
+      for (const b of C.books()) {
         T.setLang(code);
         const t = T.bookTitle(b);
-        assert(t && t !== b.id, `i18n/${code}.js: no title for book '${b.id}'`);
+        assert(t && t !== b.id && b.title[code], `content/catalog.json: no ${code} title for book '${b.id}'`);
       }
     }
     const src = code => fs.readFileSync(path.join(SRC, 'i18n', code + '.js'), 'utf8');
@@ -52,21 +52,29 @@ module.exports = {
       }
     }
 
-    // openings: every study parses, has lines to learn and a name in every language
-    for (const o of ctx.OPENINGS) {
-      const g = ctx.Pgn.parseGame(o.pgn);
-      const lines = ctx.Pgn.lines(g.root, g.player);
-      assert(lines.length && lines[0].moves.length, `opening ${o.id}: nothing to learn`);
-      for (const code of langs) { T.setLang(code); assert(T.openingName(o.id) !== o.id, `i18n/${code}.js: no name for opening '${o.id}'`); }
+    // openings: the trees of data/ are legal, the FEN of every node is the position after its move (the
+    // position keys of the progress come from it); something to learn; a name in every language
+    vm.runInContext(fs.readFileSync(path.join(SRC, 'game/opening-book.js'), 'utf8').replace(/^const (\w+) =/gm, 'var $1 ='), ctx);
+    const OB = ctx.OpeningBook;
+    for (const o of C.openings()) {
+      const g = OB.get(o.id), t = C.tree(o.id);
+      assert(g && g.player === o.player, `opening ${o.id}: not built`);
+      (function check(n, j) {
+        assert(ctx.ChessCore.toFEN(n.state) === j.fen, `${o.id}: FEN after ${n.san || 'start'}: ${ctx.ChessCore.toFEN(n.state)} ≠ ${j.fen}`);
+        (j.children || []).forEach((c, i) => check(n.children[i], c));
+      })(g.root, t.root);
+      const L = ctx.Pgn.lines(g.start, g.player);
+      assert(L.length && L.every(l => l.moves.length) && L.reduce((a, l) => a + l.moves.length, 0) === o.moves, `opening ${o.id}: nothing to learn / moves ≠ ${o.moves}`);
+      assert(o.kind === 'kids' ? g.start === g.root : true, `${o.id}: a children's opening starts at the root`);
+      for (const code of langs) { T.setLang(code); assert(T.openingName(o.id) !== o.id && o.name[code], `content/catalog.json: no ${code} name for opening '${o.id}'`); }
     }
     T.setLang('en');
-    const it = ctx.Pgn.parseGame(ctx.OPENINGS.find(o => o.id === 'italian').pgn);
-    const total = ctx.Pgn.lines(it.root, it.player).reduce((a, l) => a + l.moves.length, 0);
-    assert(total === 26, 'italian: the study has 26 moves of ours, parsed ' + total);
+    assert(C.opening('italian').moves === 26, 'italian: the study has 26 moves of ours, ' + C.opening('italian').moves);
+    assert(OB.get('a-center-nf6').start !== OB.get('a-center-nf6').root, 'a grown-up chapter that continues another starts after its first moves');
 
     // random order: the same lines and moves, one main line, depth first (each line parts from the one before)
-    for (const o of ctx.OPENINGS) {
-      const g = ctx.Pgn.parseGame(o.pgn), L0 = ctx.Pgn.lines(g.root, g.player);
+    for (const o of C.openings().filter(x => x.kind === 'kids')) {
+      const g = OB.get(o.id), L0 = ctx.Pgn.lines(g.root, g.player);
       const total = L0.reduce((a, l) => a + l.moves.length, 0);
       assert(L0[0].main && L0.filter(l => l.main).length === 1, `${o.id}: in PGN order the main line is first`);
       for (let t = 0; t < 50; t++) {
@@ -83,18 +91,6 @@ module.exports = {
       for (let t = 0; t < N; t++) cnt[ctx.Pgn.weightedShuffle(['a', 'b', 'c'], x => w[x])[0]]++;
       const f = ['a', 'b', 'c'].map(x => cnt[x] / N);
       assert(Math.abs(f[0] - 0.6) < 0.02 && Math.abs(f[1] - 0.2) < 0.02 && Math.abs(f[2] - 0.2) < 0.02, 'weighted pick: ' + f.join());
-    }
-
-    // the grown-up study: a chapter for every opening, each has lines to learn and a name in every language
-    {
-      const ch = ctx.Pgn.parseStudy(ctx.ADULT_STUDY);
-      assert(ch.length === ctx.ADULT_OPENINGS.length, `grown-up study: ${ch.length} chapters for ${ctx.ADULT_OPENINGS.length} openings`);
-      ctx.ADULT_OPENINGS.forEach((o, i) => {
-        const L = ctx.Pgn.lines(ctx.Pgn.startNode(ch[i].root), ch[i].player);
-        assert(L.length && L.every(l => l.moves.length), `grown-up ${o.id}: nothing to learn`);
-        for (const code of langs) { T.setLang(code); assert(T.openingName(o.id) !== o.id, `i18n/${code}.js: no name for opening '${o.id}'`); }
-      });
-      T.setLang('en');
     }
 
     // index.html loads files that exist

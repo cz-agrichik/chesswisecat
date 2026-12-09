@@ -1,0 +1,750 @@
+{
+  "books": [
+    {
+      "id": "hanging-endgame",
+      "color": "#D32F2F",
+      "title": {
+        "en": "Hanging pieces in the endgame",
+        "ru": "Висячие фигуры в эндшпиле",
+        "el": "Κομμάτια που κρέμονται στο φινάλε"
+      },
+      "spine": {
+        "en": "Hanging in the endgame",
+        "ru": "Висячие в эндшпиле",
+        "el": "Κρέμονται στο φινάλε"
+      },
+      "note": "task_hanging600_endgame.csv — hanging pieces in the endgame, rating up to 600",
+      "source": "books/hanging-endgame.csv"
+    },
+    {
+      "id": "hanging-middle",
+      "color": "#B71C1C",
+      "title": {
+        "en": "Hanging pieces in the game",
+        "ru": "Висячие фигуры в игре",
+        "el": "Κομμάτια που κρέμονται στο παιχνίδι"
+      },
+      "spine": {
+        "en": "Hanging in the game",
+        "ru": "Висячие в игре",
+        "el": "Κρέμονται στο παιχνίδι"
+      },
+      "note": "task_hanging600_middle.csv — hanging pieces in the opening / middlegame, rating up to 600",
+      "source": "books/hanging-middle.csv"
+    },
+    {
+      "id": "advanced-pawn",
+      "color": "#E53935",
+      "title": {
+        "en": "Passed pawn",
+        "ru": "Проходная пешка",
+        "el": "Προχωρημένο πιόνι"
+      },
+      "note": "task_advanced600.csv — advanced / passed pawn, rating up to 600",
+      "source": "books/advanced-pawn.csv"
+    },
+    {
+      "id": "fork",
+      "color": "#A52424",
+      "title": {
+        "en": "Fork",
+        "ru": "Вилка",
+        "el": "Πιρούνι"
+      },
+      "note": "task_fork600.csv — forks, rating up to 600",
+      "source": "books/fork.csv"
+    },
+    {
+      "id": "discovered",
+      "color": "#C62828",
+      "title": {
+        "en": "Discovered attacks",
+        "ru": "Вскрытые нападения",
+        "el": "Επιθέσεις με αποκάλυψη"
+      },
+      "spine": {
+        "en": "Discovered attack",
+        "ru": "Вскрытое нападение",
+        "el": "Αποκάλυψη"
+      },
+      "note": "task_discovered600.csv — discovered attacks, rating up to 600",
+      "source": "books/discovered.csv"
+    },
+    {
+      "id": "kingside",
+      "color": "#DB3A34",
+      "title": {
+        "en": "Kingside attack",
+        "ru": "Атака на королевском фланге",
+        "el": "Επίθεση στην πλευρά του βασιλιά"
+      },
+      "spine": {
+        "en": "Attack the king",
+        "ru": "Атака на короля",
+        "el": "Επίθεση στον βασιλιά"
+      },
+      "note": "task_kingside600.csv — kingside attack, rating up to 600",
+      "source": "books/kingside.csv"
+    },
+    {
+      "id": "middlegame",
+      "color": "#8E1B1B",
+      "title": {
+        "en": "Middlegame tactics",
+        "ru": "Тактики в миттельшпиле",
+        "el": "Τακτική στο μεσοπαιχνίδι"
+      },
+      "note": "task_middlegame600.csv — middlegame tactics, rating up to 600",
+      "source": "books/middlegame.csv"
+    },
+    {
+      "id": "king-mate",
+      "color": "#CC2E3A",
+      "title": {
+        "en": "Kingside mates",
+        "ru": "Маты на королевском фланге",
+        "el": "Ματ στην πλευρά του βασιλιά"
+      },
+      "note": "task_kingmate600.csv — mates on the kingside, rating up to 600",
+      "source": "books/king-mate.csv"
+    },
+    {
+      "id": "opening-mate",
+      "color": "#B83227",
+      "title": {
+        "en": "Mates in the opening",
+        "ru": "Маты в дебюте",
+        "el": "Ματ στο άνοιγμα"
+      },
+      "note": "task_kingopeningmate600.csv — mates in the opening, rating up to 600",
+      "source": "books/opening-mate.csv"
+    },
+    {
+      "id": "long-mate",
+      "color": "#E0403A",
+      "title": {
+        "en": "Long mates",
+        "ru": "Длинные маты",
+        "el": "Μακριά ματ"
+      },
+      "note": "task_longmate600.csv — long mates (mostly in 3), rating up to 600",
+      "source": "books/long-mate.csv"
+    },
+    {
+      "id": "hanging-opening",
+      "color": "#FF8C1A",
+      "title": {
+        "en": "Hanging pieces in the opening",
+        "ru": "Висячие фигуры в дебюте",
+        "el": "Κομμάτια που κρέμονται στο άνοιγμα"
+      },
+      "spine": {
+        "en": "Hanging in the opening",
+        "ru": "Висячие в дебюте",
+        "el": "Κρέμονται στο άνοιγμα"
+      },
+      "note": "task_hangingopening800.csv, rating up to 800",
+      "source": "books/hanging-opening.csv"
+    },
+    {
+      "id": "pin",
+      "color": "#F57C00",
+      "title": {
+        "en": "Pin",
+        "ru": "Связка",
+        "el": "Κάρφωμα"
+      },
+      "note": "task_middlegamepin800.csv, rating up to 800",
+      "source": "books/pin.csv"
+    },
+    {
+      "id": "skewer",
+      "color": "#FFA040",
+      "title": {
+        "en": "Skewer",
+        "ru": "Шампур",
+        "el": "Σούβλισμα"
+      },
+      "note": "task_middlegameskewer800.csv, rating up to 800",
+      "source": "books/skewer.csv"
+    },
+    {
+      "id": "opening",
+      "color": "#E8740C",
+      "title": {
+        "en": "Opening tactics",
+        "ru": "Тактики в дебюте",
+        "el": "Τακτική στο άνοιγμα"
+      },
+      "note": "task_opening800.csv, rating up to 800",
+      "source": "books/opening.csv"
+    },
+    {
+      "id": "queen-mate",
+      "color": "#FF9A3C",
+      "title": {
+        "en": "Queenside mates",
+        "ru": "Маты на ферзевом фланге",
+        "el": "Ματ στην πλευρά της βασίλισσας"
+      },
+      "note": "task_queenmate800.csv, rating up to 800",
+      "source": "books/queen-mate.csv"
+    },
+    {
+      "id": "endgame-control",
+      "color": "#FFD60A",
+      "title": {
+        "en": "Endgame control",
+        "ru": "Контроль в эндшпиле",
+        "el": "Έλεγχος στο φινάλε"
+      },
+      "note": "task_defensive900.csv, rating up to 900",
+      "source": "books/endgame-control.csv"
+    },
+    {
+      "id": "deflection",
+      "color": "#F2C200",
+      "title": {
+        "en": "Drive off the defender",
+        "ru": "Отгони защитника",
+        "el": "Αντιπερισπασμός: διώξε τον αμυντικό"
+      },
+      "spine": {
+        "el": "Διώξε τον αμυντικό"
+      },
+      "note": "task_deflection900.csv, rating up to 900",
+      "source": "books/deflection.csv"
+    },
+    {
+      "id": "long-combo",
+      "color": "#FFE45C",
+      "title": {
+        "en": "Long combinations",
+        "ru": "Длинные комбинации",
+        "el": "Μακριοί συνδυασμοί"
+      },
+      "note": "task_long900.csv, rating up to 900",
+      "source": "books/long-combo.csv"
+    },
+    {
+      "id": "capture-defender",
+      "color": "#FFCC1A",
+      "title": {
+        "en": "Capture the defender",
+        "ru": "Уничтожение защитника",
+        "el": "Αιχμαλώτιση αμυνόμενου κομματιού"
+      },
+      "spine": {
+        "el": "Αιχμαλώτιση αμυντικού"
+      },
+      "note": "task_antidefender900.csv, rating up to 900",
+      "source": "books/capture-defender.csv"
+    },
+    {
+      "id": "hanging-fork",
+      "color": "#E6B800",
+      "title": {
+        "en": "Hanging forks",
+        "ru": "Висячие вилки",
+        "el": "Πιρούνια σε κομμάτια που κρέμονται"
+      },
+      "spine": {
+        "el": "Πιρούνια σε κρεμασμένα"
+      },
+      "note": "task_hangingfork900.csv, rating up to 900",
+      "source": "books/hanging-fork.csv"
+    },
+    {
+      "id": "defensive-middle",
+      "color": "#2E7D32",
+      "title": {
+        "en": "Defensive moves",
+        "ru": "Защитные ходы",
+        "el": "Αμυντικές κινήσεις"
+      },
+      "note": "task_defensivemiddle1000.csv, rating up to 1000",
+      "source": "books/defensive-middle.csv"
+    },
+    {
+      "id": "discovered-check",
+      "color": "#1B5E20",
+      "title": {
+        "en": "Discovered checks",
+        "ru": "Вскрытые шахи",
+        "el": "Σαχ με αποκάλυψη"
+      },
+      "note": "task_discoveredCheck1000.csv, rating up to 1000",
+      "source": "books/discovered-check.csv"
+    },
+    {
+      "id": "endgame-plan",
+      "color": "#3A8F40",
+      "title": {
+        "en": "Endgame plans",
+        "ru": "Планы в эндшпиле",
+        "el": "Σχέδια στο φινάλε"
+      },
+      "note": "task_endgamequite1000.csv, rating up to 1000",
+      "source": "books/endgame-plan.csv"
+    },
+    {
+      "id": "pillsbury",
+      "color": "#43A047",
+      "title": {
+        "en": "Pillsbury's mates",
+        "ru": "Маты Пиллсбери",
+        "el": "Ματ του Πίλσμπερι"
+      },
+      "note": "Lichess puzzles",
+      "source": "books/pillsbury.csv"
+    },
+    {
+      "id": "weak-king",
+      "color": "#2E6B30",
+      "title": {
+        "en": "Weak king",
+        "ru": "Слабый король",
+        "el": "Ευάλωτος βασιλιάς"
+      },
+      "note": "Lichess puzzles",
+      "source": "books/weak-king.csv"
+    },
+    {
+      "id": "intermezzo",
+      "color": "#29B6F6",
+      "title": {
+        "en": "Simple in-between moves",
+        "ru": "Простые промежуточные ходы",
+        "el": "Απλές ενδιάμεσες κινήσεις"
+      },
+      "note": "Lichess puzzles",
+      "source": "books/intermezzo.csv"
+    },
+    {
+      "id": "zugzwang",
+      "color": "#4FC3F7",
+      "title": {
+        "en": "Opposition and zugzwang",
+        "ru": "Оппозиция и цугцванг",
+        "el": "Αντίθεση και τσούγκτσβανγκ"
+      },
+      "note": "Lichess puzzles",
+      "source": "books/zugzwang.csv"
+    },
+    {
+      "id": "trapped",
+      "color": "#03A9F4",
+      "title": {
+        "en": "Trapped piece",
+        "ru": "Пойманная фигура",
+        "el": "Παγιδευμένο κομμάτι"
+      },
+      "note": "Lichess puzzles",
+      "source": "books/trapped.csv"
+    },
+    {
+      "id": "kingside-opening",
+      "color": "#0BA5E0",
+      "title": {
+        "en": "Counterattacks in the opening",
+        "ru": "Контратаки в дебюте",
+        "el": "Αντεπιθέσεις στο άνοιγμα"
+      },
+      "note": "Lichess puzzles",
+      "source": "books/kingside-opening.csv"
+    },
+    {
+      "id": "smothered",
+      "color": "#6CCBF5",
+      "title": {
+        "en": "Smothered mate",
+        "ru": "Спёртый мат",
+        "el": "Ματ αποπνιγμού"
+      },
+      "note": "Lichess puzzles",
+      "source": "books/smothered.csv"
+    },
+    {
+      "id": "xray",
+      "color": "#1A3A8F",
+      "title": {
+        "en": "X-ray",
+        "ru": "Рентген",
+        "el": "Ακτίνες X"
+      },
+      "note": "Lichess puzzles",
+      "source": "books/xray.csv"
+    },
+    {
+      "id": "interference",
+      "color": "#283593",
+      "title": {
+        "en": "Interference",
+        "ru": "Перекрытие",
+        "el": "Παρεμβολή"
+      },
+      "note": "Lichess puzzles",
+      "source": "books/interference.csv"
+    },
+    {
+      "id": "endgame-clearance",
+      "color": "#1E4FA3",
+      "title": {
+        "en": "Clearance in the endgame",
+        "ru": "Освобождение поля в эндшпиле",
+        "el": "Απελευθέρωση στο φινάλε"
+      },
+      "note": "task_endgameclearance1200.csv — clearance in the endgame, rating up to 1200",
+      "source": "books/endgame-clearance.csv"
+    },
+    {
+      "id": "opening-discovered",
+      "color": "#24357F",
+      "title": {
+        "en": "Discovered attacks in the opening",
+        "ru": "Вскрытые нападения в дебюте",
+        "el": "Αποκάλυψη στο άνοιγμα"
+      },
+      "note": "task_openingdiscovered1200.csv — discovered attacks in the opening (best 200 of 2989), rating up to 1200",
+      "source": "books/opening-discovered.csv"
+    },
+    {
+      "id": "opening-sac-mate",
+      "color": "#16307A",
+      "title": {
+        "en": "Opening mating sacrifices",
+        "ru": "Жертва и мат в дебюте",
+        "el": "Θυσίες για ματ στο άνοιγμα"
+      },
+      "note": "task_openingsacrificemate1200.csv — mates with a sacrifice in the opening, rating up to 1200",
+      "source": "books/opening-sac-mate.csv"
+    },
+    {
+      "id": "hanging-pin",
+      "color": "#6A2C91",
+      "title": {
+        "en": "Hanging pieces and pins",
+        "ru": "Висячие фигуры и связка",
+        "el": "Κομμάτια που κρέμονται και κάρφωμα"
+      },
+      "spine": {
+        "el": "Κρέμονται και κάρφωμα"
+      },
+      "note": "task_hangingpin1300.csv — pins that win an unprotected piece, rating up to 1300",
+      "source": "books/hanging-pin.csv"
+    },
+    {
+      "id": "attack-f7",
+      "color": "#7B3FA6",
+      "title": {
+        "en": "Attacking f2 and f7",
+        "ru": "Атака на f7 и f2",
+        "el": "Επίθεση στο f2 και f7"
+      },
+      "note": "task_attackf7_1300.csv — rating up to 1300",
+      "source": "books/attack-f7.csv"
+    },
+    {
+      "id": "hanging-mate",
+      "color": "#5B2380",
+      "title": {
+        "en": "Hanging pieces and mate",
+        "ru": "Висячие фигуры и мат",
+        "el": "Κομμάτια που κρέμονται και ματ"
+      },
+      "spine": {
+        "el": "Κρέμονται και ματ"
+      },
+      "note": "task_hangingmate1300.csv — rating up to 1300",
+      "source": "books/hanging-mate.csv"
+    },
+    {
+      "id": "long-defence",
+      "color": "#8E52B8",
+      "title": {
+        "en": "Long defence",
+        "ru": "Длинная защита",
+        "el": "Μακριά άμυνα"
+      },
+      "note": "task_longdefence1300.csv — rating up to 1300",
+      "source": "books/long-defence.csv"
+    },
+    {
+      "id": "rook-endgame",
+      "color": "#4E1F73",
+      "title": {
+        "en": "Rook endgames",
+        "ru": "Ладейные эндшпили",
+        "el": "Φινάλε πύργων"
+      },
+      "note": "task_rookendgame1300.csv — rating up to 1300",
+      "source": "books/rook-endgame.csv"
+    }
+  ],
+  "openings": [
+    {
+      "id": "italian",
+      "kind": "kids",
+      "icon": "🍳",
+      "name": {
+        "en": "King's Pawn",
+        "ru": "Королевская пешка",
+        "el": "Πιόνι του βασιλιά"
+      },
+      "main": {
+        "en": "main line: the Fried Liver Attack",
+        "ru": "главная линия: атака «жареная печень»",
+        "el": "κύρια γραμμή: «τηγανητό συκώτι»"
+      },
+      "source": "openings/italian.pgn"
+    },
+    {
+      "id": "queens-gambit",
+      "kind": "kids",
+      "icon": "👑",
+      "name": {
+        "en": "Queen's Pawn",
+        "ru": "Ферзевая пешка",
+        "el": "Πιόνι της βασίλισσας"
+      },
+      "main": {
+        "en": "main line: the Queen's Gambit Accepted",
+        "ru": "главная линия: принятый ферзевый гамбит",
+        "el": "κύρια γραμμή: αποδεκτό γκαμπί της βασίλισσας"
+      },
+      "source": "openings/queens-gambit.pgn"
+    },
+    {
+      "id": "sicilian",
+      "kind": "kids",
+      "icon": "🌋",
+      "name": {
+        "en": "Sicilian Defence",
+        "ru": "Сицилианская защита",
+        "el": "Σικελική άμυνα"
+      },
+      "source": "openings/sicilian.pgn"
+    },
+    {
+      "id": "a-center-main",
+      "kind": "adult",
+      "icon": "♕",
+      "name": {
+        "en": "Center Game: main line",
+        "ru": "Центральный дебют: главная линия",
+        "el": "Κεντρικό άνοιγμα: κύρια γραμμή"
+      },
+      "main": "1.e4 e5 2.d4 exd4 3.Qxd4 Nc6 4.Qe3 · 3…d6 · 3…Nf6 · 3…c5",
+      "source": "openings/white2000.pgn",
+      "chapter": 1
+    },
+    {
+      "id": "a-center-nf6",
+      "kind": "adult",
+      "icon": "♕",
+      "name": {
+        "en": "Center Game: 4…Nf6 and long castling",
+        "ru": "Центральный дебют: 4…Nf6 и длинная рокировка",
+        "el": "Κεντρικό άνοιγμα: 4…Nf6 και μεγάλο ροκέ"
+      },
+      "main": "4…Nf6 5.Nc3 Bb4 6.Bd2 O-O 7.O-O-O Re8 8.Bc4",
+      "source": "openings/white2000.pgn",
+      "chapter": 2
+    },
+    {
+      "id": "a-center-d6",
+      "kind": "adult",
+      "icon": "♕",
+      "name": {
+        "en": "Center Game: 4…d6, 4…Be7, 4…g6",
+        "ru": "Центральный дебют: 4…d6, 4…Be7, 4…g6",
+        "el": "Κεντρικό άνοιγμα: 4…d6, 4…Be7, 4…g6"
+      },
+      "main": "4…d6 5.Nc3 Nf6 6.b3 Be7 7.Bb2 O-O 8.O-O-O · 4…Be7 · 4…g6",
+      "source": "openings/white2000.pgn",
+      "chapter": 3
+    },
+    {
+      "id": "a-center-b6",
+      "kind": "adult",
+      "icon": "♕",
+      "name": {
+        "en": "Center Game: 4…b6, 4…Bb4+",
+        "ru": "Центральный дебют: 4…b6, 4…Bb4+",
+        "el": "Κεντρικό άνοιγμα: 4…b6, 4…Bb4+"
+      },
+      "main": "4…b6 5.Nc3 Bc5 6.Qg3 · 4…Bb4+ 5.Nc3",
+      "source": "openings/white2000.pgn",
+      "chapter": 4
+    },
+    {
+      "id": "a-center-qe7",
+      "kind": "adult",
+      "icon": "♕",
+      "name": {
+        "en": "Center Game: 4…Qe7",
+        "ru": "Центральный дебют: 4…Qe7",
+        "el": "Κεντρικό άνοιγμα: 4…Qe7"
+      },
+      "main": "4…Qe7 5.Nc3 Nf6 6.Bd2",
+      "source": "openings/white2000.pgn",
+      "chapter": 5
+    },
+    {
+      "id": "a-center-declined",
+      "kind": "adult",
+      "icon": "♕",
+      "name": {
+        "en": "Center Game declined: 2…Nc6, 2…d6, 2…Nf6",
+        "ru": "Центральный дебют без взятия: 2…Nc6, 2…d6, 2…Nf6",
+        "el": "Κεντρικό άνοιγμα χωρίς αλλαγή: 2…Nc6, 2…d6, 2…Nf6"
+      },
+      "main": "2…Nc6 3.Nf3 exd4 4.Bc4 · 2…d6 · 2…Nf6",
+      "source": "openings/white2000.pgn",
+      "chapter": 6
+    },
+    {
+      "id": "a-sicilian-bb5",
+      "kind": "adult",
+      "icon": "♝",
+      "name": {
+        "en": "Sicilian: 2.Nc3 Nc6 3.Bb5 Nd4",
+        "ru": "Сицилианская: 2.Nc3 Nc6 3.Bb5 Nd4",
+        "el": "Σικελική: 2.Nc3 Nc6 3.Bb5 Nd4"
+      },
+      "main": "1.e4 c5 2.Nc3 Nc6 3.Bb5 Nd4 4.Nf3 Nxb5 5.Nxb5 · 2…a6",
+      "source": "openings/white2000.pgn",
+      "chapter": 7
+    },
+    {
+      "id": "a-sicilian-bb5-other",
+      "kind": "adult",
+      "icon": "♝",
+      "name": {
+        "en": "Sicilian, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6",
+        "ru": "Сицилианская, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6",
+        "el": "Σικελική, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6"
+      },
+      "main": "3.Bb5 g6 4.Nf3 Bg7 5.O-O · 3…e6 · 3…d6 · 3…a6",
+      "source": "openings/white2000.pgn",
+      "chapter": 8
+    },
+    {
+      "id": "a-sicilian-d6",
+      "kind": "adult",
+      "icon": "♝",
+      "name": {
+        "en": "Sicilian: 2…d6 — Nge2 and g3",
+        "ru": "Сицилианская: 2…d6 — Nge2 и g3",
+        "el": "Σικελική: 2…d6 — Nge2 και g3"
+      },
+      "main": "2.Nc3 d6 3.Nge2 Nf6 4.g3 g6 5.Bg2",
+      "source": "openings/white2000.pgn",
+      "chapter": 9
+    },
+    {
+      "id": "a-sicilian-e6",
+      "kind": "adult",
+      "icon": "♝",
+      "name": {
+        "en": "Sicilian: 2…e6, 2…g6",
+        "ru": "Сицилианская: 2…e6, 2…g6",
+        "el": "Σικελική: 2…e6, 2…g6"
+      },
+      "main": "2.Nc3 e6 3.Nge2 Nc6 4.g3 · 2…g6 3.Bc4",
+      "source": "openings/white2000.pgn",
+      "chapter": 10
+    },
+    {
+      "id": "a-french-classical",
+      "kind": "adult",
+      "icon": "♟",
+      "name": {
+        "en": "French: Classical, 4.Bg5",
+        "ru": "Французская: классический вариант, 4.Bg5",
+        "el": "Γαλλική: κλασική, 4.Bg5"
+      },
+      "main": "1.e4 e6 2.Nc3 d5 3.d4 Nf6 4.Bg5 Be7 5.e5 Nfd7 6.Bxe7 Qxe7 7.f4",
+      "source": "openings/white2000.pgn",
+      "chapter": 11
+    },
+    {
+      "id": "a-french-bb4",
+      "kind": "adult",
+      "icon": "♟",
+      "name": {
+        "en": "French: 3…Bb4, 3…dxe4, 3…c5",
+        "ru": "Французская: 3…Bb4, 3…dxe4, 3…c5",
+        "el": "Γαλλική: 3…Bb4, 3…dxe4, 3…c5"
+      },
+      "main": "3…Bb4 4.Ne2 · 3…dxe4 4.f3 · 3…c5 4.exd5",
+      "source": "openings/white2000.pgn",
+      "chapter": 12
+    },
+    {
+      "id": "a-caro-c4",
+      "kind": "adult",
+      "icon": "♜",
+      "name": {
+        "en": "Caro-Kann: 2.c4",
+        "ru": "Каро-Канн: 2.c4",
+        "el": "Καρο-Καν: 2.c4"
+      },
+      "main": "1.e4 c6 2.c4 d5 3.cxd5 cxd5 4.exd5 Nf6 5.Qa4+ Bd7 6.Qb3",
+      "source": "openings/white2000.pgn",
+      "chapter": 13
+    },
+    {
+      "id": "a-caro-qxd5",
+      "kind": "adult",
+      "icon": "♜",
+      "name": {
+        "en": "Caro-Kann, 2.c4: 4…Qxd5",
+        "ru": "Каро-Канн, 2.c4: 4…Qxd5",
+        "el": "Καρο-Καν, 2.c4: 4…Qxd5"
+      },
+      "main": "4…Qxd5 5.d4 Nc6 6.Nf3 Bg4 7.Nc3",
+      "source": "openings/white2000.pgn",
+      "chapter": 14
+    },
+    {
+      "id": "a-scandinavian",
+      "kind": "adult",
+      "icon": "♛",
+      "name": {
+        "en": "Scandinavian: 2.Nc3",
+        "ru": "Скандинавская: 2.Nc3",
+        "el": "Σκανδιναβική: 2.Nc3"
+      },
+      "main": "1.e4 d5 2.Nc3 d4 3.Nce2 e5 4.Ng3 · 2…dxe4 3.Nxe4",
+      "source": "openings/white2000.pgn",
+      "chapter": 15
+    },
+    {
+      "id": "a-pirc-modern",
+      "kind": "adult",
+      "icon": "♞",
+      "name": {
+        "en": "Pirc and Modern: 1…d6, 1…g6",
+        "ru": "Защита Пирца и современная: 1…d6, 1…g6",
+        "el": "Πιρτς και Μοντέρνα: 1…d6, 1…g6"
+      },
+      "main": "1.e4 d6 2.d4 Nf6 3.Nc3 g6 4.Bf4 · 1…g6 2.d4 Bg7 3.Nc3",
+      "source": "openings/white2000.pgn",
+      "chapter": 16
+    },
+    {
+      "id": "a-alekhine-etc",
+      "kind": "adult",
+      "icon": "♚",
+      "name": {
+        "en": "Alekhine and rare: 1…Nf6, 1…Nc6, 1…b6",
+        "ru": "Алехин и редкие: 1…Nf6, 1…Nc6, 1…b6",
+        "el": "Αλιέχιν και σπάνιες: 1…Nf6, 1…Nc6, 1…b6"
+      },
+      "main": "1.e4 Nf6 2.e5 Nd5 3.d4 d6 4.Nf3 · 1…Nc6 · 1…b6",
+      "source": "openings/white2000.pgn",
+      "chapter": 17
+    }
+  ]
+}

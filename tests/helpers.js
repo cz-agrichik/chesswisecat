@@ -1,10 +1,27 @@
 /* tests/helpers.js — shared bits for the browser tests (Playwright + Chromium).
-   The page is opened from disk (file://), Google Fonts are blocked so tests don't
-   depend on the network, and every test starts with its own localStorage. */
-const path = require('path'), fs = require('fs');
+   The site is served over http from this folder (the page downloads data/ — fetch can't read file://),
+   Google Fonts are blocked so tests don't depend on the network, and every test starts with its own
+   localStorage. */
+const path = require('path'), fs = require('fs'), http = require('http');
 const ROOT = path.resolve(__dirname, '..');
-const URL = require('url').pathToFileURL(path.join(ROOT, 'index.html')).href;
 const OUT = path.join(__dirname, 'out');
+const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+/** A static server of the project folder: resolves to its base URL (http://127.0.0.1:<port>/). One per process. */
+let serving = null;
+function serve() {
+  if (serving) return serving;
+  serving = new Promise(resolve => {
+    const server = http.createServer((req, res) => {
+      const p = path.join(ROOT, decodeURIComponent(new (require('url').URL)(req.url, 'http://x').pathname));
+      if (!p.startsWith(ROOT) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream' });
+      fs.createReadStream(p).pipe(res);
+    });
+    server.unref();
+    server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}/`));
+  });
+  return serving;
+}
 fs.mkdirSync(OUT, { recursive: true });
 
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
@@ -16,10 +33,11 @@ async function openApp(browser, { width = 360, height = 740, storage = null } = 
   page.on('pageerror', e => page.errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/ERR_|fonts/.test(m.text())) page.errors.push(m.text()); });
   await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
-  await page.goto(URL);
+  await page.goto((await serve()) + 'index.html');
   await page.evaluate(s => { localStorage.clear(); if (s) localStorage.setItem('chesswisecat.v1', JSON.stringify(s)); }, storage);
   await page.reload();
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)'));
+  await page.waitForTimeout(150);
   return page;
 }
 /** A saved state with one player (rating 120, no pause after mistakes). */
@@ -44,4 +62,4 @@ async function solveRest(page) {
 }
 const shot = (page, name, full = false) => page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: full });
 
-module.exports = { ROOT, URL, OUT, assert, openApp, onePlayer, state, playRight, playWrong, solveRest, shot };
+module.exports = { ROOT, OUT, serve, assert, openApp, onePlayer, state, playRight, playWrong, solveRest, shot };

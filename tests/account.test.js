@@ -111,7 +111,7 @@ module.exports = {
       await p.addInitScript(FAKE);
       await p.goto(base);
       await p.evaluate(s => { localStorage.clear(); if (s) localStorage.setItem('chesswisecat.v1', JSON.stringify(s)); }, storage);
-      await p.reload(); await p.waitForTimeout(300);
+      await p.reload(); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)')); await p.waitForTimeout(150);
       await p.evaluate(u => { window.__fakeUser = u; Account.PUSH_EVERY = 150; }, USER);
       fsd.pages.add(p); all.push(ctx);
       return p;

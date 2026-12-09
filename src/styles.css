@@ -631,3 +631,11 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .hrow.d-ok .hsit { color: #1F8A4C; } .hrow.d-fail .hsit { color: #D23B55; }
 .accmodal .accwhere { opacity: .75; margin: 4px 0 10px; }
 .accmodal .accerr { color: #B3261E; font-weight: 700; }
+
+/* ---------- loading the books and openings (app/main.js) ---------- */
+.boot { min-height: 70vh; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center; }
+.boot-cat { font-size: 84px; animation: bootbob 1.4s ease-in-out infinite; }
+@keyframes bootbob { 50% { transform: translateY(-8px); } }
+.boot-bar { width: min(280px, 70vw); height: 14px; border-radius: 99px; background: #fff; border: 2.5px solid var(--ink); overflow: hidden; }
+.boot-bar i { display: block; height: 100%; width: 0; background: var(--sun, #FFC93C); transition: width .2s; }
+.boot-msg { font-weight: 700; max-width: 320px; }

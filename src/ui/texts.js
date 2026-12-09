@@ -39,7 +39,7 @@ const Texts = (function () {
   const isLang = c => !!D[c];
 
   // Lists that are data, not "pick one at random".
-  const KEEP = new Set(['pointsW', 'lessonsW', 'puzzlesW', 'avatars', 'pieceName', 'genders', 'drillShares']);   // objects (nag, openingNames, openingMain) are returned as they are
+  const KEEP = new Set(['pointsW', 'lessonsW', 'puzzlesW', 'avatars', 'pieceName', 'genders', 'drillShares']);   // objects (nag, …) are returned as they are
   function t(key, ...args) {
     let v = D[lang] && D[lang][key];
     if (v === undefined) v = D.en && D.en[key];
@@ -50,8 +50,10 @@ const Texts = (function () {
   const word = (key, n) => plural(n, t(key));          // word('pointsW', 5) → "points"
   const points = n => `${n} ${word('pointsW', n)}`;
 
-  /** Book title / spine text: books[id] in the dictionary is 'Title' or ['Title', 'Spine']. */
+  /** Book title / spine text: from the catalog (data/index.json → title, spine); "All books" from the dictionary. */
   function bookEntry(id) {
+    const b = typeof Content !== 'undefined' && Content.book(id);
+    if (b) { const title = Content.text(b.title, lang) || id; return [title, (b.spine && b.spine[lang]) || title]; }
     const e = (D[lang] && D[lang].books && D[lang].books[id]) || (D.en && D.en.books && D.en.books[id]) || id;
     return Array.isArray(e) ? e : [e, e];
   }
@@ -60,7 +62,9 @@ const Texts = (function () {
 
   /** First line of a puzzle: whose side + "find the best move". Says nothing about the puzzle itself. */
   /** Opening name in the current language. */
-  const openingName = id => (t('openingNames') || {})[id] || id;
+  const openingName = id => { const o = typeof Content !== 'undefined' && Content.opening(id); return (o && Content.text(o.name, lang)) || id; };
+  /** The line under an opening's name (its main line), or ''. */
+  const openingMain = id => { const o = typeof Content !== 'undefined' && Content.opening(id); return (o && Content.text(o.main, lang)) || ''; };
 
   const goal = (p, color) => `${t('side', color)} ${t('findBest')}`;
 
@@ -79,7 +83,7 @@ const Texts = (function () {
   };
 
   return {
-    add, LANGS, GENDERS, isLang, t, openingName, word, points, plural, pick, signed, goal, cat, bookTitle, bookShort,
+    add, LANGS, GENDERS, isLang, t, openingName, openingMain, word, points, plural, pick, signed, goal, cat, bookTitle, bookShort,
     setLang: c => { lang = isLang(c) ? c : 'en'; },
     setGender: x => { gender = GENDERS.includes(x) ? x : 'n'; }, gender: () => gender,
     isGender: x => GENDERS.includes(x), genderName: x => t('genders')[x],

@@ -40,7 +40,7 @@
     </section>`);
     el.querySelector('b').textContent = T.openingName(g.id);
     el.querySelector('.opside').textContent = `${T.t(g.player === 'w' ? 'forWhite' : 'forBlack')} · ${T.t('opMoves', movesToLearn(g))}`;
-    const main = g.main || (T.t('openingMain') || {})[g.id], mEl = el.querySelector('.opmain');
+    const main = T.openingMain(g.id), mEl = el.querySelector('.opmain');
     if (main) mEl.textContent = main; else mEl.remove();
     const cb = el.querySelector('.opcheck:not(.opfam) input');
     cb.checked = Drill.isOn(pl, g.id);
