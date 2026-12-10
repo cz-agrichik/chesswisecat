@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import com.wisecatchess.core.BookMeta
 import com.wisecatchess.core.Config
 import com.wisecatchess.core.Content
+import com.wisecatchess.core.Family
 import com.wisecatchess.core.Player
 import com.wisecatchess.core.Progress
 import kotlinx.coroutines.Dispatchers
@@ -60,7 +61,7 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun HomeScreen(
-    content: Content, note: String?, player: Player, saved: Int,
+    content: Content, note: String?, player: Player, saved: Int, family: Family, onFamilyLoaded: () -> Unit,
     players: () -> Unit, history: () -> Unit, book: (BookMeta) -> Unit, openings: (String) -> Unit, solve: () -> Unit,
 ) {
     val w = LocalWords.current
@@ -79,6 +80,8 @@ fun HomeScreen(
         BubbleText(w.t("appName"), 36.sp, Modifier.fillMaxWidth(), outline = 4.dp, shadow = 5.dp, textAlign = TextAlign.Center)
         CatSays(greeting, catSize = 112.dp)
         if (note != null) Text(w.app(note), fontSize = 14.sp, color = Color(0xFFB3261E), fontWeight = FontWeight.Bold)
+        // played on another device under the account: the fresh progress is there (Sync.kt)
+        if (Sync.stale != null) SiteCard(Modifier.fillMaxWidth(), bg = SunSoft) { StaleBlock(family, onFamilyLoaded) }
 
         // the big green button: a lesson from all the books
         val l = Progress.lessonOf(player)

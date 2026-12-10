@@ -200,6 +200,30 @@
     "accOut": {
      "t": "Αποσύνδεση"
     },
+    "accIn": {
+     "t": "Η πρόοδος της οικογένειας φυλάγεται στον λογαριασμό: συνδεθείτε με τον ίδιο λογαριασμό σε άλλη συσκευή και συνεχίστε από το ίδιο σημείο. Κύρια είναι μία συσκευή τη φορά — στις άλλες θα προτείνουμε να φορτώσετε την πιο πρόσφατη πρόοδο."
+    },
+    "accUnsent": {
+     "t": "οι τελευταίες αλλαγές θα πάνε στον λογαριασμό μόλις υπάρξει σύνδεση"
+    },
+    "accStaleTitle": {
+     "t": "🔄 Αυτή η συσκευή δεν είναι ενημερωμένη"
+    },
+    "accStaleText": {
+     "t": "Με τον λογαριασμό σας έπαιξαν σε άλλη συσκευή. Η πιο πρόσφατη πρόοδος είναι στον λογαριασμό, εδώ είναι παλιά. Φορτώστε την — και συνεχίστε εδώ: αυτή η συσκευή θα γίνει πάλι η κύρια."
+    },
+    "accAdopt": {
+     "t": "Φόρτωση από τον λογαριασμό"
+    },
+    "accAdopting": {
+     "t": "Φόρτωση…"
+    },
+    "accAdoptFailed": {
+     "t": "Δεν φορτώθηκε. Ελέγξτε το διαδίκτυο και δοκιμάστε ξανά."
+    },
+    "accStaleWho": {
+     "t": "Κύρια είναι τώρα: {0}, {1}."
+    },
     "history": {
      "t": "Ιστορικό"
     },
@@ -952,6 +976,30 @@
     "accOut": {
      "t": "Sign out"
     },
+    "accIn": {
+     "t": "The family's progress is kept in the account: sign in with the same account on another device and go on from the same place. One device at a time is the main one — the others will offer to load the latest progress."
+    },
+    "accUnsent": {
+     "t": "the latest changes will go to the account when there is a network"
+    },
+    "accStaleTitle": {
+     "t": "🔄 This device is out of date"
+    },
+    "accStaleText": {
+     "t": "Someone has played with your account on another device. The latest progress is in the account, and here it is old. Load it — and go on here: this device will be the main one again."
+    },
+    "accAdopt": {
+     "t": "Load from the account"
+    },
+    "accAdopting": {
+     "t": "Loading…"
+    },
+    "accAdoptFailed": {
+     "t": "Could not load. Check the internet and try again."
+    },
+    "accStaleWho": {
+     "t": "The main one now: {0}, {1}."
+    },
     "history": {
      "t": "History"
     },
@@ -1677,6 +1725,30 @@
     },
     "accOut": {
      "t": "Шығу"
+    },
+    "accIn": {
+     "t": "Отбасының нәтижелері аккаунтта сақталады: басқа құрылғыда сол аккаунтпен кіріңіз — және сол жерден жалғастырыңыз. Негізгі құрылғы біреу — қалғандарында жаңа нәтижелерді жүктеуді ұсынамыз."
+    },
+    "accUnsent": {
+     "t": "соңғы өзгерістер байланыс пайда болғанда аккаунтқа жазылады"
+    },
+    "accStaleTitle": {
+     "t": "🔄 Бұл құрылғыдағы нәтижелер ескірді"
+    },
+    "accStaleText": {
+     "t": "Аккаунтыңызбен басқа құрылғыда ойнаған. Жаңа нәтижелер — аккаунтта, ал мұнда — ескісі. Оларды жүктеңіз де, осы жерде жалғастырыңыз: негізгі құрылғы қайтадан осы болады."
+    },
+    "accAdopt": {
+     "t": "Аккаунттан жүктеу"
+    },
+    "accAdopting": {
+     "t": "Жүктеп жатырмыз…"
+    },
+    "accAdoptFailed": {
+     "t": "Жүктеу мүмкін болмады. Интернетті тексеріп, қайталап көріңіз."
+    },
+    "accStaleWho": {
+     "t": "Қазір негізгісі: {0}, {1}."
     },
     "history": {
      "t": "Тарих"
@@ -2405,6 +2477,30 @@
     },
     "accOut": {
      "t": "Выйти"
+    },
+    "accIn": {
+     "t": "Прогресс семьи хранится в аккаунте: войдите тем же аккаунтом на другом устройстве — и продолжайте с того же места. Главное устройство одно — на остальных предложим загрузить свежий прогресс."
+    },
+    "accUnsent": {
+     "t": "последние изменения запишем в аккаунт, как только будет связь"
+    },
+    "accStaleTitle": {
+     "t": "🔄 Это устройство устарело"
+    },
+    "accStaleText": {
+     "t": "Под вашим аккаунтом играли на другом устройстве. Свежий прогресс — в аккаунте, а здесь он старый. Загрузите его — и продолжайте здесь: главным снова станет это устройство."
+    },
+    "accAdopt": {
+     "t": "Загрузить из аккаунта"
+    },
+    "accAdopting": {
+     "t": "Загружаем…"
+    },
+    "accAdoptFailed": {
+     "t": "Не получилось загрузить. Проверьте интернет и попробуйте ещё раз."
+    },
+    "accStaleWho": {
+     "t": "Главным стало: {0}, {1}."
     },
     "history": {
      "t": "История"
@@ -3172,6 +3268,30 @@
     },
     "accOut": {
      "t": "Chiqish"
+    },
+    "accIn": {
+     "t": "Oila natijalari akkauntda saqlanadi: boshqa qurilmada shu akkaunt bilan kiring — va xuddi shu joydan davom eting. Asosiy qurilma bitta — qolganlarida yangi natijalarni yuklashni taklif qilamiz."
+    },
+    "accUnsent": {
+     "t": "oxirgi oʻzgarishlar internet paydo boʻlishi bilan akkauntga yoziladi"
+    },
+    "accStaleTitle": {
+     "t": "🔄 Bu qurilmadagi natijalar eskirgan"
+    },
+    "accStaleText": {
+     "t": "Akkauntingiz bilan boshqa qurilmada oʻynashgan. Yangi natijalar akkauntda, bu yerda esa eskisi. Ularni yuklang — va shu yerda davom eting: asosiy qurilma yana shu boʻladi."
+    },
+    "accAdopt": {
+     "t": "Akkauntdan yuklash"
+    },
+    "accAdopting": {
+     "t": "Yuklanmoqda…"
+    },
+    "accAdoptFailed": {
+     "t": "Yuklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring."
+    },
+    "accStaleWho": {
+     "t": "Hozir asosiysi: {0}, {1}."
     },
     "history": {
      "t": "Tarix"

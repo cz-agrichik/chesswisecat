@@ -25,14 +25,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wisecatchess.core.Family
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
+private val ErrorRed = Color(0xFFB3261E)
 
 /**
- * "Progress in the account" on the players screen — READ ONLY for now: sign in with Google, see the family
- * in the account, put it on this phone (replacing this phone's players, after a question). Nothing goes back.
+ * "Progress in the account" on the players screen (the rules — Sync.kt, as the site's): sign in with Google; then
+ * either the phone is linked — its progress goes to the account (the main device) — or it is stale (another device
+ * played: load the fresh progress), or not linked yet: see the account's family and put it on this phone (after a
+ * question if the phone has players of its own), or — the account being empty — save the phone's family there.
  */
 @Composable
 fun AccountCard(family: Family, onLoaded: () -> Unit) {
@@ -44,76 +49,134 @@ fun AccountCard(family: Family, onLoaded: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var asking by remember { mutableStateOf(false) }
-    var done by remember { mutableStateOf(false) }
 
     fun read(u: Cloud.User) = scope.launch {
         busy = true; error = null
-        try { remote = Cloud.read(ctx, u) } catch (e: Exception) { error = e.message ?: e.toString() }
+        try { remote = withContext(Dispatchers.IO) { Cloud.read(ctx, u) } } catch (e: Exception) { error = w.app("accNoNet") }
         busy = false
     }
+    fun report(r: Sync.Result) {
+        when (r) {
+            Sync.Result.DONE -> { remote = null; onLoaded() }
+            Sync.Result.CHANGED -> { remote = null; error = w.app("accChanged") }
+            Sync.Result.OFFLINE -> error = w.app("accNoNet")
+            Sync.Result.EMPTY -> { remote = null; error = w.app("accEmpty") }
+        }
+    }
+    fun take(r: Cloud.Remote) = scope.launch { busy = true; error = null; report(Sync.take(ctx, family, r)); busy = false }
+    fun give(r: Cloud.Remote) = scope.launch { busy = true; error = null; report(Sync.give(ctx, family, r)); busy = false }
 
     SiteCard(Modifier.fillMaxWidth()) {
         Text("☁️ ${w.t("accTitle")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-        Text(w.app("accReadOnly"), color = Ink.copy(alpha = 0.7f), fontSize = 13.sp)
         val u = user
-        if (u == null) {
-            // as on the site: a sun button with the G in a white circle
-            ChunkyButton(
-                onClick = {
-                    scope.launch {
-                        busy = true; error = null
-                        try { Cloud.signIn(ctx)?.let { user = it; read(it) } } catch (e: Exception) { error = e.message ?: e.toString() }
-                        busy = false
+        when {
+            u == null -> {
+                Text(w.app("accIntro"), color = Ink.copy(alpha = 0.75f), fontSize = 14.sp)
+                // as on the site: a sun button with the G in a white circle
+                ChunkyButton(
+                    onClick = {
+                        scope.launch {
+                            busy = true; error = null
+                            try { Cloud.signIn(ctx)?.let { user = it; read(it) } } catch (e: Exception) { error = e.message ?: e.toString() }
+                            busy = false
+                        }
+                    },
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Box(Modifier.size(28.dp).clip(CircleShape).background(Paper).border(2.dp, Ink, CircleShape), contentAlignment = Alignment.Center) {
+                        Text("G", color = Color(0xFF4285F4), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                     }
-                },
-                enabled = !busy,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Box(Modifier.size(28.dp).clip(CircleShape).background(Paper).border(2.dp, Ink, CircleShape), contentAlignment = Alignment.Center) {
-                    Text("G", color = Color(0xFF4285F4), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                }
-                Text(w.app("accSignIn"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-            }
-        } else {
-            Text("${u.name}  ·  ${u.email}", color = Ink, fontWeight = FontWeight.Bold)
-            val r = remote
-            when {
-                busy -> Text("…", color = Ink)
-                r == null -> TextButton(onClick = { read(u) }) { Text(w.app("accRead"), color = Ink) }
-                r.family == null -> Text(w.app("accEmpty"), color = Ink)
-                else -> {
-                    for (p in r.family.players) Text("${p.avatar} ${p.name}   🏅 ${p.rating}   ⭐ ${p.points}", color = Ink, fontSize = 16.sp)
-                    if (r.device != null || r.updatedAt != null) Text(
-                        w.app("accMain") + " " + listOfNotNull(r.device, r.updatedAt?.let { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it)) }).joinToString(", "),
-                        color = Ink.copy(alpha = 0.7f), fontSize = 13.sp,
-                    )
-                    if (done) Text("✅ " + w.app("accLoaded"), color = Color(0xFF2E7D32), fontWeight = FontWeight.Bold)
-                    else ChunkyButton(onClick = { asking = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(w.app("accLoad"), color = Ink, fontWeight = FontWeight.ExtraBold)
-                    }
+                    Text(w.app("accSignIn"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                 }
             }
-            TextButton(onClick = { Cloud.signOut(ctx); user = null; remote = null; done = false }) { Text(w.t("accOut"), color = Ink.copy(alpha = 0.7f)) }
+            Sync.linked(u) && Sync.stale != null -> {
+                Text("${u.name}  ·  ${u.email}", color = Ink, fontWeight = FontWeight.Bold)
+                StaleBlock(family, onLoaded)
+            }
+            Sync.linked(u) -> {
+                Text("${u.name}  ·  ${u.email}", color = Ink, fontWeight = FontWeight.Bold)
+                Text(w.app("accSyncOn"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                Text(w.t("accIn"), color = Ink.copy(alpha = 0.75f), fontSize = 13.sp)
+                if (Sync.pending && Sync.failing) Text("⏳ ${w.t("accUnsent")}", color = Muted, fontSize = 13.sp)
+            }
+            else -> {
+                Text("${u.name}  ·  ${u.email}", color = Ink, fontWeight = FontWeight.Bold)
+                val r = remote
+                when {
+                    busy -> Text("…", color = Ink)
+                    r == null -> TextButton(onClick = { read(u) }) { Text(w.app("accRead"), color = Ink) }
+                    r.familyJson == null -> {
+                        // the account is empty: the phone's family can go there
+                        Text(w.app("accEmpty"), color = Ink)
+                        if (family.players.isNotEmpty()) {
+                            ChunkyButton(onClick = { give(r) }, modifier = Modifier.fillMaxWidth()) {
+                                Text(w.app("accPushHere"), color = Ink, fontWeight = FontWeight.ExtraBold)
+                            }
+                            Text(w.app("accLoadNote"), color = Muted, fontSize = 13.sp)
+                        }
+                    }
+                    else -> {
+                        for (p in r.family?.players.orEmpty()) Text("${p.avatar} ${p.name}   🏅 ${p.rating}   ⭐ ${p.points}", color = Ink, fontSize = 16.sp)
+                        if (r.device != null || r.updatedAt != null) Text(
+                            w.app("accMain") + " " + listOfNotNull(r.device, r.updatedAt?.let { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it)) }).joinToString(", "),
+                            color = Ink.copy(alpha = 0.7f), fontSize = 13.sp,
+                        )
+                        ChunkyButton(
+                            onClick = { if (Sync.phoneHasOwn(family, r)) asking = true else take(r) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(w.app("accLoad"), color = Ink, fontWeight = FontWeight.ExtraBold) }
+                        Text(w.app("accLoadNote"), color = Muted, fontSize = 13.sp)
+                    }
+                }
+            }
         }
-        error?.let { Text(it, color = Color(0xFFB3261E), fontSize = 12.sp) }
+        if (u != null) TextButton(onClick = { Cloud.signOut(ctx); Sync.unlink(); user = null; remote = null }) {
+            Text(w.t("accOut"), color = Ink.copy(alpha = 0.7f))
+        }
+        error?.let { Text(it, color = ErrorRed, fontSize = 12.sp) }
     }
 
     val r = remote
-    if (asking && r?.family != null) AlertDialog(
+    if (asking && r != null) AlertDialog(
         onDismissRequest = { asking = false },
         title = { Text(w.app("accLoad")) },
         text = { Text(w.app("accLoadWarn")) },
         confirmButton = {
-            TextButton(onClick = {
-                asking = false
-                val keep = family.currentId
-                family.players.clear(); family.players += r.family.players
-                family.currentId = if (family.players.any { it.id == keep }) keep else family.players.firstOrNull()?.id
-                done = true
-                onLoaded()
-            }) { Text(w.app("accLoadYes"), color = Color(0xFFB3261E)) }
+            TextButton(onClick = { asking = false; take(r) }) { Text(w.app("accLoadYes"), color = ErrorRed) }
         },
         dismissButton = { TextButton(onClick = { asking = false }) { Text(w.t("cancel")) } },
         shape = RoundedCornerShape(24.dp),
     )
+}
+
+/**
+ * This phone is stale (Sync.stale): someone played under the account on another device, the fresh progress is there.
+ * One thing to do (as on the site): load it — and the phone is the main device again. Put it in a column (a card).
+ */
+@Composable
+fun StaleBlock(family: Family, onLoaded: () -> Unit) {
+    val ctx = LocalContext.current
+    val w = LocalWords.current
+    val scope = rememberCoroutineScope()
+    val s = Sync.stale ?: return
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    Text(w.t("accStaleTitle"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+    Text(w.t("accStaleText"), color = Ink, fontSize = 14.sp)
+    val at = s.at?.let { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it)) } ?: "—"
+    Text(w.t("accStaleWho", s.device ?: "—", at), color = Muted, fontSize = 13.sp)
+    ChunkyButton(
+        onClick = {
+            scope.launch {
+                busy = true; error = null
+                val r = Sync.adopt(ctx, family)
+                busy = false
+                if (r == Sync.Result.DONE) onLoaded() else error = w.t("accAdoptFailed")
+            }
+        },
+        enabled = !busy,
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text(w.t(if (busy) "accAdopting" else "accAdopt"), color = Ink, fontWeight = FontWeight.ExtraBold) }
+    error?.let { Text(it, color = ErrorRed, fontSize = 13.sp) }
 }

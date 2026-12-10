@@ -23,6 +23,8 @@ const KEYS = [
   'guided', 'guideTurn', 'guideWrong', 'doneClean', 'doneMistakes', 'doneShown', 'lessonDone',
   'whoSolves', 'helloName', 'newPlayer', 'editPlayer', 'name', 'namePh', 'whoAreYou', 'language', 'genderQ', 'genders',
   'pauseLabel', 'sec', 'none', 'delPlayer', 'delTitle', 'delWarn', 'delType', 'delYes', 'openings', 'noPuzzles', 'defaultName', 'accTitle', 'accOut',
+  // the account (the app writes to it — the same rules and words as the site's)
+  'accIn', 'accUnsent', 'accStaleTitle', 'accStaleText', 'accAdopt', 'accAdopting', 'accAdoptFailed', 'accStaleWho',
   'history', 'histTitle', 'histEmpty', 'histSolved', 'histCleanPct', 'histBest', 'histLast', 'today', 'yesterday', 'histDay',
   'histDrill', 'histDrillShown', 'histDrillOk', 'histDrillFail', 'histRatingSet',
   'volStats', 'solveBook', 'legClean', 'legMistakes', 'legGuided', 'legNone', 'resClean', 'resMistakes', 'resGuided',

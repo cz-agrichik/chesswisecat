@@ -94,7 +94,8 @@ Firestore. Всё, что описано здесь, — **контракт**: �
   createdAt, lastLoginAt, updatedAt` — ровно эти (лишние запрещены правилами `firestore.rules`).
 - **Главное устройство одно**: пишет в аккаунт только то, чей `browserId` в строке. Остальные — «устарели»
   и предлагают «Загрузить из аккаунта» (тогда главными становятся они). Приложение — такое же устройство
-  со своим `browserId` и `device` (например «Android app»).
+  со своим `browserId` («a-…») и `device` («Android app · <модель>»); пишет в аккаунт с декабря 2026
+  (android/…/Sync.kt): семью целиком, каждого игрока со ВСЕМИ полями (и с теми, которых не знает, — из прочитанного).
 - Прогресс: `users/<accountId>/data/family` = `{ gz: Bytes (gzip JSON) | json: string, size, browserId, updatedAt }`.
   JSON: `{ "players": [player…] }`.
 - Игрок (`v: 2`): `id, v, name, avatar, rating, bestRating, points, played, clean, lessonsDone, lesson,

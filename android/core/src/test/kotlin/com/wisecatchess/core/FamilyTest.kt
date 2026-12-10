@@ -1,7 +1,15 @@
 package com.wisecatchess.core
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FamilyTest {
@@ -26,5 +34,34 @@ class FamilyTest {
         assertEquals("d", p.history[1].k)
         assertNull(p.level)
         assertEquals(p, f.current)
+    }
+
+    /** What the app writes to the account: every field (defaults too — the site's sanitize takes a missing one as
+     *  "none"), the fields it doesn't know kept from what was read, the phone's own things (currentId) left out. */
+    @Test fun writesForTheSite() {
+        val raw = site.replace("\"createdAt\":1,", "\"createdAt\":1,\"future\":{\"x\":1},").replace("{\"players\":", "{\"note\":\"kept\",\"players\":")
+        val f = familyFromAccount(raw)
+        val p = f.players.single()
+        p.rating = 100; p.lang = "ru"; p.pauseSec = 3; p.avatar = "🐱"   // the app's defaults: must be written all the same
+        val out = Json.parseToJsonElement(familyToAccount(f, raw)).jsonObject
+        assertEquals("kept", out["note"]!!.jsonPrimitive.content)
+        assertFalse("currentId" in out)
+        val o = out["players"]!!.jsonArray.single().jsonObject
+        assertEquals(2, o["v"]!!.jsonPrimitive.int)
+        assertEquals(100, o["rating"]!!.jsonPrimitive.int)
+        assertEquals("ru", o["lang"]!!.jsonPrimitive.content)
+        assertEquals(3, o["pauseSec"]!!.jsonPrimitive.int)
+        assertEquals("🐱", o["avatar"]!!.jsonPrimitive.content)
+        assertEquals(JsonNull, o["level"])
+        assertTrue("future" in o)                                       // a field the app doesn't know: kept
+        assertEquals(431, o["history"]!!.jsonArray[0].jsonObject["R"]!!.jsonPrimitive.int)
+        assertEquals(5, o["drill"]!!.jsonObject["mv"]!!.jsonObject.values.single().jsonPrimitive.int)
+        // read back: the same player
+        assertEquals(p, familyFromAccount(familyToAccount(f, raw)).players.single())
+        // a new player (nothing read for it) and no raw at all
+        val fresh = Family(mutableListOf(Player(id = "pn", name = "Аня")))
+        val o2 = Json.parseToJsonElement(familyToAccount(fresh, null)).jsonObject["players"]!!.jsonArray.single().jsonObject
+        assertEquals(2, o2["v"]!!.jsonPrimitive.int)
+        assertEquals(Config.RATING_START, o2["rating"]!!.jsonPrimitive.int)
     }
 }

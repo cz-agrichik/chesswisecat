@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -34,6 +35,7 @@ import com.wisecatchess.core.OpeningBook
 import com.wisecatchess.core.PuzzlePicker
 import com.wisecatchess.core.SyncResult
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** The content and what is built from it once: the openings as trees, the opening cards. */
@@ -68,9 +70,14 @@ private fun homeFor(family: Family, lib: Lib, note: String?): Screen =
 @Composable
 fun App(store: ContentStore, players: FamilyStore) {
     var screen by remember { mutableStateOf<Screen>(Screen.Loading(0f)) }
+    val ctx = LocalContext.current
     val family = remember { players.load() }
     var saved by remember { mutableStateOf(0) }   // progress saved / players changed: the screens show the new numbers
-    val save: () -> Unit = { players.save(family); saved++ }
+    val save: () -> Unit = { players.save(family); Sync.changed(); saved++ }
+    // the account (Sync.kt): a change goes there a moment after the last one — while this phone is the main device
+    LaunchedEffect(saved) {
+        if (saved > 0 && Sync.pending) { delay(2500); Sync.push(ctx, family) }
+    }
     var attempt by remember { mutableStateOf(0) }
     LaunchedEffect(attempt) {
         screen = Screen.Loading(0f)
@@ -88,6 +95,8 @@ fun App(store: ContentStore, players: FamilyStore) {
         withContext(Dispatchers.Default) { family.players.forEach { lib.drill.migrate(it) } }
         if (old) save()
         screen = homeFor(family, lib, when (r) { is SyncResult.Offline -> "offline"; is SyncResult.AppTooOld -> "appTooOld"; else -> null })
+        // still the main device of the account? (not — stale: Home offers the fresh progress); what waits — written
+        Sync.check(ctx, family)
     }
     @Suppress("UNUSED_EXPRESSION") saved
     val words = Words.of(family.current)     // the chosen player's language and gender
@@ -107,7 +116,7 @@ fun App(store: ContentStore, players: FamilyStore) {
             val shelf = { screen = Screen.Shelf(lib, note) }
             when (s) {
                 is Screen.Shelf -> HomeScreen(
-                    lib.content, note, player, saved,
+                    lib.content, note, player, saved, family, onFamilyLoaded = save,
                     players = { screen = Screen.Players(lib, note) },
                     history = { screen = Screen.History(lib, note) },
                     book = { b -> screen = Screen.Book(lib, note, b) },

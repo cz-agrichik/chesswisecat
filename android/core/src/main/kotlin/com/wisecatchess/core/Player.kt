@@ -7,9 +7,8 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 
-/* A player and their progress — the site's format (docs/DATA.md → "Игрок"), so that it can later go to the
-   account as it is.
-   TODO(sync): keep the fields this app doesn't know (the site may add them) when the account sync comes. */
+/* A player and their progress — the site's format (docs/DATA.md → "Игрок"): it goes to the account as it is
+   (Family.kt → familyToAccount: every field; the fields this app doesn't know are kept from what was read). */
 
 /** A whole opening gone through: runs, the best result, the points window (t0 — when it opened, got — earned in it). */
 @Serializable

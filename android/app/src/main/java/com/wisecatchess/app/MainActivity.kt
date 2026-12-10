@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
         // also when the phone is in the dark theme
         val sky = Sky.toArgb()
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.light(sky, sky), navigationBarStyle = SystemBarStyle.light(sky, sky))
+        Sync.init(this)   // the account: linked, pending (Sync.kt)
         val store = ContentStore(UrlHttp, FileStorage(File(filesDir, "data")))
         val players = FamilyStore(FileStorage(File(filesDir, "players")))
         setContent { App(store, players) }
