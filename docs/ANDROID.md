@@ -21,15 +21,16 @@
   Подсказок нет (убраны и на сайте, v73). Игроки: выбор, создание (имя, аватар, пол, пауза), правка, удаление с
   вводом имени (PlayersScreen); прогресс — в файле players/family.json в формате сайта (без полей дебютов —
   TODO при синхронизации). Тексты пока только русские.
-- Сборки (редакции): настройки — в `android/editions.json` (по умолчанию `default`; у остальных к id добавляется
-  `.<имя>`), app/build.gradle.kts делает из них productFlavors; в Studio — Build Variants → `<имя>Debug`. Две редакции (декабрь 2026,
+- Сборки (редакции): настройки — в `android/editions.json` (по умолчанию `default`; у каждой свой applicationId —
+  поле `applicationId`, нет его — com.wisecatchess.app.<имя>), app/build.gradle.kts делает из них productFlavors; в Studio — Build Variants → `<имя>Debug`. Две редакции (декабрь 2026,
   вместо прежних `ru` и `full`), обе — ru + kk + uz (язык телефона, если он из этих, иначе русский), только «мальчик /
   девочка» (новый игрок — мальчик, пока не сменят; игрок с сайта с «не важно» в форме тоже станет мальчиком):
   `kids` (по умолчанию, applicationId com.wisecatchess.app, «Учёный Кот») — детские дебюты, вид сайта;
   `adult` (…app.adult, «Кот учёный») — взрослые дебюты, светлый классический вид, взрослые реплики. Пасхалки «Папакот»
   в приложении нет: какие дебюты — решает редакция (Edition.openingsKind; Drill.only — карточки в уроках только из них).
-  В editions.json поле audience: kids | adult → BuildConfig.AUDIENCE → Edition.adult. firebaseAppId у `adult` пока пуст —
-  вход через Google там не работает, пока …app.adult не зарегистрировано в Firebase (с SHA-1 отладочного ключа).
+  В editions.json поле audience: kids | adult → BuildConfig.AUDIENCE → Edition.adult. Firebase: …app.adult
+  зарегистрировано 10.12.2026 (firebase MCP, SHA-1 отладочного ключа), appId — в editions.json. Прежнее …app.full
+  в проекте осталось, но не используется.
   Настройки читает `Edition.kt`; новая редакция — ещё одна запись в editions.json.
 - Слова — сайта: `node tools/export-texts.js` → core/src/main/resources/i18n/texts.json (core/Texts.kt: шаблоны,
   случайные реплики, реплики по полу, множественное число); только приложенческие — Words.APP в Edition.kt.
@@ -56,7 +57,7 @@
 - Аккаунт — ПОКА ТОЛЬКО ЧТЕНИЕ (Cloud.kt, AccountCard.kt): вход через Google (Credential Manager → Firebase Auth,
   тот же uid, что на сайте), чтение users/google:<uid> и data/family, «Загрузить семью на этот телефон» (заменяет
   игроков телефона, после вопроса). В базу приложение не пишет и главным устройством не становится. Telegram — позже.
-  Firebase: Android-приложения com.wisecatchess.app и …app.full зарегистрированы в проекте wisecatchess с SHA-1
+  Firebase: Android-приложения com.wisecatchess.app и …app.adult (и уже не нужное …app.full) зарегистрированы в проекте wisecatchess с SHA-1
   отладочного ключа владельца (70:06:AA:…:76:60); их appId — в editions.json (firebaseAppId); ключ API и web-клиент
   OAuth — в Cloud.kt (публичные, как на сайте). Для релизной сборки — добавить SHA-1 релизного ключа (firebase MCP:
   firebase_create_android_sha). google-services.json не используется: Firebase настраивается в коде.

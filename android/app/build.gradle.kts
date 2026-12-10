@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// android/editions.json: { "default": name, "editions": { name: { label, audience, langs, defaultLang, genderNeutral, firebaseAppId } } }
+// android/editions.json: { "default": name, "editions": { name: { label, applicationId, audience, langs, defaultLang, genderNeutral, firebaseAppId } } }
 @Suppress("UNCHECKED_CAST")
 val editionsJson = groovy.json.JsonSlurper().parse(rootProject.file("editions.json")) as Map<String, Any?>
 val defaultEdition = editionsJson["default"] as String
@@ -27,7 +27,9 @@ android {
         for ((name, e) in editions) create(name) {
             dimension = "edition"
             if (name == defaultEdition) isDefault = true
-            else { applicationIdSuffix = ".$name"; versionNameSuffix = "-$name" }
+            else versionNameSuffix = "-$name"
+            // the app's id on the phone and in Google Play: each build its own (editions.json → applicationId)
+            applicationId = e["applicationId"] as String? ?: "com.wisecatchess.app.$name"
             buildConfigField("String", "LANGS", "\"${(e["langs"] as List<*>).joinToString(",")}\"")   // the languages to choose from
             buildConfigField("String", "AUDIENCE", "\"${e["audience"] ?: "kids"}\"")                 // kids | adult: the openings, the look, the lines
             buildConfigField("String", "DEFAULT_LANG", "\"${e["defaultLang"] ?: ""}\"")              // "" — the phone's language

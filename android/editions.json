@@ -1,9 +1,10 @@
 {
-  "about": "The builds of the app: the same app, a few settings different. Android Studio → Build Variants: <name>Debug. After a change: Sync. The default one keeps the app's own id; the others get .<name> and sit next to it on the phone. audience: kids — the children's openings and the site's look; adult — the grown-up openings, a light classic look, grown-up lines (android/i18n-adult). defaultLang: \"\" — the phone's language if the build has it, else the first of langs. genderNeutral: false — boy / girl only, a boy by default. firebaseAppId — the build's app in the Firebase project wisecatchess (registered with the debug key's SHA-1); empty — signing in with Google doesn't work in that build yet.",
+  "about": "The builds of the app: the same app, a few settings different. Android Studio → Build Variants: <name>Debug. After a change: Sync. applicationId — the build's own id on the phone and in Google Play (different ids sit side by side on a phone); changing it makes a new app: what was saved under the old id stays there, and the new id needs its own app in Firebase. audience: kids — the children's openings and the site's look; adult — the grown-up openings, a light classic look, grown-up lines (android/i18n-adult). defaultLang: \"\" — the phone's language if the build has it, else the first of langs. genderNeutral: false — boy / girl only, a boy by default. firebaseAppId — the build's app in the Firebase project wisecatchess (registered with the debug key's SHA-1); empty — signing in with Google doesn't work in that build.",
   "default": "kids",
   "editions": {
     "kids": {
       "label": "Учёный Кот",
+      "applicationId": "com.wisecatchess.app",
       "audience": "kids",
       "langs": [
         "ru",
@@ -16,6 +17,7 @@
     },
     "adult": {
       "label": "Кот учёный",
+      "applicationId": "com.wisecatchess.app.adult",
       "audience": "adult",
       "langs": [
         "ru",
@@ -24,7 +26,7 @@
       ],
       "defaultLang": "",
       "genderNeutral": false,
-      "firebaseAppId": ""
+      "firebaseAppId": "1:993598717242:android:573620dcfc4ecfdb15a403"
     }
   }
 }
