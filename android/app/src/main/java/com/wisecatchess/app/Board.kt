@@ -9,6 +9,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -26,23 +31,30 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.zIndex
 import com.wisecatchess.core.Chess
 import com.wisecatchess.core.EMPTY
@@ -76,8 +88,13 @@ fun pieceRes(p: Char): Int = if (GROWN_BOARD) when (p) {
 
 /**
  * The board. flip — Black at the bottom. Taps: onTap(square). The last move slides (its piece) and is
- * marked; selected — the chosen piece, targets — dots where it can go; arrow — the right move (the guide
- * after the last try); dimmed — the think-pause.
+ * marked, with the site's move sound; selected — the chosen piece, targets — dots where it can go; arrow — the right
+ * move (the guide after the last try); dimmed — the think-pause.
+ * mover — whose pieces can be taken by the finger (null — none, the board isn't the child's now): as on the site
+ * (ui/board.js), a piece is chosen as soon as it is touched and either dragged to a square or left for a second tap;
+ * a drop on one of its targets is a tap there. A touch elsewhere is a tap only when the finger lets go without moving
+ * (so the page still scrolls from the board). promo — the choice of a promoted piece (TapMove.promo): the site's card
+ * over the board, onPromo(the move) or onPromo(null) — a tap beside it, nothing chosen.
  */
 @Composable
 fun Board(
@@ -92,10 +109,62 @@ fun Board(
     onTap: (Int) -> Unit,
     /** A short colour over the board (the green blink "a good move too"). */
     tint: Color? = null,
-    /** The last move's piece slides in (false — the moves taken back / set without a slide). */
+    /** The last move's piece slides in (false — the moves taken back / set without a slide; no sound then either). */
     slideLast: Boolean = true,
+    mover: Char? = null,
+    promo: List<Move>? = null,
+    onPromo: (Move?) -> Unit = {},
 ) {
-    BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(if (GROWN_BOARD) 4.dp else 14.dp))) {
+    val curPosition by rememberUpdatedState(position)
+    val curMover by rememberUpdatedState(mover)
+    val curTargets by rememberUpdatedState(targets)
+    val curTap by rememberUpdatedState(onTap)
+    val curPromo by rememberUpdatedState(promo)
+    var drag by remember { mutableStateOf<Pair<Int, Offset>?>(null) }      // the piece under the finger: its square, where
+    var dropped by remember { mutableStateOf<Pair<Int, Int>?>(null) }      // the last drop: its move doesn't slide back in
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(if (GROWN_BOARD) 4.dp else 14.dp))
+            .pointerInput(flip) {
+                fun squareAt(o: Offset): Int {
+                    val c = kotlin.math.floor(o.x / (size.width / 8f)).toInt(); val r = kotlin.math.floor(o.y / (size.height / 8f)).toInt()
+                    if (r !in 0..7 || c !in 0..7) return -1
+                    return if (flip) (7 - r) * 8 + (7 - c) else r * 8 + c
+                }
+                awaitEachGesture {
+                    val down = awaitFirstDown()
+                    val from = squareAt(down.position)
+                    if (from < 0 || curPromo != null) return@awaitEachGesture
+                    dropped = null
+                    val p = curPosition[from]
+                    val side = curMover
+                    if (side != null && p != EMPTY && Chess.colorOf(p) == side) {
+                        // our piece: chosen at once; then dragged — or left for a second tap
+                        down.consume()
+                        curTap(from)
+                        var moved = false
+                        while (true) {
+                            val ev = awaitPointerEvent()
+                            val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!ch.pressed) {
+                                if (moved) {
+                                    val to = squareAt(ch.position)
+                                    if (to >= 0 && to != from && to in curTargets) { dropped = from to to; curTap(to) }
+                                }
+                                ch.consume(); break
+                            }
+                            if (!moved && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                            if (moved) drag = from to ch.position
+                            ch.consume()
+                        }
+                        drag = null
+                    } else {
+                        // anywhere else: a tap, if the finger lets go where it touched (a scroll takes the gesture away)
+                        val up = waitForUpOrCancellation()
+                        if (up != null && squareAt(up.position) == from) { up.consume(); curTap(from) }
+                    }
+                }
+            },
+    ) {
         val cell = maxWidth / 8
         val density = LocalDensity.current
         val cellPx = with(density) { cell.toPx() }
@@ -103,7 +172,7 @@ fun Board(
         fun col(sq: Int) = if (flip) 7 - (sq and 7) else sq and 7
         fun row(sq: Int) = if (flip) 7 - (sq shr 3) else sq shr 3
 
-        // the squares (taps) and their marks
+        // the squares and their marks
         Column {
             for (r in 0 until 8) Row {
                 for (c in 0 until 8) {
@@ -114,7 +183,7 @@ fun Board(
                         else -> null
                     }
                     val light = (r + c) % 2 == 0
-                    Box(Modifier.size(cell).background(if (light) LightSq else DarkSq).clickable { onTap(sq) }) {
+                    Box(Modifier.size(cell).background(if (light) LightSq else DarkSq)) {
                         if (mark != null) Box(Modifier.fillMaxSize().background(mark))
                         // the coordinates, as on the site: files along the bottom, ranks down the left side
                         val coordColor = if (light) CoordOnLight else CoordOnDark
@@ -127,12 +196,21 @@ fun Board(
             }
         }
 
-        // the pieces, above the squares; the last move's piece slides from where it came
-        val slide = remember(lastMove) { Animatable(if (lastMove != null && slideLast) 1f else 0f) }
-        LaunchedEffect(lastMove) { slide.animateTo(0f, tween(260)) }
+        // the pieces, above the squares; the last move's piece slides from where it came (not after a drop: it is there),
+        // with the site's sound of a move, a capture or a check
+        val slide = remember(lastMove) {
+            val d = dropped
+            val wasDropped = lastMove != null && d != null && d.first == lastMove.from && d.second == lastMove.to
+            Animatable(if (lastMove != null && slideLast && !wasDropped) 1f else 0f)
+        }
+        LaunchedEffect(lastMove) {
+            if (lastMove != null && slideLast) Fx.moveSound(position, lastMove)
+            slide.animateTo(0f, tween(260))
+        }
+        val held = drag
         for (sq in 0 until 64) {
             val p = position[sq]
-            if (p == EMPTY) continue
+            if (p == EMPTY || (held != null && held.first == sq)) continue
             val moving = lastMove != null && sq == lastMove.to
             Box(
                 Modifier
@@ -149,13 +227,18 @@ fun Board(
             }
         }
 
-        // where the chosen piece can go
+        // where the chosen piece can go; the one under a dragged piece — a white ring (the site's .sq.hover)
+        val hoverSq = held?.let { (_, at) ->
+            val c = (at.x / cellPx).toInt(); val r = (at.y / cellPx).toInt()
+            if (at.x < 0 || at.y < 0 || r > 7 || c > 7) -1 else if (flip) (7 - r) * 8 + (7 - c) else r * 8 + c
+        } ?: -1
         for (sq in targets) {
             Box(
                 Modifier.size(cell).offset { IntOffset((col(sq) * cellPx).roundToInt(), (row(sq) * cellPx).roundToInt()) }.zIndex(2f),
                 contentAlignment = Alignment.Center,
             ) {
-                if (position[sq] != EMPTY) Box(Modifier.fillMaxSize().border(cell / 12, Dot, CircleShape))   // a capture: a ring
+                if (sq == hoverSq) Box(Modifier.fillMaxSize().border(cell * 0.07f, Color(0xF2FFFFFF)))
+                else if (position[sq] != EMPTY) Box(Modifier.fillMaxSize().border(cell / 12, Dot, CircleShape))   // a capture: a ring
                 else Box(Modifier.size(cell / 3).clip(CircleShape).background(Dot))
             }
         }
@@ -177,15 +260,71 @@ fun Board(
 
         if (dimmed) Box(Modifier.fillMaxSize().zIndex(4f).background(Color(0x88808080)))
         if (tint != null) Box(Modifier.fillMaxSize().zIndex(4f).background(tint))
+
+        // the dragged piece follows the finger, bigger and a little above it (the site's .pc.drag)
+        if (held != null && position[held.first] != EMPTY) {
+            val (sq, at) = held
+            Box(
+                Modifier.size(cell).zIndex(5f)
+                    .offset { IntOffset((at.x - cellPx / 2).roundToInt(), (at.y - cellPx / 2 - cellPx * 0.14f * 1.3f).roundToInt()) }
+                    .scale(1.3f),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(painterResource(pieceRes(position[sq])), contentDescription = null, modifier = Modifier.fillMaxSize(if (GROWN_BOARD) 0.96f else 0.88f))
+            }
+        }
+
+        // a pawn on the last rank: what does it become (the site's .promo card)
+        if (promo != null && promo.isNotEmpty()) PromoChooser(promo, onPromo)
+    }
+}
+
+/** The site's question on a promotion (ui/board.js _askPromotion): a card over the darkened board — "What should the pawn
+ *  become?" and the queen, rook, bishop, knight of the moving side; a tap beside the card — nothing chosen. */
+@Composable
+private fun PromoChooser(moves: List<Move>, onPick: (Move?) -> Unit) {
+    val w = LocalWords.current
+    val names = w.map("pieceName")
+    val white = moves[0].piece.isUpperCase()
+    Box(
+        Modifier.fillMaxSize().zIndex(7f).background(Color(0x730A0C24))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onPick(null) },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier.padding(12.dp).chunky(Paper, radius = 22.dp)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                .padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(w.t("promoAsk"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (t in "qrbn") {
+                    val m = moves.firstOrNull { it.promo == t } ?: continue
+                    val pc = if (white) t.uppercaseChar() else t
+                    Box(
+                        Modifier.size(64.dp).chunky(LightSq, radius = 16.dp, shadow = 3.dp)
+                            .clickable { onPick(m) }
+                            .semantics { contentDescription = names[t.toString()] ?: t.toString() }
+                            .padding(4.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Image(painterResource(pieceRes(pc)), contentDescription = null, modifier = Modifier.fillMaxSize()) }
+                }
+            }
+        }
     }
 }
 
 /** The site's green blink of the board: a good move, just not the one we learn. */
 val GoodTint = Color(0x665CC181)
 
-/** Choosing a move by two taps: one of our pieces, then where it goes (a promotion — the queen). */
+/** Choosing a move by two taps (or a drag — Board): one of our pieces, then where it goes. A pawn on the last rank: the
+ *  move waits in [promo] for the piece to be chosen (Board shows the choice; the game takes it with its onPromo). */
 class TapMove {
     var selected by mutableStateOf<Int?>(null)
+    /** The promotions to choose from (one move per piece), or null. */
+    var promo by mutableStateOf<List<Move>?>(null)
 
     /** Where the chosen piece can go (none while the board is not ours). */
     fun targets(pos: Position, active: Boolean): Set<Int> {
@@ -194,13 +333,17 @@ class TapMove {
         return Chess.legal(pos).filter { it.from == s }.map { it.to }.toSet()
     }
 
-    /** A tap: a move when it is complete, else null (a piece chosen or the choice dropped). */
+    /** A tap: a move when it is complete, else null (a piece chosen, the choice dropped, or a promotion to choose). */
     fun tap(pos: Position, side: Char, sq: Int): Move? {
         val from = selected
         val mine = pos[sq] != EMPTY && Chess.colorOf(pos[sq]) == side
         if (from == null || mine) { selected = if (mine) sq else null; return null }
         selected = null
         val moves = Chess.legal(pos).filter { it.from == from && it.to == sq }
-        return moves.firstOrNull { it.promo == 'q' } ?: moves.firstOrNull()
+        if (moves.size > 1 && moves.all { it.promo != null }) { promo = moves; return null }
+        return moves.firstOrNull()
     }
+
+    /** The promotion chosen (or not): the move to play, or null. Clears the question. */
+    fun picked(m: Move?): Move? { promo = null; return m }
 }

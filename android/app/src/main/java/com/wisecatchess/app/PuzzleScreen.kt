@@ -37,7 +37,7 @@ import com.wisecatchess.core.Drill
 import com.wisecatchess.core.DrillCard
 import com.wisecatchess.core.DrillSession
 import com.wisecatchess.core.Move
-import com.wisecatchess.core.EMPTY
+import com.wisecatchess.core.Lesson
 import com.wisecatchess.core.Player
 import com.wisecatchess.core.Progress
 import com.wisecatchess.core.Puzzle
@@ -60,12 +60,14 @@ private enum class Phase { INTRO, PLAYER, OPPONENT, PAUSED, DONE }
  */
 private class PuzzleGame(val puzzle: Puzzle, val bookId: String, val player: Player, val w: Words, val onRecorded: () -> Unit) {
     val session = PuzzleSession(puzzle)
+    val tap = TapMove()
     var tick by mutableStateOf(0)                 // the session changed: draw again
     var phase by mutableStateOf(Phase.INTRO)
-    var selected by mutableStateOf<Int?>(null)
     var say by mutableStateOf(w.t("opponent"))
     var pauseLeft by mutableStateOf(0)
     var recorded by mutableStateOf<Recorded?>(null)
+    /** How it went: "clean" | "mistakes" | "shown" (the site's kind). */
+    var kind by mutableStateOf("")
     lateinit var scope: CoroutineScope
 
     suspend fun intro() {
@@ -75,13 +77,16 @@ private class PuzzleGame(val puzzle: Puzzle, val bookId: String, val player: Pla
         yourTurn(true)
     }
 
+    private val active: Boolean get() = phase == Phase.PLAYER && session.childToMove
+
     /** Where the chosen piece can go (read in the composition: tick and selected are state). */
     fun targets(): Set<Int> {
         @Suppress("UNUSED_VARIABLE") val t = tick
-        val s = selected ?: return emptySet()
-        if (phase != Phase.PLAYER || !session.childToMove) return emptySet()
-        return Chess.legal(session.position).filter { it.from == s }.map { it.to }.toSet()
+        return tap.targets(session.position, active)
     }
+
+    /** Whose pieces the finger can take now (Board.mover). */
+    fun mover(): Char? { @Suppress("UNUSED_VARIABLE") val t = tick; return if (active) session.player else null }
 
     private fun yourTurn(first: Boolean) {
         phase = Phase.PLAYER
@@ -96,6 +101,7 @@ private class PuzzleGame(val puzzle: Puzzle, val bookId: String, val player: Pla
         phase = Phase.DONE
         val r = Progress.record(player, puzzle, bookId, session.result)
         recorded = r
+        kind = if (session.result.guided) "shown" else if (r.points == 2) "clean" else "mistakes"
         onRecorded()
         say = when {
             r.lessonDone != null -> w.t("lessonDone")
@@ -103,21 +109,27 @@ private class PuzzleGame(val puzzle: Puzzle, val bookId: String, val player: Pla
             r.points == 2 -> w.t("doneClean")
             else -> w.t("doneMistakes")
         }
+        // the site's fireworks a moment after the last move: not for a solution shown
+        val k = kind
+        if (k != "shown") scope.launch { delay(350); Fx.win(); Fx.confetti(if (k == "clean") 110 else 50); Fx.vibrate(40) }
     }
 
-    fun tap(sq: Int) {
-        if (phase != Phase.PLAYER || !session.childToMove) return
-        val pos = session.position
-        val from = selected
-        val mine = pos[sq] != EMPTY && Chess.colorOf(pos[sq]) == session.player
-        if (from == null || mine) { selected = if (mine) sq else null; return }
-        val moves = Chess.legal(pos).filter { it.from == from && it.to == sq }
-        selected = null
-        if (moves.isEmpty()) return
-        val m = moves.firstOrNull { it.promo == 'q' } ?: moves[0]       // a promotion: the queen (choosing — later)
+    fun onTap(sq: Int) {
+        if (!active) return
+        val m = tap.tap(session.position, session.player, sq) ?: return
+        play(m)
+    }
+
+    /** The promoted piece chosen (null — the choice closed: nothing happens, as on the site). */
+    fun onPromo(m: Move?) {
+        val mv = tap.picked(m) ?: return
+        if (active) play(mv)
+    }
+
+    private fun play(m: Move) {
         when (session.attempt(m)) {
             PuzzleSession.Result.CORRECT -> {
-                if (!session.guided) say = w.t("correct")
+                if (!session.guided) { say = w.t("correct"); Fx.good() }
                 phase = Phase.OPPONENT
                 scope.launch {
                     delay(800)
@@ -128,14 +140,14 @@ private class PuzzleGame(val puzzle: Puzzle, val bookId: String, val player: Pla
                 }
             }
             PuzzleSession.Result.SOLVED -> finish()
-            PuzzleSession.Result.GUIDE_WRONG -> say = w.t("guideWrong")
+            PuzzleSession.Result.GUIDE_WRONG -> { say = w.t("guideWrong"); Fx.vibrate(40) }
             PuzzleSession.Result.GUIDED -> {
-                say = w.t("guided")
+                say = w.t("guided"); Fx.bad(); Fx.vibrate(90)
                 phase = Phase.OPPONENT
                 scope.launch { delay(900); yourTurn(true) }
             }
             PuzzleSession.Result.WRONG -> {
-                say = w.t("wrong", session.left)
+                say = w.t("wrong", session.left); Fx.bad(); Fx.vibrate(90)
                 val sec = session.mistakes * player.pauseSec
                 if (sec > 0) {
                     phase = Phase.PAUSED
@@ -193,7 +205,7 @@ private class DrillGame(val card: DrillCard, val player: Player, val drill: Dril
                 DrillSession.Step.RouteTurn -> { phase = Phase.PLAYER; say = w.t("drillRoute"); tick++; return }
                 is DrillSession.Step.Reached -> {
                     tick++
-                    if (st.point) { say = w.t("drillReached"); delay(900) }
+                    if (st.point) { say = w.t("drillReached"); Fx.win(); Fx.confetti(70); delay(900) }
                     phase = Phase.PLAYER
                     say = if (session.arrow) w.t("drillArrow", name) else w.t("drillPlay", name)
                     return
@@ -202,20 +214,32 @@ private class DrillGame(val card: DrillCard, val player: Player, val drill: Dril
         }
     }
 
+    /** Whose pieces the finger can take now (Board.mover). */
+    fun mover(): Char? = if (phase == Phase.PLAYER) session.player else null
+
     fun onTap(sq: Int) {
         if (phase != Phase.PLAYER) return
         val m = tap.tap(session.position, session.player, sq) ?: return
+        play(m)
+    }
+
+    fun onPromo(m: Move?) {
+        val mv = tap.picked(m) ?: return
+        if (phase == Phase.PLAYER) play(mv)
+    }
+
+    private fun play(m: Move) {
         when (val r = session.attempt(m)) {
             DrillSession.Result.RouteOk -> {
-                say = w.t("correct"); phase = Phase.OPPONENT
+                say = w.t("correct"); phase = Phase.OPPONENT; Fx.good()
                 scope.launch { delay(450); next() }
             }
             DrillSession.Result.Alt -> {
-                say = w.t("opAlt"); phase = Phase.PAUSED; blink = true
+                say = w.t("opAlt"); phase = Phase.PAUSED; blink = true; Fx.good()
                 scope.launch { delay(1000); blink = false; phase = Phase.PLAYER; say = w.t("guideTurn") }
             }
             is DrillSession.Result.Wrong -> {
-                say = w.t(if (r.route) "drillWrongRoute" else "drillWrong")
+                say = w.t(if (r.route) "drillWrongRoute" else "drillWrong"); Fx.bad(); Fx.vibrate(90)
                 val sec = player.pauseSec
                 if (sec > 0) {
                     phase = Phase.PAUSED
@@ -238,6 +262,9 @@ private class DrillGame(val card: DrillCard, val player: Player, val drill: Dril
         val rec = Progress.recordDrill(player, drill, card, d)
         onRecorded()
         kind = d.kind; recorded = rec; phase = Phase.DONE
+        // fireworks only for points; meeting a new move (no points) — just the Cat's kind words
+        if (rec.points > 0) { Fx.win(); Fx.confetti(if (rec.learned) 110 else 60); Fx.vibrate(40) }
+        else if (d.kind == "shown") Fx.good()
         say = when {
             rec.lessonDone != null -> w.t("lessonDone")
             rec.routeFail -> w.t("drillRouteFail")
@@ -252,7 +279,9 @@ private class DrillGame(val card: DrillCard, val player: Player, val drill: Dril
 /**
  * A lesson as on the site: puzzles — the opponent's first move, 3 tries (❤️), a think-pause after a mistake,
  * the green arrows after the last try, points 2 / 1 / 0, the rating; and, with the player's share, opening cards.
- * next() — what comes next (a puzzle picked by the rating, or an opening card).
+ * next() — what comes next (a puzzle picked by the rating, or an opening card). ✕ (and the phone's Back) asks first,
+ * as on the site («Выйти? Очки урока сохранятся»). The card that completes the lesson offers "Lesson summary" →
+ * onLessonDone(the lesson) — the site's results screen.
  */
 @Composable
 fun PuzzleScreen(
@@ -261,32 +290,37 @@ fun PuzzleScreen(
     drill: Drill,
     next: () -> LessonItem?,
     onRecorded: () -> Unit,
+    onLessonDone: (Lesson) -> Unit,
     onBack: () -> Unit,
 ) {
-    BackHandler(onBack = onBack)
     val w = LocalWords.current
     var current by remember { mutableStateOf(next()) }
     var round by remember { mutableStateOf(0) }     // a new game each time, even if the same puzzle comes again
+    var quitting by remember { mutableStateOf(false) }
     val item = current
     val goNext: () -> Unit = { current = next(); round++ }
+    val quit: () -> Unit = { if (item == null) onBack() else quitting = true }
+    BackHandler(onBack = quit)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         when (item) {
             null -> {
-                LessonHeader(player, w, title, onBack)
+                LessonHeader(player, w, title, quit)
                 Text(w.t("noPuzzles"), color = Ink, modifier = Modifier.padding(24.dp))
             }
             is LessonItem.Z -> {
                 val game = remember(round) { PuzzleGame(item.puzzle, item.bookId, player, w, onRecorded) }
                 LaunchedEffect(game) { coroutineScope { game.scope = this; game.intro(); awaitCancellation() } }
-                PuzzleBody(game, player, w, title, onBack, goNext)
+                PuzzleBody(game, player, w, title, quit, goNext, onLessonDone)
             }
             is LessonItem.Card -> {
                 val game = remember(round) { DrillGame(item.card, player, drill, w, onRecorded) }
                 LaunchedEffect(game) { coroutineScope { game.scope = this; game.start(); awaitCancellation() } }
-                DrillBody(game, player, w, title, onBack, goNext)
+                DrillBody(game, player, w, title, quit, goNext, onLessonDone)
             }
         }
     }
+    if (quitting) ConfirmDialog(w.t("quitConfirm"), yes = w.t("quit"), no = w.t("stay"),
+        onYes = { quitting = false; onBack() }, onNo = { quitting = false })
 }
 
 /** The top of a lesson, as on the site's play screen: ✕, the player, "Lesson 3 ⭐ 12 / 40" with its bar, the tries left;
@@ -308,7 +342,7 @@ private fun LessonHeader(player: Player, w: Words, title: String, onBack: () -> 
 }
 
 @Composable
-private fun PuzzleBody(game: PuzzleGame, player: Player, w: Words, title: String, onBack: () -> Unit, onNext: () -> Unit) {
+private fun PuzzleBody(game: PuzzleGame, player: Player, w: Words, title: String, onBack: () -> Unit, onNext: () -> Unit, onLessonDone: (Lesson) -> Unit) {
     val tick = game.tick                     // read: redraw when the session changes
     val s = game.session
     LessonHeader(player, w, title, onBack, tries = s.tries, left = s.left)
@@ -316,26 +350,35 @@ private fun PuzzleBody(game: PuzzleGame, player: Player, w: Words, title: String
     Board(
         position = s.position,
         flip = s.player == 'b',
-        selected = game.selected,
+        selected = game.tap.selected,
         targets = game.targets(),
         lastMove = s.lastMove,
         arrow = if (tick >= 0) s.arrow else null,
         arrowColor = ArrowGreen,
         dimmed = game.phase == Phase.PAUSED,
-        onTap = game::tap,
+        onTap = game::onTap,
+        mover = game.mover(),
+        promo = game.tap.promo,
+        onPromo = game::onPromo,
     )
     val rec = game.recorded
     if (game.phase == Phase.DONE && rec != null) {
+        // the site's sheet: stars (or a sprout), the rating and its change; "Lesson summary" when the lesson is done
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(if (rec.points > 0) "⭐".repeat(rec.points) else "🌱", fontSize = 28.sp)
-            Text("${w.t("ratingCap")} ${rec.rating} (${if (rec.delta >= 0) "+" else ""}${rec.delta})", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(if (game.kind != "shown") "⭐".repeat(rec.points) else "🌱", fontSize = 28.sp)
+            Text(w.t("rating"), color = Muted, fontSize = 13.sp)
+            Text("${rec.rating}", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text(signed(rec.delta), color = deltaColor(rec.delta), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
         }
-        ChunkyButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) { Text(w.t("next"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+        val done = rec.lessonDone
+        ChunkyButton(onClick = { if (done != null) onLessonDone(done) else onNext() }, modifier = Modifier.fillMaxWidth()) {
+            Text(w.t(if (done != null) "lessonSummary" else if (game.kind == "shown") "next" else "nextPuzzle"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        }
     }
 }
 
 @Composable
-private fun DrillBody(game: DrillGame, player: Player, w: Words, title: String, onBack: () -> Unit, onNext: () -> Unit) {
+private fun DrillBody(game: DrillGame, player: Player, w: Words, title: String, onBack: () -> Unit, onNext: () -> Unit, onLessonDone: (Lesson) -> Unit) {
     @Suppress("UNUSED_VARIABLE") val tick = game.tick
     val s = game.session
     LessonHeader(player, w, title, onBack)
@@ -351,6 +394,9 @@ private fun DrillBody(game: DrillGame, player: Player, w: Words, title: String, 
         dimmed = game.phase == Phase.PAUSED && !game.blink,
         onTap = game::onTap,
         tint = if (game.blink) GoodTint else null,
+        mover = game.mover(),
+        promo = game.tap.promo,
+        onPromo = game::onPromo,
     )
     val rec = game.recorded
     if (game.phase == Phase.DONE && rec != null) {
@@ -361,7 +407,10 @@ private fun DrillBody(game: DrillGame, player: Player, w: Words, title: String, 
                 LevelMark(rec.level, w)
             }
         }
-        ChunkyButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) { Text(w.t("next"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+        val done = rec.lessonDone
+        ChunkyButton(onClick = { if (done != null) onLessonDone(done) else onNext() }, modifier = Modifier.fillMaxWidth()) {
+            Text(w.t(if (done != null) "lessonSummary" else "next"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        }
     } else Box(Modifier)
 }
 

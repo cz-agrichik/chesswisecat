@@ -24,7 +24,7 @@ const KEYS = [
   'whoSolves', 'helloName', 'newPlayer', 'editPlayer', 'name', 'namePh', 'whoAreYou', 'language', 'genderQ', 'genders',
   'pauseLabel', 'sec', 'none', 'delPlayer', 'delTitle', 'delWarn', 'delType', 'delYes', 'openings', 'noPuzzles', 'defaultName', 'accTitle', 'accOut',
   // the account (the app writes to it — the same rules and words as the site's)
-  'accIn', 'accUnsent', 'accStaleTitle', 'accStaleText', 'accAdopt', 'accAdopting', 'accAdoptFailed', 'accStaleWho',
+  'accIn', 'accUnsent', 'accStaleTitle', 'accStaleText', 'accAdopt', 'accAdopting', 'accAdoptFailed', 'accStaleWho', 'accStaleHere',
   'history', 'histTitle', 'histEmpty', 'histSolved', 'histCleanPct', 'histBest', 'histLast', 'today', 'yesterday', 'histDay',
   'histDrill', 'histDrillShown', 'histDrillOk', 'histDrillFail', 'histRatingSet',
   'volStats', 'solveBook', 'legClean', 'legMistakes', 'legGuided', 'legNone', 'resClean', 'resMistakes', 'resGuided',
@@ -40,6 +40,9 @@ const KEYS = [
   'drillRoute', 'drillReached', 'drillWrongRoute', 'drillRouteFail', 'drillLevel', 'quitConfirm', 'quit',
   // the bookcase
   'soon', 'soonBook', 'bookAria',
+  // the end of a lesson (app/results.js), the sheet after a puzzle, leaving a lesson, a promotion, the puzzle level, sound
+  'lessonPassed', 'resAllClean', 'resUp', 'resGood', 'noMistakes', 'puzzlesW', 'toShelf', 'nextLesson', 'lessonSummary',
+  'nextPuzzle', 'stay', 'promoAsk', 'pieceName', 'levelLabel', 'levelAuto', 'levelHint', 'sound',
 ];
 
 function exportLang(file) {
@@ -57,7 +60,7 @@ function exportLang(file) {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(file, 'utf8'), ctx);
   const out = {};
-  const KEEP = new Set(['drillShares', 'pointsW', 'lessonsW']);   // lists that are data (labels by index; the plural forms), not "pick one at random"
+  const KEEP = new Set(['drillShares', 'pointsW', 'lessonsW', 'puzzlesW']);   // lists that are data (labels by index; the plural forms), not "pick one at random"
   const entry = (v, args, key) => {
     if (typeof v === 'function') v = v(...(args || ['{0}', '{1}', '{2}', '{3}']));
     if (Array.isArray(v) && KEEP.has(key)) return { map: Object.fromEntries(v.map((x, i) => [String(i), x])) };

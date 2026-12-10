@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,6 +44,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -300,4 +303,30 @@ fun hexColor(s: String): Color? {
     val h = s.removePrefix("#")
     if (h.length != 6) return null
     return h.toLongOrNull(16)?.let { Color(0xFF000000 or it) }
+}
+
+
+/** A number with its sign, as the site's Texts.signed: +12, −8, ±0. */
+fun signed(n: Int): String = if (n > 0) "+$n" else if (n < 0) "−${-n}" else "±0"
+
+/** The colour of a change (the site's .up / .down): green up, red down, muted none. */
+fun deltaColor(d: Int): Color = if (d > 0) Color(0xFF23874A) else if (d < 0) Color(0xFFC8324F) else Muted
+
+/** The site's question in a card (UI.confirm): the question, "stay" on the left, the action on the right. A tap beside
+ *  it or Back — stay. */
+@Composable
+fun ConfirmDialog(text: String, yes: String, no: String, onYes: () -> Unit, onNo: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onNo,
+        containerColor = Paper,
+        shape = RoundedCornerShape(if (GROWN) 14.dp else 24.dp),
+        text = { Text(text, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold) },
+        confirmButton = {
+            Row {
+                ChunkyButton(onClick = onNo, bg = Paper, small = true) { Text(no, color = Ink, fontWeight = FontWeight.ExtraBold) }
+                Spacer(Modifier.width(10.dp))
+                ChunkyButton(onClick = onYes, small = true) { Text(yes, color = Ink, fontWeight = FontWeight.ExtraBold) }
+            }
+        },
+    )
 }

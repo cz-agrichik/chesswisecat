@@ -9,7 +9,11 @@ import com.wisecatchess.core.Family
 import com.wisecatchess.core.Player
 import com.wisecatchess.core.familyFromAccount
 import com.wisecatchess.core.familyToAccount
+import com.google.firebase.firestore.ListenerRegistration
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -23,7 +27,10 @@ import java.io.File
  *   No network → it waits (pending, kept between starts) and goes at the next change or start.
  * • Someone signed in or played on another device (the site) → that one is the main one now: the phone is STALE,
  *   writes nothing and offers one thing — load the account's version (adopt = take) and be the main one again.
- *   What the phone did after that is not written (as on the site: a stale device only adopts).
+ *   What the phone did after that is not written (as on the site: a stale device only adopts) — so it is found at
+ *   once: while the app is on screen it watches the account's row (as the site's watch), and App then covers every
+ *   screen with the question (as the site's sticky dialog); also at start and at a write.
+ * • The app goes away (another app, the screen off): what waits goes at once, not after the pause.
  * The site then finds itself stale the same way and offers "Загрузить из аккаунта".
  */
 object Sync {
@@ -41,6 +48,37 @@ object Sync {
     private lateinit var rawFile: File
     private var rev = 0
     private var lastSent: String? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var family: Family? = null
+    private var watcher: ListenerRegistration? = null
+
+    /** The family the app shows (App): written when the app goes away. */
+    fun attach(f: Family) { family = f }
+
+    /** The app is on screen (MainActivity.onStart): watch the account — someone else becomes the main device →
+     *  stale within a second, not at the next start. */
+    fun foreground(ctx: Context) = listen(ctx)
+
+    /** The app went away (MainActivity.onStop): stop watching; what waits goes now — the child may open the site next. */
+    fun background(ctx: Context) {
+        unlisten()
+        val f = family ?: return
+        if (pending) scope.launch { push(ctx, f) }
+    }
+
+    private fun listen(ctx: Context) {
+        if (watcher != null) return
+        val u = runCatching { Cloud.user(ctx) }.getOrNull() ?: return
+        if (!linked(u)) return
+        val me = Cloud.deviceId(ctx)
+        watcher = runCatching {
+            Cloud.watch(ctx, u) { id, device, at ->
+                // the row says who is the main device now: another one — stale; this phone (it took over again) — not
+                if (linkedTo == u.accountId) stale = if (id != null && id != me) Cloud.Write.Stale(device, at) else null
+            }
+        }.getOrNull()
+    }
+    private fun unlisten() { watcher?.remove(); watcher = null }
 
     fun init(ctx: Context) {
         prefs = ctx.getSharedPreferences("account", Context.MODE_PRIVATE)
@@ -58,7 +96,7 @@ object Sync {
     private fun link(accountId: String?) {
         linkedTo = accountId
         prefs.edit().putString("linked", accountId).apply()
-        if (accountId == null) { rawFile.delete(); markPending(false); lastSent = null }
+        if (accountId == null) { rawFile.delete(); markPending(false); lastSent = null; unlisten() }
     }
 
     /** The family changed on the phone (App's save): it will go to the account (App calls push a moment later). */
@@ -116,6 +154,7 @@ object Sync {
         family.currentId = if (family.players.any { it.id == keep }) keep else family.players.firstOrNull()?.id
         keepRaw(again); lastSent = again
         link(u.accountId); stale = null; failing = false; markPending(false)
+        listen(ctx)
         return Result.DONE
     }
 
@@ -136,6 +175,7 @@ object Sync {
         if (w != Cloud.Write.Ok) return Result.CHANGED
         keepRaw(json); lastSent = json
         link(u.accountId); stale = null; failing = false; markPending(false)
+        listen(ctx)
         return Result.DONE
     }
 

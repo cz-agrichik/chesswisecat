@@ -31,6 +31,7 @@ import com.wisecatchess.core.ContentStore
 import com.wisecatchess.core.Drill
 import com.wisecatchess.core.Family
 import com.wisecatchess.core.FamilyStore
+import com.wisecatchess.core.Lesson
 import com.wisecatchess.core.OpeningBook
 import com.wisecatchess.core.PuzzlePicker
 import com.wisecatchess.core.SyncResult
@@ -59,6 +60,8 @@ private sealed interface Screen {
     /** kind — "kids" | "adult": the build's (Edition.openingsKind). */
     data class Openings(override val lib: Lib, override val note: String?, val kind: String) : Ready
     data class OpeningRun(override val lib: Lib, override val note: String?, val id: String, val kind: String) : Ready
+    /** The end of a lesson (the site's results screen); book — where "Next lesson" goes (null — all the books). */
+    data class Results(override val lib: Lib, override val note: String?, val lesson: Lesson, val book: BookMeta?) : Ready
 }
 
 /** The shelf, or the players' form when there is nobody yet. */
@@ -71,7 +74,7 @@ private fun homeFor(family: Family, lib: Lib, note: String?): Screen =
 fun App(store: ContentStore, players: FamilyStore) {
     var screen by remember { mutableStateOf<Screen>(Screen.Loading(0f)) }
     val ctx = LocalContext.current
-    val family = remember { players.load() }
+    val family = remember { players.load().also { Sync.attach(it) } }
     var saved by remember { mutableStateOf(0) }   // progress saved / players changed: the screens show the new numbers
     val save: () -> Unit = { players.save(family); Sync.changed(); saved++ }
     // the account (Sync.kt): a change goes there a moment after the last one — while this phone is the main device
@@ -95,18 +98,22 @@ fun App(store: ContentStore, players: FamilyStore) {
         withContext(Dispatchers.Default) { family.players.forEach { lib.drill.migrate(it) } }
         if (old) save()
         screen = homeFor(family, lib, when (r) { is SyncResult.Offline -> "offline"; is SyncResult.AppTooOld -> "appTooOld"; else -> null })
-        // still the main device of the account? (not — stale: Home offers the fresh progress); what waits — written
+        // still the main device of the account? (not — stale: the question over the screens); what waits — written
         Sync.check(ctx, family)
     }
     @Suppress("UNUSED_EXPRESSION") saved
     val words = Words.of(family.current)     // the chosen player's language and gender
-    WiseCatTheme { CompositionLocalProvider(LocalWords provides words) {
+    WiseCatTheme { CompositionLocalProvider(LocalWords provides words) { Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().background(Sky).systemBarsPadding()) {
             val s = screen
             if (s is Screen.Loading) { Loading(s.progress); return@Box }
             if (s is Screen.Error) { Failed(s.message) { attempt++ }; return@Box }
             s as Screen.Ready
             val lib = s.lib; val note = s.note
+            // another device became the main one of the account (Sync.kt; the site's sticky dialog): nothing is
+            // written from here, the fresh progress is there — over every screen: load it, then home (the screens
+            // hold the old players)
+            if (Sync.stale != null) StaleDialog(family) { save(); screen = homeFor(family, lib, note) }
             if (s is Screen.Players) {
                 PlayersScreen(family, onChanged = save, onDone = { screen = homeFor(family, lib, note) })
                 return@Box
@@ -116,7 +123,7 @@ fun App(store: ContentStore, players: FamilyStore) {
             val shelf = { screen = Screen.Shelf(lib, note) }
             when (s) {
                 is Screen.Shelf -> HomeScreen(
-                    lib.content, note, player, saved, family, onFamilyLoaded = save,
+                    lib.content, note, player, saved,
                     players = { screen = Screen.Players(lib, note) },
                     history = { screen = Screen.History(lib, note) },
                     book = { b -> screen = Screen.Book(lib, note, b) },
@@ -138,7 +145,9 @@ fun App(store: ContentStore, players: FamilyStore) {
                 is Screen.OpeningRun -> {
                     val g = remember(s.id) { lib.book.get(s.id) }
                     if (g == null) { LaunchedEffect(Unit) { screen = Screen.Openings(lib, note, s.kind) }; return@Box }
-                    OpeningRunScreen(g, player, onRecorded = save, onBack = { screen = Screen.Openings(lib, note, s.kind) })
+                    OpeningRunScreen(g, player, onRecorded = save,
+                        onLessonDone = { l -> screen = Screen.Results(lib, note, l, null) },
+                        onBack = { screen = Screen.Openings(lib, note, s.kind) })
                 }
                 is Screen.Solve -> {
                     val content = lib.content
@@ -160,13 +169,17 @@ fun App(store: ContentStore, players: FamilyStore) {
                                 ?: PuzzlePicker.pickNext(puzzles, player)?.let { LessonItem.Z(it, bookOf.getValue(it.id)) }
                         },
                         onRecorded = save,
+                        onLessonDone = { l -> screen = Screen.Results(lib, note, l, s.book) },
                         onBack = { screen = s.book?.let { Screen.Book(lib, note, it) } ?: Screen.Shelf(lib, note) },
                     )
                 }
+                is Screen.Results -> ResultsScreen(s.lesson, onShelf = shelf, onNext = { screen = Screen.Solve(lib, note, s.book) })
                 is Screen.Players -> {}
             }
         }
-    } }
+        // the site's confetti, over every screen
+        ConfettiLayer()
+    } } }
 }
 
 @Composable

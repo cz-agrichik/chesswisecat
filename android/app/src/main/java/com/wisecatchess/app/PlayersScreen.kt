@@ -21,6 +21,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LocalTextStyle
@@ -56,12 +59,15 @@ import com.wisecatchess.core.Player
 val AVATARS = listOf("🦸", "🧚", "🧑‍🚀", "🦄", "🐱", "🦖")
 val PAUSE_OPTIONS = listOf(0, 2, 3, 5, 10)
 const val NAME_MAX = 14
+/** The puzzle level set by hand: 0 … LEVEL_MAX (the site's Progress.LEVEL_MAX); empty — by the rating. */
+const val LEVEL_MAX = 3000
 
 /**
  * Who solves: the players of this phone; a tap chooses, ✏️ edits, "+" adds. The first start opens the
  * new player's form at once. Settings as on the site: language (the build's languages — Edition), name,
  * avatar, boy / girl (and "doesn't matter" if the build offers it; otherwise a new player is a boy until changed),
- * the pause after a mistake. Deleting asks to type the name (a child can't wipe a profile by tapping around).
+ * the pause after a mistake, the share of opening cards, the puzzle level (🎯: empty — by the rating, a number — puzzles
+ * around it; the rating itself never changes by hand). Deleting asks to type the name (a child can't wipe a profile by tapping around).
  * The form speaks the language chosen in it. The look is the site's: a card for every player, the form on a card,
  * its segments and field.
  */
@@ -73,16 +79,16 @@ fun PlayersScreen(family: Family, onChanged: () -> Unit, onDone: () -> Unit) {
         PlayerForm(
             player = editing,
             canCancel = family.players.isNotEmpty(),
-            onSave = { name, avatar, gender, pause, lang, share ->
+            onSave = { name, avatar, gender, pause, lang, share, level ->
                 val p = editing
                 if (p == null) {
                     val now = System.currentTimeMillis()
                     val np = Player(id = FamilyStore.newId(), name = name, avatar = avatar, gender = gender, pauseSec = pause,
-                        lang = lang, openingShare = share, createdAt = now, updatedAt = now)
+                        lang = lang, openingShare = share, level = level, createdAt = now, updatedAt = now)
                     family.players += np; family.currentId = np.id
                     onChanged(); creating = false; onDone()
                 } else {
-                    p.name = name; p.avatar = avatar; p.gender = gender; p.pauseSec = pause; p.lang = lang; p.openingShare = share; p.updatedAt = System.currentTimeMillis()
+                    p.name = name; p.avatar = avatar; p.gender = gender; p.pauseSec = pause; p.lang = lang; p.openingShare = share; p.level = level; p.updatedAt = System.currentTimeMillis()
                     onChanged(); editing = null
                 }
             },
@@ -134,7 +140,7 @@ private fun PlayerCard(p: Player, on: Boolean, modifier: Modifier, onPick: () ->
         ) {
             AvatarCircle(p.avatar, 64.dp)
             Text(p.name, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("🏅 ${p.rating} · ⭐ ${p.points}", color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+            Text("🏅 ${p.rating}${p.level?.let { " · 🎯 $it" } ?: ""} · ⭐ ${p.points}", color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         // the pencil sits on the card's corner, as on the site
         Box(
@@ -166,7 +172,7 @@ private fun NewPlayerCard(label: String, modifier: Modifier, onClick: () -> Unit
 private fun PlayerForm(
     player: Player?,
     canCancel: Boolean,
-    onSave: (name: String, avatar: String, gender: String, pause: Int, lang: String, share: Int) -> Unit,
+    onSave: (name: String, avatar: String, gender: String, pause: Int, lang: String, share: Int, level: Int?) -> Unit,
     onDelete: (() -> Unit)?,
     onCancel: () -> Unit,
     footer: (@Composable () -> Unit)? = null,
@@ -178,6 +184,7 @@ private fun PlayerForm(
     var pause by remember { mutableStateOf(player?.pauseSec ?: Config.MISTAKE_PAUSE_SEC) }
     var lang by remember { mutableStateOf(Edition.langOf(player)) }
     var share by remember { mutableStateOf(player?.openingShare ?: Config.DRILL_DEFAULT_SHARE) }
+    var level by remember { mutableStateOf(player?.level?.toString() ?: "") }
     var deleting by remember { mutableStateOf(false) }
     if (canCancel) BackHandler(onBack = onCancel)
     val w = Words(lang, gender)      // the form speaks the language chosen in it
@@ -220,8 +227,15 @@ private fun PlayerForm(
             Label("♞ ${w.t("drillShareLabel")}")
             val shares = w.map("drillShares")
             Segments(Config.DRILL_SHARES.mapIndexed { i, x -> x to "${shares[i.toString()] ?: ""}\n$x%" }, share, columns = 3) { share = it }
+            // the puzzle level (the site's form: a number, empty — by the rating)
+            Label("🎯 ${w.t("levelLabel")}")
+            NameField(level, w.t("levelAuto"), number = true) { v -> level = v.filter { it.isDigit() }.take(4) }
+            Text(w.t("levelHint", player?.rating ?: Config.RATING_START), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
             ChunkyButton(
-                onClick = { onSave(name.trim().ifEmpty { w.t("defaultName") }, avatar, gender, pause, lang, share) },
+                onClick = {
+                    val lv = level.trim().toIntOrNull()?.coerceIn(0, LEVEL_MAX)     // empty — by the rating
+                    onSave(name.trim().ifEmpty { w.t("defaultName") }, avatar, gender, pause, lang, share, lv)
+                },
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
             ) { Text(w.t(if (player == null) "done" else "save"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp) }
             if (canCancel) ChunkyButton(onClick = onCancel, bg = Paper, small = true, modifier = Modifier.fillMaxWidth()) {
@@ -261,10 +275,11 @@ private fun Label(text: String) = Text(text, color = Ink, fontWeight = FontWeigh
 
 /** A text field as on the site (.field input): paper-2, an ink outline, big bold letters; the hint when empty. */
 @Composable
-private fun NameField(value: String, hint: String, onChange: (String) -> Unit) {
+private fun NameField(value: String, hint: String, number: Boolean = false, onChange: (String) -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     BasicTextField(
         value = value, onValueChange = onChange, singleLine = true,
+        keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done) else KeyboardOptions.Default,
         textStyle = LocalTextStyle.current.merge(TextStyle(color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)),
         cursorBrush = SolidColor(Ink),
         modifier = Modifier.fillMaxWidth(),

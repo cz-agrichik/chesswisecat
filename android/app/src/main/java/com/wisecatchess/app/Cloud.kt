@@ -16,7 +16,10 @@ import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.Transaction
 import com.wisecatchess.core.Family
 import com.wisecatchess.core.familyFromAccount
@@ -108,13 +111,25 @@ object Cloud {
         part.getBlob("gz")?.toBytes()?.let { GZIPInputStream(it.inputStream()).use { s -> s.readBytes().decodeToString() } } ?: part.getString("json")
     private fun millis(d: DocumentSnapshot, field: String): Long? = d.getTimestamp(field)?.toDate()?.time
 
+    /** What the account has now — from the server only (the phone's cache may be old: no network → an error). */
     suspend fun read(ctx: Context, u: User): Remote = withTimeout(20_000) {
-        val row = ref(ctx, u).get().await()
+        val row = ref(ctx, u).get(Source.SERVER).await()
         if (!row.exists()) return@withTimeout Remote(false, null, null, null, null, null)
-        val part = partRef(ctx, u).get().await()
+        val part = partRef(ctx, u).get(Source.SERVER).await()
         Remote(true, row.getString("browserId"), row.getString("device"), millis(row, "updatedAt"),
             if (part.exists()) unpack(part) else null, if (part.exists()) millis(part, "updatedAt") else null)
     }
+
+    /** Watch the account's row while the app is on screen (the site's watch): onRow(browserId, device, updatedAt) at
+     *  once and on every change — only what the server says (a snapshot from the phone's cache may be old and would
+     *  call the phone stale for nothing; MetadataChanges.INCLUDE — so that the server's word comes even when it only
+     *  confirms the cache). */
+    fun watch(ctx: Context, u: User, onRow: (String?, String?, Long?) -> Unit): ListenerRegistration =
+        ref(ctx, u).addSnapshotListener(MetadataChanges.INCLUDE) { snap, err ->
+            if (err == null && snap != null && snap.exists() && !snap.metadata.isFromCache) {
+                onRow(snap.getString("browserId"), snap.getString("device"), millis(snap, "updatedAt"))
+            }
+        }
 
     /** How a write went: Ok; Stale — another device is the main one (who, when): nothing written; Changed — the family
      *  in the account is not the one read (someone wrote in between): nothing written. */

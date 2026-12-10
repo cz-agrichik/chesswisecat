@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.sp
 import com.wisecatchess.core.BookMeta
 import com.wisecatchess.core.Config
 import com.wisecatchess.core.Content
-import com.wisecatchess.core.Family
 import com.wisecatchess.core.Player
 import com.wisecatchess.core.Progress
 import kotlinx.coroutines.Dispatchers
@@ -61,7 +60,7 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun HomeScreen(
-    content: Content, note: String?, player: Player, saved: Int, family: Family, onFamilyLoaded: () -> Unit,
+    content: Content, note: String?, player: Player, saved: Int,
     players: () -> Unit, history: () -> Unit, book: (BookMeta) -> Unit, openings: (String) -> Unit, solve: () -> Unit,
 ) {
     val w = LocalWords.current
@@ -72,16 +71,15 @@ fun HomeScreen(
     }
     val greeting = remember(player.id, w.lang) { if (player.played > 0) w.t("welcomeBack", player.name) else w.t("hello", player.name, Config.LESSON_GOAL) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // the top bar as on the site: the player (a tap — the players), the history
+        // the top bar as on the site: the player (a tap — the players), the history, the sound on / off
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PlayerChip(player, onClick = players, modifier = Modifier.weight(1f, fill = false))
             IconBtn("📈", onClick = history, description = w.t("history"))
+            IconBtn(if (Fx.muted) "🔇" else "🔊", onClick = Fx::toggleMuted, description = w.t("sound"))
         }
         BubbleText(w.t("appName"), 36.sp, Modifier.fillMaxWidth(), outline = 4.dp, shadow = 5.dp, textAlign = TextAlign.Center)
         CatSays(greeting, catSize = 112.dp)
         if (note != null) Text(w.app(note), fontSize = 14.sp, color = Color(0xFFB3261E), fontWeight = FontWeight.Bold)
-        // played on another device under the account: the fresh progress is there (Sync.kt)
-        if (Sync.stale != null) SiteCard(Modifier.fillMaxWidth(), bg = SunSoft) { StaleBlock(family, onFamilyLoaded) }
 
         // the big green button: a lesson from all the books
         val l = Progress.lessonOf(player)

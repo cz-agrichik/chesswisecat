@@ -60,6 +60,23 @@ class TextsTest {
         }
     }
 
+    /** The end of a lesson, leaving it, a promotion, the puzzle level in the player's form. */
+    @Test fun lessonEndAndForm() {
+        assertEquals("Урок 3 пройден!", T.t("ru", "lessonPassed", "n", 3))
+        assertEquals(mapOf("0" to "задача", "1" to "задачи", "2" to "задач"), T.map("ru", "puzzlesW"))
+        assertEquals("Во что превратится пешка?", T.t("ru", "promoAsk"))
+        assertEquals("Ферзь", T.map("ru", "pieceName")["q"])
+        assertTrue(T.t("ru", "levelHint", "n", 350).contains("🏅 350"))
+        for (l in listOf("ru", "kk", "uz")) for (k in listOf("lessonPassed", "resAllClean", "resUp", "resGood", "quitConfirm", "stay", "levelLabel", "levelAuto"))
+            assertTrue("$l: $k", T.has(l, k))
+        // the grown-up build: its own words at the end of a lesson, without the Cat's purring
+        val A = Texts.adultShipped
+        for (l in A.languages) for (k in listOf("resAllClean", "resUp", "resGood")) for (s in 0 until 10) {
+            val x = A.t(l, k, "m", rnd = Random(s))
+            assertFalse("$l $k: $x", Regex("(?i)мур|мырр|mrr").containsMatchIn(x))
+        }
+    }
+
     /** The grown-up build's own lines (android/i18n-adult → texts-adult.json): ru, kk, uz; only the words that change. */
     @Test fun grownUpLines() {
         val A = Texts.adultShipped

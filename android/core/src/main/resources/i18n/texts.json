@@ -224,6 +224,9 @@
     "accStaleWho": {
      "t": "Κύρια είναι τώρα: {0}, {1}."
     },
+    "accStaleHere": {
+     "t": "Αυτή η συσκευή: {0}."
+    },
     "history": {
      "t": "Ιστορικό"
     },
@@ -532,6 +535,67 @@
     },
     "bookAria": {
      "t": "{0}: λύθηκαν {1} από {2}"
+    },
+    "lessonPassed": {
+     "t": "Το μάθημα {0} ολοκληρώθηκε!"
+    },
+    "resAllClean": {
+     "t": "{L23}"
+    },
+    "resUp": {
+     "t": "{L24}"
+    },
+    "resGood": {
+     "t": "{L25}"
+    },
+    "noMistakes": {
+     "t": "χωρίς λάθη"
+    },
+    "puzzlesW": {
+     "map": {
+      "0": "γρίφος",
+      "1": "γρίφοι"
+     }
+    },
+    "toShelf": {
+     "t": "Στο ράφι"
+    },
+    "nextLesson": {
+     "t": "Επόμενο μάθημα"
+    },
+    "lessonSummary": {
+     "t": "Αποτελέσματα"
+    },
+    "nextPuzzle": {
+     "t": "Επόμενος γρίφος"
+    },
+    "stay": {
+     "t": "Μένω"
+    },
+    "promoAsk": {
+     "t": "Σε τι θα γίνει το πιόνι;"
+    },
+    "pieceName": {
+     "map": {
+      "p": "Πιόνι",
+      "n": "Άλογο",
+      "b": "Αξιωματικός",
+      "r": "Πύργος",
+      "q": "Βασίλισσα",
+      "k": "Βασιλιάς"
+     }
+    },
+    "levelLabel": {
+     "t": "Επίπεδο γρίφων"
+    },
+    "levelAuto": {
+     "t": "με τη βαθμολογία"
+    },
+    "levelHint": {
+     "t": "Κενό — γρίφοι με βάση τη βαθμολογία (🏅 {0}). Αριθμός — γρίφοι γύρω από αυτό το επίπεδο. Η βαθμολογία δεν αλλάζει: ανεβαίνει και πέφτει μόνο με τους γρίφους που λύνονται."
+    },
+    "sound": {
+     "t": "Ήχος"
     }
    },
    "lists": {
@@ -774,6 +838,34 @@
      ],
      "m": [],
      "f": []
+    },
+    "23": {
+     "pick": [
+      "Όλοι οι γρίφοι χωρίς κανένα λάθος! Γουργουρ!",
+      "Ούτε ένα λάθος σε όλο το μάθημα! Καταπληκτικό!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "24": {
+     "pick": [
+      "Η βαθμολογία σου ανεβαίνει! Συνεχίζουμε;",
+      "Όλο και πιο ψηλά! Πάμε στο επόμενο μάθημα;"
+     ],
+     "m": [
+      "Έγινες πιο δυνατός! Συνεχίζουμε;"
+     ],
+     "f": [
+      "Έγινες πιο δυνατή! Συνεχίζουμε;"
+     ]
+    },
+    "25": {
+     "pick": [
+      "Καλή δουλειά! Τα λάθη είναι μέρος της μάθησης. Πάμε παρακάτω!",
+      "Μπράβο! Με κάθε μάθημα παίζεις όλο και καλύτερα."
+     ],
+     "m": [],
+     "f": []
     }
    }
   },
@@ -999,6 +1091,9 @@
     },
     "accStaleWho": {
      "t": "The main one now: {0}, {1}."
+    },
+    "accStaleHere": {
+     "t": "This device: {0}."
     },
     "history": {
      "t": "History"
@@ -1308,6 +1403,67 @@
     },
     "bookAria": {
      "t": "{0}: {1} of {2} solved"
+    },
+    "lessonPassed": {
+     "t": "Lesson {0} complete!"
+    },
+    "resAllClean": {
+     "t": "{L23}"
+    },
+    "resUp": {
+     "t": "{L24}"
+    },
+    "resGood": {
+     "t": "{L25}"
+    },
+    "noMistakes": {
+     "t": "no mistakes"
+    },
+    "puzzlesW": {
+     "map": {
+      "0": "puzzle",
+      "1": "puzzles"
+     }
+    },
+    "toShelf": {
+     "t": "To the shelf"
+    },
+    "nextLesson": {
+     "t": "Next lesson"
+    },
+    "lessonSummary": {
+     "t": "Lesson results"
+    },
+    "nextPuzzle": {
+     "t": "Next puzzle"
+    },
+    "stay": {
+     "t": "Stay"
+    },
+    "promoAsk": {
+     "t": "What should the pawn become?"
+    },
+    "pieceName": {
+     "map": {
+      "p": "Pawn",
+      "n": "Knight",
+      "b": "Bishop",
+      "r": "Rook",
+      "q": "Queen",
+      "k": "King"
+     }
+    },
+    "levelLabel": {
+     "t": "Puzzle level"
+    },
+    "levelAuto": {
+     "t": "by the rating"
+    },
+    "levelHint": {
+     "t": "Empty — puzzles by the rating (🏅 {0}). A number — puzzles around that level. The rating doesn't change: it grows and falls only with the puzzles solved."
+    },
+    "sound": {
+     "t": "Sound"
     }
    },
    "lists": {
@@ -1521,6 +1677,30 @@
      "pick": [
       "This move needs practice. Next time we'll go further!",
       "That's fine, we'll walk the way again."
+     ],
+     "m": [],
+     "f": []
+    },
+    "23": {
+     "pick": [
+      "Every puzzle without a single mistake! Purr-r-r!",
+      "Not one mistake in the whole lesson! Amazing!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "24": {
+     "pick": [
+      "Your rating is growing! Shall we go on?",
+      "Up and up! Ready for the next lesson?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "25": {
+     "pick": [
+      "Good work! Mistakes are part of learning. Let's keep going!",
+      "Well done! Every lesson makes you better at chess."
      ],
      "m": [],
      "f": []
@@ -1749,6 +1929,9 @@
     },
     "accStaleWho": {
      "t": "Қазір негізгісі: {0}, {1}."
+    },
+    "accStaleHere": {
+     "t": "Осы құрылғы: {0}."
     },
     "history": {
      "t": "Тарих"
@@ -2058,6 +2241,67 @@
     },
     "bookAria": {
      "t": "{0}: {2} есептен {1} шешілді"
+    },
+    "lessonPassed": {
+     "t": "{0}-сабақ аяқталды!"
+    },
+    "resAllClean": {
+     "t": "{L23}"
+    },
+    "resUp": {
+     "t": "{L24}"
+    },
+    "resGood": {
+     "t": "{L25}"
+    },
+    "noMistakes": {
+     "t": "қатесіз"
+    },
+    "puzzlesW": {
+     "map": {
+      "0": "есеп",
+      "1": "есеп"
+     }
+    },
+    "toShelf": {
+     "t": "Сөреге"
+    },
+    "nextLesson": {
+     "t": "Келесі сабақ"
+    },
+    "lessonSummary": {
+     "t": "Сабақ қорытындысы"
+    },
+    "nextPuzzle": {
+     "t": "Келесі есеп"
+    },
+    "stay": {
+     "t": "Қалу"
+    },
+    "promoAsk": {
+     "t": "Пешка неге айналсын?"
+    },
+    "pieceName": {
+     "map": {
+      "p": "Пешка",
+      "n": "Ат",
+      "b": "Піл",
+      "r": "Тура",
+      "q": "Уәзір",
+      "k": "Патша"
+     }
+    },
+    "levelLabel": {
+     "t": "Есептер деңгейі"
+    },
+    "levelAuto": {
+     "t": "рейтинг бойынша"
+    },
+    "levelHint": {
+     "t": "Бос — есептер рейтинг бойынша (🏅 {0}). Сан — осы деңгей шамасындағы есептер. Рейтинг бұдан өзгермейді: ол тек шешілген есептерден өседі не төмендейді."
+    },
+    "sound": {
+     "t": "Дыбыс"
     }
    },
    "lists": {
@@ -2271,6 +2515,30 @@
      "pick": [
       "Бұл жүрісті қайталау керек. Келесі жолы әрі қарай барамыз!",
       "Ештеңе етпейді, жолды тағы қайталаймыз."
+     ],
+     "m": [],
+     "f": []
+    },
+    "23": {
+     "pick": [
+      "Барлық есеп — бірде-бір қатесіз! Мырр-р!",
+      "Бүкіл сабақта бірде-бір қате жоқ! Керемет!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "24": {
+     "pick": [
+      "Рейтингің өсіп келеді! Әрі қарай шешеміз бе?",
+      "Жоғары да жоғары! Келесі сабаққа дайынсың ба?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "25": {
+     "pick": [
+      "Жақсы жұмыс! Қателер де — оқудың бір бөлігі. Әрі қарай!",
+      "Жарайсың! Әр сабақ сайын шахматты жақсырақ ойнайсың."
      ],
      "m": [],
      "f": []
@@ -2501,6 +2769,9 @@
     },
     "accStaleWho": {
      "t": "Главным стало: {0}, {1}."
+    },
+    "accStaleHere": {
+     "t": "Это устройство: {0}."
     },
     "history": {
      "t": "История"
@@ -2810,6 +3081,68 @@
     },
     "bookAria": {
      "t": "{0}: решено {1} из {2}"
+    },
+    "lessonPassed": {
+     "t": "Урок {0} пройден!"
+    },
+    "resAllClean": {
+     "t": "{L23}"
+    },
+    "resUp": {
+     "t": "{L24}"
+    },
+    "resGood": {
+     "t": "{L25}"
+    },
+    "noMistakes": {
+     "t": "без ошибок"
+    },
+    "puzzlesW": {
+     "map": {
+      "0": "задача",
+      "1": "задачи",
+      "2": "задач"
+     }
+    },
+    "toShelf": {
+     "t": "На полку"
+    },
+    "nextLesson": {
+     "t": "Следующий урок"
+    },
+    "lessonSummary": {
+     "t": "Итоги урока"
+    },
+    "nextPuzzle": {
+     "t": "Следующая задача"
+    },
+    "stay": {
+     "t": "Остаться"
+    },
+    "promoAsk": {
+     "t": "Во что превратится пешка?"
+    },
+    "pieceName": {
+     "map": {
+      "p": "Пешка",
+      "n": "Конь",
+      "b": "Слон",
+      "r": "Ладья",
+      "q": "Ферзь",
+      "k": "Король"
+     }
+    },
+    "levelLabel": {
+     "t": "Уровень задач"
+    },
+    "levelAuto": {
+     "t": "по рейтингу"
+    },
+    "levelHint": {
+     "t": "Пусто — задачи по рейтингу (🏅 {0}). Число — задачи около этого уровня. Рейтинг от этого не меняется: он растёт и падает только от решённых задач."
+    },
+    "sound": {
+     "t": "Звук"
     }
    },
    "lists": {
@@ -3067,6 +3400,34 @@
      ],
      "m": [],
      "f": []
+    },
+    "23": {
+     "pick": [
+      "Все задачи — без единой ошибки! Мур-р-р!",
+      "Ни одной ошибки за весь урок! Здорово!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "24": {
+     "pick": [
+      "Рейтинг растёт! Решаем дальше?",
+      "Всё выше и выше! Готовы к следующему уроку?"
+     ],
+     "m": [
+      "Ты стал сильнее! Решаем дальше?"
+     ],
+     "f": [
+      "Ты стала сильнее! Решаем дальше?"
+     ]
+    },
+    "25": {
+     "pick": [
+      "Хорошая работа! Ошибки — это тоже учёба. Решаем дальше!",
+      "Молодец! С каждым уроком шахматы получаются лучше."
+     ],
+     "m": [],
+     "f": []
     }
    }
   },
@@ -3292,6 +3653,9 @@
     },
     "accStaleWho": {
      "t": "Hozir asosiysi: {0}, {1}."
+    },
+    "accStaleHere": {
+     "t": "Bu qurilma: {0}."
     },
     "history": {
      "t": "Tarix"
@@ -3601,6 +3965,67 @@
     },
     "bookAria": {
      "t": "{0}: {2} tadan {1} tasi yechildi"
+    },
+    "lessonPassed": {
+     "t": "{0}-dars tugadi!"
+    },
+    "resAllClean": {
+     "t": "{L23}"
+    },
+    "resUp": {
+     "t": "{L24}"
+    },
+    "resGood": {
+     "t": "{L25}"
+    },
+    "noMistakes": {
+     "t": "xatosiz"
+    },
+    "puzzlesW": {
+     "map": {
+      "0": "masala",
+      "1": "masala"
+     }
+    },
+    "toShelf": {
+     "t": "Javonga"
+    },
+    "nextLesson": {
+     "t": "Keyingi dars"
+    },
+    "lessonSummary": {
+     "t": "Dars yakunlari"
+    },
+    "nextPuzzle": {
+     "t": "Keyingi masala"
+    },
+    "stay": {
+     "t": "Qolish"
+    },
+    "promoAsk": {
+     "t": "Piyoda nimaga aylansin?"
+    },
+    "pieceName": {
+     "map": {
+      "p": "Piyoda",
+      "n": "Ot",
+      "b": "Fil",
+      "r": "Ruh",
+      "q": "Farzin",
+      "k": "Shoh"
+     }
+    },
+    "levelLabel": {
+     "t": "Masalalar darajasi"
+    },
+    "levelAuto": {
+     "t": "reyting boʻyicha"
+    },
+    "levelHint": {
+     "t": "Boʻsh — masalalar reyting boʻyicha (🏅 {0}). Raqam — shu daraja atrofidagi masalalar. Reyting bundan oʻzgarmaydi: u faqat yechilgan masalalar bilan oʻsadi va tushadi."
+    },
+    "sound": {
+     "t": "Ovoz"
     }
    },
    "lists": {
@@ -3814,6 +4239,30 @@
      "pick": [
       "Bu yurishni takrorlash kerak. Keyingi safar uzoqroqqa boramiz!",
       "Hechqisi yoʻq, yoʻlni yana takrorlaymiz."
+     ],
+     "m": [],
+     "f": []
+    },
+    "23": {
+     "pick": [
+      "Hamma masalalar — bitta ham xatosiz! Mrr-r!",
+      "Butun darsda birorta ham xato yoʻq! Ajoyib!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "24": {
+     "pick": [
+      "Reytinging oʻsyapti! Davom etamizmi?",
+      "Tobora yuqoriga! Keyingi darsga tayyormisan?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "25": {
+     "pick": [
+      "Yaxshi ish! Xatolar ham — oʻrganishning bir qismi. Davom etamiz!",
+      "Barakalla! Har bir dars bilan shaxmatni yaxshiroq oʻynaysan."
      ],
      "m": [],
      "f": []

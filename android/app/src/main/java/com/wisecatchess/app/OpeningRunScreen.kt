@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wisecatchess.core.Config
 import com.wisecatchess.core.Game
+import com.wisecatchess.core.Lesson
 import com.wisecatchess.core.Move
 import com.wisecatchess.core.Node
 import com.wisecatchess.core.OpeningRun
@@ -91,7 +92,7 @@ private class RunGame(val game: Game, val player: Player, val w: Words, val onRe
             while (common < prev.path.size && common < line.path.size && prev.path[common] === line.path[common]) common++
             delay(900)
             var at = prev.path.size
-            while (at > common) { at--; val p = prev.path[at].parent!!; node = p; last = null; delay(380) }
+            while (at > common) { at--; val p = prev.path[at].parent!!; node = p; last = null; Fx.move(); delay(380) }
             if (at < line.from) delay(500)
             while (at < line.from) { show(line.path[at++]); delay(380) }
             slide = false; last = if (line.from > 0) line.path[line.from - 1].move else null
@@ -113,6 +114,7 @@ private class RunGame(val game: Game, val player: Player, val w: Words, val onRe
                     phase = RunPhase.BETWEEN
                     if (!st.last) {
                         say = w.t(if (st.main) "opMainDone" else "opLineDone", st.bonus)
+                        Fx.win(); Fx.confetti(if (st.main) 60 else 40)
                         delay(2600)
                         startLine(run.li + 1)
                     } else { delay(300); finish() }
@@ -122,25 +124,39 @@ private class RunGame(val game: Game, val player: Player, val w: Words, val onRe
         }
     }
 
+    /** Whose pieces the finger can take now (Board.mover). */
+    fun mover(): Char? = if (phase == RunPhase.PLAYER) game.player else null
+
     fun onTap(sq: Int) {
         if (phase != RunPhase.PLAYER) return
         val m = tap.tap(node.state, game.player, sq) ?: return
+        play(m)
+    }
+
+    fun onPromo(m: Move?) {
+        val mv = tap.picked(m) ?: return
+        if (phase == RunPhase.PLAYER) play(mv)
+    }
+
+    private fun play(m: Move) {
         when (val r = run.attempt(m)) {
             is OpeningRun.Result.Right -> {
                 show(r.node); done = run.done
                 phase = RunPhase.OPPONENT
                 say = if (r.guided) w.t("opGuided") else w.map("nag")[r.node.nag] ?: w.t("opCorrect")
+                if (!r.guided) Fx.good()
                 scope.launch { delay(700); advance(false) }
             }
-            OpeningRun.Result.GuideWrong -> say = w.t("guideWrong")
+            OpeningRun.Result.GuideWrong -> { say = w.t("guideWrong"); Fx.vibrate(40) }
             is OpeningRun.Result.Alt -> {
-                say = w.t("opAlt")
+                say = w.t("opAlt"); Fx.good()
                 phase = RunPhase.PAUSED; blink = true
                 scope.launch { delay(1000); blink = false; phase = RunPhase.PLAYER; say = w.t("guideTurn") }
             }
             is OpeningRun.Result.Wrong -> {
                 lives = run.lives
                 say = when { r.tour -> w.t("opTour"); r.arrow -> w.t("opWrongArrow"); else -> w.t("opWrong", r.lives) }
+                Fx.bad(); Fx.vibrate(90)
                 val sec = player.pauseSec
                 if (!r.arrow && sec > 0) {
                     phase = RunPhase.PAUSED
@@ -161,12 +177,13 @@ private class RunGame(val game: Game, val player: Player, val w: Words, val onRe
         result = t to rec
         phase = RunPhase.DONE
         say = if (rec.lessonDone != null) w.t("lessonDone") else w.t("opDone", rec.award)
+        Fx.big(); Fx.confetti(if (rec.award > 0) 140 else 40)
     }
 }
 
 /** Going through a whole opening (the site's 'opening' screen): hearts, moves done, the Cat, the board, the result. */
 @Composable
-fun OpeningRunScreen(game: Game, player: Player, onRecorded: () -> Unit, onBack: () -> Unit) {
+fun OpeningRunScreen(game: Game, player: Player, onRecorded: () -> Unit, onLessonDone: (Lesson) -> Unit, onBack: () -> Unit) {
     val w = LocalWords.current
     var round by remember { mutableStateOf(0) }
     var quitting by remember { mutableStateOf(false) }
@@ -198,6 +215,9 @@ fun OpeningRunScreen(game: Game, player: Player, onRecorded: () -> Unit, onBack:
             onTap = g::onTap,
             tint = if (g.blink) GoodTint else null,
             slideLast = g.slide,
+            mover = g.mover(),
+            promo = g.tap.promo,
+            onPromo = g::onPromo,
         )
         val res = g.result
         if (res != null) {
@@ -213,18 +233,16 @@ fun OpeningRunScreen(game: Game, player: Player, onRecorded: () -> Unit, onBack:
                 } else SheetRow(w.t("opSheetTotal"), "⭐ ${t.total}", bold = true)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ChunkyButton(onClick = { round++ }, bg = Paper, modifier = Modifier.weight(1f)) { Text(w.t("again"), color = Ink, fontWeight = FontWeight.ExtraBold) }
-                    ChunkyButton(onClick = onBack, modifier = Modifier.weight(1f)) { Text(w.t("toOpenings"), color = Ink, fontWeight = FontWeight.ExtraBold) }
+                    val done = rec.lessonDone
+                    ChunkyButton(onClick = { if (done != null) onLessonDone(done) else onBack() }, modifier = Modifier.weight(1f)) {
+                        Text(w.t(if (done != null) "lessonSummary" else "toOpenings"), color = Ink, fontWeight = FontWeight.ExtraBold)
+                    }
                 }
             }
         }
     }
-    if (quitting) AlertDialog(
-        onDismissRequest = { quitting = false },
-        text = { Text(w.t("quitConfirm"), fontSize = 17.sp, fontWeight = FontWeight.Bold) },
-        shape = RoundedCornerShape(24.dp),
-        confirmButton = { TextButton(onClick = { quitting = false; onBack() }) { Text(w.t("quit")) } },
-        dismissButton = { TextButton(onClick = { quitting = false }) { Text(w.t("cancel")) } },
-    )
+    if (quitting) ConfirmDialog(w.t("quitConfirm"), yes = w.t("quit"), no = w.t("stay"),
+        onYes = { quitting = false; onBack() }, onNo = { quitting = false })
 }
 
 @Composable

@@ -2,7 +2,9 @@ package com.wisecatchess.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -24,6 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import com.wisecatchess.core.Family
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -150,6 +153,18 @@ fun AccountCard(family: Family, onLoaded: () -> Unit) {
     )
 }
 
+/** The question over every screen while the phone is stale (App): it can't be closed — as the site's sticky dialog. */
+@Composable
+fun StaleDialog(family: Family, onLoaded: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = {},
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        confirmButton = {},
+        text = { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { StaleBlock(family, onLoaded) } },
+        shape = RoundedCornerShape(24.dp),
+    )
+}
+
 /**
  * This phone is stale (Sync.stale): someone played under the account on another device, the fresh progress is there.
  * One thing to do (as on the site): load it — and the phone is the main device again. Put it in a column (a card).
@@ -166,6 +181,7 @@ fun StaleBlock(family: Family, onLoaded: () -> Unit) {
     Text(w.t("accStaleText"), color = Ink, fontSize = 14.sp)
     val at = s.at?.let { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it)) } ?: "—"
     Text(w.t("accStaleWho", s.device ?: "—", at), color = Muted, fontSize = 13.sp)
+    Text(w.t("accStaleHere", Cloud.deviceName()), color = Muted, fontSize = 13.sp)
     ChunkyButton(
         onClick = {
             scope.launch {

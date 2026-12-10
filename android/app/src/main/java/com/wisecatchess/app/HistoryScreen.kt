@@ -48,7 +48,6 @@ import java.util.Locale
 private val Up = Color(0xFF23874A)
 private val Down = Color(0xFFC8324F)
 
-private fun signed(n: Int) = if (n > 0) "+$n" else if (n < 0) "−${-n}" else "±0"
 private val FIG = mapOf('K' to '♔', 'Q' to '♕', 'R' to '♖', 'B' to '♗', 'N' to '♘')
 private fun figurine(m: String) = m.replace(Regex("(^|[.…])([KQRBN])")) { it.groupValues[1] + FIG[it.groupValues[2][0]] }
     .replace(Regex("=([QRBN])")) { "=" + FIG[it.groupValues[1][0]] }

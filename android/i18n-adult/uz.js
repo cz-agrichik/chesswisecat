@@ -50,4 +50,8 @@ Texts.add('uz', { name: "Oʻzbekcha" }, ({ plural, pick, pickG, g }) => ({
   drillReached: ['Yetib keldik. +1 ⭐ Yangi yurish…', 'Yoʻlni bilasiz. +1 ⭐ Endi yangi yurish.'],
   drillWrongRoute: 'Bu emas. Strelkaga qarang — bu yoʻlni takrorlaymiz.',
   drillRouteFail: ['Bu yurishni takrorlash kerak.', 'Yoʻlni yana takrorlaymiz.'],
+  // the end of a lesson
+  resAllClean: ['Butun dars — bitta ham xatosiz.', 'Darsda birorta ham xato yoʻq. Ajoyib.'],
+  resUp: ['Reyting oshdi. Davom etamizmi?', 'Reyting dars boshidagidan yuqori. Keyingi darsmi?'],
+  resGood: ['Dars tugadi. Xatolar — mashgʻulotning bir qismi.', 'Yaxshi ish. Davom etamizmi?'],
 }));
