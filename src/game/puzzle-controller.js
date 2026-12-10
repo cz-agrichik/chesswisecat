@@ -3,7 +3,7 @@
    opponent alternate. Any checkmating move is accepted even if it differs from
    the stored line. The controller emits events; the screen decides what to say.
 
-   Rules: `tries` tries per puzzle. A wrong move or a hint costs one try. When the
+   Rules: `tries` tries per puzzle. A wrong move costs one try. When the
    last try is spent, arrows show the correct moves from the current position and
    the child plays them (other moves are just rejected) — "guided" mode.
 
@@ -14,11 +14,10 @@
      'wrong'        — { left } tries remaining (left > 0)
      'pause'        — { ms } think-pause after a mistake: input is off for ms
      'resume'       — the pause is over, child to move again
-     'hint'         — { level: 1, piece } piece marked / { level: 2 } arrow drawn; { left }
      'guided'       — tries are over, arrows will lead the way
      'guide-turn'   — arrow drawn, child to play it
      'guide-wrong'  — child tried another move in guided mode
-     'done'         — { mistakes, hints, guided } puzzle finished (mate reached)
+     'done'         — { mistakes, guided } puzzle finished (mate reached)
      'replay-start' / 'replay-done' — the whole line is being shown again
      'broken'       — the puzzle data could not be played                     */
 class PuzzleController {
@@ -29,8 +28,7 @@ class PuzzleController {
     this.pauseMs = pauseMs || (() => 0);   // k-th mistake → pause length, ms
     this.emit = onEvent || (() => {});
     this.timers = new Set();
-    this.ply = 0; this.mistakes = 0; this.hints = 0; this.guided = false;
-    this.hintPly = -1; this.hintLevel = 0;
+    this.ply = 0; this.mistakes = 0; this.guided = false;
     this.phase = 'idle';   // intro | player | paused | opponent | done | replay
     this.result = null;
     board.onAttempt = m => this._attempt(m);
@@ -40,8 +38,8 @@ class PuzzleController {
   clearTimers() { for (const t of this.timers) clearTimeout(t); this.timers.clear(); }
   dispose() { this.clearTimers(); this.board.setInteractive(null); this.board.onAttempt = () => {}; }
 
-  /** Tries spent so far (mistakes + hints). */
-  get used() { return this.mistakes + this.hints; }
+  /** Tries spent so far. */
+  get used() { return this.mistakes; }
   get left() { return Math.max(0, this.tries - this.used); }
 
   start() {
@@ -116,24 +114,8 @@ class PuzzleController {
 
   _done() {
     this.phase = 'done'; this.board.setInteractive(null); this.board.clearHints();
-    this.result = { mistakes: this.mistakes, hints: this.hints, guided: this.guided };
+    this.result = { mistakes: this.mistakes, guided: this.guided };
     this.emit('done', this.result);
-  }
-
-  canHint() { return this.phase === 'player' && !this.guided && !(this.hintPly === this.ply && this.hintLevel >= 2); }
-  /** First press marks the piece, second press draws the arrow. Each press costs a try. */
-  hint() {
-    if (!this.canHint()) return null;
-    const exp = this._expected(); if (!exp) return null;
-    if (this.hintPly !== this.ply) { this.hintPly = this.ply; this.hintLevel = 0; }
-    this.hints++;
-    if (this.left <= 0) { this._toGuided(); return { level: 'guided' }; }
-    if (this.hintLevel === 0) {
-      this.hintLevel = 1; this.board.markHint(exp.from);
-      const r = { level: 1, piece: ChessCore.typeOf(exp.piece), left: this.left }; this.emit('hint', r); return r;
-    }
-    this.hintLevel = 2; this.board.showArrow(exp.from, exp.to, 'hint');
-    const r = { level: 2, left: this.left }; this.emit('hint', r); return r;
   }
 
   /** Full correct line from the child's first move. */

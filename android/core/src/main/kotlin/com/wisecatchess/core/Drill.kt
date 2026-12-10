@@ -1,0 +1,162 @@
+package com.wisecatchess.core
+
+import kotlin.math.pow
+import kotlin.random.Random
+
+/* Opening cards inside lessons — the site's game/drill.js (the rules are described there and in README.md →
+   «Дебюты в уроках»). What is learned is a MOVE IN A POSITION: the level is kept per "<position> <uci>"
+   (player.drill.mv), the same in every opening. Checked tests: fixtures/chess.json → drill. */
+
+/** Our move of an opening: node — the position, move — our move there, before — our moves' positions on the way. */
+class DrillItem(val g: Game, val node: Node, val move: Node, val key: String, val before: List<String>) {
+    var leaf = false; internal set
+}
+
+/** A card: the target move and the way to it from the start; weight — how likely it is to come. */
+class DrillCard(val item: DrillItem, val level: Int, val weight: Double, val path: List<Node>) {
+    val g get() = item.g
+    val key get() = item.key
+    val move get() = item.move
+}
+
+class Drill(private val book: OpeningBook) {
+    private class Index(val items: List<DrillItem>, val moves: Map<String, Set<String>>, val byKey: Map<String, DrillItem>)
+    private val cache = HashMap<String, Index>()
+
+    private fun index(g: Game): Index = synchronized(cache) {
+        cache.getOrPut(g.id) {
+            val items = ArrayList<DrillItem>(); val byKey = HashMap<String, DrillItem>(); val moves = HashMap<String, MutableSet<String>>()
+            fun walk(n: Node, before: List<String>) {
+                if (n.children.isEmpty()) return
+                if (n.state.turn == g.player) {
+                    val key = n.state.key
+                    moves.getOrPut(key) { LinkedHashSet() }.addAll(n.children.mapNotNull { it.uci })
+                    if (key !in byKey) { val it = DrillItem(g, n, n.children[0], key, before); byKey[key] = it; items += it }
+                    walk(n.children[0], before + key)
+                } else n.children.forEach { walk(it, before) }
+            }
+            walk(g.start, emptyList())
+            // a leaf: no move of ours after it (no item has it as the last move of its way)
+            val inner = items.mapNotNull { it.before.lastOrNull() }.toSet()
+            for (it in items) it.leaf = it.key !in inner
+            Index(items, moves, byKey)
+        }
+    }
+
+    fun items(g: Game): List<DrillItem> = index(g).items
+
+    fun isOn(p: Player, id: String) = p.drill.on[id] == true
+    /** "All familiar": every move of the opening is at least level 1 (no meeting by the arrow). */
+    fun isFam(p: Player, id: String) = p.drill.fam?.get(id) == true
+
+    /** The knowledge key of the opening's move in the position `key`. */
+    fun moveKeyOf(gid: String, key: String): String? {
+        val g = book.get(gid) ?: return null
+        val it = index(g).byKey[key] ?: return null
+        return moveKey(key, it.move.uci!!)
+    }
+    fun stored(p: Player, gid: String, key: String): Int = moveKeyOf(gid, key)?.let { p.drill.mv[it] } ?: 0
+    fun levelOf(p: Player, gid: String, key: String): Int = maxOf(stored(p, gid, key), if (isFam(p, gid)) 1 else 0)
+    fun setLevel(p: Player, gid: String, key: String, lv: Int) { moveKeyOf(gid, key)?.let { p.drill.mv[it] = lv } }
+
+    /** Old progress drill.lv[opening][position] → drill.mv (the higher level); what can't be converted stays in lv. */
+    fun migrate(p: Player) {
+        val old = p.drill.lv ?: return
+        for (id in old.keys.toList()) {
+            val m = old[id] ?: continue
+            for (key in m.keys.toList()) {
+                val mk = moveKeyOf(id, key) ?: continue
+                p.drill.mv[mk] = maxOf(p.drill.mv[mk] ?: 0, m[key] ?: 0)
+                m.remove(key)
+            }
+            if (m.isEmpty()) old.remove(id)
+        }
+        if (old.isEmpty()) p.drill.lv = null
+    }
+
+    fun checked(p: Player, adult: Boolean): List<Game> = book.visible(adult).filter { isOn(p, it.id) }
+    private fun ready(p: Player, it: DrillItem) = it.before.all { k -> levelOf(p, it.g.id, k) >= Config.DRILL_MAX_LEVEL }
+
+    /** "grey" | "red" | "yellow" | "light" | "green" | "dark" for our move in the position `key`. */
+    fun colour(p: Player, g: Game, key: String): String {
+        val it = index(g).byKey[key]; val lv = levelOf(p, g.id, key)
+        return when {
+            lv >= Config.DRILL_DARK_LEVEL -> "dark"
+            lv > Config.DRILL_GREEN_LEVEL -> "green"
+            lv >= Config.DRILL_GREEN_LEVEL -> "light"
+            lv >= Config.DRILL_MAX_LEVEL -> "yellow"
+            it != null && ready(p, it) -> "red"
+            else -> "grey"
+        }
+    }
+
+    /** The way from the start to the target position: the moves, in order. */
+    fun pathTo(it: DrillItem): List<Node> {
+        val path = ArrayList<Node>()
+        var n: Node? = it.node
+        while (n != null && n !== it.g.start) { path.add(0, n); n = n.parent }
+        return path
+    }
+
+    /** How likely a move is to be a card (0 — never): red 1, a yellow leaf 1, a green leaf 1/3 at 5, 1/9 at 6, … */
+    fun weight(p: Player, it: DrillItem): Double {
+        val lv = levelOf(p, it.g.id, it.key)
+        if (!ready(p, it)) return 0.0
+        if (lv < Config.DRILL_MAX_LEVEL) return 1.0
+        if (!it.leaf) return 0.0
+        return if (lv < Config.DRILL_GREEN_LEVEL) 1.0 else Config.DRILL_ASK_BASE.pow(-(lv - Config.DRILL_GREEN_LEVEL + 1).toDouble())
+    }
+
+    /** What a card can ask now: red moves and the leaves (with their weights); the same move in two checked openings — once. */
+    fun cards(p: Player, adult: Boolean): List<DrillCard> {
+        val out = ArrayList<DrillCard>(); val seen = HashSet<String>()
+        for (g in checked(p, adult)) for (it in items(g)) {
+            if (!seen.add(moveKey(it.key, it.move.uci!!))) continue
+            val w = weight(p, it)
+            if (w > 0) out += DrillCard(it, levelOf(p, g.id, it.key), w, pathTo(it))
+        }
+        return out
+    }
+
+    private var last: String? = null
+    /** A random card by the weights — not the same as the last one when there is another. */
+    fun pick(p: Player, adult: Boolean, rnd: Random = Random.Default): DrillCard? {
+        val all = cards(p, adult)
+        val c = if (all.size > 1) all.filter { moveKey(it.key, it.move.uci!!) != last } else all
+        if (c.isEmpty()) return null
+        var r = rnd.nextDouble() * c.sumOf { it.weight }
+        var pick = c.last()
+        for (x in c) { pick = x; r -= x.weight; if (r < 0) break }
+        last = moveKey(pick.key, pick.move.uci!!)
+        return pick
+    }
+
+    /** A lesson's next card: an opening card with the player's share (%) if there is one, else null. */
+    fun maybe(p: Player, adult: Boolean, rnd: Random = Random.Default): DrillCard? {
+        val share = p.openingShare
+        if (share <= 0 || rnd.nextDouble() * 100 >= share) return null
+        return pick(p, adult, rnd)
+    }
+
+    /** Every move of ours the checked openings have in this position (uci) — "also good". */
+    fun accepted(p: Player, adult: Boolean, state: Position): Set<String> {
+        val key = state.key; val set = HashSet<String>()
+        for (g in checked(p, adult)) index(g).moves[key]?.let { set.addAll(it) }
+        return set
+    }
+
+    data class Mastery(val learned: Int, val green: Int, val studying: Int, val red: Int, val yellow: Int, val light: Int, val green6: Int, val dark: Int, val total: Int)
+    fun mastery(p: Player, g: Game): Mastery {
+        val c = HashMap<String, Int>()
+        val its = items(g)
+        for (it in its) c.merge(colour(p, g, it.key), 1, Int::plus)
+        fun n(k: String) = c[k] ?: 0
+        val green = n("light") + n("green") + n("dark")
+        return Mastery(n("yellow") + green, green, n("red"), n("red"), n("yellow"), n("light"), n("green"), n("dark"), its.size)
+    }
+
+    companion object {
+        /** The knowledge: the position (4 FEN fields) + the move (uci). */
+        fun moveKey(key: String, uci: String) = "$key $uci"
+    }
+}

@@ -1,5 +1,5 @@
 /* ui/board.js — BoardController: draws a position, animates moves, shows marks
-   (last move, check, legal targets, hints, arrows) and turns drag/tap into move
+   (last move, check, legal targets, arrows) and turns drag/tap into move
    attempts. It knows chess rules only through ChessCore; it knows nothing about
    puzzles — whoever owns it decides what a move attempt means via onAttempt(move). */
 class BoardController {
@@ -97,9 +97,8 @@ class BoardController {
     this.squares.forEach(s => s && s.classList.remove('last'));
     if (m) { this.squares[m.from].classList.add('last'); this.squares[m.to].classList.add('last'); }
   }
-  markHint(sq) { this.squares[sq].classList.add('hint'); }
-  /** Remove hint marks and arrows (move marks from showGlyph stay: clearGlyphs). */
-  clearHints() { this.squares.forEach(s => s && s.classList.remove('hint')); if (this.arrows) this.arrows.querySelectorAll(':scope > :not(.glyph)').forEach(x => x.remove()); }
+  /** Remove the arrows (move marks from showGlyph stay: clearGlyphs). */
+  clearHints() { if (this.arrows) this.arrows.querySelectorAll(':scope > :not(.glyph)').forEach(x => x.remove()); }
   clearGlyphs() { if (this.arrows) this.arrows.querySelectorAll('.glyph').forEach(x => x.remove()); }
   showArrow(from, to, kind) {
     if (!this.arrows) return;
@@ -108,8 +107,7 @@ class BoardController {
     const len = Math.hypot(x2 - x1, y2 - y1) - 14, ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
     const hw = 9, hl = 38, hh = 28;
     const pts = `0,${-hw} ${len - hl},${-hw} ${len - hl},${-hh} ${len},0 ${len - hl},${hh} ${len - hl},${hw} 0,${hw}`;
-    const fill = kind === 'hint' ? '#FFC83D' : '#5CC181';
-    this.arrows.insertAdjacentHTML('beforeend', `<polygon class="arrow ${kind}" points="${pts}" transform="translate(${x1} ${y1}) rotate(${ang})" fill="${fill}" stroke="#23264A" stroke-width="5" stroke-linejoin="round" opacity=".95"/>`);
+    this.arrows.insertAdjacentHTML('beforeend', `<polygon class="arrow ${kind}" points="${pts}" transform="translate(${x1} ${y1}) rotate(${ang})" fill="#5CC181" stroke="#23264A" stroke-width="5" stroke-linejoin="round" opacity=".95"/>`);
   }
 
   /** A move mark from the study (!, !?, !! …) as a round badge in the corner of a square. */

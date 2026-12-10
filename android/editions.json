@@ -1,0 +1,29 @@
+{
+  "about": "The builds of the app: the same app, a few settings different. Android Studio → Build Variants: <name>Debug. After a change: Sync. The default one keeps the app's own id; the others get .<name> and sit next to it on the phone. firebaseAppId — the build's app in the Firebase project wisecatchess (registered with the debug key's SHA-1).",
+  "default": "ru",
+  "editions": {
+    "ru": {
+      "label": "Учёный Кот",
+      "langs": [
+        "ru",
+        "en"
+      ],
+      "defaultLang": "ru",
+      "genderNeutral": false,
+      "firebaseAppId": "1:993598717242:android:abe4b33171ecd39315a403"
+    },
+    "full": {
+      "label": "Chess Cat",
+      "langs": [
+        "ru",
+        "en",
+        "el",
+        "uz",
+        "kk"
+      ],
+      "defaultLang": "",
+      "genderNeutral": true,
+      "firebaseAppId": "1:993598717242:android:3f26ddaf5b8526bb15a403"
+    }
+  }
+}

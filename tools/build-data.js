@@ -16,7 +16,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = r
 const ROOT = path.resolve(__dirname, '..');
 const CONTENT = path.join(ROOT, 'content'), DATA = path.join(ROOT, 'data');
 const SCHEMA = 1;              // data/ format — docs/DATA.md; a breaking change → +1 (and the app must learn it first)
-const LANGS = ['en', 'ru', 'el'];
+const LANGS = ['en', 'ru', 'el', 'uz', 'kk'];
 
 /** The chess rules, the PGN reader and the CSV reader of the site (one code for both). */
 function core() {
@@ -31,7 +31,7 @@ function core() {
 const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 const json = v => JSON.stringify(v);
 const fail = msg => { throw new Error('build-data: ' + msg); };
-/** A text in every language: { en, ru, el } (a plain string — the same in all of them). English is required. */
+/** A text in every language: { en, ru, el, uz, kk } (a plain string — the same in all of them). English is required. */
 function texts(v, what) {
   if (v == null) return null;
   const o = typeof v === 'string' ? Object.fromEntries(LANGS.map(l => [l, v])) : v;

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- made by tools/export-art.js from the site's src/ui/visuals.js — do not edit -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+  <path android:pathData="M28 74 L18 34 L35 52 L36 28 L46 50 L50 22 L54 50 L64 28 L65 52 L82 34 L72 74 Z" android:fillColor="#363A72" android:strokeColor="#0E1030" android:strokeWidth="5" android:strokeLineJoin="round" android:strokeLineCap="round" />
+  <path android:pathData="M12.5,31 a5.5,5.5 0 1 0 11,0 a5.5,5.5 0 1 0 -11,0 Z" android:fillColor="#363A72" android:strokeColor="#0E1030" android:strokeWidth="5" android:strokeLineJoin="round" android:strokeLineCap="round" />
+  <path android:pathData="M30.5,25 a5.5,5.5 0 1 0 11,0 a5.5,5.5 0 1 0 -11,0 Z" android:fillColor="#363A72" android:strokeColor="#0E1030" android:strokeWidth="5" android:strokeLineJoin="round" android:strokeLineCap="round" />
+  <path android:pathData="M44.5,18 a5.5,5.5 0 1 0 11,0 a5.5,5.5 0 1 0 -11,0 Z" android:fillColor="#363A72" android:strokeColor="#0E1030" android:strokeWidth="5" android:strokeLineJoin="round" android:strokeLineCap="round" />
+  <path android:pathData="M58.5,25 a5.5,5.5 0 1 0 11,0 a5.5,5.5 0 1 0 -11,0 Z" android:fillColor="#363A72" android:strokeColor="#0E1030" android:strokeWidth="5" android:strokeLineJoin="round" android:strokeLineCap="round" />
+  <path android:pathData="M76.5,31 a5.5,5.5 0 1 0 11,0 a5.5,5.5 0 1 0 -11,0 Z" android:fillColor="#363A72" android:strokeColor="#0E1030" android:strokeWidth="5" android:strokeLineJoin="round" android:strokeLineCap="round" />
+  <path android:pathData="M33,68 h34 a6,6 0 0 1 6,6 v0 a6,6 0 0 1 -6,6 h-34 a6,6 0 0 1 -6,-6 v0 a6,6 0 0 1 6,-6 Z" android:fillColor="#363A72" android:strokeColor="#0E1030" android:strokeWidth="5" android:strokeLineJoin="round" android:strokeLineCap="round" />
+  <path android:pathData="M28,78 h44 a6,6 0 0 1 6,6 v0 a6,6 0 0 1 -6,6 h-44 a6,6 0 0 1 -6,-6 v0 a6,6 0 0 1 6,-6 Z" android:fillColor="#363A72" android:strokeColor="#0E1030" android:strokeWidth="5" android:strokeLineJoin="round" android:strokeLineCap="round" />
+</vector>

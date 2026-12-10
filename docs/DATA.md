@@ -14,7 +14,7 @@ Firestore. Всё, что описано здесь, — **контракт**: �
 {
   "schema": 1,
   "version": "dbc0c0ec49efcf1c",
-  "langs": ["en", "ru", "el"],
+  "langs": ["en", "ru", "el", "uz", "kk"],
   "books": [
     { "id": "fork", "color": "#A52424",
       "title": { "en": "Forks", "ru": "Вилки", "el": "…" },

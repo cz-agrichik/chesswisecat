@@ -1,5 +1,5 @@
 /* A lesson from start to finish: a clean solve (2 points), a solve with a mistake
-   (1 point), hint + mistakes → arrows (0 points) + replay, then the lesson is completed
+   (1 point), three mistakes → arrows (0 points) + replay, then the lesson is completed
    and the results screen shows. Also: history entries, the avatar in the play bar. */
 const { assert, openApp, onePlayer, state, playWrong, solveRest, shot } = require('./helpers');
 
@@ -25,9 +25,9 @@ module.exports = {
     assert((await p.$$('#sheet .starrow .on')).length === 1, 'solve with a mistake should give 1 star');
     await p.click('[data-next]'); await p.waitForTimeout(1500);
 
-    await p.click('#hintBtn'); await p.waitForTimeout(200);
-    await playWrong(p); await p.waitForTimeout(200); await playWrong(p); await p.waitForTimeout(1200);
-    assert((await state(p)).guided, 'hint + 2 mistakes should switch to arrows');
+    for (let k = 0; k < 3; k++) { await playWrong(p); await p.waitForTimeout(200); }
+    await p.waitForTimeout(1200);
+    assert((await state(p)).guided, '3 mistakes should switch to arrows');
     await solveRest(p); await p.waitForTimeout(600);
     assert(await p.isVisible('#sheet .sprout'), 'arrows → a sprout, no stars');
     await p.click('[data-replay]');

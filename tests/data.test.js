@@ -48,7 +48,7 @@ module.exports = {
       T.setLang(code);
       for (let i = 0; i < 30; i++) {
         const g = T.goal({ themes: ['mate', 'mateIn2', 'fork'] }, 'w');
-        assert(!/mat|ματ|fork|вилк|πιρούνι/i.test(g.replace(/^.*?[.!]\s/, '')), `${code}: the task line hints at the puzzle: "${g}"`);
+        assert(!/mat|ματ|мат|fork|вилк|vilka|шанышқы|πιρούνι/i.test(g.replace(/^.*?[.!]\s/, '')), `${code}: the task line hints at the puzzle: "${g}"`);
       }
     }
 

@@ -76,7 +76,6 @@ const Texts = (function () {
     continueTurn: () => t('continueTurn'),
     wrong: left => t('wrong', left),
     guided: () => t('guided'), guideTurn: () => t('guideTurn'), guideWrong: () => t('guideWrong'),
-    hint1: (piece, left) => t('hint1', piece, left), hint2: () => t('hint2'),
     /** After a puzzle: kind = 'clean' | 'mistakes' | 'shown'. */
     done: kind => t(kind === 'clean' ? 'doneClean' : kind === 'mistakes' ? 'doneMistakes' : 'doneShown'),
     replay: () => t('replay'), replayDone: () => t('replayDone'), lessonDone: () => t('lessonDone'),

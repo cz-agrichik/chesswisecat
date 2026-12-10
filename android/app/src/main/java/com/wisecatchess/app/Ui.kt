@@ -1,0 +1,282 @@
+package com.wisecatchess.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.wisecatchess.core.Player
+
+// the site's colours (styles.css :root)
+val Ink = Color(0xFF23264A)
+val Muted = Color(0xFF555A8A)
+val Sun = Color(0xFFFFC83D)
+val SunSoft = Color(0xFFFFE59A)
+val Meadow = Color(0xFF5CC181)
+val Berry = Color(0xFFFF5C7A)
+val Grey = Color(0xFFC9CCDF)
+val Paper = Color.White
+val Paper2 = Color(0xFFEEF7FD)
+val Sky = Color(0xFFA9E4F7)
+val Wood = Color(0xFFC98A55)
+val WoodDark = Color(0xFFA86B3C)
+val WoodBack = Color(0xFF8A5934)
+val Cream = Color(0xFFFFF3DD)
+val AdultDark = Color(0xFF312E2B)
+
+/**
+ * The site's fonts (index.html loads them from Google Fonts; here they are res/font, the original files — SIL Open
+ * Font License, assets/licenses): Andika — made for children who are learning to read (Latin, Cyrillic with the
+ * Kazakh letters, Greek, the Uzbek ʻ), Rubik Bubbles — the titles.
+ */
+val Andika = FontFamily(Font(R.font.andika_regular, FontWeight.Normal), Font(R.font.andika_bold, FontWeight.Bold))
+val Bubbles = FontFamily(Font(R.font.rubik_bubbles, FontWeight.Normal))
+
+/** Every text: Andika, the line height as on the site (CSS line-height — the font's own is very tall). */
+private val BaseText = TextStyle(
+    fontFamily = Andika,
+    lineHeight = 1.3.em,
+    lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
+)
+
+/** Material's own texts (dialogs, text fields) in Andika too. */
+private val AppTypography: Typography = Typography().run {
+    Typography(
+        displayLarge = displayLarge.copy(fontFamily = Andika), displayMedium = displayMedium.copy(fontFamily = Andika),
+        displaySmall = displaySmall.copy(fontFamily = Andika), headlineLarge = headlineLarge.copy(fontFamily = Andika),
+        headlineMedium = headlineMedium.copy(fontFamily = Andika), headlineSmall = headlineSmall.copy(fontFamily = Andika),
+        titleLarge = titleLarge.copy(fontFamily = Andika, fontWeight = FontWeight.Bold), titleMedium = titleMedium.copy(fontFamily = Andika),
+        titleSmall = titleSmall.copy(fontFamily = Andika), bodyLarge = bodyLarge.copy(fontFamily = Andika),
+        bodyMedium = bodyMedium.copy(fontFamily = Andika), bodySmall = bodySmall.copy(fontFamily = Andika),
+        labelLarge = labelLarge.copy(fontFamily = Andika, fontWeight = FontWeight.Bold), labelMedium = labelMedium.copy(fontFamily = Andika),
+        labelSmall = labelSmall.copy(fontFamily = Andika),
+    )
+}
+
+/** The look of the whole app: the site's colours for Material's parts (dialogs, buttons in them), its fonts for every text. */
+@Composable
+fun WiseCatTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = lightColorScheme(
+            primary = Ink, onPrimary = Paper, secondary = Sun, onSecondary = Ink,
+            background = Sky, onBackground = Ink, surface = Paper, onSurface = Ink,
+            surfaceVariant = Paper2, onSurfaceVariant = Muted, surfaceContainerHigh = Paper, outline = Ink, error = Berry,
+        ),
+        typography = AppTypography,
+    ) {
+        CompositionLocalProvider(LocalTextStyle provides BaseText, content = content)
+    }
+}
+
+/** The site's chunky look: an ink outline and a solid ink shadow under it (.btn, .card). */
+fun Modifier.chunky(bg: Color, radius: Dp = 18.dp, shadow: Dp = 5.dp, border: Dp = 3.dp): Modifier {
+    val shape = RoundedCornerShape(radius)
+    return this
+        .padding(bottom = shadow)
+        .drawBehind {
+            val r = radius.toPx()
+            drawRoundRect(Ink, topLeft = Offset(0f, shadow.toPx()), size = size, cornerRadius = CornerRadius(r, r))
+        }
+        .clip(shape)
+        .background(bg)
+        .border(border, Ink, shape)
+}
+
+/** A button as on the site (.btn): sun by default; small — .btn.small. */
+@Composable
+fun ChunkyButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    bg: Color = Sun,
+    small: Boolean = false,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier
+            .chunky(if (enabled) bg else bg.copy(alpha = 0.45f), radius = if (small) 14.dp else 18.dp, shadow = if (small) 3.dp else 5.dp)
+            .clickable(enabled = enabled, onClick = onClick)
+            .heightIn(min = if (small) 44.dp else 56.dp)
+            .padding(horizontal = if (small) 14.dp else 20.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+/** The way back from a screen: a small paper button, as the site's top bar buttons. */
+@Composable
+fun BackButton(label: String, onClick: () -> Unit) {
+    ChunkyButton(onClick = onClick, bg = Paper, small = true) {
+        Text(label, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+    }
+}
+
+/** A square icon button as on the site (.icon-btn): 50 dp, an ink outline, a small ink shadow. */
+@Composable
+fun IconBtn(icon: String, onClick: () -> Unit, modifier: Modifier = Modifier, bg: Color = Paper, description: String? = null) {
+    Box(
+        modifier
+            .chunky(bg, radius = 16.dp, shadow = 3.dp)
+            .size(50.dp)
+            .clickable(onClick = onClick)
+            .semantics { if (description != null) contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) { Text(icon, fontSize = 22.sp, color = Ink) }
+}
+
+/** The player's avatar in a round sun-soft frame (the site's .av). */
+@Composable
+fun AvatarCircle(emoji: String, size: Dp = 42.dp) {
+    Box(
+        Modifier.size(size).clip(CircleShape).background(SunSoft).border(2.5.dp, Ink, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { Text(emoji, fontSize = (size.value * 0.56f).sp) }
+}
+
+/** The chosen player at the top of a screen (the site's .chip): avatar and name in a pill; a tap — the players. */
+@Composable
+fun PlayerChip(player: Player, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .chunky(Paper, radius = 26.dp, shadow = 3.dp)
+            .clickable(onClick = onClick)
+            .padding(start = 4.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        AvatarCircle(player.avatar)
+        Text(player.name, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** A progress bar as on the site (.bar, .boot-bar): paper, an ink outline, filled with the sun. */
+@Composable
+fun ChunkyBar(progress: Float, modifier: Modifier = Modifier, color: Color = Sun, height: Dp = 14.dp) {
+    val shape = RoundedCornerShape(50)
+    Box(modifier.height(height).clip(shape).background(Paper).border(2.5.dp, Ink, shape)) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f, 1f)).background(color))
+    }
+}
+
+/**
+ * A title as on the site (.title, .cta-txt b, .cover span): Rubik Bubbles, a fill, an ink outline around the letters
+ * and a solid ink shadow under them (-webkit-text-stroke + text-shadow): the same text drawn four times.
+ */
+@Composable
+fun BubbleText(
+    text: String,
+    fontSize: TextUnit,
+    modifier: Modifier = Modifier,
+    fill: Color = Sun,
+    outline: Dp = 3.dp,
+    shadow: Dp = 4.dp,
+    textAlign: TextAlign = TextAlign.Start,
+    lineHeight: TextUnit = 1.1.em,
+) {
+    val stroke = with(LocalDensity.current) { Stroke(width = outline.toPx(), join = StrokeJoin.Round) }
+    val base = LocalTextStyle.current.merge(
+        TextStyle(fontFamily = Bubbles, fontWeight = FontWeight.Normal, fontSize = fontSize, lineHeight = lineHeight, textAlign = textAlign),
+    )
+    Box(modifier.padding(bottom = shadow), contentAlignment = if (textAlign == TextAlign.Center) Alignment.TopCenter else Alignment.TopStart) {
+        val down = Modifier.offset(y = shadow)
+        Text(text, style = base.merge(TextStyle(color = Ink)), modifier = down)
+        Text(text, style = base.merge(TextStyle(color = Ink, drawStyle = stroke)), modifier = down)
+        Text(text, style = base.merge(TextStyle(color = Ink, drawStyle = stroke)))
+        Text(text, style = base.merge(TextStyle(color = fill)))
+    }
+}
+
+/**
+ * The site's speech bubble (.bubble): paper, a 3 dp ink outline, a 4 dp ink shadow and a tail on the left near the
+ * bottom, towards the Cat. Leave room for the tail on the left (about 12 dp) and pad the text inside.
+ */
+fun Modifier.speechBubble(): Modifier = this
+    .padding(bottom = 4.dp)
+    .drawBehind {
+        val r = 20.dp.toPx()
+        val tailW = 12.dp.toPx()
+        val tailH = 20.dp.toPx()
+        val fromBottom = 14.dp.toPx()
+        val bottom = size.height - fromBottom
+        val body = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(r, r))) }
+        val tail = Path().apply {
+            moveTo(2f, bottom - tailH)
+            lineTo(-tailW, bottom - tailH * 0.3f)
+            lineTo(2f, bottom)
+            close()
+        }
+        val shape = Path().apply { op(body, tail, PathOperation.Union) }
+        translate(top = 4.dp.toPx()) { drawPath(shape, Ink) }
+        drawPath(shape, Paper)
+        drawPath(shape, Ink, style = Stroke(width = 3.dp.toPx(), join = StrokeJoin.Round))
+    }
+
+/** A card as on the site (.card). */
+@Composable
+fun SiteCard(modifier: Modifier = Modifier, bg: Color = Paper, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.chunky(bg, radius = 24.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+}
+
+/** White or dark ink for text on a colour, whichever reads better (the site's App.spineInk, WCAG contrast). */
+fun inkOn(c: Color): Color {
+    fun lin(x: Float) = if (x <= 0.03928f) x / 12.92f else Math.pow((x + 0.055) / 1.055, 2.4).toFloat()
+    val l = 0.2126f * lin(c.red) + 0.7152f * lin(c.green) + 0.0722f * lin(c.blue)
+    return if (1.05f / (l + 0.05f) >= (l + 0.05f) / 0.0687f) Color.White else Ink
+}
+
+
+/** "#RRGGBB" → a colour (null — not one). */
+fun hexColor(s: String): Color? {
+    val h = s.removePrefix("#")
+    if (h.length != 6) return null
+    return h.toLongOrNull(16)?.let { Color(0xFF000000 or it) }
+}

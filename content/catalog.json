@@ -6,12 +6,16 @@
       "title": {
         "en": "Hanging pieces in the endgame",
         "ru": "Висячие фигуры в эндшпиле",
-        "el": "Κομμάτια που κρέμονται στο φινάλε"
+        "el": "Κομμάτια που κρέμονται στο φινάλε",
+        "uz": "Endshpilda himoyasiz donalar",
+        "kk": "Эндшпильдегі қорғаусыз фигуралар"
       },
       "spine": {
         "en": "Hanging in the endgame",
         "ru": "Висячие в эндшпиле",
-        "el": "Κρέμονται στο φινάλε"
+        "el": "Κρέμονται στο φινάλε",
+        "uz": "Endshpilda himoyasiz",
+        "kk": "Эндшпильде қорғаусыз"
       },
       "note": "task_hanging600_endgame.csv — hanging pieces in the endgame, rating up to 600",
       "source": "books/hanging-endgame.csv"
@@ -22,12 +26,16 @@
       "title": {
         "en": "Hanging pieces in the game",
         "ru": "Висячие фигуры в игре",
-        "el": "Κομμάτια που κρέμονται στο παιχνίδι"
+        "el": "Κομμάτια που κρέμονται στο παιχνίδι",
+        "uz": "Oʻyinda himoyasiz donalar",
+        "kk": "Ойындағы қорғаусыз фигуралар"
       },
       "spine": {
         "en": "Hanging in the game",
         "ru": "Висячие в игре",
-        "el": "Κρέμονται στο παιχνίδι"
+        "el": "Κρέμονται στο παιχνίδι",
+        "uz": "Oʻyinda himoyasiz",
+        "kk": "Ойында қорғаусыз"
       },
       "note": "task_hanging600_middle.csv — hanging pieces in the opening / middlegame, rating up to 600",
       "source": "books/hanging-middle.csv"
@@ -38,7 +46,9 @@
       "title": {
         "en": "Passed pawn",
         "ru": "Проходная пешка",
-        "el": "Προχωρημένο πιόνι"
+        "el": "Προχωρημένο πιόνι",
+        "uz": "Oʻtuvchi piyoda",
+        "kk": "Өтпелі пешка"
       },
       "note": "task_advanced600.csv — advanced / passed pawn, rating up to 600",
       "source": "books/advanced-pawn.csv"
@@ -49,7 +59,9 @@
       "title": {
         "en": "Fork",
         "ru": "Вилка",
-        "el": "Πιρούνι"
+        "el": "Πιρούνι",
+        "uz": "Vilka",
+        "kk": "Шанышқы"
       },
       "note": "task_fork600.csv — forks, rating up to 600",
       "source": "books/fork.csv"
@@ -60,12 +72,16 @@
       "title": {
         "en": "Discovered attacks",
         "ru": "Вскрытые нападения",
-        "el": "Επιθέσεις με αποκάλυψη"
+        "el": "Επιθέσεις με αποκάλυψη",
+        "uz": "Ochiq hujumlar",
+        "kk": "Ашық шабуылдар"
       },
       "spine": {
         "en": "Discovered attack",
         "ru": "Вскрытое нападение",
-        "el": "Αποκάλυψη"
+        "el": "Αποκάλυψη",
+        "uz": "Ochiq hujum",
+        "kk": "Ашық шабуыл"
       },
       "note": "task_discovered600.csv — discovered attacks, rating up to 600",
       "source": "books/discovered.csv"
@@ -76,12 +92,16 @@
       "title": {
         "en": "Kingside attack",
         "ru": "Атака на королевском фланге",
-        "el": "Επίθεση στην πλευρά του βασιλιά"
+        "el": "Επίθεση στην πλευρά του βασιλιά",
+        "uz": "Shoh qanotiga hujum",
+        "kk": "Патша қанатына шабуыл"
       },
       "spine": {
         "en": "Attack the king",
         "ru": "Атака на короля",
-        "el": "Επίθεση στον βασιλιά"
+        "el": "Επίθεση στον βασιλιά",
+        "uz": "Shohga hujum",
+        "kk": "Патшаға шабуыл"
       },
       "note": "task_kingside600.csv — kingside attack, rating up to 600",
       "source": "books/kingside.csv"
@@ -92,7 +112,9 @@
       "title": {
         "en": "Middlegame tactics",
         "ru": "Тактики в миттельшпиле",
-        "el": "Τακτική στο μεσοπαιχνίδι"
+        "el": "Τακτική στο μεσοπαιχνίδι",
+        "uz": "Mittelshpil taktikasi",
+        "kk": "Миттельшпиль тактикасы"
       },
       "note": "task_middlegame600.csv — middlegame tactics, rating up to 600",
       "source": "books/middlegame.csv"
@@ -103,7 +125,9 @@
       "title": {
         "en": "Kingside mates",
         "ru": "Маты на королевском фланге",
-        "el": "Ματ στην πλευρά του βασιλιά"
+        "el": "Ματ στην πλευρά του βασιλιά",
+        "uz": "Shoh qanotida matlar",
+        "kk": "Патша қанатындағы маттар"
       },
       "note": "task_kingmate600.csv — mates on the kingside, rating up to 600",
       "source": "books/king-mate.csv"
@@ -114,7 +138,9 @@
       "title": {
         "en": "Mates in the opening",
         "ru": "Маты в дебюте",
-        "el": "Ματ στο άνοιγμα"
+        "el": "Ματ στο άνοιγμα",
+        "uz": "Debyutdagi matlar",
+        "kk": "Дебюттегі маттар"
       },
       "note": "task_kingopeningmate600.csv — mates in the opening, rating up to 600",
       "source": "books/opening-mate.csv"
@@ -125,7 +151,9 @@
       "title": {
         "en": "Long mates",
         "ru": "Длинные маты",
-        "el": "Μακριά ματ"
+        "el": "Μακριά ματ",
+        "uz": "Uzun matlar",
+        "kk": "Ұзақ маттар"
       },
       "note": "task_longmate600.csv — long mates (mostly in 3), rating up to 600",
       "source": "books/long-mate.csv"
@@ -136,12 +164,16 @@
       "title": {
         "en": "Hanging pieces in the opening",
         "ru": "Висячие фигуры в дебюте",
-        "el": "Κομμάτια που κρέμονται στο άνοιγμα"
+        "el": "Κομμάτια που κρέμονται στο άνοιγμα",
+        "uz": "Debyutda himoyasiz donalar",
+        "kk": "Дебюттегі қорғаусыз фигуралар"
       },
       "spine": {
         "en": "Hanging in the opening",
         "ru": "Висячие в дебюте",
-        "el": "Κρέμονται στο άνοιγμα"
+        "el": "Κρέμονται στο άνοιγμα",
+        "uz": "Debyutda himoyasiz",
+        "kk": "Дебютте қорғаусыз"
       },
       "note": "task_hangingopening800.csv, rating up to 800",
       "source": "books/hanging-opening.csv"
@@ -152,7 +184,9 @@
       "title": {
         "en": "Pin",
         "ru": "Связка",
-        "el": "Κάρφωμα"
+        "el": "Κάρφωμα",
+        "uz": "Bogʻlash",
+        "kk": "Байлау"
       },
       "note": "task_middlegamepin800.csv, rating up to 800",
       "source": "books/pin.csv"
@@ -163,7 +197,9 @@
       "title": {
         "en": "Skewer",
         "ru": "Шампур",
-        "el": "Σούβλισμα"
+        "el": "Σούβλισμα",
+        "uz": "Shampur",
+        "kk": "Шампур"
       },
       "note": "task_middlegameskewer800.csv, rating up to 800",
       "source": "books/skewer.csv"
@@ -174,7 +210,9 @@
       "title": {
         "en": "Opening tactics",
         "ru": "Тактики в дебюте",
-        "el": "Τακτική στο άνοιγμα"
+        "el": "Τακτική στο άνοιγμα",
+        "uz": "Debyut taktikasi",
+        "kk": "Дебют тактикасы"
       },
       "note": "task_opening800.csv, rating up to 800",
       "source": "books/opening.csv"
@@ -185,7 +223,9 @@
       "title": {
         "en": "Queenside mates",
         "ru": "Маты на ферзевом фланге",
-        "el": "Ματ στην πλευρά της βασίλισσας"
+        "el": "Ματ στην πλευρά της βασίλισσας",
+        "uz": "Farzin qanotida matlar",
+        "kk": "Уәзір қанатындағы маттар"
       },
       "note": "task_queenmate800.csv, rating up to 800",
       "source": "books/queen-mate.csv"
@@ -196,7 +236,9 @@
       "title": {
         "en": "Endgame control",
         "ru": "Контроль в эндшпиле",
-        "el": "Έλεγχος στο φινάλε"
+        "el": "Έλεγχος στο φινάλε",
+        "uz": "Endshpilda nazorat",
+        "kk": "Эндшпильдегі бақылау"
       },
       "note": "task_defensive900.csv, rating up to 900",
       "source": "books/endgame-control.csv"
@@ -207,10 +249,14 @@
       "title": {
         "en": "Drive off the defender",
         "ru": "Отгони защитника",
-        "el": "Αντιπερισπασμός: διώξε τον αμυντικό"
+        "el": "Αντιπερισπασμός: διώξε τον αμυντικό",
+        "uz": "Himoyachini haydab yubor",
+        "kk": "Қорғаушыны қуып жібер"
       },
       "spine": {
-        "el": "Διώξε τον αμυντικό"
+        "el": "Διώξε τον αμυντικό",
+        "uz": "Himoyachini haydab yubor",
+        "kk": "Қорғаушыны қуып жібер"
       },
       "note": "task_deflection900.csv, rating up to 900",
       "source": "books/deflection.csv"
@@ -221,7 +267,9 @@
       "title": {
         "en": "Long combinations",
         "ru": "Длинные комбинации",
-        "el": "Μακριοί συνδυασμοί"
+        "el": "Μακριοί συνδυασμοί",
+        "uz": "Uzun kombinatsiyalar",
+        "kk": "Ұзақ комбинациялар"
       },
       "note": "task_long900.csv, rating up to 900",
       "source": "books/long-combo.csv"
@@ -232,10 +280,14 @@
       "title": {
         "en": "Capture the defender",
         "ru": "Уничтожение защитника",
-        "el": "Αιχμαλώτιση αμυνόμενου κομματιού"
+        "el": "Αιχμαλώτιση αμυνόμενου κομματιού",
+        "uz": "Himoyachini yoʻq qilish",
+        "kk": "Қорғаушыны жою"
       },
       "spine": {
-        "el": "Αιχμαλώτιση αμυντικού"
+        "el": "Αιχμαλώτιση αμυντικού",
+        "uz": "Himoyachini yoʻq qilish",
+        "kk": "Қорғаушыны жою"
       },
       "note": "task_antidefender900.csv, rating up to 900",
       "source": "books/capture-defender.csv"
@@ -246,10 +298,14 @@
       "title": {
         "en": "Hanging forks",
         "ru": "Висячие вилки",
-        "el": "Πιρούνια σε κομμάτια που κρέμονται"
+        "el": "Πιρούνια σε κομμάτια που κρέμονται",
+        "uz": "Himoyasiz donalar va vilka",
+        "kk": "Қорғаусыз фигуралар және шанышқы"
       },
       "spine": {
-        "el": "Πιρούνια σε κρεμασμένα"
+        "el": "Πιρούνια σε κρεμασμένα",
+        "uz": "Himoyasiz va vilka",
+        "kk": "Қорғаусыз және шанышқы"
       },
       "note": "task_hangingfork900.csv, rating up to 900",
       "source": "books/hanging-fork.csv"
@@ -260,7 +316,9 @@
       "title": {
         "en": "Defensive moves",
         "ru": "Защитные ходы",
-        "el": "Αμυντικές κινήσεις"
+        "el": "Αμυντικές κινήσεις",
+        "uz": "Himoya yurishlari",
+        "kk": "Қорғаныс жүрістері"
       },
       "note": "task_defensivemiddle1000.csv, rating up to 1000",
       "source": "books/defensive-middle.csv"
@@ -271,7 +329,9 @@
       "title": {
         "en": "Discovered checks",
         "ru": "Вскрытые шахи",
-        "el": "Σαχ με αποκάλυψη"
+        "el": "Σαχ με αποκάλυψη",
+        "uz": "Ochiq shoh berish",
+        "kk": "Ашық шах"
       },
       "note": "task_discoveredCheck1000.csv, rating up to 1000",
       "source": "books/discovered-check.csv"
@@ -282,7 +342,9 @@
       "title": {
         "en": "Endgame plans",
         "ru": "Планы в эндшпиле",
-        "el": "Σχέδια στο φινάλε"
+        "el": "Σχέδια στο φινάλε",
+        "uz": "Endshpil rejalari",
+        "kk": "Эндшпиль жоспарлары"
       },
       "note": "task_endgamequite1000.csv, rating up to 1000",
       "source": "books/endgame-plan.csv"
@@ -293,7 +355,9 @@
       "title": {
         "en": "Pillsbury's mates",
         "ru": "Маты Пиллсбери",
-        "el": "Ματ του Πίλσμπερι"
+        "el": "Ματ του Πίλσμπερι",
+        "uz": "Pillsberi matlari",
+        "kk": "Пиллсбери маттары"
       },
       "note": "Lichess puzzles",
       "source": "books/pillsbury.csv"
@@ -304,7 +368,9 @@
       "title": {
         "en": "Weak king",
         "ru": "Слабый король",
-        "el": "Ευάλωτος βασιλιάς"
+        "el": "Ευάλωτος βασιλιάς",
+        "uz": "Zaif shoh",
+        "kk": "Әлсіз патша"
       },
       "note": "Lichess puzzles",
       "source": "books/weak-king.csv"
@@ -315,7 +381,9 @@
       "title": {
         "en": "Simple in-between moves",
         "ru": "Простые промежуточные ходы",
-        "el": "Απλές ενδιάμεσες κινήσεις"
+        "el": "Απλές ενδιάμεσες κινήσεις",
+        "uz": "Oddiy oraliq yurishlar",
+        "kk": "Қарапайым аралық жүрістер"
       },
       "note": "Lichess puzzles",
       "source": "books/intermezzo.csv"
@@ -326,7 +394,9 @@
       "title": {
         "en": "Opposition and zugzwang",
         "ru": "Оппозиция и цугцванг",
-        "el": "Αντίθεση και τσούγκτσβανγκ"
+        "el": "Αντίθεση και τσούγκτσβανγκ",
+        "uz": "Oppozitsiya va sugsvang",
+        "kk": "Оппозиция және цугцванг"
       },
       "note": "Lichess puzzles",
       "source": "books/zugzwang.csv"
@@ -337,7 +407,9 @@
       "title": {
         "en": "Trapped piece",
         "ru": "Пойманная фигура",
-        "el": "Παγιδευμένο κομμάτι"
+        "el": "Παγιδευμένο κομμάτι",
+        "uz": "Tuzoqqa tushgan dona",
+        "kk": "Қақпанға түскен фигура"
       },
       "note": "Lichess puzzles",
       "source": "books/trapped.csv"
@@ -348,7 +420,9 @@
       "title": {
         "en": "Counterattacks in the opening",
         "ru": "Контратаки в дебюте",
-        "el": "Αντεπιθέσεις στο άνοιγμα"
+        "el": "Αντεπιθέσεις στο άνοιγμα",
+        "uz": "Debyutda qarshi hujumlar",
+        "kk": "Дебюттегі қарсы шабуылдар"
       },
       "note": "Lichess puzzles",
       "source": "books/kingside-opening.csv"
@@ -359,7 +433,9 @@
       "title": {
         "en": "Smothered mate",
         "ru": "Спёртый мат",
-        "el": "Ματ αποπνιγμού"
+        "el": "Ματ αποπνιγμού",
+        "uz": "Boʻgʻiq mat",
+        "kk": "Тұншықтыру маты"
       },
       "note": "Lichess puzzles",
       "source": "books/smothered.csv"
@@ -370,7 +446,9 @@
       "title": {
         "en": "X-ray",
         "ru": "Рентген",
-        "el": "Ακτίνες X"
+        "el": "Ακτίνες X",
+        "uz": "Rentgen",
+        "kk": "Рентген"
       },
       "note": "Lichess puzzles",
       "source": "books/xray.csv"
@@ -381,7 +459,9 @@
       "title": {
         "en": "Interference",
         "ru": "Перекрытие",
-        "el": "Παρεμβολή"
+        "el": "Παρεμβολή",
+        "uz": "Toʻsib qoʻyish",
+        "kk": "Бөгеу"
       },
       "note": "Lichess puzzles",
       "source": "books/interference.csv"
@@ -392,7 +472,9 @@
       "title": {
         "en": "Clearance in the endgame",
         "ru": "Освобождение поля в эндшпиле",
-        "el": "Απελευθέρωση στο φινάλε"
+        "el": "Απελευθέρωση στο φινάλε",
+        "uz": "Endshpilda maydonni boʻshatish",
+        "kk": "Эндшпильде шаршыны босату"
       },
       "note": "task_endgameclearance1200.csv — clearance in the endgame, rating up to 1200",
       "source": "books/endgame-clearance.csv"
@@ -403,7 +485,9 @@
       "title": {
         "en": "Discovered attacks in the opening",
         "ru": "Вскрытые нападения в дебюте",
-        "el": "Αποκάλυψη στο άνοιγμα"
+        "el": "Αποκάλυψη στο άνοιγμα",
+        "uz": "Debyutda ochiq hujumlar",
+        "kk": "Дебюттегі ашық шабуылдар"
       },
       "note": "task_openingdiscovered1200.csv — discovered attacks in the opening (best 200 of 2989), rating up to 1200",
       "source": "books/opening-discovered.csv"
@@ -414,7 +498,9 @@
       "title": {
         "en": "Opening mating sacrifices",
         "ru": "Жертва и мат в дебюте",
-        "el": "Θυσίες για ματ στο άνοιγμα"
+        "el": "Θυσίες για ματ στο άνοιγμα",
+        "uz": "Debyutda qurbon va mat",
+        "kk": "Дебютте құрбандық және мат"
       },
       "note": "task_openingsacrificemate1200.csv — mates with a sacrifice in the opening, rating up to 1200",
       "source": "books/opening-sac-mate.csv"
@@ -425,10 +511,14 @@
       "title": {
         "en": "Hanging pieces and pins",
         "ru": "Висячие фигуры и связка",
-        "el": "Κομμάτια που κρέμονται και κάρφωμα"
+        "el": "Κομμάτια που κρέμονται και κάρφωμα",
+        "uz": "Himoyasiz donalar va bogʻlash",
+        "kk": "Қорғаусыз фигуралар және байлау"
       },
       "spine": {
-        "el": "Κρέμονται και κάρφωμα"
+        "el": "Κρέμονται και κάρφωμα",
+        "uz": "Himoyasiz va bogʻlash",
+        "kk": "Қорғаусыз және байлау"
       },
       "note": "task_hangingpin1300.csv — pins that win an unprotected piece, rating up to 1300",
       "source": "books/hanging-pin.csv"
@@ -439,7 +529,9 @@
       "title": {
         "en": "Attacking f2 and f7",
         "ru": "Атака на f7 и f2",
-        "el": "Επίθεση στο f2 και f7"
+        "el": "Επίθεση στο f2 και f7",
+        "uz": "f7 va f2 ga hujum",
+        "kk": "f7 мен f2-ге шабуыл"
       },
       "note": "task_attackf7_1300.csv — rating up to 1300",
       "source": "books/attack-f7.csv"
@@ -450,10 +542,14 @@
       "title": {
         "en": "Hanging pieces and mate",
         "ru": "Висячие фигуры и мат",
-        "el": "Κομμάτια που κρέμονται και ματ"
+        "el": "Κομμάτια που κρέμονται και ματ",
+        "uz": "Himoyasiz donalar va mat",
+        "kk": "Қорғаусыз фигуралар және мат"
       },
       "spine": {
-        "el": "Κρέμονται και ματ"
+        "el": "Κρέμονται και ματ",
+        "uz": "Himoyasiz va mat",
+        "kk": "Қорғаусыз және мат"
       },
       "note": "task_hangingmate1300.csv — rating up to 1300",
       "source": "books/hanging-mate.csv"
@@ -464,7 +560,9 @@
       "title": {
         "en": "Long defence",
         "ru": "Длинная защита",
-        "el": "Μακριά άμυνα"
+        "el": "Μακριά άμυνα",
+        "uz": "Uzoq himoya",
+        "kk": "Ұзақ қорғаныс"
       },
       "note": "task_longdefence1300.csv — rating up to 1300",
       "source": "books/long-defence.csv"
@@ -475,7 +573,9 @@
       "title": {
         "en": "Rook endgames",
         "ru": "Ладейные эндшпили",
-        "el": "Φινάλε πύργων"
+        "el": "Φινάλε πύργων",
+        "uz": "Ruhli endshpillar",
+        "kk": "Тура эндшпильдері"
       },
       "note": "task_rookendgame1300.csv — rating up to 1300",
       "source": "books/rook-endgame.csv"
@@ -489,12 +589,16 @@
       "name": {
         "en": "King's Pawn",
         "ru": "Королевская пешка",
-        "el": "Πιόνι του βασιλιά"
+        "el": "Πιόνι του βασιλιά",
+        "uz": "Shoh piyodasi",
+        "kk": "Патша пешкасы"
       },
       "main": {
         "en": "main line: the Fried Liver Attack",
         "ru": "главная линия: атака «жареная печень»",
-        "el": "κύρια γραμμή: «τηγανητό συκώτι»"
+        "el": "κύρια γραμμή: «τηγανητό συκώτι»",
+        "uz": "asosiy variant: «qovurilgan jigar» hujumi",
+        "kk": "негізгі нұсқа: «қуырылған бауыр» шабуылы"
       },
       "source": "openings/italian.pgn"
     },
@@ -505,12 +609,16 @@
       "name": {
         "en": "Queen's Pawn",
         "ru": "Ферзевая пешка",
-        "el": "Πιόνι της βασίλισσας"
+        "el": "Πιόνι της βασίλισσας",
+        "uz": "Farzin piyodasi",
+        "kk": "Уәзір пешкасы"
       },
       "main": {
         "en": "main line: the Queen's Gambit Accepted",
         "ru": "главная линия: принятый ферзевый гамбит",
-        "el": "κύρια γραμμή: αποδεκτό γκαμπί της βασίλισσας"
+        "el": "κύρια γραμμή: αποδεκτό γκαμπί της βασίλισσας",
+        "uz": "asosiy variant: qabul qilingan farzin gambiti",
+        "kk": "негізгі нұсқа: қабылданған уәзір гамбиті"
       },
       "source": "openings/queens-gambit.pgn"
     },
@@ -521,7 +629,9 @@
       "name": {
         "en": "Sicilian Defence",
         "ru": "Сицилианская защита",
-        "el": "Σικελική άμυνα"
+        "el": "Σικελική άμυνα",
+        "uz": "Sitsiliya himoyasi",
+        "kk": "Сицилия қорғанысы"
       },
       "source": "openings/sicilian.pgn"
     },
@@ -532,7 +642,9 @@
       "name": {
         "en": "Center Game: main line",
         "ru": "Центральный дебют: главная линия",
-        "el": "Κεντρικό άνοιγμα: κύρια γραμμή"
+        "el": "Κεντρικό άνοιγμα: κύρια γραμμή",
+        "uz": "Markaziy debyut: asosiy variant",
+        "kk": "Орталық дебют: негізгі нұсқа"
       },
       "main": "1.e4 e5 2.d4 exd4 3.Qxd4 Nc6 4.Qe3 · 3…d6 · 3…Nf6 · 3…c5",
       "source": "openings/white2000.pgn",
@@ -545,7 +657,9 @@
       "name": {
         "en": "Center Game: 4…Nf6 and long castling",
         "ru": "Центральный дебют: 4…Nf6 и длинная рокировка",
-        "el": "Κεντρικό άνοιγμα: 4…Nf6 και μεγάλο ροκέ"
+        "el": "Κεντρικό άνοιγμα: 4…Nf6 και μεγάλο ροκέ",
+        "uz": "Markaziy debyut: 4…Nf6 va uzun rokirovka",
+        "kk": "Орталық дебют: 4…Nf6 және ұзын рокировка"
       },
       "main": "4…Nf6 5.Nc3 Bb4 6.Bd2 O-O 7.O-O-O Re8 8.Bc4",
       "source": "openings/white2000.pgn",
@@ -558,7 +672,9 @@
       "name": {
         "en": "Center Game: 4…d6, 4…Be7, 4…g6",
         "ru": "Центральный дебют: 4…d6, 4…Be7, 4…g6",
-        "el": "Κεντρικό άνοιγμα: 4…d6, 4…Be7, 4…g6"
+        "el": "Κεντρικό άνοιγμα: 4…d6, 4…Be7, 4…g6",
+        "uz": "Markaziy debyut: 4…d6, 4…Be7, 4…g6",
+        "kk": "Орталық дебют: 4…d6, 4…Be7, 4…g6"
       },
       "main": "4…d6 5.Nc3 Nf6 6.b3 Be7 7.Bb2 O-O 8.O-O-O · 4…Be7 · 4…g6",
       "source": "openings/white2000.pgn",
@@ -571,7 +687,9 @@
       "name": {
         "en": "Center Game: 4…b6, 4…Bb4+",
         "ru": "Центральный дебют: 4…b6, 4…Bb4+",
-        "el": "Κεντρικό άνοιγμα: 4…b6, 4…Bb4+"
+        "el": "Κεντρικό άνοιγμα: 4…b6, 4…Bb4+",
+        "uz": "Markaziy debyut: 4…b6, 4…Bb4+",
+        "kk": "Орталық дебют: 4…b6, 4…Bb4+"
       },
       "main": "4…b6 5.Nc3 Bc5 6.Qg3 · 4…Bb4+ 5.Nc3",
       "source": "openings/white2000.pgn",
@@ -584,7 +702,9 @@
       "name": {
         "en": "Center Game: 4…Qe7",
         "ru": "Центральный дебют: 4…Qe7",
-        "el": "Κεντρικό άνοιγμα: 4…Qe7"
+        "el": "Κεντρικό άνοιγμα: 4…Qe7",
+        "uz": "Markaziy debyut: 4…Qe7",
+        "kk": "Орталық дебют: 4…Qe7"
       },
       "main": "4…Qe7 5.Nc3 Nf6 6.Bd2",
       "source": "openings/white2000.pgn",
@@ -597,7 +717,9 @@
       "name": {
         "en": "Center Game declined: 2…Nc6, 2…d6, 2…Nf6",
         "ru": "Центральный дебют без взятия: 2…Nc6, 2…d6, 2…Nf6",
-        "el": "Κεντρικό άνοιγμα χωρίς αλλαγή: 2…Nc6, 2…d6, 2…Nf6"
+        "el": "Κεντρικό άνοιγμα χωρίς αλλαγή: 2…Nc6, 2…d6, 2…Nf6",
+        "uz": "Markaziy debyut, olishsiz: 2…Nc6, 2…d6, 2…Nf6",
+        "kk": "Орталық дебют, алусыз: 2…Nc6, 2…d6, 2…Nf6"
       },
       "main": "2…Nc6 3.Nf3 exd4 4.Bc4 · 2…d6 · 2…Nf6",
       "source": "openings/white2000.pgn",
@@ -610,7 +732,9 @@
       "name": {
         "en": "Sicilian: 2.Nc3 Nc6 3.Bb5 Nd4",
         "ru": "Сицилианская: 2.Nc3 Nc6 3.Bb5 Nd4",
-        "el": "Σικελική: 2.Nc3 Nc6 3.Bb5 Nd4"
+        "el": "Σικελική: 2.Nc3 Nc6 3.Bb5 Nd4",
+        "uz": "Sitsiliya: 2.Nc3 Nc6 3.Bb5 Nd4",
+        "kk": "Сицилия: 2.Nc3 Nc6 3.Bb5 Nd4"
       },
       "main": "1.e4 c5 2.Nc3 Nc6 3.Bb5 Nd4 4.Nf3 Nxb5 5.Nxb5 · 2…a6",
       "source": "openings/white2000.pgn",
@@ -623,7 +747,9 @@
       "name": {
         "en": "Sicilian, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6",
         "ru": "Сицилианская, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6",
-        "el": "Σικελική, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6"
+        "el": "Σικελική, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6",
+        "uz": "Sitsiliya, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6",
+        "kk": "Сицилия, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6"
       },
       "main": "3.Bb5 g6 4.Nf3 Bg7 5.O-O · 3…e6 · 3…d6 · 3…a6",
       "source": "openings/white2000.pgn",
@@ -636,7 +762,9 @@
       "name": {
         "en": "Sicilian: 2…d6 — Nge2 and g3",
         "ru": "Сицилианская: 2…d6 — Nge2 и g3",
-        "el": "Σικελική: 2…d6 — Nge2 και g3"
+        "el": "Σικελική: 2…d6 — Nge2 και g3",
+        "uz": "Sitsiliya: 2…d6 — Nge2 va g3",
+        "kk": "Сицилия: 2…d6 — Nge2 және g3"
       },
       "main": "2.Nc3 d6 3.Nge2 Nf6 4.g3 g6 5.Bg2",
       "source": "openings/white2000.pgn",
@@ -649,7 +777,9 @@
       "name": {
         "en": "Sicilian: 2…e6, 2…g6",
         "ru": "Сицилианская: 2…e6, 2…g6",
-        "el": "Σικελική: 2…e6, 2…g6"
+        "el": "Σικελική: 2…e6, 2…g6",
+        "uz": "Sitsiliya: 2…e6, 2…g6",
+        "kk": "Сицилия: 2…e6, 2…g6"
       },
       "main": "2.Nc3 e6 3.Nge2 Nc6 4.g3 · 2…g6 3.Bc4",
       "source": "openings/white2000.pgn",
@@ -662,7 +792,9 @@
       "name": {
         "en": "French: Classical, 4.Bg5",
         "ru": "Французская: классический вариант, 4.Bg5",
-        "el": "Γαλλική: κλασική, 4.Bg5"
+        "el": "Γαλλική: κλασική, 4.Bg5",
+        "uz": "Fransuz himoyasi: klassik variant, 4.Bg5",
+        "kk": "Француз қорғанысы: классикалық нұсқа, 4.Bg5"
       },
       "main": "1.e4 e6 2.Nc3 d5 3.d4 Nf6 4.Bg5 Be7 5.e5 Nfd7 6.Bxe7 Qxe7 7.f4",
       "source": "openings/white2000.pgn",
@@ -675,7 +807,9 @@
       "name": {
         "en": "French: 3…Bb4, 3…dxe4, 3…c5",
         "ru": "Французская: 3…Bb4, 3…dxe4, 3…c5",
-        "el": "Γαλλική: 3…Bb4, 3…dxe4, 3…c5"
+        "el": "Γαλλική: 3…Bb4, 3…dxe4, 3…c5",
+        "uz": "Fransuz himoyasi: 3…Bb4, 3…dxe4, 3…c5",
+        "kk": "Француз қорғанысы: 3…Bb4, 3…dxe4, 3…c5"
       },
       "main": "3…Bb4 4.Ne2 · 3…dxe4 4.f3 · 3…c5 4.exd5",
       "source": "openings/white2000.pgn",
@@ -688,7 +822,9 @@
       "name": {
         "en": "Caro-Kann: 2.c4",
         "ru": "Каро-Канн: 2.c4",
-        "el": "Καρο-Καν: 2.c4"
+        "el": "Καρο-Καν: 2.c4",
+        "uz": "Karo-Kann: 2.c4",
+        "kk": "Каро-Канн: 2.c4"
       },
       "main": "1.e4 c6 2.c4 d5 3.cxd5 cxd5 4.exd5 Nf6 5.Qa4+ Bd7 6.Qb3",
       "source": "openings/white2000.pgn",
@@ -701,7 +837,9 @@
       "name": {
         "en": "Caro-Kann, 2.c4: 4…Qxd5",
         "ru": "Каро-Канн, 2.c4: 4…Qxd5",
-        "el": "Καρο-Καν, 2.c4: 4…Qxd5"
+        "el": "Καρο-Καν, 2.c4: 4…Qxd5",
+        "uz": "Karo-Kann, 2.c4: 4…Qxd5",
+        "kk": "Каро-Канн, 2.c4: 4…Qxd5"
       },
       "main": "4…Qxd5 5.d4 Nc6 6.Nf3 Bg4 7.Nc3",
       "source": "openings/white2000.pgn",
@@ -714,7 +852,9 @@
       "name": {
         "en": "Scandinavian: 2.Nc3",
         "ru": "Скандинавская: 2.Nc3",
-        "el": "Σκανδιναβική: 2.Nc3"
+        "el": "Σκανδιναβική: 2.Nc3",
+        "uz": "Skandinaviya himoyasi: 2.Nc3",
+        "kk": "Скандинавия қорғанысы: 2.Nc3"
       },
       "main": "1.e4 d5 2.Nc3 d4 3.Nce2 e5 4.Ng3 · 2…dxe4 3.Nxe4",
       "source": "openings/white2000.pgn",
@@ -727,7 +867,9 @@
       "name": {
         "en": "Pirc and Modern: 1…d6, 1…g6",
         "ru": "Защита Пирца и современная: 1…d6, 1…g6",
-        "el": "Πιρτς και Μοντέρνα: 1…d6, 1…g6"
+        "el": "Πιρτς και Μοντέρνα: 1…d6, 1…g6",
+        "uz": "Pirts va zamonaviy himoya: 1…d6, 1…g6",
+        "kk": "Пирц және заманауи қорғаныс: 1…d6, 1…g6"
       },
       "main": "1.e4 d6 2.d4 Nf6 3.Nc3 g6 4.Bf4 · 1…g6 2.d4 Bg7 3.Nc3",
       "source": "openings/white2000.pgn",
@@ -740,7 +882,9 @@
       "name": {
         "en": "Alekhine and rare: 1…Nf6, 1…Nc6, 1…b6",
         "ru": "Алехин и редкие: 1…Nf6, 1…Nc6, 1…b6",
-        "el": "Αλιέχιν και σπάνιες: 1…Nf6, 1…Nc6, 1…b6"
+        "el": "Αλιέχιν και σπάνιες: 1…Nf6, 1…Nc6, 1…b6",
+        "uz": "Alyoxin himoyasi va kam uchraydiganlar: 1…Nf6, 1…Nc6, 1…b6",
+        "kk": "Алехин қорғанысы және сирек кездесетіндер: 1…Nf6, 1…Nc6, 1…b6"
       },
       "main": "1.e4 Nf6 2.e5 Nd5 3.d4 d6 4.Nf3 · 1…Nc6 · 1…b6",
       "source": "openings/white2000.pgn",

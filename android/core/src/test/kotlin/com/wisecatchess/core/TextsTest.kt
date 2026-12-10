@@ -1,0 +1,76 @@
+package com.wisecatchess.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.random.Random
+
+class TextsTest {
+    private val T = Texts.shipped
+
+    @Test fun everyLanguageHasEveryWord() {
+        assertEquals(setOf("en", "ru", "el", "uz", "kk"), T.languages)
+        for (key in listOf("solve", "correct", "wrong", "side", "doneClean", "helloName", "genders", "delWarn", "lessonN", "ofGoal", "pointsW"))
+            for (l in T.languages) assertTrue("$l: $key", T.has(l, key))
+    }
+
+    @Test fun templates() {
+        assertEquals("Ты играешь за белых.", T.t("ru", "side", "n", "w"))
+        assertEquals("You play Black.", T.t("en", "side", "n", "b"))
+        assertTrue(T.t("ru", "wrong", "n", 1).endsWith("Осталась последняя попытка."))
+        assertFalse(T.t("ru", "wrong", "n", 2).contains("последняя"))
+        assertEquals("Урок 3: 12 из 40 очков", T.t("ru", "lessonProgress", "n", 3, 12, 40))
+        assertEquals("5 сек", T.t("ru", "sec", "n", 5))
+        assertEquals("Мальчик", T.map("ru", "genders")["m"])
+        // a gender choice with an argument inside
+        assertEquals("Ознакомлена с 1…c5", T.t("ru", "histDrillShown", "f", "1…c5"))
+        assertEquals("Знакомство с 1.e4", T.t("ru", "histDrillShown", "n", "1.e4"))
+        assertEquals("Решено 3 из 10, без ошибок 2", T.t("ru", "volStats", "n", 3, 10, 2))
+        assertEquals("1 задача · ★★ 1", T.t("ru", "histDay", "n", 1, 1))
+        // plurals, ru: 1 / 3 / 5 / 11 / 21
+        for ((n, w) in listOf(1 to "решённая задача", 3 to "решённые задачи", 5 to "решённых задач", 11 to "решённых задач", 21 to "решённая задача"))
+            assertTrue(T.t("ru", "delWarn", "n", 100, n).contains("$n $w"))
+        // nothing left unexpanded
+        for (l in T.languages) for (k in listOf("correct", "doneClean", "welcomeBack", "hello")) {
+            val s = T.t(l, k, "f", "Маша", 40, rnd = Random(7))
+            assertFalse("$l $k: $s", Regex("""\{[LGP]?\d*[:}]""").containsMatchIn(s))
+        }
+        // a girl may get the girls' lines, never the boys'
+        val girl = (0 until 200).map { T.t("ru", "correct", "f", rnd = Random(it)) }.toSet()
+        assertTrue(girl.none { it.contains("угадал!") })
+    }
+
+    /** Uzbek and Kazakh: no gender, a noun after a number stays singular (both plural forms are the same word). */
+    @Test fun uzbekAndKazakh() {
+        assertEquals("Sen qoralar bilan oʻynaysan.", T.t("uz", "side", "n", "b"))
+        assertEquals("Сен ақтармен ойнайсың.", T.t("kk", "side", "n", "w"))
+        assertEquals("3-dars: 40 balldan 12", T.t("uz", "lessonProgress", "n", 3, 12, 40))
+        assertEquals("3-сабақ: 40 ұпайдан 12", T.t("kk", "lessonProgress", "n", 3, 12, 40))
+        assertEquals("5 ta masala · ★★ 2", T.t("uz", "histDay", "n", 5, 2))
+        assertEquals("5 есеп · ★★ 2", T.t("kk", "histDay", "n", 5, 2))
+        assertEquals("Oʻgʻil bola", T.map("uz", "genders")["m"])
+        assertEquals("Қыз бала", T.map("kk", "genders")["f"])
+        assertEquals("Шешу", T.t("kk", "solve"))
+        // a boy and a girl get the same lines
+        for (l in listOf("uz", "kk")) for (k in listOf("correct", "doneClean", "drillShown")) {
+            val m = (0 until 50).map { T.t(l, k, "m", rnd = Random(it)) }.toSet()
+            val f = (0 until 50).map { T.t(l, k, "f", rnd = Random(it)) }.toSet()
+            assertEquals("$l $k", m, f)
+        }
+    }
+
+    @Test fun unknownLanguageFallsBackToEnglish() {
+        assertEquals(T.t("en", "solve"), T.t("de", "solve"))
+        assertEquals("noSuchKey", T.t("ru", "noSuchKey"))
+    }
+
+    @Test fun variants() {
+        assertEquals("Учим дебют «Итальянская»! Ты играешь за чёрных.", T.tv("ru", "opStart", "b", "n", "Итальянская"))
+        assertEquals("Выучено ходов: 5 из 26, твёрдо: 3 · учим: 1", T.tv("ru", "opMastery", "sg", "n", 5, 26, 1, 3))
+        assertEquals("Выучено ходов: 5 из 26", T.tv("ru", "opMastery", "", "n", 5, 26, 0, 0))
+        assertEquals("И эта линия пройдена! Возвращаемся чуть назад.", T.t("ru", "opLineDone", "n", 0))
+        assertEquals("И эта линия выучена! +1 ⭐ Возвращаемся чуть назад.", T.t("ru", "opLineDone", "n", 1))
+        assertEquals("Потихоньку", T.map("ru", "drillShares")["1"])
+    }
+}

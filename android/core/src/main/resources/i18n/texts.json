@@ -1,0 +1,3704 @@
+{
+ "about": "made by tools/export-texts.js from the site's src/i18n — do not edit",
+ "langs": {
+  "el": {
+   "words": {
+    "appName": {
+     "t": "Ο Σοφός Γάτος του Σκακιού"
+    },
+    "solve": {
+     "t": "Λύσε!"
+    },
+    "shelf": {
+     "t": "Το ράφι με τους γρίφους"
+    },
+    "next": {
+     "t": "Επόμενο"
+    },
+    "cancel": {
+     "t": "Ακύρωση"
+    },
+    "save": {
+     "t": "Αποθήκευση"
+    },
+    "done": {
+     "t": "Έτοιμο"
+    },
+    "quit": {
+     "t": "Έξοδος"
+    },
+    "tries": {
+     "t": "Προσπάθειες"
+    },
+    "ratingCap": {
+     "t": "Βαθμολογία"
+    },
+    "loadFailed": {
+     "t": "Δεν φορτώθηκαν οι γρίφοι και τα ανοίγματα. Ελέγξτε το διαδίκτυο."
+    },
+    "tryAgain": {
+     "t": "Δοκιμάστε ξανά"
+    },
+    "lessonProgress": {
+     "t": "Μάθημα {0}: {1} από {2} πόντους"
+    },
+    "lessonN": {
+     "t": "Μάθημα {0}"
+    },
+    "ofGoal": {
+     "t": "⭐ {0} από {1}"
+    },
+    "rating": {
+     "t": "βαθμολογία"
+    },
+    "pointsW": {
+     "map": {
+      "0": "πόντος",
+      "1": "πόντοι"
+     }
+    },
+    "lessonsW": {
+     "map": {
+      "0": "μάθημα",
+      "1": "μαθήματα"
+     }
+    },
+    "hello": {
+     "t": "Νιάου! Είμαι ο Σοφός Γάτος του Σκακιού. {0}, σε κάθε μάθημα μαζεύουμε {1} πόντους. Πάτα «Λύσε!»"
+    },
+    "welcomeBack": {
+     "t": "{L0}"
+    },
+    "books": {
+     "map": {
+      "all": "Όλα τα βιβλία"
+     }
+    },
+    "opponent": {
+     "t": "{L1}"
+    },
+    "side": {
+     "v": {
+      "w": {
+       "t": "Παίζεις με τα λευκά."
+      },
+      "b": {
+       "t": "Παίζεις με τα μαύρα."
+      }
+     }
+    },
+    "findBest": {
+     "t": "{L2}"
+    },
+    "continueTurn": {
+     "t": "{L3}"
+    },
+    "correct": {
+     "t": "{L4} Τώρα απαντά ο αντίπαλος…"
+    },
+    "wrong": {
+     "v": {
+      "1": {
+       "t": "{L5} Τελευταία προσπάθεια!"
+      },
+      "2": {
+       "t": "{L6}"
+      }
+     }
+    },
+    "guided": {
+     "t": "Τελείωσαν οι προσπάθειες. Δεν πειράζει — ακολούθησε τα πράσινα βελάκια!"
+    },
+    "guideTurn": {
+     "t": "Παίξε την κίνηση του βέλους 👉"
+    },
+    "guideWrong": {
+     "t": "Όχι εκεί! Ακολούθησε το πράσινο βέλος."
+    },
+    "doneClean": {
+     "t": "{L7}"
+    },
+    "doneMistakes": {
+     "t": "{L8}"
+    },
+    "doneShown": {
+     "t": "{L9}"
+    },
+    "lessonDone": {
+     "t": "Το μάθημα ολοκληρώθηκε! Μαζέψαμε όλους τους πόντους. Γουργουρ!"
+    },
+    "whoSolves": {
+     "t": "Ποιος παίζει;"
+    },
+    "helloName": {
+     "t": "Γεια! Πώς σε λένε;"
+    },
+    "newPlayer": {
+     "t": "Νέος παίκτης"
+    },
+    "editPlayer": {
+     "t": "Αλλαγή παίκτη"
+    },
+    "name": {
+     "t": "Όνομα"
+    },
+    "namePh": {
+     "t": "π.χ. Μαρία"
+    },
+    "whoAreYou": {
+     "t": "Τι θα είσαι;"
+    },
+    "language": {
+     "t": "Γλώσσα"
+    },
+    "genderQ": {
+     "t": "Είσαι αγόρι ή κορίτσι;"
+    },
+    "genders": {
+     "map": {
+      "m": "Αγόρι",
+      "f": "Κορίτσι",
+      "n": "Δεν έχει σημασία"
+     }
+    },
+    "pauseLabel": {
+     "t": "Παύση μετά από λάθος"
+    },
+    "sec": {
+     "t": "{0} δευτ."
+    },
+    "none": {
+     "t": "καμία"
+    },
+    "delPlayer": {
+     "t": "Διαγραφή παίκτη"
+    },
+    "delTitle": {
+     "t": "Διαγραφή του παίκτη {0};"
+    },
+    "delWarn": {
+     "t": "Θα χαθεί όλη η πρόοδος: βαθμολογία {0}, {1} {P1:λυμένος γρίφος|λυμένοι γρίφοι}, το ιστορικό. Δεν μπορεί να αναιρεθεί."
+    },
+    "delType": {
+     "t": "Για επιβεβαίωση, γράψτε το όνομα: {0}"
+    },
+    "delYes": {
+     "t": "Οριστική διαγραφή"
+    },
+    "openings": {
+     "t": "Ανοίγματα"
+    },
+    "noPuzzles": {
+     "t": "Δεν υπάρχουν ακόμα γρίφοι"
+    },
+    "defaultName": {
+     "t": "Παίκτης"
+    },
+    "accTitle": {
+     "t": "Η πρόοδος στον λογαριασμό"
+    },
+    "accOut": {
+     "t": "Αποσύνδεση"
+    },
+    "history": {
+     "t": "Ιστορικό"
+    },
+    "histTitle": {
+     "t": "Ιστορικό — {0}"
+    },
+    "histEmpty": {
+     "t": "Δεν έχεις λύσει ακόμα γρίφους. Πάτα «Λύσε!»"
+    },
+    "histSolved": {
+     "t": "λύθηκαν"
+    },
+    "histCleanPct": {
+     "t": "χωρίς λάθη"
+    },
+    "histBest": {
+     "t": "καλύτερη βαθμολογία"
+    },
+    "histLast": {
+     "t": "Οι τελευταίοι {0} γρίφοι"
+    },
+    "today": {
+     "t": "Σήμερα"
+    },
+    "yesterday": {
+     "t": "Χθες"
+    },
+    "histDay": {
+     "t": "{0} {P0:γρίφος|γρίφοι} · ★★ {1}"
+    },
+    "histDrill": {
+     "t": "Άνοιγμα στο μάθημα: {0}"
+    },
+    "histDrillShown": {
+     "t": "Γνωριμία με {0}"
+    },
+    "histDrillOk": {
+     "t": "Σωστά: {0}"
+    },
+    "histDrillFail": {
+     "t": "Λάθος: {0}"
+    },
+    "histRatingSet": {
+     "t": "Με το χέρι"
+    },
+    "volStats": {
+     "t": "Λύθηκαν {0} από {1}, {2} χωρίς λάθη"
+    },
+    "solveBook": {
+     "t": "Λύσε γρίφους από αυτό το βιβλίο"
+    },
+    "legClean": {
+     "t": "χωρίς λάθη"
+    },
+    "legMistakes": {
+     "t": "με λάθη"
+    },
+    "legGuided": {
+     "t": "με βελάκια"
+    },
+    "legNone": {
+     "t": "όχι ακόμα"
+    },
+    "resClean": {
+     "t": "χωρίς λάθη"
+    },
+    "resMistakes": {
+     "t": "με λάθη"
+    },
+    "resGuided": {
+     "t": "με βελάκια"
+    },
+    "openingsSub": {
+     "t": "Μάθε ένα άνοιγμα κίνηση-κίνηση. 5 ζωές!"
+    },
+    "adultOpenings": {
+     "t": "Ανοίγματα για μεγάλους"
+    },
+    "adultOpeningsSub": {
+     "t": "Για τον Παπακότ: ανοίγματα με τα λευκά, rapid γύρω στο 2000. Οι ίδιοι κανόνες με των παιδιών."
+    },
+    "forWhite": {
+     "t": "με τα λευκά"
+    },
+    "forBlack": {
+     "t": "με τα μαύρα"
+    },
+    "opMoves": {
+     "t": "{0} {P0:κίνηση|κινήσεις}"
+    },
+    "opBest": {
+     "t": "⭐ καλύτερο: {0} από {1}"
+    },
+    "opNotYet": {
+     "t": "όχι ακόμα"
+    },
+    "opWindow": {
+     "t": "⭐ {0} από {1} · νέοι πόντοι σε {2} ώρες"
+    },
+    "opMoveOf": {
+     "t": "{0}/{1}"
+    },
+    "lives": {
+     "t": "Ζωές"
+    },
+    "opStart": {
+     "v": {
+      "w": {
+       "t": "Μαθαίνουμε: {0}! Παίζεις με τα λευκά."
+      },
+      "b": {
+       "t": "Μαθαίνουμε: {0}! Παίζεις με τα μαύρα."
+      }
+     }
+    },
+    "opYourTurn": {
+     "t": "{L10}"
+    },
+    "opCorrect": {
+     "t": "{L11}"
+    },
+    "opAlt": {
+     "t": "Καλή κίνηση κι αυτή! Αλλά ας μάθουμε μια άλλη — ακολούθησε το βέλος."
+    },
+    "opWrong": {
+     "t": "{L12} ❤ {0}"
+    },
+    "opWrongArrow": {
+     "t": "Όχι αυτή. Να η σωστή — ακολούθησε το βέλος."
+    },
+    "opTour": {
+     "t": "Τέλος οι ζωές — δεν πειράζει! Τώρα βοηθούν τα βελάκια."
+    },
+    "opGuided": {
+     "t": "{L13}"
+    },
+    "opMainDone": {
+     "v": {
+      "0": {
+       "t": "Η κύρια γραμμή τελείωσε! Πάμε λίγο πίσω."
+      },
+      "b": {
+       "t": "Η κύρια γραμμή μαθεύτηκε! +{0} ⭐ Πάμε λίγο πίσω."
+      }
+     }
+    },
+    "opLineDone": {
+     "v": {
+      "0": {
+       "t": "Τελείωσε κι αυτή η γραμμή! Πάμε λίγο πίσω."
+      },
+      "b": {
+       "t": "Μάθαμε κι αυτή τη γραμμή! +{0} ⭐ Πάμε λίγο πίσω."
+      }
+     }
+    },
+    "opNextLine": {
+     "t": "{L14}"
+    },
+    "opDone": {
+     "t": "Όλο το άνοιγμα ολοκληρώθηκε! +{0} ⭐"
+    },
+    "opSheetMain": {
+     "t": "Κύρια γραμμή"
+    },
+    "opSheetLines": {
+     "t": "Άλλες γραμμές"
+    },
+    "opSheetLives": {
+     "t": "Ζωές που έμειναν: {0}"
+    },
+    "opSheetTour": {
+     "t": "Με τα βελάκια"
+    },
+    "opSheetRun": {
+     "t": "Αυτή τη φορά"
+    },
+    "opSheetBefore": {
+     "t": "Ήδη κερδισμένοι"
+    },
+    "opSheetNew": {
+     "t": "Νέοι πόντοι"
+    },
+    "opSheetTotal": {
+     "t": "Σύνολο"
+    },
+    "again": {
+     "t": "Ξανά"
+    },
+    "toOpenings": {
+     "t": "Στα ανοίγματα"
+    },
+    "nag": {
+     "map": {
+      "!": "Δυνατή κίνηση!",
+      "!!": "Εξαιρετική κίνηση!",
+      "!?": "Ενδιαφέρουσα κίνηση!"
+     }
+    },
+    "opLearnInLessons": {
+     "t": "Στα μαθήματα"
+    },
+    "opView": {
+     "t": "Κινήσεις"
+    },
+    "opRun": {
+     "t": "Όλο μαζί"
+    },
+    "opFamiliar": {
+     "t": "Όλα γνωστά (χωρίς γνωριμία)"
+    },
+    "opMastery": {
+     "v": {
+      "": {
+       "t": "Κινήσεις που μάθαμε: {0} από {1}"
+      },
+      "s": {
+       "t": "Κινήσεις που μάθαμε: {0} από {1} · μαθαίνουμε: {2}"
+      },
+      "g": {
+       "t": "Κινήσεις που μάθαμε: {0} από {1}, σίγουρα: {3}"
+      },
+      "sg": {
+       "t": "Κινήσεις που μάθαμε: {0} από {1}, σίγουρα: {3} · μαθαίνουμε: {2}"
+      }
+     }
+    },
+    "opLv0": {
+     "t": "αργότερα"
+    },
+    "opLv1": {
+     "t": "μαθαίνουμε"
+    },
+    "opLv3": {
+     "t": "μάθαμε"
+    },
+    "opLv5": {
+     "t": "τα ξέρουμε καλά"
+    },
+    "opLv7": {
+     "t": "τα ξέρουμε τέλεια"
+    },
+    "drillShareLabel": {
+     "t": "Ανοίγματα στα μαθήματα"
+    },
+    "drillShares": {
+     "map": {
+      "0": "Όχι",
+      "1": "Λίγο",
+      "2": "Μέτρια",
+      "3": "Πιο γρήγορα",
+      "4": "Πολύ",
+      "5": "Μόνο ανοίγματα"
+     }
+    },
+    "drillIntro": {
+     "t": "{0}. Δες την κίνηση του αντιπάλου…"
+    },
+    "drillArrow": {
+     "t": "{0}. Παίξε με το βελάκι — ας θυμηθούμε την κίνηση!"
+    },
+    "drillPlay": {
+     "t": "{0}. Τι παίζουμε εδώ;"
+    },
+    "drillWrong": {
+     "t": "{L15}"
+    },
+    "drillShown": {
+     "t": "{L16}"
+    },
+    "drillGood": {
+     "t": "{L17}"
+    },
+    "drillAfterWrong": {
+     "t": "{L18}"
+    },
+    "drillLearned": {
+     "t": "{L19}"
+    },
+    "drillWay": {
+     "t": "{0}. Πάμε τον γνωστό δρόμο — σε νέα κίνηση!"
+    },
+    "drillRoute": {
+     "t": "{L20}"
+    },
+    "drillReached": {
+     "t": "{L21}"
+    },
+    "drillWrongRoute": {
+     "t": "Όχι αυτή. Δες το βελάκι — θα ξαναπάμε αυτόν τον δρόμο."
+    },
+    "drillRouteFail": {
+     "t": "{L22}"
+    },
+    "drillLevel": {
+     "t": "Πόσο την ξέρουμε"
+    },
+    "quitConfirm": {
+     "t": "Έξοδος; Οι πόντοι του μαθήματος αποθηκεύονται."
+    },
+    "soon": {
+     "t": "σύντομα"
+    },
+    "soonBook": {
+     "t": "Νέο βιβλίο σύντομα"
+    },
+    "bookAria": {
+     "t": "{0}: λύθηκαν {1} από {2}"
+    }
+   },
+   "lists": {
+    "0": {
+     "pick": [
+      "Καλώς ήρθες πάλι, {0}! Συνεχίζουμε;",
+      "{0}, γουργουρ! Ένας νέος γρίφος σε περιμένει.",
+      "Νιάου, {0}! Οι γρίφοι σε περίμεναν.",
+      "Γεια σου, {0}! Πάμε για σκάκι;"
+     ],
+     "m": [
+      "{0}, είσαι έτοιμος; Οι γρίφοι περιμένουν!"
+     ],
+     "f": [
+      "{0}, είσαι έτοιμη; Οι γρίφοι περιμένουν!"
+     ]
+    },
+    "1": {
+     "pick": [
+      "Δες την κίνηση του αντιπάλου…",
+      "Πρώτα παίζει ο αντίπαλος. Πρόσεξε…"
+     ],
+     "m": [],
+     "f": []
+    },
+    "2": {
+     "pick": [
+      "Βρες την καλύτερη κίνηση!",
+      "Βρες την πιο δυνατή κίνηση!",
+      "Ποια είναι η καλύτερη κίνηση εδώ;"
+     ],
+     "m": [],
+     "f": []
+    },
+    "3": {
+     "pick": [
+      "Σειρά σου! Τι ακολουθεί;",
+      "Πάλι σειρά σου!",
+      "Συνέχισε — σειρά σου!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "4": {
+     "pick": [
+      "Σωστά! 👍",
+      "Μπράβο!",
+      "Ακριβώς!",
+      "Υπέροχη κίνηση!",
+      "Ναι!",
+      "Τέλεια!"
+     ],
+     "m": [
+      "Είσαι πολύ έξυπνος! 👍"
+     ],
+     "f": [
+      "Είσαι πολύ έξυπνη! 👍"
+     ]
+    },
+    "5": {
+     "pick": [
+      "Όχι αυτή — δοκίμασε ξανά!",
+      "Σχεδόν! Σκέψου λίγο ακόμα.",
+      "Χμ, υπάρχει πιο δυνατή κίνηση. Ψάξε!",
+      "Κοίτα ξανά όλα τα κομμάτια.",
+      "Με την ησυχία σου, δοκίμασε ξανά."
+     ],
+     "m": [],
+     "f": []
+    },
+    "6": {
+     "pick": [
+      "Όχι αυτή — δοκίμασε ξανά!",
+      "Σχεδόν! Σκέψου λίγο ακόμα.",
+      "Χμ, υπάρχει πιο δυνατή κίνηση. Ψάξε!",
+      "Κοίτα ξανά όλα τα κομμάτια.",
+      "Με την ησυχία σου, δοκίμασε ξανά."
+     ],
+     "m": [],
+     "f": []
+    },
+    "7": {
+     "pick": [
+      "Γουργουρ! Ούτε ένα λάθος!",
+      "Καθαρή λύση! 🌟",
+      "Τέλεια — με την πρώτη!",
+      "Ουάου, άψογη λύση!",
+      "Ακριβώς! Έτσι γίνεται.",
+      "Υπέροχα! Δύο αστέρια για σένα.",
+      "Σούπερ! Ο γάτος είναι περήφανος για σένα. 🐾"
+     ],
+     "m": [
+      "Είσαι αληθινός σκακιστής! 🐾",
+      "Είσαι πρωταθλητής σήμερα!"
+     ],
+     "f": [
+      "Είσαι αληθινή σκακίστρια! 🐾",
+      "Είσαι πρωταθλήτρια σήμερα!"
+     ]
+    },
+    "8": {
+     "pick": [
+      "Λύθηκε! Τα λάθη μάς βοηθούν να μαθαίνουμε.",
+      "Τα κατάφερες! Την επόμενη φορά ακόμα πιο γρήγορα.",
+      "Μπράβο που δεν τα παράτησες!",
+      "Λύθηκε! Κάθε γρίφος σε βοηθά να μαθαίνεις.",
+      "Έγινε! Συνέχισε έτσι."
+     ],
+     "m": [
+      "Ήσουν επίμονος — και τα κατάφερες!"
+     ],
+     "f": [
+      "Ήσουν επίμονη — και τα κατάφερες!"
+     ]
+    },
+    "9": {
+     "pick": [
+      "Δεν πειράζει! Τώρα ξέρεις πώς γίνεται.",
+      "Κανένα πρόβλημα — θυμήσου αυτή την ιδέα!",
+      "Δύσκολος γρίφος! Τον επόμενο θα τον λύσεις.",
+      "Δες πώς λειτουργεί. Θα σου φανεί χρήσιμο!"
+     ],
+     "m": [
+      "Προσπάθησες πολύ — αυτό μετράει!"
+     ],
+     "f": [
+      "Προσπάθησες πολύ — αυτό μετράει!"
+     ]
+    },
+    "10": {
+     "pick": [
+      "Σειρά σου!",
+      "Τι παίζουμε εδώ;",
+      "Και τώρα — σειρά σου!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "11": {
+     "pick": [
+      "Σωστά!",
+      "Ναι, αυτή είναι η κίνηση!",
+      "Σωστά! 👍",
+      "Μπράβο, το θυμάσαι!"
+     ],
+     "m": [
+      "Μπράβο, το θυμήθηκες!"
+     ],
+     "f": [
+      "Μπράβο, το θυμήθηκες!"
+     ]
+    },
+    "12": {
+     "pick": [
+      "Αυτή η κίνηση δεν είναι στο άνοιγμά μας. Σκέψου ξανά!",
+      "Χμ, όχι αυτή. Κοίτα ξανά!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "13": {
+     "pick": [
+      "Ναι, έτσι!",
+      "Ακριβώς!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "14": {
+     "pick": [
+      "Κι αν ο αντίπαλος παίξει αλλιώς;",
+      "Άλλη απάντηση του αντιπάλου — τι παίζουμε τώρα;"
+     ],
+     "m": [],
+     "f": []
+    },
+    "15": {
+     "pick": [
+      "Όχι αυτή. Σκέψου — και δες το βελάκι.",
+      "Άλλη κίνηση. Θα σου δείξω τη σωστή."
+     ],
+     "m": [],
+     "f": []
+    },
+    "16": {
+     "pick": [
+      "Ζήτω, μάθαμε μια νέα κίνηση! Σύντομα θα σε ρωτήσω.",
+      "Τέλεια, άλλη μια κίνηση στη συλλογή!",
+      "Μπράβο! Τώρα ξέρεις αυτή την κίνηση."
+     ],
+     "m": [],
+     "f": []
+    },
+    "17": {
+     "pick": [
+      "Ακριβώς! +1 ⭐",
+      "Σωστά, έτσι παίζουμε! +1 ⭐",
+      "Το θυμάσαι! +1 ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "18": {
+     "pick": [
+      "Τώρα το θυμόμαστε. Θα το ξαναπαίξουμε!",
+      "Δεν πειράζει, θα το ξανακάνουμε."
+     ],
+     "m": [],
+     "f": []
+    },
+    "19": {
+     "pick": [
+      "Τη μάθαμε! ⭐",
+      "Αυτή την κίνηση την ξέρεις! ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "20": {
+     "pick": [
+      "Αυτή την κίνηση την ξέρεις — παίξ' την!",
+      "Θυμήσου πώς παίζουμε εδώ.",
+      "Μετά — μια γνωστή κίνηση."
+     ],
+     "m": [],
+     "f": []
+    },
+    "21": {
+     "pick": [
+      "Φτάσαμε! +1 ⭐ Και τώρα μια νέα κίνηση…",
+      "Θυμάσαι τον δρόμο! +1 ⭐ Τώρα νέα κίνηση."
+     ],
+     "m": [],
+     "f": []
+    },
+    "22": {
+     "pick": [
+      "Αυτή η κίνηση θέλει εξάσκηση. Την άλλη φορά θα πάμε πιο μακριά!",
+      "Δεν πειράζει, θα ξαναπάμε τον δρόμο."
+     ],
+     "m": [],
+     "f": []
+    }
+   }
+  },
+  "en": {
+   "words": {
+    "appName": {
+     "t": "The Wise Chess Cat"
+    },
+    "solve": {
+     "t": "Solve"
+    },
+    "shelf": {
+     "t": "Puzzle shelf"
+    },
+    "next": {
+     "t": "Next"
+    },
+    "cancel": {
+     "t": "Cancel"
+    },
+    "save": {
+     "t": "Save"
+    },
+    "done": {
+     "t": "Done"
+    },
+    "quit": {
+     "t": "Quit"
+    },
+    "tries": {
+     "t": "Tries"
+    },
+    "ratingCap": {
+     "t": "Rating"
+    },
+    "loadFailed": {
+     "t": "Could not load the puzzles and openings. Check the internet."
+    },
+    "tryAgain": {
+     "t": "Try again"
+    },
+    "lessonProgress": {
+     "t": "Lesson {0}: {1} of {2} points"
+    },
+    "lessonN": {
+     "t": "Lesson {0}"
+    },
+    "ofGoal": {
+     "t": "⭐ {0} of {1}"
+    },
+    "rating": {
+     "t": "rating"
+    },
+    "pointsW": {
+     "map": {
+      "0": "point",
+      "1": "points"
+     }
+    },
+    "lessonsW": {
+     "map": {
+      "0": "lesson",
+      "1": "lessons"
+     }
+    },
+    "hello": {
+     "t": "Meow! I'm the Wise Chess Cat. {0}, in every lesson we collect {1} points. Tap \"Solve\"!"
+    },
+    "welcomeBack": {
+     "t": "{L0}"
+    },
+    "books": {
+     "map": {
+      "all": "All books"
+     }
+    },
+    "opponent": {
+     "t": "{L1}"
+    },
+    "side": {
+     "v": {
+      "w": {
+       "t": "You play White."
+      },
+      "b": {
+       "t": "You play Black."
+      }
+     }
+    },
+    "findBest": {
+     "t": "{L2}"
+    },
+    "continueTurn": {
+     "t": "{L3}"
+    },
+    "correct": {
+     "t": "{L4} Now the opponent replies…"
+    },
+    "wrong": {
+     "v": {
+      "1": {
+       "t": "{L5} Last try!"
+      },
+      "2": {
+       "t": "{L6}"
+      }
+     }
+    },
+    "guided": {
+     "t": "No tries left. That's okay — follow the green arrows!"
+    },
+    "guideTurn": {
+     "t": "Make the move along the arrow 👉"
+    },
+    "guideWrong": {
+     "t": "Not there! Follow the green arrow."
+    },
+    "doneClean": {
+     "t": "{L7}"
+    },
+    "doneMistakes": {
+     "t": "{L8}"
+    },
+    "doneShown": {
+     "t": "{L9}"
+    },
+    "lessonDone": {
+     "t": "Lesson complete! All the points are collected. Purr!"
+    },
+    "whoSolves": {
+     "t": "Who is solving?"
+    },
+    "helloName": {
+     "t": "Hi! What's your name?"
+    },
+    "newPlayer": {
+     "t": "New player"
+    },
+    "editPlayer": {
+     "t": "Edit player"
+    },
+    "name": {
+     "t": "Name"
+    },
+    "namePh": {
+     "t": "e.g. Alex"
+    },
+    "whoAreYou": {
+     "t": "Who will you be?"
+    },
+    "language": {
+     "t": "Language"
+    },
+    "genderQ": {
+     "t": "Are you a boy or a girl?"
+    },
+    "genders": {
+     "map": {
+      "m": "Boy",
+      "f": "Girl",
+      "n": "Doesn't matter"
+     }
+    },
+    "pauseLabel": {
+     "t": "Pause after a mistake"
+    },
+    "sec": {
+     "t": "{0} s"
+    },
+    "none": {
+     "t": "none"
+    },
+    "delPlayer": {
+     "t": "Delete player"
+    },
+    "delTitle": {
+     "t": "Delete {0}?"
+    },
+    "delWarn": {
+     "t": "All progress will be lost: rating {0}, {1} {P1:puzzle|puzzles} solved, the history. This cannot be undone."
+    },
+    "delType": {
+     "t": "To confirm, type the name: {0}"
+    },
+    "delYes": {
+     "t": "Delete forever"
+    },
+    "openings": {
+     "t": "Openings"
+    },
+    "noPuzzles": {
+     "t": "No puzzles yet"
+    },
+    "defaultName": {
+     "t": "Player"
+    },
+    "accTitle": {
+     "t": "Progress in the account"
+    },
+    "accOut": {
+     "t": "Sign out"
+    },
+    "history": {
+     "t": "History"
+    },
+    "histTitle": {
+     "t": "History — {0}"
+    },
+    "histEmpty": {
+     "t": "No puzzles solved yet. Tap \"Solve\" to start!"
+    },
+    "histSolved": {
+     "t": "solved"
+    },
+    "histCleanPct": {
+     "t": "no mistakes"
+    },
+    "histBest": {
+     "t": "best rating"
+    },
+    "histLast": {
+     "t": "Last {0} puzzles"
+    },
+    "today": {
+     "t": "Today"
+    },
+    "yesterday": {
+     "t": "Yesterday"
+    },
+    "histDay": {
+     "t": "{0} {P0:puzzle|puzzles} · ★★ {1}"
+    },
+    "histDrill": {
+     "t": "Opening in a lesson: {0}"
+    },
+    "histDrillShown": {
+     "t": "Introduced to {0}"
+    },
+    "histDrillOk": {
+     "t": "Played right: {0}"
+    },
+    "histDrillFail": {
+     "t": "Missed: {0}"
+    },
+    "histRatingSet": {
+     "t": "Set by hand"
+    },
+    "volStats": {
+     "t": "Solved {0} of {1}, {2} without mistakes"
+    },
+    "solveBook": {
+     "t": "Solve puzzles from this book"
+    },
+    "legClean": {
+     "t": "no mistakes"
+    },
+    "legMistakes": {
+     "t": "with mistakes"
+    },
+    "legGuided": {
+     "t": "with arrows"
+    },
+    "legNone": {
+     "t": "not yet"
+    },
+    "resClean": {
+     "t": "no mistakes"
+    },
+    "resMistakes": {
+     "t": "with mistakes"
+    },
+    "resGuided": {
+     "t": "with arrows"
+    },
+    "openingsSub": {
+     "t": "Learn an opening move by move. 5 lives!"
+    },
+    "adultOpenings": {
+     "t": "Grown-up openings"
+    },
+    "adultOpeningsSub": {
+     "t": "For Papakot: openings for White, rapid around 2000. The same rules as the children's ones."
+    },
+    "forWhite": {
+     "t": "for White"
+    },
+    "forBlack": {
+     "t": "for Black"
+    },
+    "opMoves": {
+     "t": "{0} {P0:move|moves} to learn"
+    },
+    "opBest": {
+     "t": "⭐ best: {0} of {1}"
+    },
+    "opNotYet": {
+     "t": "not learned yet"
+    },
+    "opWindow": {
+     "t": "⭐ {0} of {1} · new points in {2} h"
+    },
+    "opMoveOf": {
+     "t": "{0}/{1}"
+    },
+    "lives": {
+     "t": "Lives"
+    },
+    "opStart": {
+     "v": {
+      "w": {
+       "t": "Let's learn the {0}! You play White."
+      },
+      "b": {
+       "t": "Let's learn the {0}! You play Black."
+      }
+     }
+    },
+    "opYourTurn": {
+     "t": "{L10}"
+    },
+    "opCorrect": {
+     "t": "{L11}"
+    },
+    "opAlt": {
+     "t": "That's a good move too! But let's learn another one — follow the arrow."
+    },
+    "opWrong": {
+     "t": "{L12} ❤ {0}"
+    },
+    "opWrongArrow": {
+     "t": "Not that one. Here is the move — follow the arrow."
+    },
+    "opTour": {
+     "t": "No lives left — no problem! Now the arrows will help."
+    },
+    "opGuided": {
+     "t": "{L13}"
+    },
+    "opMainDone": {
+     "v": {
+      "0": {
+       "t": "The main line is done! Let us go back a little."
+      },
+      "b": {
+       "t": "The main line is learned! +{0} ⭐ Let us go back a little."
+      }
+     }
+    },
+    "opLineDone": {
+     "v": {
+      "0": {
+       "t": "This line is done too! Let us go back a little."
+      },
+      "b": {
+       "t": "This line is learned too! +{0} ⭐ Let us go back a little."
+      }
+     }
+    },
+    "opNextLine": {
+     "t": "{L14}"
+    },
+    "opDone": {
+     "t": "The whole opening is learned! +{0} ⭐"
+    },
+    "opSheetMain": {
+     "t": "Main line"
+    },
+    "opSheetLines": {
+     "t": "Other lines"
+    },
+    "opSheetLives": {
+     "t": "Lives left: {0}"
+    },
+    "opSheetTour": {
+     "t": "Went through with arrows"
+    },
+    "opSheetRun": {
+     "t": "This time"
+    },
+    "opSheetBefore": {
+     "t": "Already earned"
+    },
+    "opSheetNew": {
+     "t": "New points"
+    },
+    "opSheetTotal": {
+     "t": "Total"
+    },
+    "again": {
+     "t": "Again"
+    },
+    "toOpenings": {
+     "t": "To openings"
+    },
+    "nag": {
+     "map": {
+      "!": "A strong move!",
+      "!!": "A brilliant move!",
+      "!?": "An interesting move!"
+     }
+    },
+    "opLearnInLessons": {
+     "t": "Learn in lessons"
+    },
+    "opView": {
+     "t": "Moves"
+    },
+    "opRun": {
+     "t": "Go through"
+    },
+    "opFamiliar": {
+     "t": "All familiar (skip meeting the moves)"
+    },
+    "opMastery": {
+     "v": {
+      "": {
+       "t": "Moves learned: {0} of {1}"
+      },
+      "s": {
+       "t": "Moves learned: {0} of {1} · learning: {2}"
+      },
+      "g": {
+       "t": "Moves learned: {0} of {1}, for sure: {3}"
+      },
+      "sg": {
+       "t": "Moves learned: {0} of {1}, for sure: {3} · learning: {2}"
+      }
+     }
+    },
+    "opLv0": {
+     "t": "later"
+    },
+    "opLv1": {
+     "t": "learning"
+    },
+    "opLv3": {
+     "t": "learned"
+    },
+    "opLv5": {
+     "t": "know for sure"
+    },
+    "opLv7": {
+     "t": "know perfectly"
+    },
+    "drillShareLabel": {
+     "t": "Learn openings in lessons"
+    },
+    "drillShares": {
+     "map": {
+      "0": "Don't",
+      "1": "A little",
+      "2": "Medium",
+      "3": "Faster",
+      "4": "A lot",
+      "5": "Only openings"
+     }
+    },
+    "drillIntro": {
+     "t": "The {0}. Look at the opponent's move…"
+    },
+    "drillArrow": {
+     "t": "The {0}. Play along the arrow — let's remember the move!"
+    },
+    "drillPlay": {
+     "t": "The {0}. What do we play here?"
+    },
+    "drillWrong": {
+     "t": "{L15}"
+    },
+    "drillShown": {
+     "t": "{L16}"
+    },
+    "drillGood": {
+     "t": "{L17}"
+    },
+    "drillAfterWrong": {
+     "t": "{L18}"
+    },
+    "drillLearned": {
+     "t": "{L19}"
+    },
+    "drillWay": {
+     "t": "The {0}. Let's walk the known way — to a new move!"
+    },
+    "drillRoute": {
+     "t": "{L20}"
+    },
+    "drillReached": {
+     "t": "{L21}"
+    },
+    "drillWrongRoute": {
+     "t": "Not that one. Look at the arrow — we'll walk this way again."
+    },
+    "drillRouteFail": {
+     "t": "{L22}"
+    },
+    "drillLevel": {
+     "t": "How well we know it"
+    },
+    "quitConfirm": {
+     "t": "Quit? Your lesson points are saved."
+    },
+    "soon": {
+     "t": "soon"
+    },
+    "soonBook": {
+     "t": "A new book is coming soon"
+    },
+    "bookAria": {
+     "t": "{0}: {1} of {2} solved"
+    }
+   },
+   "lists": {
+    "0": {
+     "pick": [
+      "Welcome back, {0}! Shall we go on?",
+      "{0}, purr! A new puzzle is waiting.",
+      "Meow, {0}! The puzzles missed you.",
+      "Hi, {0}! Time for some chess?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "1": {
+     "pick": [
+      "Watch the opponent's move…",
+      "The opponent moves first. Look closely…"
+     ],
+     "m": [],
+     "f": []
+    },
+    "2": {
+     "pick": [
+      "Find the best move!",
+      "Find the strongest move!",
+      "What is the best move here?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "3": {
+     "pick": [
+      "Your move! What's next?",
+      "Your turn again!",
+      "Keep going — your move!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "4": {
+     "pick": [
+      "Correct! 👍",
+      "Well done!",
+      "Right!",
+      "Great move!",
+      "Yes!",
+      "Nice one!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "5": {
+     "pick": [
+      "Not that one — try again!",
+      "Almost! Think once more.",
+      "Hmm, there is a stronger move. Look!",
+      "Look at all the pieces again.",
+      "Take your time and try again."
+     ],
+     "m": [],
+     "f": []
+    },
+    "6": {
+     "pick": [
+      "Not that one — try again!",
+      "Almost! Think once more.",
+      "Hmm, there is a stronger move. Look!",
+      "Look at all the pieces again.",
+      "Take your time and try again."
+     ],
+     "m": [],
+     "f": []
+    },
+    "7": {
+     "pick": [
+      "Purr! Not a single mistake!",
+      "Clean solution! 🌟",
+      "Excellent — first try!",
+      "Wow, a perfect solution!",
+      "Spot on! That's how it's done.",
+      "Brilliant! Two stars for you.",
+      "Super! The cat is proud of you. 🐾"
+     ],
+     "m": [],
+     "f": []
+    },
+    "8": {
+     "pick": [
+      "Solved! Mistakes help us learn.",
+      "You got there! Next time even faster.",
+      "Well done for not giving up!",
+      "Solved! Every puzzle makes you stronger.",
+      "Done! Keep it up."
+     ],
+     "m": [],
+     "f": []
+    },
+    "9": {
+     "pick": [
+      "That's okay! Now you know how it goes.",
+      "No problem — remember this idea!",
+      "A tricky one! You'll get the next one.",
+      "Look how it worked. It will come in handy!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "10": {
+     "pick": [
+      "Your move!",
+      "What do we play here?",
+      "And now — your move!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "11": {
+     "pick": [
+      "Right!",
+      "Yes, that's the move!",
+      "Correct! 👍",
+      "Well remembered!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "12": {
+     "pick": [
+      "That move is not in our opening. Think again!",
+      "Hmm, not that one. Look again!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "13": {
+     "pick": [
+      "Yes, like this!",
+      "That's it!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "14": {
+     "pick": [
+      "What if the opponent plays differently?",
+      "Another reply of the opponent — what do we play?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "15": {
+     "pick": [
+      "Not that one. Think — and look at the arrow.",
+      "Another move. Let me show the right one."
+     ],
+     "m": [],
+     "f": []
+    },
+    "16": {
+     "pick": [
+      "Hooray, a new move learned! I'll ask soon — you'll play it yourself.",
+      "Great, one more move in the bag!",
+      "Well done! Now you know this move."
+     ],
+     "m": [],
+     "f": []
+    },
+    "17": {
+     "pick": [
+      "Exactly! +1 ⭐",
+      "Right, that's our move! +1 ⭐",
+      "You remember! +1 ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "18": {
+     "pick": [
+      "Now we remember. We'll repeat it!",
+      "That's fine, we'll do it again."
+     ],
+     "m": [],
+     "f": []
+    },
+    "19": {
+     "pick": [
+      "Move learned! ⭐",
+      "You know this move! ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "20": {
+     "pick": [
+      "You know this move — play it!",
+      "Remember how we play here.",
+      "Next — a move you know."
+     ],
+     "m": [],
+     "f": []
+    },
+    "21": {
+     "pick": [
+      "We made it! +1 ⭐ And here is a new move…",
+      "You remember the way! +1 ⭐ Now a new move."
+     ],
+     "m": [],
+     "f": []
+    },
+    "22": {
+     "pick": [
+      "This move needs practice. Next time we'll go further!",
+      "That's fine, we'll walk the way again."
+     ],
+     "m": [],
+     "f": []
+    }
+   }
+  },
+  "kk": {
+   "words": {
+    "appName": {
+     "t": "Ғалым Мысық-Шахматшы"
+    },
+    "solve": {
+     "t": "Шешу"
+    },
+    "shelf": {
+     "t": "Есептер сөресі"
+    },
+    "next": {
+     "t": "Келесі"
+    },
+    "cancel": {
+     "t": "Бас тарту"
+    },
+    "save": {
+     "t": "Сақтау"
+    },
+    "done": {
+     "t": "Дайын"
+    },
+    "quit": {
+     "t": "Шығу"
+    },
+    "tries": {
+     "t": "Мүмкіндіктер"
+    },
+    "ratingCap": {
+     "t": "Рейтинг"
+    },
+    "loadFailed": {
+     "t": "Есептер мен дебюттерді жүктеу мүмкін болмады. Интернетті тексеріңіз."
+    },
+    "tryAgain": {
+     "t": "Қайталап көру"
+    },
+    "lessonProgress": {
+     "t": "{0}-сабақ: {2} ұпайдан {1}"
+    },
+    "lessonN": {
+     "t": "{0}-сабақ"
+    },
+    "ofGoal": {
+     "t": "⭐ {0} / {1}"
+    },
+    "rating": {
+     "t": "рейтинг"
+    },
+    "pointsW": {
+     "map": {
+      "0": "ұпай",
+      "1": "ұпай"
+     }
+    },
+    "lessonsW": {
+     "map": {
+      "0": "сабақ",
+      "1": "сабақ"
+     }
+    },
+    "hello": {
+     "t": "Мияу! Мен — Ғалым Мысық-Шахматшы. {0}, әр сабақта {1} ұпай жинаймыз. «Шешу» батырмасын бас!"
+    },
+    "welcomeBack": {
+     "t": "{L0}"
+    },
+    "books": {
+     "map": {
+      "all": "Барлық кітаптар"
+     }
+    },
+    "opponent": {
+     "t": "{L1}"
+    },
+    "side": {
+     "v": {
+      "w": {
+       "t": "Сен ақтармен ойнайсың."
+      },
+      "b": {
+       "t": "Сен қаралармен ойнайсың."
+      }
+     }
+    },
+    "findBest": {
+     "t": "{L2}"
+    },
+    "continueTurn": {
+     "t": "{L3}"
+    },
+    "correct": {
+     "t": "{L4} Енді қарсылас жауап береді…"
+    },
+    "wrong": {
+     "v": {
+      "1": {
+       "t": "{L5} Соңғы мүмкіндік!"
+      },
+      "2": {
+       "t": "{L6}"
+      }
+     }
+    },
+    "guided": {
+     "t": "Мүмкіндіктер таусылды. Ештеңе етпейді — жасыл жебелер бойынша жүр!"
+    },
+    "guideTurn": {
+     "t": "Жебе бойынша жүр 👉"
+    },
+    "guideWrong": {
+     "t": "Ол жаққа емес! Жасыл жебе бойынша жүр."
+    },
+    "doneClean": {
+     "t": "{L7}"
+    },
+    "doneMistakes": {
+     "t": "{L8}"
+    },
+    "doneShown": {
+     "t": "{L9}"
+    },
+    "lessonDone": {
+     "t": "Сабақ аяқталды! Барлық ұпай жиналды. Мырр!"
+    },
+    "whoSolves": {
+     "t": "Кім шешеді?"
+    },
+    "helloName": {
+     "t": "Сәлем! Атың кім?"
+    },
+    "newPlayer": {
+     "t": "Жаңа ойыншы"
+    },
+    "editPlayer": {
+     "t": "Ойыншыны өзгерту"
+    },
+    "name": {
+     "t": "Есім"
+    },
+    "namePh": {
+     "t": "Мысалы, Айша"
+    },
+    "whoAreYou": {
+     "t": "Кім боласың?"
+    },
+    "language": {
+     "t": "Тіл"
+    },
+    "genderQ": {
+     "t": "Сен ұлсың ба, қызсың ба?"
+    },
+    "genders": {
+     "map": {
+      "m": "Ұл бала",
+      "f": "Қыз бала",
+      "n": "Маңызды емес"
+     }
+    },
+    "pauseLabel": {
+     "t": "Қатеден кейін үзіліс"
+    },
+    "sec": {
+     "t": "{0} сек"
+    },
+    "none": {
+     "t": "жоқ"
+    },
+    "delPlayer": {
+     "t": "Ойыншыны жою"
+    },
+    "delTitle": {
+     "t": "{0} жойылсын ба?"
+    },
+    "delWarn": {
+     "t": "Барлық нәтиже жоғалады: рейтинг {0}, шешілген есептер ({1}), тарих. Мұны қайтару мүмкін болмайды."
+    },
+    "delType": {
+     "t": "Растау үшін есімді жазыңыз: {0}"
+    },
+    "delYes": {
+     "t": "Біржола жою"
+    },
+    "openings": {
+     "t": "Дебюттер"
+    },
+    "noPuzzles": {
+     "t": "Әзірге есептер жоқ"
+    },
+    "defaultName": {
+     "t": "Ойыншы"
+    },
+    "accTitle": {
+     "t": "Аккаунттағы нәтижелер"
+    },
+    "accOut": {
+     "t": "Шығу"
+    },
+    "history": {
+     "t": "Тарих"
+    },
+    "histTitle": {
+     "t": "Тарих — {0}"
+    },
+    "histEmpty": {
+     "t": "Әзірге шешілген есеп жоқ. «Шешу» батырмасын бас!"
+    },
+    "histSolved": {
+     "t": "шешілді"
+    },
+    "histCleanPct": {
+     "t": "қатесіз"
+    },
+    "histBest": {
+     "t": "үздік рейтинг"
+    },
+    "histLast": {
+     "t": "Соңғы {0} есеп"
+    },
+    "today": {
+     "t": "Бүгін"
+    },
+    "yesterday": {
+     "t": "Кеше"
+    },
+    "histDay": {
+     "t": "{0} есеп · ★★ {1}"
+    },
+    "histDrill": {
+     "t": "Сабақтағы дебют: {0}"
+    },
+    "histDrillShown": {
+     "t": "Танысу: {0}"
+    },
+    "histDrillOk": {
+     "t": "Дұрыс: {0}"
+    },
+    "histDrillFail": {
+     "t": "Қате: {0}"
+    },
+    "histRatingSet": {
+     "t": "Қолмен"
+    },
+    "volStats": {
+     "t": "{1} есептен {0} шешілді, қатесіз — {2}"
+    },
+    "solveBook": {
+     "t": "Осы кітаптан есеп шешу"
+    },
+    "legClean": {
+     "t": "қатесіз"
+    },
+    "legMistakes": {
+     "t": "қателермен"
+    },
+    "legGuided": {
+     "t": "жебелермен"
+    },
+    "legNone": {
+     "t": "әлі жоқ"
+    },
+    "resClean": {
+     "t": "қатесіз"
+    },
+    "resMistakes": {
+     "t": "қателермен"
+    },
+    "resGuided": {
+     "t": "жебелермен"
+    },
+    "openingsSub": {
+     "t": "Дебютті жүріс-жүрісімен үйренеміз. 5 өмір!"
+    },
+    "adultOpenings": {
+     "t": "Ересектер дебюттері"
+    },
+    "adultOpeningsSub": {
+     "t": "Папакот үшін: ақтар үшін дебюттер, рапид 2000 шамасында. Ережелері балалардікімен бірдей."
+    },
+    "forWhite": {
+     "t": "ақтар үшін"
+    },
+    "forBlack": {
+     "t": "қаралар үшін"
+    },
+    "opMoves": {
+     "t": "{0} жүріс"
+    },
+    "opBest": {
+     "t": "⭐ үздік нәтиже: {0} / {1}"
+    },
+    "opNotYet": {
+     "t": "әлі үйренілмеген"
+    },
+    "opWindow": {
+     "t": "⭐ {0} / {1} · жаңа ұпайлар {2} сағаттан кейін"
+    },
+    "opMoveOf": {
+     "t": "{0}/{1}"
+    },
+    "lives": {
+     "t": "Өмірлер"
+    },
+    "opStart": {
+     "v": {
+      "w": {
+       "t": "«{0}» дебютін үйренеміз! Сен ақтармен ойнайсың."
+      },
+      "b": {
+       "t": "«{0}» дебютін үйренеміз! Сен қаралармен ойнайсың."
+      }
+     }
+    },
+    "opYourTurn": {
+     "t": "{L10}"
+    },
+    "opCorrect": {
+     "t": "{L11}"
+    },
+    "opAlt": {
+     "t": "Бұл да жақсы жүріс! Бірақ басқасын үйренейік — жебе бойынша жүр."
+    },
+    "opWrong": {
+     "t": "{L12} ❤ {0}"
+    },
+    "opWrongArrow": {
+     "t": "Бұл емес. Міне, дұрыс жүріс — жебе бойынша жүр."
+    },
+    "opTour": {
+     "t": "Өмірлер таусылды — ештеңе етпейді! Енді жебелер көмектеседі."
+    },
+    "opGuided": {
+     "t": "{L13}"
+    },
+    "opMainDone": {
+     "v": {
+      "0": {
+       "t": "Негізгі нұсқа өтілді! Сәл артқа қайтамыз."
+      },
+      "b": {
+       "t": "Негізгі нұсқа үйренілді! +{0} ⭐ Сәл артқа қайтамыз."
+      }
+     }
+    },
+    "opLineDone": {
+     "v": {
+      "0": {
+       "t": "Бұл нұсқа да өтілді! Сәл артқа қайтамыз."
+      },
+      "b": {
+       "t": "Бұл нұсқа да үйренілді! +{0} ⭐ Сәл артқа қайтамыз."
+      }
+     }
+    },
+    "opNextLine": {
+     "t": "{L14}"
+    },
+    "opDone": {
+     "t": "Бүкіл дебют өтілді! +{0} ⭐"
+    },
+    "opSheetMain": {
+     "t": "Негізгі нұсқа"
+    },
+    "opSheetLines": {
+     "t": "Басқа нұсқалар"
+    },
+    "opSheetLives": {
+     "t": "Қалған өмір: {0}"
+    },
+    "opSheetTour": {
+     "t": "Жебелермен өтілді"
+    },
+    "opSheetRun": {
+     "t": "Бұл жолы"
+    },
+    "opSheetBefore": {
+     "t": "Бұрын алынғаны"
+    },
+    "opSheetNew": {
+     "t": "Жаңа ұпайлар"
+    },
+    "opSheetTotal": {
+     "t": "Барлығы"
+    },
+    "again": {
+     "t": "Тағы"
+    },
+    "toOpenings": {
+     "t": "Дебюттерге"
+    },
+    "nag": {
+     "map": {
+      "!": "Күшті жүріс!",
+      "!!": "Тамаша жүріс!",
+      "!?": "Қызық жүріс!"
+     }
+    },
+    "opLearnInLessons": {
+     "t": "Сабақтарда үйрену"
+    },
+    "opView": {
+     "t": "Жүрістер"
+    },
+    "opRun": {
+     "t": "Толық өту"
+    },
+    "opFamiliar": {
+     "t": "Бәрі таныс (танысусыз)"
+    },
+    "opMastery": {
+     "v": {
+      "": {
+       "t": "Үйренілген жүрістер: {0} / {1}"
+      },
+      "s": {
+       "t": "Үйренілген жүрістер: {0} / {1} · үйреніп жатырмыз: {2}"
+      },
+      "g": {
+       "t": "Үйренілген жүрістер: {0} / {1}, берік: {3}"
+      },
+      "sg": {
+       "t": "Үйренілген жүрістер: {0} / {1}, берік: {3} · үйреніп жатырмыз: {2}"
+      }
+     }
+    },
+    "opLv0": {
+     "t": "кейін"
+    },
+    "opLv1": {
+     "t": "үйреніп жатырмыз"
+    },
+    "opLv3": {
+     "t": "үйренілді"
+    },
+    "opLv5": {
+     "t": "берік білеміз"
+    },
+    "opLv7": {
+     "t": "өте жақсы білеміз"
+    },
+    "drillShareLabel": {
+     "t": "Сабақтарда дебют үйрену"
+    },
+    "drillShares": {
+     "map": {
+      "0": "Үйренбеу",
+      "1": "Біртіндеп",
+      "2": "Орташа",
+      "3": "Жылдамырақ",
+      "4": "Көп",
+      "5": "Тек дебюттер"
+     }
+    },
+    "drillIntro": {
+     "t": "«{0}» дебюті. Қарсылас қалай жүргеніне қара…"
+    },
+    "drillArrow": {
+     "t": "«{0}» дебюті. Жебе бойынша жүр — жүрісті есте сақтаймыз!"
+    },
+    "drillPlay": {
+     "t": "«{0}» дебюті. Мұнда қалай жүреміз?"
+    },
+    "drillWrong": {
+     "t": "{L15}"
+    },
+    "drillShown": {
+     "t": "{L16}"
+    },
+    "drillGood": {
+     "t": "{L17}"
+    },
+    "drillAfterWrong": {
+     "t": "{L18}"
+    },
+    "drillLearned": {
+     "t": "{L19}"
+    },
+    "drillWay": {
+     "t": "«{0}» дебюті. Таныс жолмен жүреміз — жаңа жүріске дейін!"
+    },
+    "drillRoute": {
+     "t": "{L20}"
+    },
+    "drillReached": {
+     "t": "{L21}"
+    },
+    "drillWrongRoute": {
+     "t": "Бұл емес. Жебеге қара — бұл жолды тағы қайталаймыз."
+    },
+    "drillRouteFail": {
+     "t": "{L22}"
+    },
+    "drillLevel": {
+     "t": "Жүрісті қаншалықты білеміз"
+    },
+    "quitConfirm": {
+     "t": "Шығамыз ба? Сабақ ұпайлары сақталады."
+    },
+    "soon": {
+     "t": "жақында"
+    },
+    "soonBook": {
+     "t": "Жақында жаңа кітап"
+    },
+    "bookAria": {
+     "t": "{0}: {2} есептен {1} шешілді"
+    }
+   },
+   "lists": {
+    "0": {
+     "pick": [
+      "Қайта қош келдің, {0}! Жалғастырамыз ба?",
+      "{0}, мырр! Жаңа есеп күтіп тұр.",
+      "Мияу, {0}! Есептер сені сағынды.",
+      "Сәлем, {0}! Шахмат ойнаймыз ба?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "1": {
+     "pick": [
+      "Қарсыластың жүрісіне қара…",
+      "Алдымен қарсылас жүреді. Мұқият қара…"
+     ],
+     "m": [],
+     "f": []
+    },
+    "2": {
+     "pick": [
+      "Ең жақсы жүрісті тап!",
+      "Ең күшті жүрісті тап!",
+      "Мұнда қай жүріс ең жақсы?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "3": {
+     "pick": [
+      "Сенің жүрісің! Әрі қарай не?",
+      "Тағы сенің жүрісің!",
+      "Жалғастыр — сенің жүрісің!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "4": {
+     "pick": [
+      "Дұрыс! 👍",
+      "Жарайсың!",
+      "Дәл солай!",
+      "Керемет жүріс!",
+      "Иә!",
+      "Тамаша!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "5": {
+     "pick": [
+      "Бұл емес — тағы байқап көр!",
+      "Сәл қалды! Тағы бір ойланып көр.",
+      "Хм, күштірек жүріс бар. Ізде!",
+      "Барлық фигураға тағы бір мұқият қара.",
+      "Асықпа, тағы бір байқап көр."
+     ],
+     "m": [],
+     "f": []
+    },
+    "6": {
+     "pick": [
+      "Бұл емес — тағы байқап көр!",
+      "Сәл қалды! Тағы бір ойланып көр.",
+      "Хм, күштірек жүріс бар. Ізде!",
+      "Барлық фигураға тағы бір мұқият қара.",
+      "Асықпа, тағы бір байқап көр."
+     ],
+     "m": [],
+     "f": []
+    },
+    "7": {
+     "pick": [
+      "Мырр! Бірде-бір қате жоқ!",
+      "Таза шешім! 🌟",
+      "Өте жақсы — бірінші әрекеттен!",
+      "Ойпырмай, мінсіз шешім!",
+      "Дәл таптың! Міне, осылай істейді.",
+      "Тамаша! Екі жұлдыз сенікі.",
+      "Супер! Мысық сені мақтан тұтады. 🐾"
+     ],
+     "m": [],
+     "f": []
+    },
+    "8": {
+     "pick": [
+      "Шешілді! Қателер үйренуге көмектеседі.",
+      "Шештің! Келесі жолы одан да тез болады.",
+      "Берілмегенің үшін жарайсың!",
+      "Шешілді! Әр есеп сені күштірек етеді.",
+      "Болды! Осылай жалғастыр."
+     ],
+     "m": [],
+     "f": []
+    },
+    "9": {
+     "pick": [
+      "Ештеңе етпейді! Енді қалай істеу керегін білесің.",
+      "Түк етпейді — осы идеяны есіңе сақта!",
+      "Айлалы есеп екен! Келесісі міндетті түрде шығады.",
+      "Қара, бұл қалай жұмыс істейді. Пайдасы тиеді!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "10": {
+     "pick": [
+      "Сенің жүрісің!",
+      "Мұнда қалай ойнаймыз?",
+      "Ал енді — сенің жүрісің!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "11": {
+     "pick": [
+      "Дұрыс!",
+      "Иә, бұл біздің жүріс!",
+      "Дұрыс! 👍",
+      "Керемет, есіңде екен!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "12": {
+     "pick": [
+      "Біздің дебютте мұндай жүріс жоқ. Тағы ойлан!",
+      "Хм, бұл емес. Тағы бір қара!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "13": {
+     "pick": [
+      "Иә, дәл осылай!",
+      "Дұрыс!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "14": {
+     "pick": [
+      "Ал егер қарсылас басқаша жүрсе ше?",
+      "Қарсыластың басқа жауабы — енді қалай ойнаймыз?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "15": {
+     "pick": [
+      "Бұл емес. Ойлан — және жебеге қара.",
+      "Басқа жүріс. Қазір дұрысын көрсетемін."
+     ],
+     "m": [],
+     "f": []
+    },
+    "16": {
+     "pick": [
+      "Ура, жаңа жүріс үйренілді! Жақында сұраймын — өзің жүресің.",
+      "Тамаша, тағы бір жүріс қоржында!",
+      "Жарайсың! Енді бұл жүрісті білесің."
+     ],
+     "m": [],
+     "f": []
+    },
+    "17": {
+     "pick": [
+      "Дәл солай! +1 ⭐",
+      "Дұрыс, осылай жүреміз! +1 ⭐",
+      "Есіңде екен! +1 ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "18": {
+     "pick": [
+      "Енді есте сақтадық. Тағы қайталаймыз!",
+      "Ештеңе етпейді, тағы бір рет қайталаймыз."
+     ],
+     "m": [],
+     "f": []
+    },
+    "19": {
+     "pick": [
+      "Жүріс үйренілді! ⭐",
+      "Бұл жүрісті білесің! ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "20": {
+     "pick": [
+      "Бұл жүрісті білесің — жүр!",
+      "Мұнда қалай жүретінімізді есіңе түсір.",
+      "Әрі қарай — таныс жүріс."
+     ],
+     "m": [],
+     "f": []
+    },
+    "21": {
+     "pick": [
+      "Жеттік! +1 ⭐ Міне, жаңа жүріс…",
+      "Жолды есіңде сақтапсың! +1 ⭐ Енді жаңа жүріс."
+     ],
+     "m": [],
+     "f": []
+    },
+    "22": {
+     "pick": [
+      "Бұл жүрісті қайталау керек. Келесі жолы әрі қарай барамыз!",
+      "Ештеңе етпейді, жолды тағы қайталаймыз."
+     ],
+     "m": [],
+     "f": []
+    }
+   }
+  },
+  "ru": {
+   "words": {
+    "appName": {
+     "t": "Учёный Кот-Шахматист"
+    },
+    "solve": {
+     "t": "Решать"
+    },
+    "shelf": {
+     "t": "Полка задач"
+    },
+    "next": {
+     "t": "Дальше"
+    },
+    "cancel": {
+     "t": "Отмена"
+    },
+    "save": {
+     "t": "Сохранить"
+    },
+    "done": {
+     "t": "Готово"
+    },
+    "quit": {
+     "t": "Выйти"
+    },
+    "tries": {
+     "t": "Попытки"
+    },
+    "ratingCap": {
+     "t": "Рейтинг"
+    },
+    "loadFailed": {
+     "t": "Не получилось загрузить задачи и дебюты. Проверьте интернет."
+    },
+    "tryAgain": {
+     "t": "Попробовать ещё раз"
+    },
+    "lessonProgress": {
+     "t": "Урок {0}: {1} из {2} очков"
+    },
+    "lessonN": {
+     "t": "Урок {0}"
+    },
+    "ofGoal": {
+     "t": "⭐ {0} из {1}"
+    },
+    "rating": {
+     "t": "рейтинг"
+    },
+    "pointsW": {
+     "map": {
+      "0": "очко",
+      "1": "очка",
+      "2": "очков"
+     }
+    },
+    "lessonsW": {
+     "map": {
+      "0": "урок",
+      "1": "урока",
+      "2": "уроков"
+     }
+    },
+    "hello": {
+     "t": "Мур! Я Учёный Кот-Шахматист. {0}, в каждом уроке собираем {1} очков. Нажимай «Решать»!"
+    },
+    "welcomeBack": {
+     "t": "{L0}"
+    },
+    "books": {
+     "map": {
+      "all": "Все книги"
+     }
+    },
+    "opponent": {
+     "t": "{L1}"
+    },
+    "side": {
+     "v": {
+      "w": {
+       "t": "Ты играешь за белых."
+      },
+      "b": {
+       "t": "Ты играешь за чёрных."
+      }
+     }
+    },
+    "findBest": {
+     "t": "{L2}"
+    },
+    "continueTurn": {
+     "t": "{L3}"
+    },
+    "correct": {
+     "t": "{L4} Теперь отвечает соперник…"
+    },
+    "wrong": {
+     "v": {
+      "1": {
+       "t": "{L5} Осталась последняя попытка."
+      },
+      "2": {
+       "t": "{L6}"
+      }
+     }
+    },
+    "guided": {
+     "t": "Попытки закончились. Ничего страшного — ходи по зелёным стрелочкам!"
+    },
+    "guideTurn": {
+     "t": "Сделай ход по стрелочке 👉"
+    },
+    "guideWrong": {
+     "t": "Не туда! Ходи по зелёной стрелочке."
+    },
+    "doneClean": {
+     "t": "{L7}"
+    },
+    "doneMistakes": {
+     "t": "{L8}"
+    },
+    "doneShown": {
+     "t": "{L9}"
+    },
+    "lessonDone": {
+     "t": "Урок пройден! Все очки собраны. Мур!"
+    },
+    "whoSolves": {
+     "t": "Кто решает?"
+    },
+    "helloName": {
+     "t": "Привет! Как тебя зовут?"
+    },
+    "newPlayer": {
+     "t": "Новый игрок"
+    },
+    "editPlayer": {
+     "t": "Изменить игрока"
+    },
+    "name": {
+     "t": "Имя"
+    },
+    "namePh": {
+     "t": "Например, Маша"
+    },
+    "whoAreYou": {
+     "t": "Кем ты будешь?"
+    },
+    "language": {
+     "t": "Язык"
+    },
+    "genderQ": {
+     "t": "Ты мальчик или девочка?"
+    },
+    "genders": {
+     "map": {
+      "m": "Мальчик",
+      "f": "Девочка",
+      "n": "Не важно"
+     }
+    },
+    "pauseLabel": {
+     "t": "Пауза после ошибки"
+    },
+    "sec": {
+     "t": "{0} сек"
+    },
+    "none": {
+     "t": "нет"
+    },
+    "delPlayer": {
+     "t": "Удалить игрока"
+    },
+    "delTitle": {
+     "t": "Удалить игрока {0}?"
+    },
+    "delWarn": {
+     "t": "Пропадёт весь прогресс: рейтинг {0}, {1} {P1:решённая задача|решённые задачи|решённых задач}, история. Отменить будет нельзя."
+    },
+    "delType": {
+     "t": "Чтобы подтвердить, напишите имя: {0}"
+    },
+    "delYes": {
+     "t": "Удалить навсегда"
+    },
+    "openings": {
+     "t": "Дебюты"
+    },
+    "noPuzzles": {
+     "t": "Задач пока нет"
+    },
+    "defaultName": {
+     "t": "Игрок"
+    },
+    "accTitle": {
+     "t": "Прогресс в аккаунте"
+    },
+    "accOut": {
+     "t": "Выйти"
+    },
+    "history": {
+     "t": "История"
+    },
+    "histTitle": {
+     "t": "История — {0}"
+    },
+    "histEmpty": {
+     "t": "Решённых задач пока нет. Нажми «Решать»!"
+    },
+    "histSolved": {
+     "t": "решено"
+    },
+    "histCleanPct": {
+     "t": "без ошибок"
+    },
+    "histBest": {
+     "t": "лучший рейтинг"
+    },
+    "histLast": {
+     "t": "Последние {0} задач"
+    },
+    "today": {
+     "t": "Сегодня"
+    },
+    "yesterday": {
+     "t": "Вчера"
+    },
+    "histDay": {
+     "t": "{0} {P0:задача|задачи|задач} · ★★ {1}"
+    },
+    "histDrill": {
+     "t": "Дебют в уроке: {0}"
+    },
+    "histDrillShown": {
+     "t": "{G:Ознакомлен с {0}|Ознакомлена с {0}|Знакомство с {0}}"
+    },
+    "histDrillOk": {
+     "t": "Успешно: {0}"
+    },
+    "histDrillFail": {
+     "t": "Неуспешно: {0}"
+    },
+    "histRatingSet": {
+     "t": "Вручную"
+    },
+    "volStats": {
+     "t": "Решено {0} из {1}, без ошибок {2}"
+    },
+    "solveBook": {
+     "t": "Решать задачи из этой книги"
+    },
+    "legClean": {
+     "t": "без ошибок"
+    },
+    "legMistakes": {
+     "t": "с ошибками"
+    },
+    "legGuided": {
+     "t": "по стрелочкам"
+    },
+    "legNone": {
+     "t": "ещё не было"
+    },
+    "resClean": {
+     "t": "без ошибок"
+    },
+    "resMistakes": {
+     "t": "с ошибками"
+    },
+    "resGuided": {
+     "t": "по стрелочкам"
+    },
+    "openingsSub": {
+     "t": "Учим дебют ход за ходом. 5 жизней!"
+    },
+    "adultOpenings": {
+     "t": "Взрослые дебюты"
+    },
+    "adultOpeningsSub": {
+     "t": "Для Папакота: дебюты за белых, рапид около 2000. Те же правила, что у детских."
+    },
+    "forWhite": {
+     "t": "за белых"
+    },
+    "forBlack": {
+     "t": "за чёрных"
+    },
+    "opMoves": {
+     "t": "{0} {P0:ход|хода|ходов}"
+    },
+    "opBest": {
+     "t": "⭐ лучший результат: {0} из {1}"
+    },
+    "opNotYet": {
+     "t": "ещё не учили"
+    },
+    "opWindow": {
+     "t": "⭐ {0} из {1} · новые очки через {2} ч"
+    },
+    "opMoveOf": {
+     "t": "{0}/{1}"
+    },
+    "lives": {
+     "t": "Жизни"
+    },
+    "opStart": {
+     "v": {
+      "w": {
+       "t": "Учим дебют «{0}»! Ты играешь за белых."
+      },
+      "b": {
+       "t": "Учим дебют «{0}»! Ты играешь за чёрных."
+      }
+     }
+    },
+    "opYourTurn": {
+     "t": "{L10}"
+    },
+    "opCorrect": {
+     "t": "{L11}"
+    },
+    "opAlt": {
+     "t": "Это тоже хороший ход! Но давай выучим другой — ходи по стрелочке."
+    },
+    "opWrong": {
+     "t": "{L12} ❤ {0}"
+    },
+    "opWrongArrow": {
+     "t": "Не тот ход. Вот правильный — ходи по стрелочке."
+    },
+    "opTour": {
+     "t": "Жизни кончились — не беда! Дальше помогут стрелочки."
+    },
+    "opGuided": {
+     "t": "{L13}"
+    },
+    "opMainDone": {
+     "v": {
+      "0": {
+       "t": "Главная линия пройдена! Возвращаемся чуть назад."
+      },
+      "b": {
+       "t": "Главная линия выучена! +{0} ⭐ Возвращаемся чуть назад."
+      }
+     }
+    },
+    "opLineDone": {
+     "v": {
+      "0": {
+       "t": "И эта линия пройдена! Возвращаемся чуть назад."
+      },
+      "b": {
+       "t": "И эта линия выучена! +{0} ⭐ Возвращаемся чуть назад."
+      }
+     }
+    },
+    "opNextLine": {
+     "t": "{L14}"
+    },
+    "opDone": {
+     "t": "Весь дебют пройден! +{0} ⭐"
+    },
+    "opSheetMain": {
+     "t": "Главная линия"
+    },
+    "opSheetLines": {
+     "t": "Другие линии"
+    },
+    "opSheetLives": {
+     "t": "Осталось жизней: {0}"
+    },
+    "opSheetTour": {
+     "t": "Пройдено по стрелочкам"
+    },
+    "opSheetRun": {
+     "t": "За это прохождение"
+    },
+    "opSheetBefore": {
+     "t": "Уже получено"
+    },
+    "opSheetNew": {
+     "t": "Новые очки"
+    },
+    "opSheetTotal": {
+     "t": "Всего"
+    },
+    "again": {
+     "t": "Ещё раз"
+    },
+    "toOpenings": {
+     "t": "К дебютам"
+    },
+    "nag": {
+     "map": {
+      "!": "Сильный ход!",
+      "!!": "Блестящий ход!",
+      "!?": "Интересный ход!"
+     }
+    },
+    "opLearnInLessons": {
+     "t": "Учить в уроках"
+    },
+    "opView": {
+     "t": "Ходы"
+    },
+    "opRun": {
+     "t": "Пройти целиком"
+    },
+    "opFamiliar": {
+     "t": "Всё знакомо (без знакомства)"
+    },
+    "opMastery": {
+     "v": {
+      "": {
+       "t": "Выучено ходов: {0} из {1}"
+      },
+      "s": {
+       "t": "Выучено ходов: {0} из {1} · учим: {2}"
+      },
+      "g": {
+       "t": "Выучено ходов: {0} из {1}, твёрдо: {3}"
+      },
+      "sg": {
+       "t": "Выучено ходов: {0} из {1}, твёрдо: {3} · учим: {2}"
+      }
+     }
+    },
+    "opLv0": {
+     "t": "потом"
+    },
+    "opLv1": {
+     "t": "учим"
+    },
+    "opLv3": {
+     "t": "выучено"
+    },
+    "opLv5": {
+     "t": "знаем твёрдо"
+    },
+    "opLv7": {
+     "t": "знаем отлично"
+    },
+    "drillShareLabel": {
+     "t": "Учить дебюты в уроках"
+    },
+    "drillShares": {
+     "map": {
+      "0": "Не учить",
+      "1": "Потихоньку",
+      "2": "Средне",
+      "3": "Ускоренно",
+      "4": "Плотно",
+      "5": "Только дебюты"
+     }
+    },
+    "drillIntro": {
+     "t": "Дебют «{0}». Смотри, как пошёл соперник…"
+    },
+    "drillArrow": {
+     "t": "Дебют «{0}». Сходи по стрелке — запоминаем ход!"
+    },
+    "drillPlay": {
+     "t": "Дебют «{0}». Как мы тут ходим?"
+    },
+    "drillWrong": {
+     "t": "{L15}"
+    },
+    "drillShown": {
+     "t": "{L16}"
+    },
+    "drillGood": {
+     "t": "{L17}"
+    },
+    "drillAfterWrong": {
+     "t": "{L18}"
+    },
+    "drillLearned": {
+     "t": "{L19}"
+    },
+    "drillWay": {
+     "t": "Дебют «{0}». Пройдём знакомую дорогу — к новому ходу!"
+    },
+    "drillRoute": {
+     "t": "{L20}"
+    },
+    "drillReached": {
+     "t": "{L21}"
+    },
+    "drillWrongRoute": {
+     "t": "Не тот ход. Смотри стрелку — эту дорогу ещё повторим."
+    },
+    "drillRouteFail": {
+     "t": "{L22}"
+    },
+    "drillLevel": {
+     "t": "Как знаем ход"
+    },
+    "quitConfirm": {
+     "t": "Выйти? Очки урока сохранятся."
+    },
+    "soon": {
+     "t": "скоро"
+    },
+    "soonBook": {
+     "t": "Скоро новая книга"
+    },
+    "bookAria": {
+     "t": "{0}: решено {1} из {2}"
+    }
+   },
+   "lists": {
+    "0": {
+     "pick": [
+      "С возвращением, {0}! Продолжим?",
+      "{0}, мур! Новая задача уже ждёт.",
+      "Мяу, {0}! Задачи соскучились.",
+      "Привет, {0}! Порешаем?"
+     ],
+     "m": [
+      "{0}, ты готов? Задачи ждут!",
+      "Рад тебя видеть, {0}! Ты сегодня в форме?"
+     ],
+     "f": [
+      "{0}, ты готова? Задачи ждут!",
+      "Рад тебя видеть, {0}! Ты сегодня в форме?"
+     ]
+    },
+    "1": {
+     "pick": [
+      "Смотри, как ходит соперник…",
+      "Сначала ходит соперник. Смотри внимательно…"
+     ],
+     "m": [],
+     "f": []
+    },
+    "2": {
+     "pick": [
+      "Найди лучший ход!",
+      "Найди самый сильный ход!",
+      "Какой ход здесь лучший?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "3": {
+     "pick": [
+      "Твой ход! Что дальше?",
+      "Снова твой ход!",
+      "Продолжай — твой ход!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "4": {
+     "pick": [
+      "Верно! 👍",
+      "Так держать!",
+      "Правильно!",
+      "Отличный ход!",
+      "Да!",
+      "Здорово!",
+      "Умница!"
+     ],
+     "m": [
+      "Ты угадал! 👍",
+      "Молодец, нашёл!"
+     ],
+     "f": [
+      "Ты угадала! 👍",
+      "Умница, нашла!"
+     ]
+    },
+    "5": {
+     "pick": [
+      "Не тот ход — попробуй ещё!",
+      "Почти! Подумай ещё разок.",
+      "Хм, есть ход сильнее. Ищи!",
+      "Посмотри внимательнее на все фигуры.",
+      "Не спеши, попробуй ещё раз."
+     ],
+     "m": [],
+     "f": []
+    },
+    "6": {
+     "pick": [
+      "Не тот ход — попробуй ещё!",
+      "Почти! Подумай ещё разок.",
+      "Хм, есть ход сильнее. Ищи!",
+      "Посмотри внимательнее на все фигуры.",
+      "Не спеши, попробуй ещё раз."
+     ],
+     "m": [],
+     "f": []
+    },
+    "7": {
+     "pick": [
+      "Мур-р! Ни одной ошибки!",
+      "Чистое решение! 🌟",
+      "Отлично — с первой попытки!",
+      "Ух ты, идеальное решение!",
+      "В точку! Вот так это делается.",
+      "Блестяще! Две звезды твои.",
+      "Супер! Кот тобой гордится. 🐾"
+     ],
+     "m": [
+      "Ты настоящий шахматист! 🐾",
+      "Вот это да! Ты решил без единой ошибки!",
+      "Ты сегодня просто чемпион!"
+     ],
+     "f": [
+      "Ты настоящая шахматистка! 🐾",
+      "Вот это да! Ты решила без единой ошибки!",
+      "Ты сегодня просто чемпионка!"
+     ]
+    },
+    "8": {
+     "pick": [
+      "Решено! Ошибки помогают учиться.",
+      "Получилось! В следующий раз будет ещё быстрее.",
+      "Молодец, что не сдаёшься!",
+      "Решено! Каждая задача делает тебя сильнее.",
+      "Есть! Так держать."
+     ],
+     "m": [
+      "Ты справился! Так держать.",
+      "Ты не сдался — и решил!"
+     ],
+     "f": [
+      "Ты справилась! Так держать.",
+      "Ты не сдалась — и решила!"
+     ]
+    },
+    "9": {
+     "pick": [
+      "Ничего страшного! Теперь ты знаешь, как надо.",
+      "Не беда — запомни эту идею!",
+      "Хитрая задачка! Следующая получится.",
+      "Посмотри, как это работает. Пригодится!"
+     ],
+     "m": [
+      "Ты старался — это главное!",
+      "Теперь ты видел этот приём. В следующий раз найдёшь сам!"
+     ],
+     "f": [
+      "Ты старалась — это главное!",
+      "Теперь ты видела этот приём. В следующий раз найдёшь сама!"
+     ]
+    },
+    "10": {
+     "pick": [
+      "Твой ход!",
+      "Как здесь играем?",
+      "А теперь — твой ход!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "11": {
+     "pick": [
+      "Верно!",
+      "Да, это наш ход!",
+      "Правильно! 👍",
+      "Здорово, помнишь!"
+     ],
+     "m": [
+      "Молодец, запомнил!"
+     ],
+     "f": [
+      "Умница, запомнила!"
+     ]
+    },
+    "12": {
+     "pick": [
+      "Такого хода в нашем дебюте нет. Подумай ещё!",
+      "Хм, не тот ход. Посмотри ещё раз!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "13": {
+     "pick": [
+      "Да, вот так!",
+      "Точно!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "14": {
+     "pick": [
+      "А если соперник сыграет по-другому?",
+      "Другой ответ соперника — как играем теперь?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "15": {
+     "pick": [
+      "Не тот ход. Подумай — и смотри стрелку.",
+      "Другой ход. Сейчас покажу правильный."
+     ],
+     "m": [],
+     "f": []
+    },
+    "16": {
+     "pick": [
+      "Ура, новый ход изучен! Скоро спрошу его.",
+      "Отлично, ещё один ход в копилке!",
+      "Здорово! Теперь ты знаешь этот ход."
+     ],
+     "m": [
+      "Молодец, новый ход изучен!"
+     ],
+     "f": [
+      "Умница, новый ход изучен!"
+     ]
+    },
+    "17": {
+     "pick": [
+      "Точно! +1 ⭐",
+      "Верно, так и ходим! +1 ⭐",
+      "Помнишь! +1 ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "18": {
+     "pick": [
+      "Теперь запомнили. Ещё повторим!",
+      "Ничего, повторим ещё раз."
+     ],
+     "m": [],
+     "f": []
+    },
+    "19": {
+     "pick": [
+      "Ход выучен! ⭐",
+      "Этот ход ты знаешь! ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "20": {
+     "pick": [
+      "Этот ход ты знаешь — сходи!",
+      "Вспоминай, как мы тут ходим.",
+      "Дальше — знакомый ход."
+     ],
+     "m": [],
+     "f": []
+    },
+    "21": {
+     "pick": [
+      "Дошли! +1 ⭐ А вот и новый ход…",
+      "Дорогу помнишь! +1 ⭐ Теперь новый ход."
+     ],
+     "m": [],
+     "f": []
+    },
+    "22": {
+     "pick": [
+      "Этот ход надо повторить. В другой раз пройдём дальше!",
+      "Ничего, повторим дорогу ещё раз."
+     ],
+     "m": [],
+     "f": []
+    }
+   }
+  },
+  "uz": {
+   "words": {
+    "appName": {
+     "t": "Olim Mushuk-Shaxmatchi"
+    },
+    "solve": {
+     "t": "Yechish"
+    },
+    "shelf": {
+     "t": "Masalalar javoni"
+    },
+    "next": {
+     "t": "Keyingi"
+    },
+    "cancel": {
+     "t": "Bekor qilish"
+    },
+    "save": {
+     "t": "Saqlash"
+    },
+    "done": {
+     "t": "Tayyor"
+    },
+    "quit": {
+     "t": "Chiqish"
+    },
+    "tries": {
+     "t": "Urinishlar"
+    },
+    "ratingCap": {
+     "t": "Reyting"
+    },
+    "loadFailed": {
+     "t": "Masalalar va debyutlarni yuklab boʻlmadi. Internetni tekshiring."
+    },
+    "tryAgain": {
+     "t": "Qayta urinish"
+    },
+    "lessonProgress": {
+     "t": "{0}-dars: {2} balldan {1}"
+    },
+    "lessonN": {
+     "t": "{0}-dars"
+    },
+    "ofGoal": {
+     "t": "⭐ {0} / {1}"
+    },
+    "rating": {
+     "t": "reyting"
+    },
+    "pointsW": {
+     "map": {
+      "0": "ball",
+      "1": "ball"
+     }
+    },
+    "lessonsW": {
+     "map": {
+      "0": "dars",
+      "1": "dars"
+     }
+    },
+    "hello": {
+     "t": "Myau! Men — Olim Mushuk-Shaxmatchi. {0}, har bir darsda {1} ball yigʻamiz. «Yechish»ni bos!"
+    },
+    "welcomeBack": {
+     "t": "{L0}"
+    },
+    "books": {
+     "map": {
+      "all": "Barcha kitoblar"
+     }
+    },
+    "opponent": {
+     "t": "{L1}"
+    },
+    "side": {
+     "v": {
+      "w": {
+       "t": "Sen oqlar bilan oʻynaysan."
+      },
+      "b": {
+       "t": "Sen qoralar bilan oʻynaysan."
+      }
+     }
+    },
+    "findBest": {
+     "t": "{L2}"
+    },
+    "continueTurn": {
+     "t": "{L3}"
+    },
+    "correct": {
+     "t": "{L4} Endi raqib javob beradi…"
+    },
+    "wrong": {
+     "v": {
+      "1": {
+       "t": "{L5} Oxirgi urinish!"
+      },
+      "2": {
+       "t": "{L6}"
+      }
+     }
+    },
+    "guided": {
+     "t": "Urinishlar tugadi. Hechqisi yoʻq — yashil strelkalar boʻyicha yur!"
+    },
+    "guideTurn": {
+     "t": "Strelka boʻyicha yur 👉"
+    },
+    "guideWrong": {
+     "t": "U yerga emas! Yashil strelka boʻyicha yur."
+    },
+    "doneClean": {
+     "t": "{L7}"
+    },
+    "doneMistakes": {
+     "t": "{L8}"
+    },
+    "doneShown": {
+     "t": "{L9}"
+    },
+    "lessonDone": {
+     "t": "Dars tugadi! Hamma ballar yigʻildi. Mrr!"
+    },
+    "whoSolves": {
+     "t": "Kim yechadi?"
+    },
+    "helloName": {
+     "t": "Salom! Isming nima?"
+    },
+    "newPlayer": {
+     "t": "Yangi oʻyinchi"
+    },
+    "editPlayer": {
+     "t": "Oʻyinchini oʻzgartirish"
+    },
+    "name": {
+     "t": "Ism"
+    },
+    "namePh": {
+     "t": "Masalan, Malika"
+    },
+    "whoAreYou": {
+     "t": "Kim boʻlasan?"
+    },
+    "language": {
+     "t": "Til"
+    },
+    "genderQ": {
+     "t": "Sen oʻgʻil bolamisan yoki qiz bola?"
+    },
+    "genders": {
+     "map": {
+      "m": "Oʻgʻil bola",
+      "f": "Qiz bola",
+      "n": "Farqi yoʻq"
+     }
+    },
+    "pauseLabel": {
+     "t": "Xatodan keyin pauza"
+    },
+    "sec": {
+     "t": "{0} s"
+    },
+    "none": {
+     "t": "yoʻq"
+    },
+    "delPlayer": {
+     "t": "Oʻyinchini oʻchirish"
+    },
+    "delTitle": {
+     "t": "{0} oʻchirilsinmi?"
+    },
+    "delWarn": {
+     "t": "Barcha natijalar yoʻqoladi: reyting {0}, {1} ta yechilgan masala, tarix. Buni qaytarib boʻlmaydi."
+    },
+    "delType": {
+     "t": "Tasdiqlash uchun ismni yozing: {0}"
+    },
+    "delYes": {
+     "t": "Butunlay oʻchirish"
+    },
+    "openings": {
+     "t": "Debyutlar"
+    },
+    "noPuzzles": {
+     "t": "Hozircha masalalar yoʻq"
+    },
+    "defaultName": {
+     "t": "Oʻyinchi"
+    },
+    "accTitle": {
+     "t": "Akkauntdagi natijalar"
+    },
+    "accOut": {
+     "t": "Chiqish"
+    },
+    "history": {
+     "t": "Tarix"
+    },
+    "histTitle": {
+     "t": "Tarix — {0}"
+    },
+    "histEmpty": {
+     "t": "Hali yechilgan masala yoʻq. «Yechish»ni bos!"
+    },
+    "histSolved": {
+     "t": "yechildi"
+    },
+    "histCleanPct": {
+     "t": "xatosiz"
+    },
+    "histBest": {
+     "t": "eng yaxshi reyting"
+    },
+    "histLast": {
+     "t": "Oxirgi {0} ta masala"
+    },
+    "today": {
+     "t": "Bugun"
+    },
+    "yesterday": {
+     "t": "Kecha"
+    },
+    "histDay": {
+     "t": "{0} ta masala · ★★ {1}"
+    },
+    "histDrill": {
+     "t": "Darsdagi debyut: {0}"
+    },
+    "histDrillShown": {
+     "t": "Tanishildi: {0}"
+    },
+    "histDrillOk": {
+     "t": "Toʻgʻri: {0}"
+    },
+    "histDrillFail": {
+     "t": "Xato: {0}"
+    },
+    "histRatingSet": {
+     "t": "Qoʻlda"
+    },
+    "volStats": {
+     "t": "{1} tadan {0} tasi yechildi, xatosiz — {2}"
+    },
+    "solveBook": {
+     "t": "Shu kitobdan masala yechish"
+    },
+    "legClean": {
+     "t": "xatosiz"
+    },
+    "legMistakes": {
+     "t": "xatolar bilan"
+    },
+    "legGuided": {
+     "t": "strelkalar bilan"
+    },
+    "legNone": {
+     "t": "hali yoʻq"
+    },
+    "resClean": {
+     "t": "xatosiz"
+    },
+    "resMistakes": {
+     "t": "xatolar bilan"
+    },
+    "resGuided": {
+     "t": "strelkalar bilan"
+    },
+    "openingsSub": {
+     "t": "Debyutni yurishma-yurish oʻrganamiz. 5 ta jon!"
+    },
+    "adultOpenings": {
+     "t": "Kattalar debyutlari"
+    },
+    "adultOpeningsSub": {
+     "t": "Papakot uchun: oqlar uchun debyutlar, rapid 2000 atrofida. Qoidalar bolalarnikidek."
+    },
+    "forWhite": {
+     "t": "oqlar uchun"
+    },
+    "forBlack": {
+     "t": "qoralar uchun"
+    },
+    "opMoves": {
+     "t": "{0} ta yurish"
+    },
+    "opBest": {
+     "t": "⭐ eng yaxshi natija: {0} / {1}"
+    },
+    "opNotYet": {
+     "t": "hali oʻrganilmagan"
+    },
+    "opWindow": {
+     "t": "⭐ {0} / {1} · yangi ballar {2} soatdan keyin"
+    },
+    "opMoveOf": {
+     "t": "{0}/{1}"
+    },
+    "lives": {
+     "t": "Jonlar"
+    },
+    "opStart": {
+     "v": {
+      "w": {
+       "t": "«{0}» debyutini oʻrganamiz! Sen oqlar bilan oʻynaysan."
+      },
+      "b": {
+       "t": "«{0}» debyutini oʻrganamiz! Sen qoralar bilan oʻynaysan."
+      }
+     }
+    },
+    "opYourTurn": {
+     "t": "{L10}"
+    },
+    "opCorrect": {
+     "t": "{L11}"
+    },
+    "opAlt": {
+     "t": "Bu ham yaxshi yurish! Lekin boshqasini oʻrganaylik — strelka boʻyicha yur."
+    },
+    "opWrong": {
+     "t": "{L12} ❤ {0}"
+    },
+    "opWrongArrow": {
+     "t": "Bu emas. Mana toʻgʻri yurish — strelka boʻyicha yur."
+    },
+    "opTour": {
+     "t": "Jonlar tugadi — hechqisi yoʻq! Endi strelkalar yordam beradi."
+    },
+    "opGuided": {
+     "t": "{L13}"
+    },
+    "opMainDone": {
+     "v": {
+      "0": {
+       "t": "Asosiy variant oʻtildi! Biroz orqaga qaytamiz."
+      },
+      "b": {
+       "t": "Asosiy variant oʻrganildi! +{0} ⭐ Biroz orqaga qaytamiz."
+      }
+     }
+    },
+    "opLineDone": {
+     "v": {
+      "0": {
+       "t": "Bu variant ham oʻtildi! Biroz orqaga qaytamiz."
+      },
+      "b": {
+       "t": "Bu variant ham oʻrganildi! +{0} ⭐ Biroz orqaga qaytamiz."
+      }
+     }
+    },
+    "opNextLine": {
+     "t": "{L14}"
+    },
+    "opDone": {
+     "t": "Butun debyut oʻtildi! +{0} ⭐"
+    },
+    "opSheetMain": {
+     "t": "Asosiy variant"
+    },
+    "opSheetLines": {
+     "t": "Boshqa variantlar"
+    },
+    "opSheetLives": {
+     "t": "Qolgan jonlar: {0}"
+    },
+    "opSheetTour": {
+     "t": "Strelkalar bilan oʻtildi"
+    },
+    "opSheetRun": {
+     "t": "Bu safar"
+    },
+    "opSheetBefore": {
+     "t": "Avval olingan"
+    },
+    "opSheetNew": {
+     "t": "Yangi ballar"
+    },
+    "opSheetTotal": {
+     "t": "Jami"
+    },
+    "again": {
+     "t": "Yana"
+    },
+    "toOpenings": {
+     "t": "Debyutlarga"
+    },
+    "nag": {
+     "map": {
+      "!": "Kuchli yurish!",
+      "!!": "Ajoyib yurish!",
+      "!?": "Qiziq yurish!"
+     }
+    },
+    "opLearnInLessons": {
+     "t": "Darslarda oʻrganish"
+    },
+    "opView": {
+     "t": "Yurishlar"
+    },
+    "opRun": {
+     "t": "Toʻliq oʻtish"
+    },
+    "opFamiliar": {
+     "t": "Hammasi tanish (tanishtirishsiz)"
+    },
+    "opMastery": {
+     "v": {
+      "": {
+       "t": "Oʻrganilgan yurishlar: {0} / {1}"
+      },
+      "s": {
+       "t": "Oʻrganilgan yurishlar: {0} / {1} · oʻrganilmoqda: {2}"
+      },
+      "g": {
+       "t": "Oʻrganilgan yurishlar: {0} / {1}, puxta: {3}"
+      },
+      "sg": {
+       "t": "Oʻrganilgan yurishlar: {0} / {1}, puxta: {3} · oʻrganilmoqda: {2}"
+      }
+     }
+    },
+    "opLv0": {
+     "t": "keyin"
+    },
+    "opLv1": {
+     "t": "oʻrganilmoqda"
+    },
+    "opLv3": {
+     "t": "oʻrganildi"
+    },
+    "opLv5": {
+     "t": "puxta bilamiz"
+    },
+    "opLv7": {
+     "t": "aʼlo bilamiz"
+    },
+    "drillShareLabel": {
+     "t": "Darslarda debyut oʻrganish"
+    },
+    "drillShares": {
+     "map": {
+      "0": "Oʻrganmaslik",
+      "1": "Sekin-asta",
+      "2": "Oʻrtacha",
+      "3": "Tezroq",
+      "4": "Koʻp",
+      "5": "Faqat debyutlar"
+     }
+    },
+    "drillIntro": {
+     "t": "«{0}» debyuti. Raqib qanday yurganiga qara…"
+    },
+    "drillArrow": {
+     "t": "«{0}» debyuti. Strelka boʻyicha yur — yurishni eslab qolamiz!"
+    },
+    "drillPlay": {
+     "t": "«{0}» debyuti. Bu yerda qanday yuramiz?"
+    },
+    "drillWrong": {
+     "t": "{L15}"
+    },
+    "drillShown": {
+     "t": "{L16}"
+    },
+    "drillGood": {
+     "t": "{L17}"
+    },
+    "drillAfterWrong": {
+     "t": "{L18}"
+    },
+    "drillLearned": {
+     "t": "{L19}"
+    },
+    "drillWay": {
+     "t": "«{0}» debyuti. Tanish yoʻldan yuramiz — yangi yurishgacha!"
+    },
+    "drillRoute": {
+     "t": "{L20}"
+    },
+    "drillReached": {
+     "t": "{L21}"
+    },
+    "drillWrongRoute": {
+     "t": "Bu emas. Strelkaga qara — bu yoʻlni yana takrorlaymiz."
+    },
+    "drillRouteFail": {
+     "t": "{L22}"
+    },
+    "drillLevel": {
+     "t": "Yurishni qanchalik bilamiz"
+    },
+    "quitConfirm": {
+     "t": "Chiqilsinmi? Dars ballari saqlanadi."
+    },
+    "soon": {
+     "t": "tez orada"
+    },
+    "soonBook": {
+     "t": "Tez orada yangi kitob"
+    },
+    "bookAria": {
+     "t": "{0}: {2} tadan {1} tasi yechildi"
+    }
+   },
+   "lists": {
+    "0": {
+     "pick": [
+      "Yana xush kelibsan, {0}! Davom etamizmi?",
+      "{0}, mrr! Yangi masala kutyapti.",
+      "Myau, {0}! Masalalar seni sogʻindi.",
+      "Salom, {0}! Shaxmat oʻynaymizmi?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "1": {
+     "pick": [
+      "Raqibning yurishiga qara…",
+      "Avval raqib yuradi. Diqqat bilan qara…"
+     ],
+     "m": [],
+     "f": []
+    },
+    "2": {
+     "pick": [
+      "Eng yaxshi yurishni top!",
+      "Eng kuchli yurishni top!",
+      "Bu yerda qaysi yurish eng yaxshi?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "3": {
+     "pick": [
+      "Sening yurishing! Keyin nima?",
+      "Yana sening yurishing!",
+      "Davom et — sening yurishing!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "4": {
+     "pick": [
+      "Toʻgʻri! 👍",
+      "Barakalla!",
+      "Toʻppa-toʻgʻri!",
+      "Zoʻr yurish!",
+      "Ha!",
+      "Ofarin!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "5": {
+     "pick": [
+      "Bu emas — yana urinib koʻr!",
+      "Oz qoldi! Yana bir oʻylab koʻr.",
+      "Hmm, kuchliroq yurish bor. Izla!",
+      "Hamma donalarga yana bir qarab chiq.",
+      "Shoshilma, yana urinib koʻr."
+     ],
+     "m": [],
+     "f": []
+    },
+    "6": {
+     "pick": [
+      "Bu emas — yana urinib koʻr!",
+      "Oz qoldi! Yana bir oʻylab koʻr.",
+      "Hmm, kuchliroq yurish bor. Izla!",
+      "Hamma donalarga yana bir qarab chiq.",
+      "Shoshilma, yana urinib koʻr."
+     ],
+     "m": [],
+     "f": []
+    },
+    "7": {
+     "pick": [
+      "Mrr! Bitta ham xato yoʻq!",
+      "Toza yechim! 🌟",
+      "Aʼlo — birinchi urinishda!",
+      "Voy, mukammal yechim!",
+      "Xuddi oʻzi! Mana shunday qilinadi.",
+      "Ajoyib! Ikkita yulduz seniki.",
+      "Super! Mushuk sen bilan faxrlanadi. 🐾"
+     ],
+     "m": [],
+     "f": []
+    },
+    "8": {
+     "pick": [
+      "Yechildi! Xatolar oʻrganishga yordam beradi.",
+      "Uddalading! Keyingi safar yanada tezroq.",
+      "Taslim boʻlmaganing uchun barakalla!",
+      "Yechildi! Har bir masala seni kuchliroq qiladi.",
+      "Bajarildi! Shunday davom et."
+     ],
+     "m": [],
+     "f": []
+    },
+    "9": {
+     "pick": [
+      "Hechqisi yoʻq! Endi qanday qilishni bilasan.",
+      "Muammo emas — bu gʻoyani eslab qol!",
+      "Ayyorona masala ekan! Keyingisi albatta chiqadi.",
+      "Qara, bu qanday ishlaydi. Asqotadi!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "10": {
+     "pick": [
+      "Sening yurishing!",
+      "Bu yerda qanday oʻynaymiz?",
+      "Endi esa — sening yurishing!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "11": {
+     "pick": [
+      "Toʻgʻri!",
+      "Ha, bu bizning yurishimiz!",
+      "Toʻgʻri! 👍",
+      "Zoʻr, eslab qolibsan!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "12": {
+     "pick": [
+      "Bunday yurish bizning debyutda yoʻq. Yana oʻylab koʻr!",
+      "Hmm, bu emas. Yana bir qara!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "13": {
+     "pick": [
+      "Ha, xuddi shunday!",
+      "Toʻgʻri!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "14": {
+     "pick": [
+      "Agar raqib boshqacha yursa-chi?",
+      "Raqibning boshqa javobi — endi qanday oʻynaymiz?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "15": {
+     "pick": [
+      "Bu emas. Oʻylab koʻr — va strelkaga qara.",
+      "Boshqa yurish. Hozir toʻgʻrisini koʻrsataman."
+     ],
+     "m": [],
+     "f": []
+    },
+    "16": {
+     "pick": [
+      "Hurra, yangi yurish oʻrganildi! Tez orada soʻrayman — oʻzing yurasan.",
+      "Zoʻr, yana bitta yurish xazinada!",
+      "Barakalla! Endi bu yurishni bilasan."
+     ],
+     "m": [],
+     "f": []
+    },
+    "17": {
+     "pick": [
+      "Xuddi oʻzi! +1 ⭐",
+      "Toʻgʻri, shunday yuramiz! +1 ⭐",
+      "Eslab qolibsan! +1 ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "18": {
+     "pick": [
+      "Endi eslab qoldik. Yana takrorlaymiz!",
+      "Hechqisi yoʻq, yana bir bor takrorlaymiz."
+     ],
+     "m": [],
+     "f": []
+    },
+    "19": {
+     "pick": [
+      "Yurish oʻrganildi! ⭐",
+      "Bu yurishni bilasan! ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "20": {
+     "pick": [
+      "Bu yurishni bilasan — yur!",
+      "Bu yerda qanday yurishimizni esla.",
+      "Keyingisi — tanish yurish."
+     ],
+     "m": [],
+     "f": []
+    },
+    "21": {
+     "pick": [
+      "Yetib keldik! +1 ⭐ Mana yangi yurish…",
+      "Yoʻlni eslaysan! +1 ⭐ Endi yangi yurish."
+     ],
+     "m": [],
+     "f": []
+    },
+    "22": {
+     "pick": [
+      "Bu yurishni takrorlash kerak. Keyingi safar uzoqroqqa boramiz!",
+      "Hechqisi yoʻq, yoʻlni yana takrorlaymiz."
+     ],
+     "m": [],
+     "f": []
+    }
+   }
+  }
+ }
+}

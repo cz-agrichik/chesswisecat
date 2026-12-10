@@ -1,4 +1,4 @@
-/* app/play.js — a lesson: the board, the cat's lines, hearts, hints, the think-pause
+/* app/play.js — a lesson: the board, the cat's lines, hearts, the think-pause
    after a mistake and the result sheet after each card. A card is a puzzle
    (PuzzleController) or, with the player's share, an opening card (DrillController,
    game/drill.js) — while the checked openings have moves to learn. Owns no chess logic. */
@@ -36,13 +36,12 @@
         <div id="board"></div>
         <div class="side">
           <div class="study">${UI.cat()}<div class="bubble" id="say" aria-live="polite"></div></div>
-          <div class="tools" id="tools"><button class="btn ghost" id="hintBtn">💡 ${esc(T.t('hint'))} <small>−1 ❤</small></button><div class="score" aria-label="${esc(T.t('ratingCap'))}">🏅 <b id="rating"></b></div></div>
+          <div class="tools" id="tools"><span></span><div class="score" aria-label="${esc(T.t('ratingCap'))}">🏅 <b id="rating"></b></div></div>
           <div class="sheet card" id="sheet" hidden></div>
         </div>
       </div>
     </section>`);
     el.querySelector('[data-quit]').onclick = () => UI.confirm(T.t('quitConfirm'), T.t('quit'), () => App.go('home'));
-    el.querySelector('#hintBtn').onclick = onHint;
     session.board = new BoardController(el.querySelector('#board'));
     return el;
   }
@@ -68,10 +67,10 @@
     const card = Drill.maybe(pl);
     if (card) return loadCard(card);
     session.card = null;
-    $('.hearts').hidden = false; $('#hintBtn').hidden = false;
+    $('.hearts').hidden = false;
     const z = session.z = PuzzleSource.pickNext(session.vol, pl);
     if (session.puzzle) session.puzzle.dispose();
-    $('#sheet').hidden = true; $('#tools').hidden = false; $('#hintBtn').disabled = true;
+    $('#sheet').hidden = true; $('#tools').hidden = false;
     updateHeader(); updateHearts(CONFIG.triesBeforeAnswer);
     if (!z) { say(T.t('soonPuzzles')); return; }
     const pc = session.puzzle = new PuzzleController(session.board, z, {
@@ -79,17 +78,16 @@
       pauseMs: k => k * App.pauseSecOf(pl) * 1000,
       onEvent: (type, data) => {
         if (type === 'intro') say(T.cat.opponent());
-        else if (type === 'your-turn') { $('#hintBtn').disabled = !pc.canHint(); say(data.first ? T.goal(z, pc.player) : T.cat.continueTurn()); }
-        else if (type === 'correct') { $('#hintBtn').disabled = true; UI.sound.good(); say(T.cat.correct()); }
+        else if (type === 'your-turn') { say(data.first ? T.goal(z, pc.player) : T.cat.continueTurn()); }
+        else if (type === 'correct') { UI.sound.good(); say(T.cat.correct()); }
         else if (type === 'wrong') { UI.sound.bad(); UI.vibrate(90); updateHearts(pc.left, true); say(T.cat.wrong(data.left)); }
-        else if (type === 'hint') { updateHearts(pc.left, true); say(data.level === 1 ? T.cat.hint1(data.piece, data.left) : T.cat.hint2()); $('#hintBtn').disabled = !pc.canHint(); }
-        else if (type === 'pause') { $('#hintBtn').disabled = true; App.showPause(session.board.el, data.ms); }
-        else if (type === 'resume') { App.hidePause(); $('#hintBtn').disabled = !pc.canHint(); }
-        else if (type === 'guided') { UI.sound.bad(); UI.vibrate(90); updateHearts(0, true); $('#hintBtn').disabled = true; say(T.cat.guided()); }
+        else if (type === 'pause') { App.showPause(session.board.el, data.ms); }
+        else if (type === 'resume') { App.hidePause(); }
+        else if (type === 'guided') { UI.sound.bad(); UI.vibrate(90); updateHearts(0, true); say(T.cat.guided()); }
         else if (type === 'guide-turn') { if (!data.first) say(T.cat.guideTurn()); }
         else if (type === 'guide-wrong') { UI.vibrate(40); say(T.cat.guideWrong()); }
         else if (type === 'done') onDone(z, data);
-        else if (type === 'replay-start') { $('#sheet').hidden = true; $('#tools').hidden = false; $('#hintBtn').disabled = true; say(T.cat.replay()); }
+        else if (type === 'replay-start') { $('#sheet').hidden = true; $('#tools').hidden = false; say(T.cat.replay()); }
         else if (type === 'replay-done') { $('#sheet').hidden = false; $('#tools').hidden = true; say(T.cat.replayDone()); }
         else if (type === 'broken') { console.warn('Puzzle could not be played:', z.id); loadPuzzle(); }
       },
@@ -101,8 +99,8 @@
     const pl = Progress.current();
     if (session.puzzle) session.puzzle.dispose();
     session.z = null; session.card = card;
-    $('#sheet').hidden = true; $('#tools').hidden = false; $('#hintBtn').disabled = true;
-    $('.hearts').hidden = true; $('#hintBtn').hidden = true;
+    $('#sheet').hidden = true; $('#tools').hidden = false;
+    $('.hearts').hidden = true;
     updateHeader();
     const name = T.openingName(card.g.id);
     const dc = session.puzzle = new DrillController(session.board, card, {
@@ -159,18 +157,11 @@
     sh.querySelector('[data-next]').focus({ preventScroll: true });
   }
 
-  function onHint() {
-    const pc = session && session.puzzle; if (!pc) return;
-    UI.sound.unlock();
-    pc.hint();
-  }
-
   /** After a puzzle: stars (or a sprout), rating change, next / again. */
   function onDone(z, result) {
     const pl = Progress.current();
     const rec = Progress.record(pl, z, result);
-    const kind = result.guided ? 'shown' : result.mistakes || result.hints ? 'mistakes' : 'clean';
-    $('#hintBtn').disabled = true;
+    const kind = result.guided ? 'shown' : result.mistakes ? 'mistakes' : 'clean';
     updateHeader(rec.lesson);
     setTimeout(() => {
       if (App.current() !== 'play' || !session || session.z !== z) return;

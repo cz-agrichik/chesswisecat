@@ -8,7 +8,7 @@ module.exports = {
   browser: true,
   async run(browser) {
     for (const [w, h] of [[360, 740], [1180, 820]]) {
-      for (const lang of ['en', 'ru', 'el']) {
+      for (const lang of ['en', 'ru', 'el', 'uz', 'kk']) {
         const p = await openApp(browser, { width: w, height: h, storage: onePlayer({ lang }) });
         // some history to look at
         await p.evaluate(() => {

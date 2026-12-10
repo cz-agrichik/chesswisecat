@@ -1,0 +1,70 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+}
+
+// android/editions.json: { "default": name, "editions": { name: { label, langs, defaultLang, genderNeutral } } }
+@Suppress("UNCHECKED_CAST")
+val editionsJson = groovy.json.JsonSlurper().parse(rootProject.file("editions.json")) as Map<String, Any?>
+val defaultEdition = editionsJson["default"] as String
+@Suppress("UNCHECKED_CAST")
+val editions = editionsJson["editions"] as Map<String, Map<String, Any?>>
+
+android {
+    namespace = "com.wisecatchess.app"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.wisecatchess.app"
+        minSdk = 26          // Android 8.0
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1"
+    }
+    // The builds ("editions") come from android/editions.json — see the explanation there.
+    flavorDimensions += "edition"
+    productFlavors {
+        for ((name, e) in editions) create(name) {
+            dimension = "edition"
+            if (name == defaultEdition) isDefault = true
+            else { applicationIdSuffix = ".$name"; versionNameSuffix = "-$name" }
+            buildConfigField("String", "LANGS", "\"${(e["langs"] as List<*>).joinToString(",")}\"")   // the languages to choose from
+            buildConfigField("String", "DEFAULT_LANG", "\"${e["defaultLang"] ?: ""}\"")              // "" — the phone's language
+            buildConfigField("boolean", "GENDER_NEUTRAL", "${e["genderNeutral"] == true}")          // false: boy / girl only, a boy by default
+            buildConfigField("String", "FIREBASE_APP_ID", "\"${e["firebaseAppId"] ?: ""}\"")         // the account (read only for now)
+            manifestPlaceholders["appLabel"] = e["label"] as String
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+}
+
+dependencies {
+    implementation(project(":core"))
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    // the account: Google sign-in (Credential Manager) → Firebase Auth → Firestore (read only for now)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
+    implementation(libs.kotlinx.coroutines.play.services)
+}

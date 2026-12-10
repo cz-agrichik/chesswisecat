@@ -191,10 +191,10 @@ const Progress = (function () {
   /** Expected score of the player against a puzzle (Elo). */
   const expected = (r, puzzleRating) => 1 / (1 + Math.pow(10, (puzzleRating - r) / 400));
 
-  /** Points for a finished puzzle: { mistakes, hints, guided } → 2 / 1 / 0. A hint counts as a mistake. */
+  /** Points for a finished puzzle: { mistakes, guided } → 2 / 1 / 0. */
   function pointsFor(result) {
     const P = CONFIG.points;
-    return result.guided ? P.shown : result.mistakes || result.hints ? P.withMistakes : P.clean;
+    return result.guided ? P.shown : result.mistakes ? P.withMistakes : P.clean;
   }
 
   function lessonOf(p) {
@@ -205,7 +205,7 @@ const Progress = (function () {
   /** Record one finished puzzle. Returns what changed, for the screens to show. */
   function record(p, puzzle, result) {
     const L = lessonOf(p);   // opened before the rating changes, so r0 is the rating at the lesson start
-    const pts = pointsFor(result), win = pts === CONFIG.points.clean && !result.guided && !result.mistakes && !result.hints;
+    const pts = pointsFor(result), win = pts === CONFIG.points.clean && !result.guided && !result.mistakes;
     const R = CONFIG.rating, before = p.rating;
     const pr = puzzle.rating || p.rating;
     p.rating = Math.max(R.floor, Math.round(p.rating + R.k * ((win ? 1 : 0) - expected(p.rating, pr))));

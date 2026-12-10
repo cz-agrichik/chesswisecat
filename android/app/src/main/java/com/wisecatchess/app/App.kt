@@ -1,0 +1,182 @@
+package com.wisecatchess.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.wisecatchess.core.BookMeta
+import com.wisecatchess.core.Content
+import com.wisecatchess.core.ContentStore
+import com.wisecatchess.core.Drill
+import com.wisecatchess.core.Family
+import com.wisecatchess.core.FamilyStore
+import com.wisecatchess.core.OpeningBook
+import com.wisecatchess.core.PuzzlePicker
+import com.wisecatchess.core.SyncResult
+import com.wisecatchess.core.isPapakot
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** The content and what is built from it once: the openings as trees, the opening cards. */
+class Lib(val content: Content) {
+    val book = OpeningBook(content)
+    val drill = Drill(book)
+}
+
+/** note — an app-only word key (Words.app): offline, the app is too old. */
+private sealed interface Screen {
+    data class Loading(val progress: Float) : Screen
+    data class Error(val message: String) : Screen
+    sealed interface Ready : Screen { val lib: Lib; val note: String? }
+    data class Shelf(override val lib: Lib, override val note: String?) : Ready
+    /** book — null: all the books together (the "Solve" button). */
+    data class Solve(override val lib: Lib, override val note: String?, val book: BookMeta?) : Ready
+    data class Players(override val lib: Lib, override val note: String?) : Ready
+    data class Book(override val lib: Lib, override val note: String?, val book: BookMeta) : Ready
+    data class History(override val lib: Lib, override val note: String?) : Ready
+    /** kind — "kids" | "adult" (the «Папакот» Easter egg). */
+    data class Openings(override val lib: Lib, override val note: String?, val kind: String) : Ready
+    data class OpeningRun(override val lib: Lib, override val note: String?, val id: String, val kind: String) : Ready
+}
+
+/** The shelf, or the players' form when there is nobody yet. */
+private fun homeFor(family: Family, lib: Lib, note: String?): Screen =
+    if (family.players.isEmpty()) Screen.Players(lib, note) else Screen.Shelf(lib, note)
+
+/** The content from the site (data/) — the Cat and a bar while it comes; then the players' form (first start)
+ *  or the shelf; "Solve" and a book open a lesson (PuzzleScreen), the openings — OpeningsScreen. */
+@Composable
+fun App(store: ContentStore, players: FamilyStore) {
+    var screen by remember { mutableStateOf<Screen>(Screen.Loading(0f)) }
+    val family = remember { players.load() }
+    var saved by remember { mutableStateOf(0) }   // progress saved / players changed: the screens show the new numbers
+    val save: () -> Unit = { players.save(family); saved++ }
+    var attempt by remember { mutableStateOf(0) }
+    LaunchedEffect(attempt) {
+        screen = Screen.Loading(0f)
+        val r = withContext(Dispatchers.IO) { store.sync { p -> screen = Screen.Loading(p) } }
+        val content = when (r) {
+            is SyncResult.Updated -> r.content
+            is SyncResult.Offline -> r.content
+            is SyncResult.AppTooOld -> r.content
+            is SyncResult.Failed -> null
+        }
+        if (content == null) { screen = Screen.Error((r as? SyncResult.Failed)?.error ?: ""); return@LaunchedEffect }
+        val lib = Lib(content)
+        // old opening progress (levels per opening) → per move, now that the openings are here (the site does the same)
+        val old = family.players.any { it.drill.lv != null }
+        withContext(Dispatchers.Default) { family.players.forEach { lib.drill.migrate(it) } }
+        if (old) save()
+        screen = homeFor(family, lib, when (r) { is SyncResult.Offline -> "offline"; is SyncResult.AppTooOld -> "appTooOld"; else -> null })
+    }
+    @Suppress("UNUSED_EXPRESSION") saved
+    val words = Words.of(family.current)     // the chosen player's language and gender
+    WiseCatTheme { CompositionLocalProvider(LocalWords provides words) {
+        Box(Modifier.fillMaxSize().background(Sky).systemBarsPadding()) {
+            val s = screen
+            if (s is Screen.Loading) { Loading(s.progress); return@Box }
+            if (s is Screen.Error) { Failed(s.message) { attempt++ }; return@Box }
+            s as Screen.Ready
+            val lib = s.lib; val note = s.note
+            if (s is Screen.Players) {
+                PlayersScreen(family, onChanged = save, onDone = { screen = homeFor(family, lib, note) })
+                return@Box
+            }
+            val player = family.current
+            if (player == null) { LaunchedEffect(Unit) { screen = Screen.Players(lib, note) }; return@Box }
+            val shelf = { screen = Screen.Shelf(lib, note) }
+            when (s) {
+                is Screen.Shelf -> HomeScreen(
+                    lib.content, note, player, saved,
+                    players = { screen = Screen.Players(lib, note) },
+                    history = { screen = Screen.History(lib, note) },
+                    book = { b -> screen = Screen.Book(lib, note, b) },
+                    openings = { kind -> screen = Screen.Openings(lib, note, kind) },
+                    solve = { screen = Screen.Solve(lib, note, null) },
+                )
+                is Screen.Book -> BookScreen(
+                    s.book, lib.content.index.books.indexOf(s.book), lib.content.puzzles(s.book.id), player,
+                    onSolve = { screen = Screen.Solve(lib, note, s.book) },
+                    onBack = shelf,
+                )
+                is Screen.History -> HistoryScreen(player, lib.content, onBack = shelf)
+                is Screen.Openings -> OpeningsScreen(
+                    lib, player, if (s.kind == "adult" && player.isPapakot) "adult" else "kids", saved,
+                    onChanged = save,
+                    onRun = { id -> screen = Screen.OpeningRun(lib, note, id, s.kind) },
+                    onBack = shelf,
+                )
+                is Screen.OpeningRun -> {
+                    val g = remember(s.id) { lib.book.get(s.id) }
+                    if (g == null) { LaunchedEffect(Unit) { screen = Screen.Openings(lib, note, s.kind) }; return@Box }
+                    OpeningRunScreen(g, player, onRecorded = save, onBack = { screen = Screen.Openings(lib, note, s.kind) })
+                }
+                is Screen.Solve -> {
+                    val content = lib.content
+                    // the pool: the book's puzzles, or all the books' (a puzzle in two books — once)
+                    val pool = remember(s.book) {
+                        val books = if (s.book != null) listOf(s.book) else content.index.books
+                        val seen = HashSet<String>()
+                        books.flatMap { b -> content.puzzles(b.id).filter { seen.add(it.id) }.map { it to b.id } }
+                    }
+                    val bookOf = remember(pool) { pool.associate { (z, b) -> z.id to b } }
+                    val puzzles = remember(pool) { pool.map { it.first } }
+                    PuzzleScreen(
+                        title = s.book?.title(words.lang) ?: (words.map("books")["all"] ?: ""),
+                        player = player,
+                        drill = lib.drill,
+                        next = {
+                            // an opening card with the player's share, while the checked openings have moves to learn
+                            lib.drill.maybe(player, player.isPapakot)?.let { LessonItem.Card(it) }
+                                ?: PuzzlePicker.pickNext(puzzles, player)?.let { LessonItem.Z(it, bookOf.getValue(it.id)) }
+                        },
+                        onRecorded = save,
+                        onBack = { screen = s.book?.let { Screen.Book(lib, note, it) } ?: Screen.Shelf(lib, note) },
+                    )
+                }
+                is Screen.Players -> {}
+            }
+        }
+    } }
+}
+
+@Composable
+private fun Loading(progress: Float) {
+    Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        CatImage(140.dp)
+        Spacer(Modifier.height(24.dp))
+        ChunkyBar(progress, Modifier.width(260.dp), height = 16.dp)
+    }
+}
+
+@Composable
+private fun Failed(message: String, retry: () -> Unit) {
+    val w = LocalWords.current
+    Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        CatImage(140.dp)
+        Text(if (message.isEmpty()) w.app("updateApp") else w.t("loadFailed"), color = Ink, fontSize = 18.sp,
+            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
+        if (message.isNotEmpty()) Text(message, color = Ink.copy(alpha = 0.6f), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
+        ChunkyButton(onClick = retry, modifier = Modifier.padding(top = 20.dp)) { Text(w.t("tryAgain"), color = Ink, fontWeight = FontWeight.Bold) }
+    }
+}
