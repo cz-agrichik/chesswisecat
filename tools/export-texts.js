@@ -8,6 +8,8 @@
      {L3}                   a random line from list 3: { pick: [...], m: [... boys' extras], f: [... girls'] }
      {P1:очко|очка|очков}   the plural of argument 1 (ru: one|few|many; en, el, uz, kk: one|other)
      {G:он|она|оно}         by the child's gender (m|f|n)
+   The grown-up build (android/editions.json → audience "adult") has its own lines for some keys: android/i18n-adult/*.js
+   (the same format as src/i18n, only the keys it changes) → texts-adult.json; the app takes them first there.
    Values whose text depends on the arguments themselves (side('w'/'b'), wrong(1 try left), opMastery(…, 0, 0)) are exported
    per variant: { v: { name: value } } — the app names the variant (Texts.t(…, variant = …); none — by the first argument). */
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -73,12 +75,25 @@ function exportLang(file) {
   return { code, words: out, lists: used };
 }
 
-const langs = {};
-for (const f of fs.readdirSync(path.join(ROOT, 'src', 'i18n')).sort()) {
-  const r = exportLang(path.join(ROOT, 'src', 'i18n', f));
-  langs[r.code] = { words: r.words, lists: r.lists };
+/** Every language file of a folder → { code: { words, lists } }. */
+function exportDir(dir) {
+  const langs = {};
+  for (const f of fs.readdirSync(dir).sort()) {
+    if (!f.endsWith('.js')) continue;
+    const r = exportLang(path.join(dir, f));
+    langs[r.code] = { words: r.words, lists: r.lists };
+  }
+  return langs;
 }
-const out = path.join(ROOT, 'android', 'core', 'src', 'main', 'resources', 'i18n', 'texts.json');
-fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, JSON.stringify({ about: 'made by tools/export-texts.js from the site\'s src/i18n — do not edit', langs }, null, 1) + '\n');
-console.log(`${path.relative(ROOT, out)}: ${Object.keys(langs).join(', ')}; ${KEYS.length} keys`);
+const RES = path.join(ROOT, 'android', 'core', 'src', 'main', 'resources', 'i18n');
+fs.mkdirSync(RES, { recursive: true });
+// the site's words; then the grown-up build's own lines (android/i18n-adult: only the words it changes, same format)
+for (const [dir, file, about] of [
+  [path.join(ROOT, 'src', 'i18n'), 'texts.json', 'made by tools/export-texts.js from the site\'s src/i18n — do not edit'],
+  [path.join(ROOT, 'android', 'i18n-adult'), 'texts-adult.json', 'made by tools/export-texts.js from android/i18n-adult (the grown-up build) — do not edit'],
+]) {
+  const langs = exportDir(dir), out = path.join(RES, file);
+  fs.writeFileSync(out, JSON.stringify({ about, langs }, null, 1) + '\n');
+  const n = Object.values(langs).reduce((a, l) => Math.max(a, Object.keys(l.words).length), 0);
+  console.log(`${path.relative(ROOT, out)}: ${Object.keys(langs).join(', ')}; ${n} keys`);
+}

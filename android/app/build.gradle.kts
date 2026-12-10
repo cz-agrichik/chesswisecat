@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-// android/editions.json: { "default": name, "editions": { name: { label, langs, defaultLang, genderNeutral } } }
+// android/editions.json: { "default": name, "editions": { name: { label, audience, langs, defaultLang, genderNeutral, firebaseAppId } } }
 @Suppress("UNCHECKED_CAST")
 val editionsJson = groovy.json.JsonSlurper().parse(rootProject.file("editions.json")) as Map<String, Any?>
 val defaultEdition = editionsJson["default"] as String
@@ -29,6 +29,7 @@ android {
             if (name == defaultEdition) isDefault = true
             else { applicationIdSuffix = ".$name"; versionNameSuffix = "-$name" }
             buildConfigField("String", "LANGS", "\"${(e["langs"] as List<*>).joinToString(",")}\"")   // the languages to choose from
+            buildConfigField("String", "AUDIENCE", "\"${e["audience"] ?: "kids"}\"")                 // kids | adult: the openings, the look, the lines
             buildConfigField("String", "DEFAULT_LANG", "\"${e["defaultLang"] ?: ""}\"")              // "" — the phone's language
             buildConfigField("boolean", "GENDER_NEUTRAL", "${e["genderNeutral"] == true}")          // false: boy / girl only, a boy by default
             buildConfigField("String", "FIREBASE_APP_ID", "\"${e["firebaseAppId"] ?: ""}\"")         // the account (read only for now)

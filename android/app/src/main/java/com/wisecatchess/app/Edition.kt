@@ -11,6 +11,11 @@ import java.util.Locale
  * new player is a boy until changed).
  */
 object Edition {
+    /** The grown-up build (audience "adult"): the grown-up openings, a light classic look, grown-up lines;
+     *  else the children's: the children's openings and the site's look. Not «Папакот» — the build decides. */
+    val adult: Boolean = BuildConfig.AUDIENCE == "adult"
+    /** The openings of this build (the catalog's kind). */
+    val openingsKind: String get() = if (adult) "adult" else "kids"
     val langs: List<String> = BuildConfig.LANGS.split(',').map { it.trim() }.filter { it.isNotEmpty() }
     val genderNeutral: Boolean = BuildConfig.GENDER_NEUTRAL
     /** The language of a new player and of the screens before anyone is chosen: the build's, else the phone's. */
@@ -26,12 +31,15 @@ object Edition {
     val defaultGender: String get() = if (genderNeutral) "n" else "m"
 }
 
-/** The words for the screens: the site's (Texts — the Cat's lines, labels) and the few only the app has. */
+/** The words for the screens: the site's (Texts — the Cat's lines, labels; the grown-up build's own where it has
+ *  them) and the few only the app has. */
 class Words(val lang: String, val gender: String) {
-    fun t(key: String, vararg args: Any): String = Texts.shipped.t(lang, key, gender, *args)
+    /** Where a word comes from: in the grown-up build its own line if it has one (android/i18n-adult), else the site's. */
+    private fun src(key: String): Texts = if (Edition.adult && Texts.adultShipped.has(lang, key)) Texts.adultShipped else Texts.shipped
+    fun t(key: String, vararg args: Any): String = src(key).t(lang, key, gender, *args)
     /** A text with variants (see Texts.tv). */
-    fun tv(key: String, variant: String, vararg args: Any): String = Texts.shipped.tv(lang, key, variant, gender, *args)
-    fun map(key: String): Map<String, String> = Texts.shipped.map(lang, key)
+    fun tv(key: String, variant: String, vararg args: Any): String = src(key).tv(lang, key, variant, gender, *args)
+    fun map(key: String): Map<String, String> = src(key).map(lang, key)
     /** A word by a number (the site's Texts.word): word("pointsW", 5) → "очков". */
     fun word(key: String, n: Int): String {
         val forms = map(key).entries.sortedBy { it.key.toIntOrNull() ?: 0 }.map { it.value }

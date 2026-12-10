@@ -138,7 +138,7 @@ private fun PlayerCard(p: Player, on: Boolean, modifier: Modifier, onPick: () ->
         }
         // the pencil sits on the card's corner, as on the site
         Box(
-            Modifier.align(Alignment.TopEnd).size(40.dp).clip(CircleShape).background(Paper).border(3.dp, Ink, CircleShape).clickable(onClick = onEdit),
+            Modifier.align(Alignment.TopEnd).size(40.dp).clip(CircleShape).background(Paper).border(OutlineWidth, if (Edition.adult) Hairline else Ink, CircleShape).clickable(onClick = onEdit),
             contentAlignment = Alignment.Center,
         ) { Text("✏️", fontSize = 17.sp) }
     }
@@ -150,8 +150,8 @@ private fun NewPlayerCard(label: String, modifier: Modifier, onClick: () -> Unit
         modifier.height(CARD_HEIGHT).padding(top = 8.dp, end = 8.dp, bottom = 5.dp)
             .drawBehind {
                 val r = 22.dp.toPx()
-                drawRoundRect(Ink, cornerRadius = CornerRadius(r, r),
-                    style = Stroke(width = 3.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
+                drawRoundRect(if (Edition.adult) Muted else Ink, cornerRadius = CornerRadius(r, r),
+                    style = Stroke(width = OutlineWidth.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f))))
             }
             .clip(RoundedCornerShape(22.dp)).clickable(onClick = onClick).padding(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -209,7 +209,7 @@ private fun PlayerForm(
                     val shape = RoundedCornerShape(12.dp)
                     Box(
                         Modifier.weight(1f).aspectRatio(1f).clip(shape).background(if (on) SunSoft else Paper2)
-                            .border(3.dp, if (on) Ink else Color.Transparent, shape).clickable { avatar = a },
+                            .border(OutlineWidth, if (on) Ink else Color.Transparent, shape).clickable { avatar = a },
                         contentAlignment = Alignment.Center,
                     ) { Text(a, fontSize = 26.sp) }
                 }
@@ -269,7 +269,7 @@ private fun NameField(value: String, hint: String, onChange: (String) -> Unit) {
         cursorBrush = SolidColor(Ink),
         modifier = Modifier.fillMaxWidth(),
         decorationBox = { inner ->
-            Box(Modifier.fillMaxWidth().clip(shape).background(Paper2).border(3.dp, Ink, shape).padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Box(Modifier.fillMaxWidth().clip(shape).background(Paper2).border(OutlineWidth, if (Edition.adult) Hairline else Ink, shape).padding(horizontal = 14.dp, vertical = 12.dp)) {
                 if (value.isEmpty() && hint.isNotEmpty()) Text(hint, color = Muted, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 inner()
             }
@@ -288,7 +288,7 @@ private fun <T> Segments(items: List<Pair<T, String>>, value: T, columns: Int = 
                     val shape = RoundedCornerShape(12.dp)
                     Box(
                         Modifier.weight(1f).fillMaxHeight().clip(shape).background(if (on) SunSoft else Paper2)
-                            .border(3.dp, if (on) Ink else Color.Transparent, shape)
+                            .border(OutlineWidth, if (on) Ink else Color.Transparent, shape)
                             .clickable { onPick(v) }.padding(vertical = 9.dp, horizontal = 2.dp),
                         contentAlignment = Alignment.Center,
                     ) {

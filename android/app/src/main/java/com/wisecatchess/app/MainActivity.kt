@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.graphics.toArgb
 import com.wisecatchess.core.ContentStore
 import com.wisecatchess.core.FamilyStore
 import java.io.File
@@ -13,8 +14,9 @@ import java.io.File
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // the sky shows under the status bar: dark icons on it, also when the phone is in the dark theme
-        val sky = 0xFFA9E4F7.toInt()
+        // the background (the sky; the grown-up build — warm paper) shows under the status bar: dark icons on it,
+        // also when the phone is in the dark theme
+        val sky = Sky.toArgb()
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.light(sky, sky), navigationBarStyle = SystemBarStyle.light(sky, sky))
         val store = ContentStore(UrlHttp, FileStorage(File(filesDir, "data")))
         val players = FamilyStore(FileStorage(File(filesDir, "players")))

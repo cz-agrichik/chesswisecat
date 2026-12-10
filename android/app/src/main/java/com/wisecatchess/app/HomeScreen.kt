@@ -49,7 +49,6 @@ import com.wisecatchess.core.Config
 import com.wisecatchess.core.Content
 import com.wisecatchess.core.Player
 import com.wisecatchess.core.Progress
-import com.wisecatchess.core.isPapakot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -87,19 +86,18 @@ fun HomeScreen(
             Modifier.fillMaxWidth().chunky(Meadow, radius = 26.dp, shadow = 7.dp, border = 4.dp).clickable(onClick = solve).padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(62.dp).clip(CircleShape).background(Paper).border(3.dp, Ink, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(62.dp).clip(CircleShape).background(Paper).border(OutlineWidth, if (Edition.adult) Hairline else Ink, CircleShape), contentAlignment = Alignment.Center) {
                 Text("▶", fontSize = 30.sp, color = Ink, modifier = Modifier.padding(start = 4.dp))
             }
             Column(Modifier.padding(start = 16.dp)) {
                 BubbleText(w.t("solve"), 34.sp, fill = Paper, outline = 3.dp, shadow = 3.dp)
-                Text(w.t("lessonProgress", l.num, l.pts, Config.LESSON_GOAL), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF12301D))
+                Text(w.t("lessonProgress", l.num, l.pts, Config.LESSON_GOAL), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (Edition.adult) Paper else Color(0xFF12301D))
             }
         }
-        ChunkyButton(onClick = { openings("kids") }, modifier = Modifier.fillMaxWidth()) {
-            Text("♞", fontSize = 24.sp, color = Ink); Text(w.t("openings"), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-        }
-        if (player.isPapakot) ChunkyButton(onClick = { openings("adult") }, bg = AdultDark, modifier = Modifier.fillMaxWidth()) {
-            Text("♚", fontSize = 24.sp, color = Paper); Text(w.t("adultOpenings"), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Paper)
+        // the openings of this build: the children's, or (the grown-up build) the grown-up ones — not «Папакот» as on the site
+        ChunkyButton(onClick = { openings(Edition.openingsKind) }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (Edition.adult) "♚" else "♞", fontSize = 24.sp, color = Ink)
+            Text(w.t(if (Edition.adult) "adultOpenings" else "openings"), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
         }
         // the counters (the site's .meters): the number and what it counts, dashed lines between them
         Row(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -121,8 +119,31 @@ fun HomeScreen(
                 }
             }
         }
-        Bookcase(books, stats, w, book)
+        if (Edition.adult) BookList(books, stats, w, book) else Bookcase(books, stats, w, book)
         Spacer(Modifier.height(12.dp))
+    }
+}
+
+/** The grown-up build's books: a quiet list — the book's colour, its title, how much is solved. */
+@Composable
+private fun BookList(books: List<BookMeta>, stats: Map<String, Progress.BookStats>, w: Words, open: (BookMeta) -> Unit) {
+    Column(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp)) {
+        Text(w.t("shelf"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+        for (b in books) {
+            val st = stats[b.id]
+            val pct = if (st != null && st.n > 0) (st.solved * 100.0 / st.n).roundToInt() else null
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Grey))
+            Row(
+                Modifier.fillMaxWidth().clickable { open(b) }.padding(horizontal = 16.dp, vertical = 10.dp)
+                    .semantics { contentDescription = w.t("bookAria", b.title(w.lang), st?.solved ?: 0, st?.n ?: b.count) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(10.dp, 30.dp).clip(RoundedCornerShape(2.dp)).background(bookColor(b)))
+                Text(b.title(w.lang), color = Ink, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
+                Text(if (pct != null) "$pct%" else "…", color = Muted, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
+        }
     }
 }
 

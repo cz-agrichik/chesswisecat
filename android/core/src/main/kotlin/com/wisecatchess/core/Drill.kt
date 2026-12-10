@@ -74,7 +74,14 @@ class Drill(private val book: OpeningBook) {
         if (old.isEmpty()) p.drill.lv = null
     }
 
-    fun checked(p: Player, adult: Boolean): List<Game> = book.visible(adult).filter { isOn(p, it.id) }
+    /** Only the openings of this kind ("kids" / "adult") — the app's builds; null — as on the site (the children's, and
+     *  the grown-up ones too for «Папакот»). */
+    var only: String? = null
+
+    fun checked(p: Player, adult: Boolean): List<Game> {
+        val kind = only
+        return (if (kind != null) book.list(kind) else book.visible(adult)).filter { isOn(p, it.id) }
+    }
     private fun ready(p: Player, it: DrillItem) = it.before.all { k -> levelOf(p, it.g.id, k) >= Config.DRILL_MAX_LEVEL }
 
     /** "grey" | "red" | "yellow" | "light" | "green" | "dark" for our move in the position `key`. */

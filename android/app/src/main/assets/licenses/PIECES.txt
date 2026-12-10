@@ -1,0 +1,5 @@
+The classic chess pieces of the grown-up build (res/drawable/pcc_*.xml): the "Cburnett" set by Colin M.L. Burnett
+(https://en.wikipedia.org/wiki/User:Cburnett), taken from Lichess (github.com/lichess-org/lila, public/piece/cburnett,
+marked there GPLv2+) and converted from SVG to Android vector drawables without changing the shapes.
+On Wikimedia Commons the same drawings are offered by the author under GFDL, BSD or GPL (the reader's choice).
+Before publishing the app: check the license chosen for them (the BSD option needs only this attribution).

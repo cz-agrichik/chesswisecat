@@ -53,18 +53,23 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-// the site's board (styles.css: --sq-l, --sq-d, .sq.last, .sq.sel, --dot)
-private val LightSq = Color(0xFFFFF3C8)
-private val DarkSq = Color(0xFF79C9A0)
-private val LastMove = Color(0x80FFC83D)
-private val Selected = Color(0xD9FFC83D)
-private val Dot = Color(0x4D23264A)
-private val CoordOnLight = Color(0xFF3E9468)
-private val CoordOnDark = Color(0xFFFFF3C8)
-val ArrowGreen = Color(0xF25CC181)   // the site's #5CC181, opacity .95
+// the site's board (styles.css: --sq-l, --sq-d, .sq.last, .sq.sel, --dot); the grown-up build — a classic wooden one
+private val GROWN_BOARD = Edition.adult
+private val LightSq = if (GROWN_BOARD) Color(0xFFF0D9B5) else Color(0xFFFFF3C8)
+private val DarkSq = if (GROWN_BOARD) Color(0xFFB58863) else Color(0xFF79C9A0)
+private val LastMove = if (GROWN_BOARD) Color(0x699BC700) else Color(0x80FFC83D)
+private val Selected = if (GROWN_BOARD) Color(0x8014551E) else Color(0xD9FFC83D)
+private val Dot = if (GROWN_BOARD) Color(0x8014551E) else Color(0x4D23264A)
+private val CoordOnLight = if (GROWN_BOARD) Color(0xFFB58863) else Color(0xFF3E9468)
+private val CoordOnDark = if (GROWN_BOARD) Color(0xFFF0D9B5) else Color(0xFFFFF3C8)
+val ArrowGreen = if (GROWN_BOARD) Color(0xCC15781B) else Color(0xF25CC181)   // the site's #5CC181, opacity .95
 
-/** The site's cartoon pieces (res/drawable/pc_*.xml — tools/export-art.js). */
-fun pieceRes(p: Char): Int = when (p) {
+/** The pieces: the site's cartoon ones (res/drawable/pc_*.xml — tools/export-art.js); the grown-up build — the classic
+ *  Staunton set by Colin M.L. Burnett (res/drawable/pcc_*.xml; assets/licenses/PIECES.txt). */
+fun pieceRes(p: Char): Int = if (GROWN_BOARD) when (p) {
+    'P' -> R.drawable.pcc_wp; 'N' -> R.drawable.pcc_wn; 'B' -> R.drawable.pcc_wb; 'R' -> R.drawable.pcc_wr; 'Q' -> R.drawable.pcc_wq; 'K' -> R.drawable.pcc_wk
+    'p' -> R.drawable.pcc_bp; 'n' -> R.drawable.pcc_bn; 'b' -> R.drawable.pcc_bb; 'r' -> R.drawable.pcc_br; 'q' -> R.drawable.pcc_bq; else -> R.drawable.pcc_bk
+} else when (p) {
     'P' -> R.drawable.pc_wp; 'N' -> R.drawable.pc_wn; 'B' -> R.drawable.pc_wb; 'R' -> R.drawable.pc_wr; 'Q' -> R.drawable.pc_wq; 'K' -> R.drawable.pc_wk
     'p' -> R.drawable.pc_bp; 'n' -> R.drawable.pc_bn; 'b' -> R.drawable.pc_bb; 'r' -> R.drawable.pc_br; 'q' -> R.drawable.pc_bq; else -> R.drawable.pc_bk
 }
@@ -90,7 +95,7 @@ fun Board(
     /** The last move's piece slides in (false — the moves taken back / set without a slide). */
     slideLast: Boolean = true,
 ) {
-    BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp))) {
+    BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(if (GROWN_BOARD) 4.dp else 14.dp))) {
         val cell = maxWidth / 8
         val density = LocalDensity.current
         val cellPx = with(density) { cell.toPx() }
@@ -140,7 +145,7 @@ fun Board(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Image(painterResource(pieceRes(p)), contentDescription = null, modifier = Modifier.fillMaxSize(0.88f))
+                Image(painterResource(pieceRes(p)), contentDescription = null, modifier = Modifier.fillMaxSize(if (GROWN_BOARD) 0.96f else 0.88f))
             }
         }
 
@@ -167,7 +172,7 @@ fun Board(
             val pts = listOf(p(0f, -hw), p(len - hl, -hw), p(len - hl, -hh), p(len, 0f), p(len - hl, hh), p(len - hl, hw), p(0f, hw))
             val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
             drawPath(path, arrowColor)
-            drawPath(path, Color(0xFF23264A), style = Stroke(width = 5 * u, join = StrokeJoin.Round))
+            if (!GROWN_BOARD) drawPath(path, Color(0xFF23264A), style = Stroke(width = 5 * u, join = StrokeJoin.Round))
         }
 
         if (dimmed) Box(Modifier.fillMaxSize().zIndex(4f).background(Color(0x88808080)))

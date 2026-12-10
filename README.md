@@ -55,6 +55,7 @@ tools/
   build-data.js              content/ → data/ (и --check: data/ свежая)
   export-fixtures.js         эталонные ответы логики сайта для тестов Android-приложения (android/core/src/test/resources)
   export-texts.js            слова сайта (i18n) для Android-приложения (android/core/src/main/resources/i18n/texts.json)
+                             и взрослые реплики приложения (android/i18n-adult → texts-adult.json)
   export-art.js              рисунки сайта (фигуры, Кот) для Android-приложения (android/app/src/main/res/drawable)
   load-core.js               загрузка данных и логики в Node (для тестов и инструментов)
 tests/                       тесты (Playwright); скриншоты всех экранов — в tests/out/

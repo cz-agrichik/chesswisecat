@@ -81,7 +81,7 @@ class Texts private constructor(private val file: TextsFile) {
         private val PLURAL = Regex("""\{P(\d+):([^}]*)\}""")
         private val ARG = Regex("""\{(\d+)\}""")
 
-        /** The site's rule: ru — one / few / many; en, el — one / other. */
+        /** The site's rule: ru — one / few / many; en, el, uz, kk — one / other. */
         fun plural(n: Int, forms: List<String>): String {
             if (forms.size == 3) {
                 val a = kotlin.math.abs(n) % 100; val b = a % 10
@@ -95,6 +95,12 @@ class Texts private constructor(private val file: TextsFile) {
         /** The words shipped with the app (core's resources: i18n/texts.json). */
         val shipped: Texts by lazy {
             parse(Texts::class.java.getResourceAsStream("/i18n/texts.json")!!.readBytes().decodeToString())
+        }
+
+        /** The grown-up build's own lines (i18n/texts-adult.json, from android/i18n-adult): only the words it changes. */
+        val adultShipped: Texts by lazy {
+            Texts::class.java.getResourceAsStream("/i18n/texts-adult.json")?.readBytes()?.decodeToString()?.let { parse(it) }
+                ?: Texts(TextsFile(emptyMap()))
         }
     }
 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
@@ -55,17 +56,22 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.wisecatchess.core.Player
 
-// the site's colours (styles.css :root)
-val Ink = Color(0xFF23264A)
-val Muted = Color(0xFF555A8A)
-val Sun = Color(0xFFFFC83D)
-val SunSoft = Color(0xFFFFE59A)
-val Meadow = Color(0xFF5CC181)
-val Berry = Color(0xFFFF5C7A)
-val Grey = Color(0xFFC9CCDF)
-val Paper = Color.White
-val Paper2 = Color(0xFFEEF7FD)
-val Sky = Color(0xFFA9E4F7)
+/** The grown-up build (Edition.adult): a light classic look — warm paper, honey and moss, thin lines, no ink shadows.
+ *  The children's build: the site's colours (styles.css :root). One build is one look, so these are plain values. */
+private val GROWN = Edition.adult
+val Ink = if (GROWN) Color(0xFF2E2A25) else Color(0xFF23264A)
+val Muted = if (GROWN) Color(0xFF6F675C) else Color(0xFF555A8A)
+val Sun = if (GROWN) Color(0xFFE8C27A) else Color(0xFFFFC83D)
+val SunSoft = if (GROWN) Color(0xFFF4E5C3) else Color(0xFFFFE59A)
+val Meadow = if (GROWN) Color(0xFF6B8F4E) else Color(0xFF5CC181)
+val Berry = if (GROWN) Color(0xFFB5523B) else Color(0xFFFF5C7A)
+val Grey = if (GROWN) Color(0xFFD9D1C3) else Color(0xFFC9CCDF)
+val Paper = if (GROWN) Color(0xFFFFFDF8) else Color.White
+val Paper2 = if (GROWN) Color(0xFFF3EDE2) else Color(0xFFEEF7FD)
+val Sky = if (GROWN) Color(0xFFF4EFE6) else Color(0xFFA9E4F7)
+/** The outlines: the children's — thick ink; the grown-ups' — a thin warm line. */
+val Hairline = if (GROWN) Color(0xFFD4CABA) else Color(0xFF23264A)
+val OutlineWidth: Dp = if (GROWN) 1.5.dp else 3.dp
 val Wood = Color(0xFFC98A55)
 val WoodDark = Color(0xFFA86B3C)
 val WoodBack = Color(0xFF8A5934)
@@ -80,9 +86,10 @@ val AdultDark = Color(0xFF312E2B)
 val Andika = FontFamily(Font(R.font.andika_regular, FontWeight.Normal), Font(R.font.andika_bold, FontWeight.Bold))
 val Bubbles = FontFamily(Font(R.font.rubik_bubbles, FontWeight.Normal))
 
-/** Every text: Andika, the line height as on the site (CSS line-height — the font's own is very tall). */
+/** Every text: Andika (the grown-up build — the phone's own font), the line height as on the site (CSS line-height —
+ *  Andika's own is very tall). */
 private val BaseText = TextStyle(
-    fontFamily = Andika,
+    fontFamily = if (GROWN) FontFamily.Default else Andika,
     lineHeight = 1.3.em,
     lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
 )
@@ -110,14 +117,19 @@ fun WiseCatTheme(content: @Composable () -> Unit) {
             background = Sky, onBackground = Ink, surface = Paper, onSurface = Ink,
             surfaceVariant = Paper2, onSurfaceVariant = Muted, surfaceContainerHigh = Paper, outline = Ink, error = Berry,
         ),
-        typography = AppTypography,
+        typography = if (GROWN) Typography() else AppTypography,
     ) {
         CompositionLocalProvider(LocalTextStyle provides BaseText, content = content)
     }
 }
 
-/** The site's chunky look: an ink outline and a solid ink shadow under it (.btn, .card). */
+/** The site's chunky look: an ink outline and a solid ink shadow under it (.btn, .card). The grown-up build: the same
+ *  shape quieter — smaller corners, a thin warm line, a soft shadow. */
 fun Modifier.chunky(bg: Color, radius: Dp = 18.dp, shadow: Dp = 5.dp, border: Dp = 3.dp): Modifier {
+    if (GROWN) {
+        val soft = RoundedCornerShape(radius * 0.6f)
+        return this.shadow(1.dp, soft, clip = false).clip(soft).background(bg).border(1.dp, Hairline, soft)
+    }
     val shape = RoundedCornerShape(radius)
     return this
         .padding(bottom = shadow)
@@ -177,7 +189,7 @@ fun IconBtn(icon: String, onClick: () -> Unit, modifier: Modifier = Modifier, bg
 @Composable
 fun AvatarCircle(emoji: String, size: Dp = 42.dp) {
     Box(
-        Modifier.size(size).clip(CircleShape).background(SunSoft).border(2.5.dp, Ink, CircleShape),
+        Modifier.size(size).clip(CircleShape).background(SunSoft).border(if (GROWN) 1.dp else 2.5.dp, if (GROWN) Hairline else Ink, CircleShape),
         contentAlignment = Alignment.Center,
     ) { Text(emoji, fontSize = (size.value * 0.56f).sp) }
 }
@@ -202,7 +214,7 @@ fun PlayerChip(player: Player, onClick: () -> Unit, modifier: Modifier = Modifie
 @Composable
 fun ChunkyBar(progress: Float, modifier: Modifier = Modifier, color: Color = Sun, height: Dp = 14.dp) {
     val shape = RoundedCornerShape(50)
-    Box(modifier.height(height).clip(shape).background(Paper).border(2.5.dp, Ink, shape)) {
+    Box(modifier.height(height).clip(shape).background(if (GROWN) Paper2 else Paper).border(if (GROWN) 1.dp else 2.5.dp, if (GROWN) Hairline else Ink, shape)) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f, 1f)).background(color))
     }
 }
@@ -210,6 +222,7 @@ fun ChunkyBar(progress: Float, modifier: Modifier = Modifier, color: Color = Sun
 /**
  * A title as on the site (.title, .cta-txt b, .cover span): Rubik Bubbles, a fill, an ink outline around the letters
  * and a solid ink shadow under them (-webkit-text-stroke + text-shadow): the same text drawn four times.
+ * The grown-up build: plain serif letters — ink, or white where the fill is white (on a coloured button or cover).
  */
 @Composable
 fun BubbleText(
@@ -222,6 +235,14 @@ fun BubbleText(
     textAlign: TextAlign = TextAlign.Start,
     lineHeight: TextUnit = 1.1.em,
 ) {
+    if (GROWN) {
+        Text(
+            text, modifier = modifier, color = if (fill == Paper || fill == Color.White) fill else Ink,
+            fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, fontSize = fontSize * 0.85f,
+            lineHeight = lineHeight, textAlign = textAlign,
+        )
+        return
+    }
     val stroke = with(LocalDensity.current) { Stroke(width = outline.toPx(), join = StrokeJoin.Round) }
     val base = LocalTextStyle.current.merge(
         TextStyle(fontFamily = Bubbles, fontWeight = FontWeight.Normal, fontSize = fontSize, lineHeight = lineHeight, textAlign = textAlign),

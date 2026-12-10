@@ -60,6 +60,20 @@ class TextsTest {
         }
     }
 
+    /** The grown-up build's own lines (android/i18n-adult → texts-adult.json): ru, kk, uz; only the words that change. */
+    @Test fun grownUpLines() {
+        val A = Texts.adultShipped
+        assertEquals(setOf("ru", "kk", "uz"), A.languages)
+        assertEquals("Вы играете белыми.", A.t("ru", "side", "n", "w"))
+        assertEquals("Сіз қаралармен ойнайсыз.", A.t("kk", "side", "n", "b"))
+        assertEquals("Дебют «Итальянская». Вы играете чёрными.", A.tv("ru", "opStart", "b", "n", "Итальянская"))
+        assertTrue(A.has("uz", "hello") && !A.has("uz", "solve"))
+        for (l in A.languages) for (k in listOf("correct", "doneClean", "welcomeBack", "hello", "drillShown")) {
+            val s = A.t(l, k, "m", "Андрей", 40, rnd = Random(3))
+            assertFalse("$l $k: $s", Regex("""\{[LGP]?\d*[:}]""").containsMatchIn(s))
+        }
+    }
+
     @Test fun unknownLanguageFallsBackToEnglish() {
         assertEquals(T.t("en", "solve"), T.t("de", "solve"))
         assertEquals("noSuchKey", T.t("ru", "noSuchKey"))

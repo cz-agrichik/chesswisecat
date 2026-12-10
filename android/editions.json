@@ -1,29 +1,30 @@
 {
-  "about": "The builds of the app: the same app, a few settings different. Android Studio → Build Variants: <name>Debug. After a change: Sync. The default one keeps the app's own id; the others get .<name> and sit next to it on the phone. firebaseAppId — the build's app in the Firebase project wisecatchess (registered with the debug key's SHA-1).",
-  "default": "ru",
+  "about": "The builds of the app: the same app, a few settings different. Android Studio → Build Variants: <name>Debug. After a change: Sync. The default one keeps the app's own id; the others get .<name> and sit next to it on the phone. audience: kids — the children's openings and the site's look; adult — the grown-up openings, a light classic look, grown-up lines (android/i18n-adult). defaultLang: \"\" — the phone's language if the build has it, else the first of langs. genderNeutral: false — boy / girl only, a boy by default. firebaseAppId — the build's app in the Firebase project wisecatchess (registered with the debug key's SHA-1); empty — signing in with Google doesn't work in that build yet.",
+  "default": "kids",
   "editions": {
-    "ru": {
+    "kids": {
       "label": "Учёный Кот",
+      "audience": "kids",
       "langs": [
         "ru",
-        "en"
+        "kk",
+        "uz"
       ],
-      "defaultLang": "ru",
+      "defaultLang": "",
       "genderNeutral": false,
       "firebaseAppId": "1:993598717242:android:abe4b33171ecd39315a403"
     },
-    "full": {
-      "label": "Chess Cat",
+    "adult": {
+      "label": "Кот учёный",
+      "audience": "adult",
       "langs": [
         "ru",
-        "en",
-        "el",
-        "uz",
-        "kk"
+        "kk",
+        "uz"
       ],
       "defaultLang": "",
-      "genderNeutral": true,
-      "firebaseAppId": "1:993598717242:android:3f26ddaf5b8526bb15a403"
+      "genderNeutral": false,
+      "firebaseAppId": ""
     }
   }
 }

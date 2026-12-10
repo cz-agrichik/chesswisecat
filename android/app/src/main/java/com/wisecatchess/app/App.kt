@@ -33,14 +33,14 @@ import com.wisecatchess.core.FamilyStore
 import com.wisecatchess.core.OpeningBook
 import com.wisecatchess.core.PuzzlePicker
 import com.wisecatchess.core.SyncResult
-import com.wisecatchess.core.isPapakot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** The content and what is built from it once: the openings as trees, the opening cards. */
 class Lib(val content: Content) {
     val book = OpeningBook(content)
-    val drill = Drill(book)
+    /** The opening cards in lessons: only this build's openings (the children's or the grown-up ones). */
+    val drill = Drill(book).also { it.only = Edition.openingsKind }
 }
 
 /** note — an app-only word key (Words.app): offline, the app is too old. */
@@ -54,7 +54,7 @@ private sealed interface Screen {
     data class Players(override val lib: Lib, override val note: String?) : Ready
     data class Book(override val lib: Lib, override val note: String?, val book: BookMeta) : Ready
     data class History(override val lib: Lib, override val note: String?) : Ready
-    /** kind — "kids" | "adult" (the «Папакот» Easter egg). */
+    /** kind — "kids" | "adult": the build's (Edition.openingsKind). */
     data class Openings(override val lib: Lib, override val note: String?, val kind: String) : Ready
     data class OpeningRun(override val lib: Lib, override val note: String?, val id: String, val kind: String) : Ready
 }
@@ -121,7 +121,7 @@ fun App(store: ContentStore, players: FamilyStore) {
                 )
                 is Screen.History -> HistoryScreen(player, lib.content, onBack = shelf)
                 is Screen.Openings -> OpeningsScreen(
-                    lib, player, if (s.kind == "adult" && player.isPapakot) "adult" else "kids", saved,
+                    lib, player, Edition.openingsKind, saved,
                     onChanged = save,
                     onRun = { id -> screen = Screen.OpeningRun(lib, note, id, s.kind) },
                     onBack = shelf,
@@ -147,7 +147,7 @@ fun App(store: ContentStore, players: FamilyStore) {
                         drill = lib.drill,
                         next = {
                             // an opening card with the player's share, while the checked openings have moves to learn
-                            lib.drill.maybe(player, player.isPapakot)?.let { LessonItem.Card(it) }
+                            lib.drill.maybe(player, Edition.adult)?.let { LessonItem.Card(it) }
                                 ?: PuzzlePicker.pickNext(puzzles, player)?.let { LessonItem.Z(it, bookOf.getValue(it.id)) }
                         },
                         onRecorded = save,

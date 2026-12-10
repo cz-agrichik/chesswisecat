@@ -43,7 +43,6 @@ import com.wisecatchess.core.Progress
 import com.wisecatchess.core.Puzzle
 import com.wisecatchess.core.PuzzleSession
 import com.wisecatchess.core.Recorded
-import com.wisecatchess.core.isPapakot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
@@ -164,7 +163,7 @@ sealed interface LessonItem {
  * arrow the first time, by heart after). A mistake: the think-pause, then the arrow.
  */
 private class DrillGame(val card: DrillCard, val player: Player, val drill: Drill, val w: Words, val onRecorded: () -> Unit) {
-    val session = DrillSession(card, player, drill, player.isPapakot)
+    val session = DrillSession(card, player, drill, Edition.adult)
     val tap = TapMove()
     var tick by mutableStateOf(0)
     var phase by mutableStateOf(Phase.INTRO)
