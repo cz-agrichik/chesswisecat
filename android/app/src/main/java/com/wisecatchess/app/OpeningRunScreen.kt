@@ -61,6 +61,7 @@ private class RunGame(val game: Game, val player: Player, val w: Words, val onRe
     var done by mutableStateOf(0)
     var blink by mutableStateOf(false)
     var pauseLeft by mutableStateOf(0)
+    var pause by mutableStateOf<Pause?>(null)
     var result by mutableStateOf<Pair<OpeningRun.Total, Progress.OpeningRecorded>?>(null)
     lateinit var scope: CoroutineScope
     private val name = game.meta.name(w.lang)
@@ -147,22 +148,23 @@ private class RunGame(val game: Game, val player: Player, val w: Words, val onRe
                 if (!r.guided) Fx.good()
                 scope.launch { delay(700); advance(false) }
             }
-            OpeningRun.Result.GuideWrong -> { say = w.t("guideWrong"); Fx.vibrate(40) }
+            OpeningRun.Result.GuideWrong -> { tap.reject(m); say = w.t("guideWrong"); Fx.vibrate(40) }
             is OpeningRun.Result.Alt -> {
-                say = w.t("opAlt"); Fx.good()
+                tap.reject(m); say = w.t("opAlt"); Fx.good()
                 phase = RunPhase.PAUSED; blink = true
                 scope.launch { delay(1000); blink = false; phase = RunPhase.PLAYER; say = w.t("guideTurn") }
             }
             is OpeningRun.Result.Wrong -> {
                 lives = run.lives
                 say = when { r.tour -> w.t("opTour"); r.arrow -> w.t("opWrongArrow"); else -> w.t("opWrong", r.lives) }
-                Fx.bad(); Fx.vibrate(90)
+                tap.reject(m); Fx.bad(); Fx.vibrate(90)
                 val sec = player.pauseSec
                 if (!r.arrow && sec > 0) {
                     phase = RunPhase.PAUSED
+                    pause = Pause(sec * 1000L)
                     scope.launch {
                         for (s in sec downTo 1) { pauseLeft = s; delay(1000) }
-                        pauseLeft = 0
+                        pauseLeft = 0; pause = null
                         if (phase == RunPhase.PAUSED) phase = RunPhase.PLAYER
                     }
                 }
@@ -202,7 +204,7 @@ fun OpeningRunScreen(game: Game, player: Player, onRecorded: () -> Unit, onLesso
             }
             Text((0 until Config.OP_LIVES).joinToString("") { if (it < g.lives) "❤️" else "🤍" }, fontSize = 15.sp)
         }
-        CatSays(if (g.phase == RunPhase.PAUSED && g.pauseLeft > 0) "${g.say}  ⏳ ${g.pauseLeft}" else g.say, minHeight = 64.dp)
+        CatSays(g.say, minHeight = 64.dp)
         Board(
             position = g.node.state,
             flip = game.player == 'b',
@@ -218,6 +220,8 @@ fun OpeningRunScreen(game: Game, player: Player, onRecorded: () -> Unit, onLesso
             mover = g.mover(),
             promo = g.tap.promo,
             onPromo = g::onPromo,
+            rejected = g.tap.rejected,
+            pause = g.pause,
         )
         val res = g.result
         if (res != null) {

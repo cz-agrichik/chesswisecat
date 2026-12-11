@@ -43,6 +43,8 @@ const KEYS = [
   // the end of a lesson (app/results.js), the sheet after a puzzle, leaving a lesson, a promotion, the puzzle level, sound
   'lessonPassed', 'resAllClean', 'resUp', 'resGood', 'noMistakes', 'puzzlesW', 'toShelf', 'nextLesson', 'lessonSummary',
   'nextPuzzle', 'stay', 'promoAsk', 'pieceName', 'levelLabel', 'levelAuto', 'levelHint', 'sound',
+  // the solution shown again ("Again" after the arrows), the think-pause badge
+  'replay', 'replayDone', 'think',
 ];
 
 function exportLang(file) {

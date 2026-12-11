@@ -39,6 +39,7 @@ import com.wisecatchess.core.DrillSession
 import com.wisecatchess.core.Move
 import com.wisecatchess.core.Lesson
 import com.wisecatchess.core.Player
+import com.wisecatchess.core.Position
 import com.wisecatchess.core.Progress
 import com.wisecatchess.core.Puzzle
 import com.wisecatchess.core.PuzzleSession
@@ -50,7 +51,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
-private enum class Phase { INTRO, PLAYER, OPPONENT, PAUSED, DONE }
+private enum class Phase { INTRO, PLAYER, OPPONENT, PAUSED, DONE, REPLAY }
 
 /**
  * One puzzle on the screen: the session (the rules) + what the screen shows, as state. The board's taps
@@ -68,6 +69,13 @@ private class PuzzleGame(val puzzle: Puzzle, val bookId: String, val player: Pla
     var recorded by mutableStateOf<Recorded?>(null)
     /** How it went: "clean" | "mistakes" | "shown" (the site's kind). */
     var kind by mutableStateOf("")
+    /** The think-pause now (Board's hourglass), or null. */
+    var pause by mutableStateOf<Pause?>(null)
+    /** The solution shown again ("Again" after the arrows — the site's replaySolution): the board shows this, not the session. */
+    var replay by mutableStateOf<Position?>(null)
+    var replayLast by mutableStateOf<Move?>(null)
+    var replayArrow by mutableStateOf<Move?>(null)
+    var replaySlide by mutableStateOf(true)
     lateinit var scope: CoroutineScope
 
     suspend fun intro() {
@@ -140,26 +148,51 @@ private class PuzzleGame(val puzzle: Puzzle, val bookId: String, val player: Pla
                 }
             }
             PuzzleSession.Result.SOLVED -> finish()
-            PuzzleSession.Result.GUIDE_WRONG -> { say = w.t("guideWrong"); Fx.vibrate(40) }
+            PuzzleSession.Result.GUIDE_WRONG -> { tap.reject(m); say = w.t("guideWrong"); Fx.vibrate(40) }
             PuzzleSession.Result.GUIDED -> {
-                say = w.t("guided"); Fx.bad(); Fx.vibrate(90)
+                tap.reject(m); say = w.t("guided"); Fx.bad(); Fx.vibrate(90)
                 phase = Phase.OPPONENT
                 scope.launch { delay(900); yourTurn(true) }
             }
             PuzzleSession.Result.WRONG -> {
-                say = w.t("wrong", session.left); Fx.bad(); Fx.vibrate(90)
+                tap.reject(m); say = w.t("wrong", session.left); Fx.bad(); Fx.vibrate(90)
                 val sec = session.mistakes * player.pauseSec
                 if (sec > 0) {
                     phase = Phase.PAUSED
+                    pause = Pause(sec * 1000L)
                     scope.launch {
                         for (s in sec downTo 1) { pauseLeft = s; delay(1000) }
-                        pauseLeft = 0
+                        pauseLeft = 0; pause = null
                         if (phase == Phase.PAUSED) phase = Phase.PLAYER
                     }
                 }
             }
         }
         tick++
+    }
+
+    /** The site's replaySolution: from the position after the opponent's first move, the whole stored line again by
+     *  itself — the child's moves first shown by the arrow (1.1 s), the opponent's after 0.9 s; then the sheet again. */
+    fun replaySolution() {
+        if (phase != Phase.DONE) return
+        val start = Chess.findMove(session.start, puzzle.moves[0])?.let { it to Chess.make(session.start, it) } ?: return
+        phase = Phase.REPLAY
+        say = w.t("replay")
+        scope.launch {
+            var pos = start.second
+            replaySlide = false; replayArrow = null; replayLast = start.first; replay = pos
+            delay(600)
+            for (i in 1 until puzzle.moves.size) {
+                val m = Chess.findMove(pos, puzzle.moves[i]) ?: break
+                if (i % 2 == 1) { replayArrow = m; delay(1100); replayArrow = null }
+                pos = Chess.make(pos, m)
+                replaySlide = true; replayLast = m; replay = pos
+                delay(if (i % 2 == 1) 750 else 900)
+            }
+            delay(400)
+            phase = Phase.DONE
+            say = w.t("replayDone")
+        }
     }
 }
 
@@ -182,6 +215,7 @@ private class DrillGame(val card: DrillCard, val player: Player, val drill: Dril
     var say by mutableStateOf("")
     var pauseLeft by mutableStateOf(0)
     var blink by mutableStateOf(false)
+    var pause by mutableStateOf<Pause?>(null)
     var recorded by mutableStateOf<Progress.DrillRecorded?>(null)
     var kind by mutableStateOf("")
     lateinit var scope: CoroutineScope
@@ -235,17 +269,18 @@ private class DrillGame(val card: DrillCard, val player: Player, val drill: Dril
                 scope.launch { delay(450); next() }
             }
             DrillSession.Result.Alt -> {
-                say = w.t("opAlt"); phase = Phase.PAUSED; blink = true; Fx.good()
+                tap.reject(m); say = w.t("opAlt"); phase = Phase.PAUSED; blink = true; Fx.good()
                 scope.launch { delay(1000); blink = false; phase = Phase.PLAYER; say = w.t("guideTurn") }
             }
             is DrillSession.Result.Wrong -> {
-                say = w.t(if (r.route) "drillWrongRoute" else "drillWrong"); Fx.bad(); Fx.vibrate(90)
+                tap.reject(m); say = w.t(if (r.route) "drillWrongRoute" else "drillWrong"); Fx.bad(); Fx.vibrate(90)
                 val sec = player.pauseSec
                 if (sec > 0) {
                     phase = Phase.PAUSED
+                    pause = Pause(sec * 1000L)
                     scope.launch {
                         for (s in sec downTo 1) { pauseLeft = s; delay(1000) }
-                        pauseLeft = 0
+                        pauseLeft = 0; pause = null
                         if (phase == Phase.PAUSED) { phase = Phase.PLAYER; say = w.t("guideTurn") }
                     }
                 } else say = w.t("guideTurn")
@@ -346,20 +381,24 @@ private fun PuzzleBody(game: PuzzleGame, player: Player, w: Words, title: String
     val tick = game.tick                     // read: redraw when the session changes
     val s = game.session
     LessonHeader(player, w, title, onBack, tries = s.tries, left = s.left)
-    CatSays(if (game.phase == Phase.PAUSED && game.pauseLeft > 0) "${game.say}  ⏳ ${game.pauseLeft}" else game.say, minHeight = 64.dp)
+    CatSays(game.say, minHeight = 64.dp)
+    val replay = game.replay
     Board(
-        position = s.position,
+        position = replay ?: s.position,
         flip = s.player == 'b',
         selected = game.tap.selected,
         targets = game.targets(),
-        lastMove = s.lastMove,
-        arrow = if (tick >= 0) s.arrow else null,
+        lastMove = if (replay != null) game.replayLast else s.lastMove,
+        arrow = if (replay != null) game.replayArrow else if (tick >= 0) s.arrow else null,
         arrowColor = ArrowGreen,
         dimmed = game.phase == Phase.PAUSED,
         onTap = game::onTap,
+        slideLast = replay == null || game.replaySlide,
         mover = game.mover(),
         promo = game.tap.promo,
         onPromo = game::onPromo,
+        rejected = game.tap.rejected,
+        pause = game.pause,
     )
     val rec = game.recorded
     if (game.phase == Phase.DONE && rec != null) {
@@ -371,8 +410,14 @@ private fun PuzzleBody(game: PuzzleGame, player: Player, w: Words, title: String
             Text(signed(rec.delta), color = deltaColor(rec.delta), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
         }
         val done = rec.lessonDone
-        ChunkyButton(onClick = { if (done != null) onLessonDone(done) else onNext() }, modifier = Modifier.fillMaxWidth()) {
-            Text(w.t(if (done != null) "lessonSummary" else if (game.kind == "shown") "next" else "nextPuzzle"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            // the solution was shown: "Again" plays it once more by itself (the site's replay)
+            if (game.kind == "shown") ChunkyButton(onClick = game::replaySolution, bg = Paper, modifier = Modifier.weight(1f)) {
+                Text(w.t("again"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            }
+            ChunkyButton(onClick = { if (done != null) onLessonDone(done) else onNext() }, modifier = Modifier.weight(1f)) {
+                Text(w.t(if (done != null) "lessonSummary" else if (game.kind == "shown") "next" else "nextPuzzle"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            }
         }
     }
 }
@@ -382,7 +427,7 @@ private fun DrillBody(game: DrillGame, player: Player, w: Words, title: String, 
     @Suppress("UNUSED_VARIABLE") val tick = game.tick
     val s = game.session
     LessonHeader(player, w, title, onBack)
-    CatSays(if (game.phase == Phase.PAUSED && game.pauseLeft > 0) "${game.say}  ⏳ ${game.pauseLeft}" else game.say, minHeight = 64.dp)
+    CatSays(game.say, minHeight = 64.dp)
     Board(
         position = s.position,
         flip = s.player == 'b',
@@ -397,6 +442,8 @@ private fun DrillBody(game: DrillGame, player: Player, w: Words, title: String, 
         mover = game.mover(),
         promo = game.tap.promo,
         onPromo = game::onPromo,
+        rejected = game.tap.rejected,
+        pause = game.pause,
     )
     val rec = game.recorded
     if (game.phase == Phase.DONE && rec != null) {

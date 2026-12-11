@@ -1,7 +1,17 @@
 package com.wisecatchess.app
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -95,6 +105,7 @@ fun pieceRes(p: Char): Int = if (GROWN_BOARD) when (p) {
  * a drop on one of its targets is a tap there. A touch elsewhere is a tap only when the finger lets go without moving
  * (so the page still scrolls from the board). promo — the choice of a promoted piece (TapMove.promo): the site's card
  * over the board, onPromo(the move) or onPromo(null) — a tap beside it, nothing chosen.
+ * rejected — the site's answer to a move not taken (the piece shakes, the square flashes red); pause — its hourglass.
  */
 @Composable
 fun Board(
@@ -114,6 +125,10 @@ fun Board(
     mover: Char? = null,
     promo: List<Move>? = null,
     onPromo: (Move?) -> Unit = {},
+    /** A move not accepted (TapMove.reject): its piece shakes, the square it went to flashes red (the site's reject). */
+    rejected: Rejected? = null,
+    /** The think-pause: the hourglass with its countdown above the board's top edge (the site's showPause). */
+    pause: Pause? = null,
 ) {
     val curPosition by rememberUpdatedState(position)
     val curMover by rememberUpdatedState(mover)
@@ -122,160 +137,228 @@ fun Board(
     val curPromo by rememberUpdatedState(promo)
     var drag by remember { mutableStateOf<Pair<Int, Offset>?>(null) }      // the piece under the finger: its square, where
     var dropped by remember { mutableStateOf<Pair<Int, Int>?>(null) }      // the last drop: its move doesn't slide back in
-    BoxWithConstraints(
-        Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(if (GROWN_BOARD) 4.dp else 14.dp))
-            .pointerInput(flip) {
-                fun squareAt(o: Offset): Int {
-                    val c = kotlin.math.floor(o.x / (size.width / 8f)).toInt(); val r = kotlin.math.floor(o.y / (size.height / 8f)).toInt()
-                    if (r !in 0..7 || c !in 0..7) return -1
-                    return if (flip) (7 - r) * 8 + (7 - c) else r * 8 + c
-                }
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    val from = squareAt(down.position)
-                    if (from < 0 || curPromo != null) return@awaitEachGesture
-                    dropped = null
-                    val p = curPosition[from]
-                    val side = curMover
-                    if (side != null && p != EMPTY && Chess.colorOf(p) == side) {
-                        // our piece: chosen at once; then dragged — or left for a second tap
-                        down.consume()
-                        curTap(from)
-                        var moved = false
-                        while (true) {
-                            val ev = awaitPointerEvent()
-                            val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
-                            if (!ch.pressed) {
-                                if (moved) {
-                                    val to = squareAt(ch.position)
-                                    if (to >= 0 && to != from && to in curTargets) { dropped = from to to; curTap(to) }
+    // a move not taken: the shake (0 → 1 over 400 ms) and the red flash on its square
+    val shake = remember { Animatable(1f) }
+    val flash = remember { Animatable(0f) }
+    LaunchedEffect(rejected) {
+        if (rejected == null) return@LaunchedEffect
+        launch { shake.snapTo(0f); shake.animateTo(1f, tween(400, easing = LinearEasing)) }
+        flash.snapTo(1f); delay(280); flash.animateTo(0f, tween(420))
+    }
+    Box(Modifier.fillMaxWidth()) {
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(if (GROWN_BOARD) 4.dp else 14.dp))
+                .pointerInput(flip) {
+                    fun squareAt(o: Offset): Int {
+                        val c = kotlin.math.floor(o.x / (size.width / 8f)).toInt(); val r = kotlin.math.floor(o.y / (size.height / 8f)).toInt()
+                        if (r !in 0..7 || c !in 0..7) return -1
+                        return if (flip) (7 - r) * 8 + (7 - c) else r * 8 + c
+                    }
+                    awaitEachGesture {
+                        val down = awaitFirstDown()
+                        val from = squareAt(down.position)
+                        if (from < 0 || curPromo != null) return@awaitEachGesture
+                        dropped = null
+                        val p = curPosition[from]
+                        val side = curMover
+                        if (side != null && p != EMPTY && Chess.colorOf(p) == side) {
+                            // our piece: chosen at once; then dragged — or left for a second tap
+                            down.consume()
+                            curTap(from)
+                            var moved = false
+                            while (true) {
+                                val ev = awaitPointerEvent()
+                                val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!ch.pressed) {
+                                    if (moved) {
+                                        val to = squareAt(ch.position)
+                                        if (to >= 0 && to != from && to in curTargets) { dropped = from to to; curTap(to) }
+                                    }
+                                    ch.consume(); break
                                 }
-                                ch.consume(); break
+                                if (!moved && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
+                                if (moved) drag = from to ch.position
+                                ch.consume()
                             }
-                            if (!moved && (ch.position - down.position).getDistance() > viewConfiguration.touchSlop) moved = true
-                            if (moved) drag = from to ch.position
-                            ch.consume()
+                            drag = null
+                        } else {
+                            // anywhere else: a tap, if the finger lets go where it touched (a scroll takes the gesture away)
+                            val up = waitForUpOrCancellation()
+                            if (up != null && squareAt(up.position) == from) { up.consume(); curTap(from) }
                         }
-                        drag = null
-                    } else {
-                        // anywhere else: a tap, if the finger lets go where it touched (a scroll takes the gesture away)
-                        val up = waitForUpOrCancellation()
-                        if (up != null && squareAt(up.position) == from) { up.consume(); curTap(from) }
                     }
-                }
-            },
-    ) {
-        val cell = maxWidth / 8
-        val density = LocalDensity.current
-        val cellPx = with(density) { cell.toPx() }
-        val coordFont = with(density) { (cell * 0.22f).toSp() }
-        fun col(sq: Int) = if (flip) 7 - (sq and 7) else sq and 7
-        fun row(sq: Int) = if (flip) 7 - (sq shr 3) else sq shr 3
+                },
+        ) {
+            val cell = maxWidth / 8
+            val density = LocalDensity.current
+            val cellPx = with(density) { cell.toPx() }
+            val coordFont = with(density) { (cell * 0.22f).toSp() }
+            fun col(sq: Int) = if (flip) 7 - (sq and 7) else sq and 7
+            fun row(sq: Int) = if (flip) 7 - (sq shr 3) else sq shr 3
 
-        // the squares and their marks
-        Column {
-            for (r in 0 until 8) Row {
-                for (c in 0 until 8) {
-                    val sq = if (flip) (7 - r) * 8 + (7 - c) else r * 8 + c
-                    val mark = when {
-                        sq == selected -> Selected
-                        lastMove != null && (sq == lastMove.from || sq == lastMove.to) -> LastMove
-                        else -> null
-                    }
-                    val light = (r + c) % 2 == 0
-                    Box(Modifier.size(cell).background(if (light) LightSq else DarkSq)) {
-                        if (mark != null) Box(Modifier.fillMaxSize().background(mark))
-                        // the coordinates, as on the site: files along the bottom, ranks down the left side
-                        val coordColor = if (light) CoordOnLight else CoordOnDark
-                        if (r == 7) Text(Chess.sqName(sq).substring(0, 1), color = coordColor, fontSize = coordFont, fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.align(Alignment.BottomEnd).padding(end = cell * 0.06f, bottom = cell * 0.02f))
-                        if (c == 0) Text(Chess.sqName(sq).substring(1), color = coordColor, fontSize = coordFont, fontWeight = FontWeight.ExtraBold,
-                            modifier = Modifier.align(Alignment.TopStart).padding(start = cell * 0.06f, top = cell * 0.02f))
+            // the squares and their marks
+            Column {
+                for (r in 0 until 8) Row {
+                    for (c in 0 until 8) {
+                        val sq = if (flip) (7 - r) * 8 + (7 - c) else r * 8 + c
+                        val mark = when {
+                            sq == selected -> Selected
+                            lastMove != null && (sq == lastMove.from || sq == lastMove.to) -> LastMove
+                            else -> null
+                        }
+                        val light = (r + c) % 2 == 0
+                        Box(Modifier.size(cell).background(if (light) LightSq else DarkSq)) {
+                            if (mark != null) Box(Modifier.fillMaxSize().background(mark))
+                            // the coordinates, as on the site: files along the bottom, ranks down the left side
+                            val coordColor = if (light) CoordOnLight else CoordOnDark
+                            if (r == 7) Text(Chess.sqName(sq).substring(0, 1), color = coordColor, fontSize = coordFont, fontWeight = FontWeight.ExtraBold,
+                                modifier = Modifier.align(Alignment.BottomEnd).padding(end = cell * 0.06f, bottom = cell * 0.02f))
+                            if (c == 0) Text(Chess.sqName(sq).substring(1), color = coordColor, fontSize = coordFont, fontWeight = FontWeight.ExtraBold,
+                                modifier = Modifier.align(Alignment.TopStart).padding(start = cell * 0.06f, top = cell * 0.02f))
+                        }
                     }
                 }
             }
-        }
 
-        // the pieces, above the squares; the last move's piece slides from where it came (not after a drop: it is there),
-        // with the site's sound of a move, a capture or a check
-        val slide = remember(lastMove) {
-            val d = dropped
-            val wasDropped = lastMove != null && d != null && d.first == lastMove.from && d.second == lastMove.to
-            Animatable(if (lastMove != null && slideLast && !wasDropped) 1f else 0f)
-        }
-        LaunchedEffect(lastMove) {
-            if (lastMove != null && slideLast) Fx.moveSound(position, lastMove)
-            slide.animateTo(0f, tween(260))
-        }
-        val held = drag
-        for (sq in 0 until 64) {
-            val p = position[sq]
-            if (p == EMPTY || (held != null && held.first == sq)) continue
-            val moving = lastMove != null && sq == lastMove.to
-            Box(
-                Modifier
-                    .size(cell)
-                    .zIndex(if (moving) 1f else 0f)
-                    .offset {
-                        var x = col(sq) * cellPx; var y = row(sq) * cellPx
-                        if (moving) { x += (col(lastMove!!.from) - col(sq)) * cellPx * slide.value; y += (row(lastMove.from) - row(sq)) * cellPx * slide.value }
-                        IntOffset(x.roundToInt(), y.roundToInt())
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(painterResource(pieceRes(p)), contentDescription = null, modifier = Modifier.fillMaxSize(if (GROWN_BOARD) 0.96f else 0.88f))
+            // the square of a move not taken flashes red (the site's .sq.bad)
+            if (rejected != null && flash.value > 0f) Box(
+                Modifier.size(cell).offset { IntOffset((col(rejected.move.to) * cellPx).roundToInt(), (row(rejected.move.to) * cellPx).roundToInt()) }
+                    .background(Color(0xFFFF5C7A).copy(alpha = 0.75f * flash.value)),
+            )
+
+            // the pieces, above the squares; the last move's piece slides from where it came (not after a drop: it is there),
+            // with the site's sound of a move, a capture or a check
+            val slide = remember(lastMove) {
+                val d = dropped
+                val wasDropped = lastMove != null && d != null && d.first == lastMove.from && d.second == lastMove.to
+                Animatable(if (lastMove != null && slideLast && !wasDropped) 1f else 0f)
             }
-        }
-
-        // where the chosen piece can go; the one under a dragged piece — a white ring (the site's .sq.hover)
-        val hoverSq = held?.let { (_, at) ->
-            val c = (at.x / cellPx).toInt(); val r = (at.y / cellPx).toInt()
-            if (at.x < 0 || at.y < 0 || r > 7 || c > 7) -1 else if (flip) (7 - r) * 8 + (7 - c) else r * 8 + c
-        } ?: -1
-        for (sq in targets) {
-            Box(
-                Modifier.size(cell).offset { IntOffset((col(sq) * cellPx).roundToInt(), (row(sq) * cellPx).roundToInt()) }.zIndex(2f),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (sq == hoverSq) Box(Modifier.fillMaxSize().border(cell * 0.07f, Color(0xF2FFFFFF)))
-                else if (position[sq] != EMPTY) Box(Modifier.fillMaxSize().border(cell / 12, Dot, CircleShape))   // a capture: a ring
-                else Box(Modifier.size(cell / 3).clip(CircleShape).background(Dot))
+            LaunchedEffect(lastMove) {
+                if (lastMove != null && slideLast) Fx.moveSound(position, lastMove)
+                slide.animateTo(0f, tween(260))
             }
-        }
-
-        // the arrow — the site's (ui/board.js showArrow): a green polygon with an ink outline, in 1/100 of a square
-        if (arrow != null) Canvas(Modifier.fillMaxSize().zIndex(3f)) {
-            val u = cellPx / 100f
-            val ax = (col(arrow.from) + 0.5f) * cellPx; val ay = (row(arrow.from) + 0.5f) * cellPx
-            val bx = (col(arrow.to) + 0.5f) * cellPx; val by = (row(arrow.to) + 0.5f) * cellPx
-            val ang = atan2(by - ay, bx - ax); val cs = cos(ang); val sn = sin(ang)
-            val len = kotlin.math.hypot(bx - ax, by - ay) - 14 * u
-            val hw = 9 * u; val hl = 38 * u; val hh = 28 * u
-            fun p(x: Float, y: Float) = Offset(ax + x * cs - y * sn, ay + x * sn + y * cs)
-            val pts = listOf(p(0f, -hw), p(len - hl, -hw), p(len - hl, -hh), p(len, 0f), p(len - hl, hh), p(len - hl, hw), p(0f, hw))
-            val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
-            drawPath(path, arrowColor)
-            if (!GROWN_BOARD) drawPath(path, Color(0xFF23264A), style = Stroke(width = 5 * u, join = StrokeJoin.Round))
-        }
-
-        if (dimmed) Box(Modifier.fillMaxSize().zIndex(4f).background(Color(0x88808080)))
-        if (tint != null) Box(Modifier.fillMaxSize().zIndex(4f).background(tint))
-
-        // the dragged piece follows the finger, bigger and a little above it (the site's .pc.drag)
-        if (held != null && position[held.first] != EMPTY) {
-            val (sq, at) = held
-            Box(
-                Modifier.size(cell).zIndex(5f)
-                    .offset { IntOffset((at.x - cellPx / 2).roundToInt(), (at.y - cellPx / 2 - cellPx * 0.14f * 1.3f).roundToInt()) }
-                    .scale(1.3f),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(painterResource(pieceRes(position[sq])), contentDescription = null, modifier = Modifier.fillMaxSize(if (GROWN_BOARD) 0.96f else 0.88f))
+            val held = drag
+            for (sq in 0 until 64) {
+                val p = position[sq]
+                if (p == EMPTY || (held != null && held.first == sq)) continue
+                val moving = lastMove != null && sq == lastMove.to
+                Box(
+                    Modifier
+                        .size(cell)
+                        .zIndex(if (moving) 1f else 0f)
+                        .offset {
+                            var x = col(sq) * cellPx; var y = row(sq) * cellPx
+                            if (rejected != null && sq == rejected.move.from) x += shakeAt(shake.value) * cellPx
+                            if (moving) { x += (col(lastMove!!.from) - col(sq)) * cellPx * slide.value; y += (row(lastMove.from) - row(sq)) * cellPx * slide.value }
+                            IntOffset(x.roundToInt(), y.roundToInt())
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(painterResource(pieceRes(p)), contentDescription = null, modifier = Modifier.fillMaxSize(if (GROWN_BOARD) 0.96f else 0.88f))
+                }
             }
-        }
 
-        // a pawn on the last rank: what does it become (the site's .promo card)
-        if (promo != null && promo.isNotEmpty()) PromoChooser(promo, onPromo)
+            // where the chosen piece can go; the one under a dragged piece — a white ring (the site's .sq.hover)
+            val hoverSq = held?.let { (_, at) ->
+                val c = (at.x / cellPx).toInt(); val r = (at.y / cellPx).toInt()
+                if (at.x < 0 || at.y < 0 || r > 7 || c > 7) -1 else if (flip) (7 - r) * 8 + (7 - c) else r * 8 + c
+            } ?: -1
+            for (sq in targets) {
+                Box(
+                    Modifier.size(cell).offset { IntOffset((col(sq) * cellPx).roundToInt(), (row(sq) * cellPx).roundToInt()) }.zIndex(2f),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (sq == hoverSq) Box(Modifier.fillMaxSize().border(cell * 0.07f, Color(0xF2FFFFFF)))
+                    else if (position[sq] != EMPTY) Box(Modifier.fillMaxSize().border(cell / 12, Dot, CircleShape))   // a capture: a ring
+                    else Box(Modifier.size(cell / 3).clip(CircleShape).background(Dot))
+                }
+            }
+
+            // the arrow — the site's (ui/board.js showArrow): a green polygon with an ink outline, in 1/100 of a square
+            if (arrow != null) Canvas(Modifier.fillMaxSize().zIndex(3f)) {
+                val u = cellPx / 100f
+                val ax = (col(arrow.from) + 0.5f) * cellPx; val ay = (row(arrow.from) + 0.5f) * cellPx
+                val bx = (col(arrow.to) + 0.5f) * cellPx; val by = (row(arrow.to) + 0.5f) * cellPx
+                val ang = atan2(by - ay, bx - ax); val cs = cos(ang); val sn = sin(ang)
+                val len = kotlin.math.hypot(bx - ax, by - ay) - 14 * u
+                val hw = 9 * u; val hl = 38 * u; val hh = 28 * u
+                fun p(x: Float, y: Float) = Offset(ax + x * cs - y * sn, ay + x * sn + y * cs)
+                val pts = listOf(p(0f, -hw), p(len - hl, -hw), p(len - hl, -hh), p(len, 0f), p(len - hl, hh), p(len - hl, hw), p(0f, hw))
+                val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
+                drawPath(path, arrowColor)
+                if (!GROWN_BOARD) drawPath(path, Color(0xFF23264A), style = Stroke(width = 5 * u, join = StrokeJoin.Round))
+            }
+
+            if (dimmed) Box(Modifier.fillMaxSize().zIndex(4f).background(Color(0x88808080)))
+            if (tint != null) Box(Modifier.fillMaxSize().zIndex(4f).background(tint))
+
+            // the dragged piece follows the finger, bigger and a little above it (the site's .pc.drag)
+            if (held != null && position[held.first] != EMPTY) {
+                val (sq, at) = held
+                Box(
+                    Modifier.size(cell).zIndex(5f)
+                        .offset { IntOffset((at.x - cellPx / 2).roundToInt(), (at.y - cellPx / 2 - cellPx * 0.14f * 1.3f).roundToInt()) }
+                        .scale(1.3f),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(painterResource(pieceRes(position[sq])), contentDescription = null, modifier = Modifier.fillMaxSize(if (GROWN_BOARD) 0.96f else 0.88f))
+                }
+            }
+
+            // a pawn on the last rank: what does it become (the site's .promo card)
+            if (promo != null && promo.isNotEmpty()) PromoChooser(promo, onPromo)
+        }
+        // the hourglass sits on the board's top edge, half above it (outside the board's rounded clip)
+        if (pause != null) PauseBadge(pause, Modifier.align(Alignment.TopCenter).offset(y = (-18).dp).zIndex(10f))
+    }
+}
+
+/** A move not accepted — a new one each time (the board shakes the piece again even for the same move). */
+class Rejected(val move: Move)
+
+/** A think-pause of `ms` — a new one each time. */
+class Pause(val ms: Long)
+
+/** The site's shake (@keyframes shake): −10 %, +10 %, −7 %, +5 % of a square at 20 / 40 / 60 / 80 % of the time. */
+private fun shakeAt(t: Float): Float {
+    val xs = floatArrayOf(0f, 0.2f, 0.4f, 0.6f, 0.8f, 1f)
+    val ys = floatArrayOf(0f, -0.10f, 0.10f, -0.07f, 0.05f, 0f)
+    if (t <= 0f || t >= 1f) return 0f
+    var i = 0
+    while (i < xs.size - 2 && t > xs[i + 1]) i++
+    val k = (t - xs[i]) / (xs[i + 1] - xs[i])
+    return ys[i] + (ys[i + 1] - ys[i]) * k
+}
+
+/** The site's .pause-badge: a paper pill with the hourglass turning over every 1.2 s, the seconds left, and a sun bar
+ *  along its bottom running out over the pause. */
+@Composable
+private fun PauseBadge(p: Pause, modifier: Modifier) {
+    val w = LocalWords.current
+    val bar = remember(p) { Animatable(1f) }
+    var left by remember(p) { mutableStateOf(((p.ms + 999) / 1000).toInt()) }
+    LaunchedEffect(p) {
+        launch { bar.animateTo(0f, tween(p.ms.toInt(), easing = LinearEasing)) }
+        val end = System.currentTimeMillis() + p.ms
+        while (true) {
+            left = maxOf(0, ((end - System.currentTimeMillis() + 999) / 1000).toInt())
+            if (left == 0) break
+            delay(200)
+        }
+    }
+    val turn = rememberInfiniteTransition(label = "hourglass")
+    val rot by turn.animateFloat(
+        initialValue = 0f, targetValue = 180f,
+        animationSpec = infiniteRepeatable(keyframes { durationMillis = 1200; 0f at 720; 180f at 960 }, RepeatMode.Restart),
+        label = "hourglassTurn",
+    )
+    Box(modifier.chunky(Paper, radius = 30.dp, shadow = 3.dp).semantics { contentDescription = w.t("think") }) {
+        Row(Modifier.padding(start = 10.dp, end = 14.dp, top = 4.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("⏳", fontSize = 19.sp, modifier = Modifier.graphicsLayer { rotationZ = rot })
+            Text("$left", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+        }
+        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(bar.value).height(4.dp).background(Sun))
     }
 }
 
@@ -346,4 +429,8 @@ class TapMove {
 
     /** The promotion chosen (or not): the move to play, or null. Clears the question. */
     fun picked(m: Move?): Move? { promo = null; return m }
+
+    /** The last move not accepted (Board shakes it). */
+    var rejected by mutableStateOf<Rejected?>(null)
+    fun reject(m: Move) { rejected = Rejected(m) }
 }

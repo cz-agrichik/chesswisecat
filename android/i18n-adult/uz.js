@@ -54,4 +54,6 @@ Texts.add('uz', { name: "Oʻzbekcha" }, ({ plural, pick, pickG, g }) => ({
   resAllClean: ['Butun dars — bitta ham xatosiz.', 'Darsda birorta ham xato yoʻq. Ajoyib.'],
   resUp: ['Reyting oshdi. Davom etamizmi?', 'Reyting dars boshidagidan yuqori. Keyingi darsmi?'],
   resGood: ['Dars tugadi. Xatolar — mashgʻulotning bir qismi.', 'Yaxshi ish. Davom etamizmi?'],
+  replay: 'Diqqat bilan qarang…', replayDone: ['Bu gʻoyani eslab qoling — hali asqotadi.', 'Endi bu usulni bilasiz.'],
+  think: 'Oʻylab koʻring',
 }));
