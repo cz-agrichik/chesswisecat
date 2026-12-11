@@ -636,124 +636,94 @@
       "source": "openings/sicilian.pgn"
     },
     {
-      "id": "a-center-main",
+      "id": "a-center-line",
       "kind": "adult",
       "icon": "♕",
       "name": {
-        "en": "Center Game: main line",
-        "ru": "Центральный дебют: главная линия",
-        "el": "Κεντρικό άνοιγμα: κύρια γραμμή",
-        "uz": "Markaziy debyut: asosiy variant",
-        "kk": "Орталық дебют: негізгі нұсқа"
+        "en": "Center Game: main line, 4…Nf6 5.Nc3 Bb4",
+        "ru": "Центральный дебют: главная линия, 4…Nf6 5.Nc3 Bb4",
+        "el": "Κεντρικό άνοιγμα: κύρια γραμμή, 4…Nf6 5.Nc3 Bb4",
+        "uz": "Markaziy debyut: asosiy variant, 4…Nf6 5.Nc3 Bb4",
+        "kk": "Орталық дебют: негізгі нұсқа, 4…Nf6 5.Nc3 Bb4"
       },
-      "main": "1.e4 e5 2.d4 exd4 3.Qxd4 Nc6 4.Qe3 · 3…d6 · 3…Nf6 · 3…c5",
+      "main": "1.e4 e5 2.d4 exd4 3.Qxd4 Nc6 4.Qe3 Nf6 5.Nc3 Bb4 6.Bd2 O-O 7.O-O-O Re8 8.Bc4",
       "source": "openings/white2000.pgn",
       "chapter": 1
     },
     {
-      "id": "a-center-nf6",
+      "id": "a-center-4th",
       "kind": "adult",
       "icon": "♕",
       "name": {
-        "en": "Center Game: 4…Nf6 and long castling",
-        "ru": "Центральный дебют: 4…Nf6 и длинная рокировка",
-        "el": "Κεντρικό άνοιγμα: 4…Nf6 και μεγάλο ροκέ",
-        "uz": "Markaziy debyut: 4…Nf6 va uzun rokirovka",
-        "kk": "Орталық дебют: 4…Nf6 және ұзын рокировка"
+        "en": "Center Game: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7",
+        "ru": "Центральный дебют: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7",
+        "el": "Κεντρικό άνοιγμα: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7",
+        "uz": "Markaziy debyut: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7",
+        "kk": "Орталық дебют: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7"
       },
-      "main": "4…Nf6 5.Nc3 Bb4 6.Bd2 O-O 7.O-O-O Re8 8.Bc4",
+      "main": "4…d6 5.Nc3 Nf6 6.b3 Be7 7.Bb2 O-O 8.O-O-O · 4…Nf6 5.Nc3 d6 6.b3 · 4…Be7 · 4…g6 · 4…Qe7",
       "source": "openings/white2000.pgn",
       "chapter": 2
     },
     {
-      "id": "a-center-d6",
+      "id": "a-center-bb4-b6",
       "kind": "adult",
       "icon": "♕",
       "name": {
-        "en": "Center Game: 4…d6, 4…Be7, 4…g6",
-        "ru": "Центральный дебют: 4…d6, 4…Be7, 4…g6",
-        "el": "Κεντρικό άνοιγμα: 4…d6, 4…Be7, 4…g6",
-        "uz": "Markaziy debyut: 4…d6, 4…Be7, 4…g6",
-        "kk": "Орталық дебют: 4…d6, 4…Be7, 4…g6"
+        "en": "Center Game: 4…Bb4+, 4…b6",
+        "ru": "Центральный дебют: 4…Bb4+, 4…b6",
+        "el": "Κεντρικό άνοιγμα: 4…Bb4+, 4…b6",
+        "uz": "Markaziy debyut: 4…Bb4+, 4…b6",
+        "kk": "Орталық дебют: 4…Bb4+, 4…b6"
       },
-      "main": "4…d6 5.Nc3 Nf6 6.b3 Be7 7.Bb2 O-O 8.O-O-O · 4…Be7 · 4…g6",
+      "main": "4…Bb4+ 5.Nc3 Nf6 6.Bd2 O-O 7.O-O-O Re8 8.Bc4 · 4…b6 5.Nc3 Bc5 6.Qg3",
       "source": "openings/white2000.pgn",
       "chapter": 3
     },
     {
-      "id": "a-center-b6",
+      "id": "a-center-2nd",
       "kind": "adult",
       "icon": "♕",
       "name": {
-        "en": "Center Game: 4…b6, 4…Bb4+",
-        "ru": "Центральный дебют: 4…b6, 4…Bb4+",
-        "el": "Κεντρικό άνοιγμα: 4…b6, 4…Bb4+",
-        "uz": "Markaziy debyut: 4…b6, 4…Bb4+",
-        "kk": "Орталық дебют: 4…b6, 4…Bb4+"
+        "en": "Center Game: 3…d6, 3…Nf6, 3…c5 and 2…Nc6, 2…d6, 2…Nf6",
+        "ru": "Центральный дебют: 3…d6, 3…Nf6, 3…c5 и 2…Nc6, 2…d6, 2…Nf6",
+        "el": "Κεντρικό άνοιγμα: 3…d6, 3…Nf6, 3…c5 και 2…Nc6, 2…d6, 2…Nf6",
+        "uz": "Markaziy debyut: 3…d6, 3…Nf6, 3…c5 va 2…Nc6, 2…d6, 2…Nf6",
+        "kk": "Орталық дебют: 3…d6, 3…Nf6, 3…c5 және 2…Nc6, 2…d6, 2…Nf6"
       },
-      "main": "4…b6 5.Nc3 Bc5 6.Qg3 · 4…Bb4+ 5.Nc3",
+      "main": "2…exd4 3.Qxd4 d6 4.Nc3 Nf6 5.Be3 Be7 6.f3 O-O 7.g4 · 3…Nf6 · 3…c5 · 2…Nc6 3.Nf3 exd4 4.Bc4 · 2…d6 · 2…Nf6",
       "source": "openings/white2000.pgn",
       "chapter": 4
     },
     {
-      "id": "a-center-qe7",
+      "id": "a-sicilian-nd4",
       "kind": "adult",
-      "icon": "♕",
+      "icon": "♝",
       "name": {
-        "en": "Center Game: 4…Qe7",
-        "ru": "Центральный дебют: 4…Qe7",
-        "el": "Κεντρικό άνοιγμα: 4…Qe7",
-        "uz": "Markaziy debyut: 4…Qe7",
-        "kk": "Орталық дебют: 4…Qe7"
+        "en": "Sicilian: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6",
+        "ru": "Сицилианская: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6",
+        "el": "Σικελική: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6",
+        "uz": "Sitsiliya: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6",
+        "kk": "Сицилия: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6"
       },
-      "main": "4…Qe7 5.Nc3 Nf6 6.Bd2",
+      "main": "1.e4 c5 2.Nc3 Nc6 3.Bb5 Nd4 4.Nf3 Nxb5 5.Nxb5 a6 6.Nc3 · 4…a6 5.Bd3 · 3…d6 4.Bxc6+ bxc6 5.d3",
       "source": "openings/white2000.pgn",
       "chapter": 5
     },
     {
-      "id": "a-center-declined",
+      "id": "a-sicilian-nc6-e6",
       "kind": "adult",
-      "icon": "♕",
+      "icon": "♝",
       "name": {
-        "en": "Center Game declined: 2…Nc6, 2…d6, 2…Nf6",
-        "ru": "Центральный дебют без взятия: 2…Nc6, 2…d6, 2…Nf6",
-        "el": "Κεντρικό άνοιγμα χωρίς αλλαγή: 2…Nc6, 2…d6, 2…Nf6",
-        "uz": "Markaziy debyut, olishsiz: 2…Nc6, 2…d6, 2…Nf6",
-        "kk": "Орталық дебют, алусыз: 2…Nc6, 2…d6, 2…Nf6"
+        "en": "Sicilian, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; and 2…e6",
+        "ru": "Сицилианская, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; и 2…e6",
+        "el": "Σικελική, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5· και 2…e6",
+        "uz": "Sitsiliya, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; va 2…e6",
+        "kk": "Сицилия, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; және 2…e6"
       },
-      "main": "2…Nc6 3.Nf3 exd4 4.Bc4 · 2…d6 · 2…Nf6",
+      "main": "2.Nc3 Nc6 3.Bb5 g6 4.Nf3 Bg7 5.O-O · 3…e6 · 3…a6 · 3…e5 · 2…e6 3.Nge2 Nc6 4.g3",
       "source": "openings/white2000.pgn",
       "chapter": 6
-    },
-    {
-      "id": "a-sicilian-bb5",
-      "kind": "adult",
-      "icon": "♝",
-      "name": {
-        "en": "Sicilian: 2.Nc3 Nc6 3.Bb5 Nd4",
-        "ru": "Сицилианская: 2.Nc3 Nc6 3.Bb5 Nd4",
-        "el": "Σικελική: 2.Nc3 Nc6 3.Bb5 Nd4",
-        "uz": "Sitsiliya: 2.Nc3 Nc6 3.Bb5 Nd4",
-        "kk": "Сицилия: 2.Nc3 Nc6 3.Bb5 Nd4"
-      },
-      "main": "1.e4 c5 2.Nc3 Nc6 3.Bb5 Nd4 4.Nf3 Nxb5 5.Nxb5 · 2…a6",
-      "source": "openings/white2000.pgn",
-      "chapter": 7
-    },
-    {
-      "id": "a-sicilian-bb5-other",
-      "kind": "adult",
-      "icon": "♝",
-      "name": {
-        "en": "Sicilian, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6",
-        "ru": "Сицилианская, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6",
-        "el": "Σικελική, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6",
-        "uz": "Sitsiliya, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6",
-        "kk": "Сицилия, 3.Bb5: 3…g6, 3…e6, 3…d6, 3…a6"
-      },
-      "main": "3.Bb5 g6 4.Nf3 Bg7 5.O-O · 3…e6 · 3…d6 · 3…a6",
-      "source": "openings/white2000.pgn",
-      "chapter": 8
     },
     {
       "id": "a-sicilian-d6",
@@ -768,25 +738,10 @@
       },
       "main": "2.Nc3 d6 3.Nge2 Nf6 4.g3 g6 5.Bg2",
       "source": "openings/white2000.pgn",
-      "chapter": 9
+      "chapter": 7
     },
     {
-      "id": "a-sicilian-e6",
-      "kind": "adult",
-      "icon": "♝",
-      "name": {
-        "en": "Sicilian: 2…e6, 2…g6",
-        "ru": "Сицилианская: 2…e6, 2…g6",
-        "el": "Σικελική: 2…e6, 2…g6",
-        "uz": "Sitsiliya: 2…e6, 2…g6",
-        "kk": "Сицилия: 2…e6, 2…g6"
-      },
-      "main": "2.Nc3 e6 3.Nge2 Nc6 4.g3 · 2…g6 3.Bc4",
-      "source": "openings/white2000.pgn",
-      "chapter": 10
-    },
-    {
-      "id": "a-french-classical",
+      "id": "a-french-bg5",
       "kind": "adult",
       "icon": "♟",
       "name": {
@@ -796,42 +751,27 @@
         "uz": "Fransuz himoyasi: klassik variant, 4.Bg5",
         "kk": "Француз қорғанысы: классикалық нұсқа, 4.Bg5"
       },
-      "main": "1.e4 e6 2.Nc3 d5 3.d4 Nf6 4.Bg5 Be7 5.e5 Nfd7 6.Bxe7 Qxe7 7.f4",
+      "main": "1.e4 e6 2.Nc3 d5 3.d4 Nf6 4.Bg5 Be7 5.e5 Nfd7 6.Bxe7 Qxe7 7.f4 · 4…dxe4 · 4…Bb4 · 7…c5",
       "source": "openings/white2000.pgn",
-      "chapter": 11
+      "chapter": 8
     },
     {
-      "id": "a-french-bb4",
+      "id": "a-french-nc3",
       "kind": "adult",
       "icon": "♟",
       "name": {
-        "en": "French: 3…Bb4, 3…dxe4, 3…c5",
-        "ru": "Французская: 3…Bb4, 3…dxe4, 3…c5",
-        "el": "Γαλλική: 3…Bb4, 3…dxe4, 3…c5",
-        "uz": "Fransuz himoyasi: 3…Bb4, 3…dxe4, 3…c5",
-        "kk": "Француз қорғанысы: 3…Bb4, 3…dxe4, 3…c5"
+        "en": "French: 3…Bb4, 3…dxe4, 3…c5 and 2…c5, 2…c6, 2…b6",
+        "ru": "Французская: 3…Bb4, 3…dxe4, 3…c5 и 2…c5, 2…c6, 2…b6",
+        "el": "Γαλλική: 3…Bb4, 3…dxe4, 3…c5 και 2…c5, 2…c6, 2…b6",
+        "uz": "Fransuz himoyasi: 3…Bb4, 3…dxe4, 3…c5 va 2…c5, 2…c6, 2…b6",
+        "kk": "Француз қорғанысы: 3…Bb4, 3…dxe4, 3…c5 және 2…c5, 2…c6, 2…b6"
       },
-      "main": "3…Bb4 4.Ne2 · 3…dxe4 4.f3 · 3…c5 4.exd5",
+      "main": "2…d5 3.d4 Bb4 4.Ne2 dxe4 5.a3 · 3…dxe4 4.f3 · 3…c5 4.exd5 · 2…c5 3.Nge2 · 2…c6 3.g3 · 2…b6 3.g3",
       "source": "openings/white2000.pgn",
-      "chapter": 12
+      "chapter": 9
     },
     {
-      "id": "a-caro-c4",
-      "kind": "adult",
-      "icon": "♜",
-      "name": {
-        "en": "Caro-Kann: 2.c4",
-        "ru": "Каро-Канн: 2.c4",
-        "el": "Καρο-Καν: 2.c4",
-        "uz": "Karo-Kann: 2.c4",
-        "kk": "Каро-Канн: 2.c4"
-      },
-      "main": "1.e4 c6 2.c4 d5 3.cxd5 cxd5 4.exd5 Nf6 5.Qa4+ Bd7 6.Qb3",
-      "source": "openings/white2000.pgn",
-      "chapter": 13
-    },
-    {
-      "id": "a-caro-qxd5",
+      "id": "a-caro-c4-qxd5",
       "kind": "adult",
       "icon": "♜",
       "name": {
@@ -841,12 +781,27 @@
         "uz": "Karo-Kann, 2.c4: 4…Qxd5",
         "kk": "Каро-Канн, 2.c4: 4…Qxd5"
       },
-      "main": "4…Qxd5 5.d4 Nc6 6.Nf3 Bg4 7.Nc3",
+      "main": "1.e4 c6 2.c4 d5 3.cxd5 cxd5 4.exd5 Qxd5 5.d4 Nc6 6.Nf3 Bg4 7.Nc3 · 5…e5 · 5…Nf6",
       "source": "openings/white2000.pgn",
-      "chapter": 14
+      "chapter": 10
     },
     {
-      "id": "a-scandinavian",
+      "id": "a-caro-c4-g6",
+      "kind": "adult",
+      "icon": "♜",
+      "name": {
+        "en": "Caro-Kann: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) and 1…g6",
+        "ru": "Каро-Канн: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) и 1…g6",
+        "el": "Καρο-Καν: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) και 1…g6",
+        "uz": "Karo-Kann: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) va 1…g6",
+        "kk": "Каро-Канн: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) және 1…g6"
+      },
+      "main": "1.e4 c6 2.c4 d5 3.cxd5 cxd5 4.exd5 Nf6 5.Qa4+ Nbd7 6.Nc3 · 5…Bd7 6.Qb3 · 2…e6 · 2…e5 · 2…d6 · 1…g6 2.d4 Bg7 3.Nc3",
+      "source": "openings/white2000.pgn",
+      "chapter": 11
+    },
+    {
+      "id": "a-scandi-nc3",
       "kind": "adult",
       "icon": "♛",
       "name": {
@@ -856,24 +811,24 @@
         "uz": "Skandinaviya himoyasi: 2.Nc3",
         "kk": "Скандинавия қорғанысы: 2.Nc3"
       },
-      "main": "1.e4 d5 2.Nc3 d4 3.Nce2 e5 4.Ng3 · 2…dxe4 3.Nxe4",
+      "main": "1.e4 d5 2.Nc3 dxe4 3.Nxe4 Bf5 4.Ng3 Bg6 5.h4 · 3…Nf6 4.Nxf6+ · 2…d4 3.Nce2 e5 4.Ng3",
       "source": "openings/white2000.pgn",
-      "chapter": 15
+      "chapter": 12
     },
     {
-      "id": "a-pirc-modern",
+      "id": "a-pirc-sicilian",
       "kind": "adult",
       "icon": "♞",
       "name": {
-        "en": "Pirc and Modern: 1…d6, 1…g6",
-        "ru": "Защита Пирца и современная: 1…d6, 1…g6",
-        "el": "Πιρτς και Μοντέρνα: 1…d6, 1…g6",
-        "uz": "Pirts va zamonaviy himoya: 1…d6, 1…g6",
-        "kk": "Пирц және заманауи қорғаныс: 1…d6, 1…g6"
+        "en": "Pirc 1…d6, and the Sicilian 2.Nc3 g6, 2…a6",
+        "ru": "Защита Пирца 1…d6 и Сицилианская 2.Nc3 g6, 2…a6",
+        "el": "Πιρτς 1…d6 και Σικελική 2.Nc3 g6, 2…a6",
+        "uz": "Pirts himoyasi 1…d6 va Sitsiliya 2.Nc3 g6, 2…a6",
+        "kk": "Пирц қорғанысы 1…d6 және Сицилия 2.Nc3 g6, 2…a6"
       },
-      "main": "1.e4 d6 2.d4 Nf6 3.Nc3 g6 4.Bf4 · 1…g6 2.d4 Bg7 3.Nc3",
+      "main": "1.e4 d6 2.d4 Nf6 3.Nc3 g6 4.Bf4 Bg7 5.e5 · 3…c6 4.f4 · 2…g6 3.Nc3 · 1…c5 2.Nc3 g6 3.Bc4 · 2…a6 3.Nge2",
       "source": "openings/white2000.pgn",
-      "chapter": 16
+      "chapter": 13
     },
     {
       "id": "a-alekhine-etc",
@@ -888,7 +843,7 @@
       },
       "main": "1.e4 Nf6 2.e5 Nd5 3.d4 d6 4.Nf3 · 1…Nc6 · 1…b6",
       "source": "openings/white2000.pgn",
-      "chapter": 17
+      "chapter": 14
     }
   ]
 }

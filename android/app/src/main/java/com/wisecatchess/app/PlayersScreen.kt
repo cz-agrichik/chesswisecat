@@ -1,5 +1,6 @@
 package com.wisecatchess.app
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -106,25 +107,35 @@ fun PlayersScreen(family: Family, onChanged: () -> Unit, onDone: () -> Unit) {
     }
     BackHandler(onBack = onDone)
     val w = LocalWords.current
-    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconBtn("←", onClick = onDone)
-            Text(w.t("whoSolves"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
-        }
-        // two cards in a row (the site's .pcard): the chosen one sun-soft; ✏️ in the corner; the last — "+ new player"
-        val cards: List<Player?> = family.players + listOf(null)
-        for (row in cards.chunked(2)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
-                for (p in row) {
-                    if (p == null) NewPlayerCard(w.t("newPlayer"), Modifier.weight(1f)) { creating = true }
-                    else PlayerCard(p, p.id == family.current?.id, Modifier.weight(1f),
-                        onPick = { family.currentId = p.id; onChanged(); onDone() }, onEdit = { editing = p })
-                }
-                if (row.size < 2) Spacer(Modifier.weight(1f))
+    val lying = screenShape().lying
+    // upright: the cards, the account under them; lying: the cards on the left, the account on the right
+    TwoPanePage(
+        left = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                IconBtn("←", onClick = onDone)
+                Text(w.t("whoSolves"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
             }
-        }
-        AccountCard(family, onLoaded = onChanged)
-    }
+            // the cards in rows (the site's .pcard): the chosen one sun-soft; ✏️ in the corner; the last — "+ new player";
+            // two in a row, more when lying and there is room
+            val cards: List<Player?> = family.players + listOf(null)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val cols = if (lying) maxOf(2, ((maxWidth + 14.dp) / 174.dp).toInt()) else 2
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    for (row in cards.chunked(cols)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
+                            for (p in row) {
+                                if (p == null) NewPlayerCard(w.t("newPlayer"), Modifier.weight(1f)) { creating = true }
+                                else PlayerCard(p, p.id == family.current?.id, Modifier.weight(1f),
+                                    onPick = { family.currentId = p.id; onChanged(); onDone() }, onEdit = { editing = p })
+                            }
+                            repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                }
+            }
+        },
+        right = { AccountCard(family, onLoaded = onChanged) },
+    )
 }
 
 private val CARD_HEIGHT = 172.dp
@@ -190,8 +201,9 @@ private fun PlayerForm(
     val w = Words(lang, gender)      // the form speaks the language chosen in it
     val genders = w.map("genders")
 
-    Column(Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // the site's modal: a card on the sky
+    // the site's modal: a card on the sky — upright one under the other, lying side by side: who (language, boy / girl,
+    // name, avatar) and how (the pause, the openings, the level, the buttons)
+    TwoPanePage(left = {
         SiteCard(Modifier.fillMaxWidth()) {
             Text(w.t(if (player == null) (if (canCancel) "newPlayer" else "helloName") else "editPlayer"),
                 color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
@@ -221,6 +233,9 @@ private fun PlayerForm(
                     ) { Text(a, fontSize = 26.sp) }
                 }
             }
+        }
+    }, right = {
+        SiteCard(Modifier.fillMaxWidth()) {
             Label(w.t("pauseLabel"))
             Segments(PAUSE_OPTIONS.map { it to (if (it == 0) w.t("none") else w.t("sec", it)) }, pause) { pause = it }
             // how often a lesson gives an opening card instead of a puzzle (the site's players.js)
@@ -246,7 +261,7 @@ private fun PlayerForm(
             }
         }
         footer?.invoke()
-    }
+    })
     if (deleting && player != null && onDelete != null) {
         var typed by remember { mutableStateOf("") }
         AlertDialog(
@@ -294,7 +309,7 @@ private fun NameField(value: String, hint: String, number: Boolean = false, onCh
 
 /** Choices, one of them on (the site's .seg / .segb): `columns` in a row, rows of the same height. */
 @Composable
-private fun <T> Segments(items: List<Pair<T, String>>, value: T, columns: Int = items.size, onPick: (T) -> Unit) {
+fun <T> Segments(items: List<Pair<T, String>>, value: T, columns: Int = items.size, onPick: (T) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
         for (row in items.chunked(maxOf(1, columns))) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {

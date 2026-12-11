@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -336,9 +337,9 @@ fun PuzzleScreen(
     val goNext: () -> Unit = { current = next(); round++ }
     val quit: () -> Unit = { if (item == null) onBack() else quitting = true }
     BackHandler(onBack = quit)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Box(Modifier.fillMaxSize()) {
         when (item) {
-            null -> {
+            null -> Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 LessonHeader(player, w, title, quit)
                 Text(w.t("noPuzzles"), color = Ink, modifier = Modifier.padding(24.dp))
             }
@@ -361,7 +362,7 @@ fun PuzzleScreen(
 /** The top of a lesson, as on the site's play screen: ✕, the player, "Lesson 3 ⭐ 12 / 40" with its bar, the tries left;
  *  under it — the book (or "All books"). Drawn inside the bodies: they redraw when the points change. */
 @Composable
-private fun LessonHeader(player: Player, w: Words, title: String, onBack: () -> Unit, tries: Int = 0, left: Int = 0) {
+private fun ColumnScope.LessonHeader(player: Player, w: Words, title: String, onBack: () -> Unit, tries: Int = 0, left: Int = 0) {
     val lesson = Progress.lessonOf(player)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         IconBtn("✕", onClick = onBack, description = w.t("quit"))
@@ -380,85 +381,97 @@ private fun LessonHeader(player: Player, w: Words, title: String, onBack: () -> 
 private fun PuzzleBody(game: PuzzleGame, player: Player, w: Words, title: String, onBack: () -> Unit, onNext: () -> Unit, onLessonDone: (Lesson) -> Unit) {
     val tick = game.tick                     // read: redraw when the session changes
     val s = game.session
-    LessonHeader(player, w, title, onBack, tries = s.tries, left = s.left)
-    CatSays(game.say, minHeight = 64.dp)
-    val replay = game.replay
-    Board(
-        position = replay ?: s.position,
-        flip = s.player == 'b',
-        selected = game.tap.selected,
-        targets = game.targets(),
-        lastMove = if (replay != null) game.replayLast else s.lastMove,
-        arrow = if (replay != null) game.replayArrow else if (tick >= 0) s.arrow else null,
-        arrowColor = ArrowGreen,
-        dimmed = game.phase == Phase.PAUSED,
-        onTap = game::onTap,
-        slideLast = replay == null || game.replaySlide,
-        mover = game.mover(),
-        promo = game.tap.promo,
-        onPromo = game::onPromo,
-        rejected = game.tap.rejected,
-        pause = game.pause,
+    PlayLayout(
+        header = { LessonHeader(player, w, title, onBack, tries = s.tries, left = s.left) },
+        cat = { CatSays(game.say, minHeight = 64.dp) },
+        board = {
+            val replay = game.replay
+            Board(
+                position = replay ?: s.position,
+                flip = s.player == 'b',
+                selected = game.tap.selected,
+                targets = game.targets(),
+                lastMove = if (replay != null) game.replayLast else s.lastMove,
+                arrow = if (replay != null) game.replayArrow else if (tick >= 0) s.arrow else null,
+                arrowColor = ArrowGreen,
+                dimmed = game.phase == Phase.PAUSED,
+                onTap = game::onTap,
+                slideLast = replay == null || game.replaySlide,
+                mover = game.mover(),
+                promo = game.tap.promo,
+                onPromo = game::onPromo,
+                rejected = game.tap.rejected,
+                pause = game.pause,
+            )
+        },
+        below = {
+            val rec = game.recorded
+            if (game.phase == Phase.DONE && rec != null) {
+                // the site's sheet: stars (or a sprout), the rating and its change; "Lesson summary" when the lesson is done
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text(if (game.kind != "shown") "⭐".repeat(rec.points) else "🌱", fontSize = 28.sp)
+                    Text(w.t("rating"), color = Muted, fontSize = 13.sp)
+                    Text("${rec.rating}", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(signed(rec.delta), color = deltaColor(rec.delta), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                }
+                val done = rec.lessonDone
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    // the solution was shown: "Again" plays it once more by itself (the site's replay)
+                    if (game.kind == "shown") ChunkyButton(onClick = game::replaySolution, bg = Paper, modifier = Modifier.weight(1f)) {
+                        Text(w.t("again"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    }
+                    ChunkyButton(onClick = { if (done != null) onLessonDone(done) else onNext() }, modifier = Modifier.weight(1f)) {
+                        Text(w.t(if (done != null) "lessonSummary" else if (game.kind == "shown") "next" else "nextPuzzle"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    }
+                }
+            }
+        },
     )
-    val rec = game.recorded
-    if (game.phase == Phase.DONE && rec != null) {
-        // the site's sheet: stars (or a sprout), the rating and its change; "Lesson summary" when the lesson is done
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(if (game.kind != "shown") "⭐".repeat(rec.points) else "🌱", fontSize = 28.sp)
-            Text(w.t("rating"), color = Muted, fontSize = 13.sp)
-            Text("${rec.rating}", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-            Text(signed(rec.delta), color = deltaColor(rec.delta), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-        }
-        val done = rec.lessonDone
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            // the solution was shown: "Again" plays it once more by itself (the site's replay)
-            if (game.kind == "shown") ChunkyButton(onClick = game::replaySolution, bg = Paper, modifier = Modifier.weight(1f)) {
-                Text(w.t("again"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            }
-            ChunkyButton(onClick = { if (done != null) onLessonDone(done) else onNext() }, modifier = Modifier.weight(1f)) {
-                Text(w.t(if (done != null) "lessonSummary" else if (game.kind == "shown") "next" else "nextPuzzle"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            }
-        }
-    }
 }
 
 @Composable
 private fun DrillBody(game: DrillGame, player: Player, w: Words, title: String, onBack: () -> Unit, onNext: () -> Unit, onLessonDone: (Lesson) -> Unit) {
     @Suppress("UNUSED_VARIABLE") val tick = game.tick
     val s = game.session
-    LessonHeader(player, w, title, onBack)
-    CatSays(game.say, minHeight = 64.dp)
-    Board(
-        position = s.position,
-        flip = s.player == 'b',
-        selected = game.tap.selected,
-        targets = game.tap.targets(s.position, game.phase == Phase.PLAYER),
-        lastMove = s.lastMove,
-        arrow = game.arrow,
-        arrowColor = ArrowGreen,
-        dimmed = game.phase == Phase.PAUSED && !game.blink,
-        onTap = game::onTap,
-        tint = if (game.blink) GoodTint else null,
-        mover = game.mover(),
-        promo = game.tap.promo,
-        onPromo = game::onPromo,
-        rejected = game.tap.rejected,
-        pause = game.pause,
-    )
-    val rec = game.recorded
-    if (game.phase == Phase.DONE && rec != null) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(if (rec.points > 0) "⭐".repeat(rec.points) else if (game.kind == "shown") "🤝" else "🌱", fontSize = 28.sp)
-            if (!rec.routeFail) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(w.t("drillLevel"), color = Muted, fontSize = 13.sp)
-                LevelMark(rec.level, w)
+    PlayLayout(
+        header = { LessonHeader(player, w, title, onBack) },
+        cat = { CatSays(game.say, minHeight = 64.dp) },
+        board = {
+            Board(
+                position = s.position,
+                flip = s.player == 'b',
+                selected = game.tap.selected,
+                targets = game.tap.targets(s.position, game.phase == Phase.PLAYER),
+                lastMove = s.lastMove,
+                arrow = game.arrow,
+                arrowColor = ArrowGreen,
+                dimmed = game.phase == Phase.PAUSED && !game.blink,
+                onTap = game::onTap,
+                tint = if (game.blink) GoodTint else null,
+                mover = game.mover(),
+                promo = game.tap.promo,
+                onPromo = game::onPromo,
+                rejected = game.tap.rejected,
+                pause = game.pause,
+            )
+        },
+        below = {
+            val rec = game.recorded
+            if (game.phase == Phase.DONE && rec != null) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text(if (rec.points > 0) "⭐".repeat(rec.points) else if (game.kind == "shown") "🤝" else "🌱", fontSize = 28.sp)
+                    if (!rec.routeFail) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(w.t("drillLevel"), color = Muted, fontSize = 13.sp)
+                        LevelMark(rec.level, w)
+                    }
+                }
+                val done = rec.lessonDone
+                ChunkyButton(onClick = { if (done != null) onLessonDone(done) else onNext() }, modifier = Modifier.fillMaxWidth()) {
+                    Text(w.t(if (done != null) "lessonSummary" else "next"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                }
             }
-        }
-        val done = rec.lessonDone
-        ChunkyButton(onClick = { if (done != null) onLessonDone(done) else onNext() }, modifier = Modifier.fillMaxWidth()) {
-            Text(w.t(if (done != null) "lessonSummary" else "next"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-        }
-    } else Box(Modifier)
+        },
+    )
 }
 
 /** A move's level after a card: dots while it is being learned, then its colour (learned / for sure / perfectly). */

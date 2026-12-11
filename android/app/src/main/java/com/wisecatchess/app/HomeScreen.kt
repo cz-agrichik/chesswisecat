@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -62,6 +64,7 @@ import kotlin.math.roundToInt
 fun HomeScreen(
     content: Content, note: String?, player: Player, saved: Int,
     players: () -> Unit, history: () -> Unit, book: (BookMeta) -> Unit, openings: (String) -> Unit, solve: () -> Unit,
+    help: () -> Unit,
 ) {
     val w = LocalWords.current
     val books = content.index.books
@@ -70,15 +73,18 @@ fun HomeScreen(
         value = withContext(Dispatchers.Default) { books.associate { it.id to Progress.bookStats(player, content.puzzles(it.id)) } }
     }
     val greeting = remember(player.id, w.lang) { if (player.played > 0) w.t("welcomeBack", player.name) else w.t("hello", player.name, Config.LESSON_GOAL) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // the top bar as on the site: the player (a tap — the players), the history, the sound on / off
+    // the top: the bar, the title, the Cat, the buttons, the counters; low — a phone on its side: the title and the Cat
+    // smaller, so that «Solve» is on the screen
+    val top: @Composable ColumnScope.(Boolean) -> Unit = { low ->
+        // the top bar as on the site: the player (a tap — the players), the history, the sound on / off; ❓ — how it works
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PlayerChip(player, onClick = players, modifier = Modifier.weight(1f, fill = false))
             IconBtn("📈", onClick = history, description = w.t("history"))
             IconBtn(if (Fx.muted) "🔇" else "🔊", onClick = Fx::toggleMuted, description = w.t("sound"))
+            IconBtn("❓", onClick = help, description = tutorialTitle(w.lang))
         }
-        BubbleText(w.t("appName"), 36.sp, Modifier.fillMaxWidth(), outline = 4.dp, shadow = 5.dp, textAlign = TextAlign.Center)
-        CatSays(greeting, catSize = 112.dp)
+        BubbleText(w.t("appName"), if (low) 26.sp else 36.sp, Modifier.fillMaxWidth(), outline = if (low) 3.dp else 4.dp, shadow = if (low) 4.dp else 5.dp, textAlign = TextAlign.Center)
+        CatSays(greeting, catSize = if (low) 72.dp else 112.dp)
         if (note != null) Text(w.app(note), fontSize = 14.sp, color = Color(0xFFB3261E), fontWeight = FontWeight.Bold)
 
         // the big green button: a lesson from all the books
@@ -120,8 +126,27 @@ fun HomeScreen(
                 }
             }
         }
+    }
+    val shelf: @Composable ColumnScope.() -> Unit = {
         if (Edition.adult) BookList(books, stats, w, book) else Bookcase(books, stats, w, book)
         Spacer(Modifier.height(12.dp))
+    }
+    val sc = screenShape()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (sc.lying) {
+            // lying (a phone on its side, a tablet): the shelf beside the Cat, not under him (the site's .home at
+            // ≥ 900 px, landscape) — two panes, each scrolling by itself, together at most 1060 dp
+            val pad = if (sc.low) 10.dp else 16.dp
+            Row(Modifier.fillMaxSize().padding(horizontal = pageSide(maxWidth, 1060.dp)), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = pad),
+                    verticalArrangement = Arrangement.spacedBy(if (sc.low) 10.dp else 14.dp)) { top(sc.low) }
+                Column(Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = pad),
+                    verticalArrangement = Arrangement.spacedBy(14.dp), content = shelf)
+            }
+        } else Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = pageSide(maxWidth), vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) { top(false); shelf() }
     }
 }
 

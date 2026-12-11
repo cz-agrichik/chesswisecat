@@ -1,5 +1,10 @@
 package com.wisecatchess.app
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,53 +60,92 @@ fun BookScreen(book: BookMeta, index: Int, puzzles: List<Puzzle>, player: Player
     BackHandler(onBack = onBack)
     val w = LocalWords.current
     val st = Progress.bookStats(player, puzzles)
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(10),
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 10.dp)) {
-                Box(Modifier.padding(top = 8.dp)) { BackButton(w.app("back"), onBack) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // the cover (the site's .cover): the book's colour, its number in bubble letters, the spine's shade
-                    val cover = RoundedCornerShape(10.dp, 10.dp, 6.dp, 6.dp)
-                    Box(
-                        Modifier.size(74.dp, 101.dp).chunky(bookColor(book), radius = 10.dp, shadow = 5.dp, border = 4.dp)
-                            .drawBehind { drawRect(Color(0x21000000), topLeft = Offset(size.width - 10.dp.toPx(), 0f)) }
-                            .clip(cover),
-                        contentAlignment = Alignment.Center,
-                    ) { BubbleText("${index + 1}", 38.sp, fill = Color.White, outline = 3.dp, shadow = 0.dp) }
-                    Column(Modifier.padding(start = 16.dp)) {
-                        Text(book.title(w.lang), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
-                        Text(w.t("volStats", st.solved, st.n, st.clean), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    val lying = screenShape().lying
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (lying) {
+            // lying: the cover, the numbers and the button on the left; every puzzle as a square on the right
+            Row(Modifier.fillMaxSize().padding(horizontal = pageSide(maxWidth, 1060.dp)), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+                    BookHead(book, index, st, w, onBack, onSolve)
+                    BookLegend(w)
+                }
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(10),
+                    modifier = Modifier.weight(1.2f).fillMaxHeight(),
+                    contentPadding = PaddingValues(vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    itemsIndexed(puzzles, key = { _, z -> z.id }) { _, z ->
+                        val b = player.best[z.id]
+                        val m = b?.let { markOf(it) }
+                        Box(
+                            Modifier.aspectRatio(1f).clip(RoundedCornerShape(6.dp)).background(m?.bg ?: Color.White)
+                                .border(2.dp, if (m != null) Ink else Color(0x2223264A), RoundedCornerShape(6.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) { if (m != null) Text(m.text, fontSize = 9.sp, color = Ink, fontWeight = FontWeight.Bold) }
                     }
                 }
-                ChunkyButton(onClick = onSolve, modifier = Modifier.fillMaxWidth()) {
-                    Text(w.t("solveBook"), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                }
             }
+        } else LazyVerticalGrid(
+            // upright: a page in the middle of a tablet, as the site's .page (560 dp)
+            columns = GridCells.Fixed(10),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = pageSide(maxWidth)),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            item(span = { GridItemSpan(maxLineSpan) }) { BookHead(book, index, st, w, onBack, onSolve) }
+            itemsIndexed(puzzles, key = { _, z -> z.id }) { _, z ->
+                val b = player.best[z.id]
+                val m = b?.let { markOf(it) }
+                Box(
+                    Modifier.aspectRatio(1f).clip(RoundedCornerShape(6.dp)).background(m?.bg ?: Color.White)
+                        .border(2.dp, if (m != null) Ink else Color(0x2223264A), RoundedCornerShape(6.dp)),
+                    contentAlignment = Alignment.Center,
+                ) { if (m != null) Text(m.text, fontSize = 9.sp, color = Ink, fontWeight = FontWeight.Bold) }
+            }
+            item(span = { GridItemSpan(maxLineSpan) }) { BookLegend(w) }
         }
-        itemsIndexed(puzzles, key = { _, z -> z.id }) { _, z ->
-            val b = player.best[z.id]
-            val m = b?.let { markOf(it) }
+    }
+}
+
+/** The top of a book's page: back, the cover (the site's .cover), its title and numbers, the solve button. */
+@Composable
+private fun BookHead(book: BookMeta, index: Int, st: Progress.BookStats, w: Words, onBack: () -> Unit, onSolve: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 10.dp)) {
+        Box(Modifier.padding(top = 8.dp)) { BackButton(w.app("back"), onBack) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // the cover (the site's .cover): the book's colour, its number in bubble letters, the spine's shade
+            val cover = RoundedCornerShape(10.dp, 10.dp, 6.dp, 6.dp)
             Box(
-                Modifier.aspectRatio(1f).clip(RoundedCornerShape(6.dp)).background(m?.bg ?: Color.White)
-                    .border(2.dp, if (m != null) Ink else Color(0x2223264A), RoundedCornerShape(6.dp)),
+                Modifier.size(74.dp, 101.dp).chunky(bookColor(book), radius = 10.dp, shadow = 5.dp, border = 4.dp)
+                    .drawBehind { drawRect(Color(0x21000000), topLeft = Offset(size.width - 10.dp.toPx(), 0f)) }
+                    .clip(cover),
                 contentAlignment = Alignment.Center,
-            ) { if (m != null) Text(m.text, fontSize = 9.sp, color = Ink, fontWeight = FontWeight.Bold) }
-        }
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 14.dp)) {
-                for ((p, key) in listOf(2 to "legClean", 1 to "legMistakes", 0 to "legGuided")) {
-                    val m = markOf(p)
-                    Text("${m.text} ${w.t(key)}", fontSize = 12.sp, color = Ink,
-                        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(m.bg).padding(horizontal = 6.dp, vertical = 2.dp))
-                }
-                Text(w.t("legNone"), fontSize = 12.sp, color = Ink,
-                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color.White).padding(horizontal = 6.dp, vertical = 2.dp))
+            ) { BubbleText("${index + 1}", 38.sp, fill = Color.White, outline = 3.dp, shadow = 0.dp) }
+            Column(Modifier.padding(start = 16.dp)) {
+                Text(book.title(w.lang), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+                Text(w.t("volStats", st.solved, st.n, st.clean), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
+        ChunkyButton(onClick = onSolve, modifier = Modifier.fillMaxWidth()) {
+            Text(w.t("solveBook"), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        }
+    }
+}
+
+/** The marks of the squares explained (the site's legend). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BookLegend(w: Words) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 14.dp)) {
+        for ((p, key) in listOf(2 to "legClean", 1 to "legMistakes", 0 to "legGuided")) {
+            val m = markOf(p)
+            Text("${m.text} ${w.t(key)}", fontSize = 12.sp, color = Ink,
+                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(m.bg).padding(horizontal = 6.dp, vertical = 2.dp))
+        }
+        Text(w.t("legNone"), fontSize = 12.sp, color = Ink,
+            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color.White).padding(horizontal = 6.dp, vertical = 2.dp))
     }
 }

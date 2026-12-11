@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.light(sky, sky), navigationBarStyle = SystemBarStyle.light(sky, sky))
         Sync.init(this)   // the account: linked, pending (Sync.kt)
         Fx.init(this)     // sounds (on / off — this phone's setting), vibration, confetti (Fx.kt)
+        Tutorial.init(this)   // who has seen «How it works» on this phone (Tutorial.kt)
         volumeControlStream = AudioManager.STREAM_MUSIC   // the volume keys — the game's sounds (the media volume)
         // on screen — watch the account (another device became the main one → at once); gone — write what waits
         lifecycle.addObserver(object : DefaultLifecycleObserver {

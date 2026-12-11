@@ -70,7 +70,7 @@ module.exports = {
     }
     T.setLang('en');
     assert(C.opening('italian').moves === 26, 'italian: the study has 26 moves of ours, ' + C.opening('italian').moves);
-    assert(OB.get('a-center-nf6').start !== OB.get('a-center-nf6').root, 'a grown-up chapter that continues another starts after its first moves');
+    assert(OB.get('a-center-4th').start !== OB.get('a-center-4th').root, 'a grown-up chapter that continues another starts after its first moves');
 
     // random order: the same lines and moves, one main line, depth first (each line parts from the one before)
     for (const o of C.openings().filter(x => x.kind === 'kids')) {

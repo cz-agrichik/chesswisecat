@@ -129,6 +129,8 @@ fun Board(
     rejected: Rejected? = null,
     /** The think-pause: the hourglass with its countdown above the board's top edge (the site's showPause). */
     pause: Pause? = null,
+    /** The sounds of the moves (false — a silent board: the walkthrough's film). */
+    sounds: Boolean = true,
 ) {
     val curPosition by rememberUpdatedState(position)
     val curMover by rememberUpdatedState(mover)
@@ -234,7 +236,7 @@ fun Board(
                 Animatable(if (lastMove != null && slideLast && !wasDropped) 1f else 0f)
             }
             LaunchedEffect(lastMove) {
-                if (lastMove != null && slideLast) Fx.moveSound(position, lastMove)
+                if (lastMove != null && slideLast && sounds) Fx.moveSound(position, lastMove)
                 slide.animateTo(0f, tween(260))
             }
             val held = drag

@@ -67,7 +67,9 @@
     const row = h(`<div class="hrow op"><small class="htime">${fmtTime.format(new Date(e.t))}</small>
       <i class="hicon" aria-hidden="true">${o && o.icon || '♞'}</i><span class="hbook"></span><span class="hpr"></span>
       <span class="hpts">+${e.s} ⭐</span></div>`);
-    row.querySelector('.hbook').textContent = e.k === 'd' ? T.t('histDrill', T.openingName(e.id)) : `${T.t('openings')}: ${T.openingName(e.id)}`;
+    // an opening no longer in the catalog (regrouped, removed): no name — not its id
+    const name = o ? T.openingName(e.id) : '';
+    row.querySelector('.hbook').textContent = e.k === 'd' ? T.t('histDrill', name) : T.t('openings') + (name ? `: ${name}` : '');
     return row;
   }
 
@@ -81,7 +83,7 @@
     const row = h(fen ? `<a class="hrow op" target="_blank" rel="noopener" href="https://lichess.org/analysis/standard/${encodeURIComponent(fen.replace(/ /g, '_')).replace(/%2F/g, '/')}?color=${side}"></a>` : '<div class="hrow op"></div>');
     row.innerHTML = `<small class="htime">${fmtTime.format(new Date(e.t))}</small><i class="hicon" aria-hidden="true">${o && o.icon || '♞'}</i>
       <span class="hbook"><b></b><br><span class="hsit"></span></span><span class="hpr"></span><span class="hpts">${e.s ? `+${e.s} ⭐` : ''}</span>`;
-    row.querySelector('.hbook b').textContent = T.openingName(e.id);
+    row.querySelector('.hbook b').textContent = o ? T.openingName(e.id) : T.t('openings');   // gone from the catalog: no id
     const move = (e.m || '').replace(/(^|[.…])([KQRBN])/, (_, a, c) => a + FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
     row.querySelector('.hsit').textContent = move ? T.t(e.x === 'shown' ? 'histDrillShown' : e.x === 'fail' ? 'histDrillFail' : 'histDrillOk', move) : T.t('histDrill', '');
     if (e.x) row.classList.add('d-' + e.x);

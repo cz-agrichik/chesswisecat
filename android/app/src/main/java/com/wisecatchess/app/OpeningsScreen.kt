@@ -1,5 +1,12 @@
 package com.wisecatchess.app
 
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -18,8 +25,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -86,8 +91,18 @@ fun OpeningsScreen(lib: Lib, player: Player, kind: String, saved: Int, onChanged
     var viewing by remember { mutableStateOf<Game?>(null) }
     var tick by remember { mutableStateOf(0) }       // a checkbox changed: draw again
     @Suppress("UNUSED_EXPRESSION") saved
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item {
+    // upright: a page in the middle of a tablet, as the site's .page (560 dp), one card under another; lying: the
+    // cards side by side, as many as fit (at least 320 dp each), at most 1100 dp together
+    val lying = screenShape().lying
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    LazyVerticalGrid(
+        columns = if (lying) GridCells.Adaptive(320.dp) else GridCells.Fixed(1),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = pageSide(maxWidth, if (lying) 1100.dp else 560.dp)),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
             Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 BackButton(w.app("back"), onBack)
                 Text(w.t(if (adult) "adultOpenings" else "openings"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
@@ -104,7 +119,8 @@ fun OpeningsScreen(lib: Lib, player: Player, kind: String, saved: Int, onChanged
                 onRun = { onRun(g.id) },
             )
         }
-        item { Box(Modifier.height(24.dp)) }
+        item(span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.height(24.dp)) }
+    }
     }
     viewing?.let { g -> MovesDialog(g, player, lib.drill, w) { viewing = null } }
 }
@@ -188,7 +204,7 @@ private fun MovesDialog(g: Game, p: Player, drill: Drill, w: Words, onClose: () 
     val paras = remember(g.id) { MovesView.paragraphs(g) { key -> drill.colour(p, g, key) } }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            Modifier.fillMaxWidth().padding(12.dp).heightIn(max = 720.dp).chunky(Paper, radius = 24.dp).padding(16.dp),
+            Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(12.dp).heightIn(max = 720.dp).chunky(Paper, radius = 24.dp).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(g.meta.name(w.lang), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)

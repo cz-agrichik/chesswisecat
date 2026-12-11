@@ -193,58 +193,64 @@ fun OpeningRunScreen(game: Game, player: Player, onRecorded: () -> Unit, onLesso
     LaunchedEffect(g) { coroutineScope { g.scope = this; g.start(); awaitCancellation() } }
     BackHandler { if (g.phase == RunPhase.DONE) onBack() else quitting = true }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            IconBtn("✕", onClick = { if (g.phase == RunPhase.DONE) onBack() else quitting = true })
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("${game.icon} ${game.meta.name(w.lang)}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                val total = g.run.total
-                Text(w.t("opMoveOf", minOf(g.done + 1, total), total), color = Muted, fontSize = 13.sp)
-                ChunkyBar(if (g.phase == RunPhase.DONE) 1f else g.done.toFloat() / maxOf(1, total), Modifier.fillMaxWidth(), color = Meadow, height = 12.dp)
+    PlayLayout(
+        header = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                IconBtn("✕", onClick = { if (g.phase == RunPhase.DONE) onBack() else quitting = true })
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("${game.icon} ${game.meta.name(w.lang)}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    val total = g.run.total
+                    Text(w.t("opMoveOf", minOf(g.done + 1, total), total), color = Muted, fontSize = 13.sp)
+                    ChunkyBar(if (g.phase == RunPhase.DONE) 1f else g.done.toFloat() / maxOf(1, total), Modifier.fillMaxWidth(), color = Meadow, height = 12.dp)
+                }
+                Text((0 until Config.OP_LIVES).joinToString("") { if (it < g.lives) "❤️" else "🤍" }, fontSize = 15.sp)
             }
-            Text((0 until Config.OP_LIVES).joinToString("") { if (it < g.lives) "❤️" else "🤍" }, fontSize = 15.sp)
-        }
-        CatSays(g.say, minHeight = 64.dp)
-        Board(
-            position = g.node.state,
-            flip = game.player == 'b',
-            selected = g.tap.selected,
-            targets = g.tap.targets(g.node.state, g.phase == RunPhase.PLAYER),
-            lastMove = g.last,
-            arrow = g.arrow,
-            arrowColor = ArrowGreen,
-            dimmed = g.phase == RunPhase.PAUSED && !g.blink,
-            onTap = g::onTap,
-            tint = if (g.blink) GoodTint else null,
-            slideLast = g.slide,
-            mover = g.mover(),
-            promo = g.tap.promo,
-            onPromo = g::onPromo,
-            rejected = g.tap.rejected,
-            pause = g.pause,
-        )
-        val res = g.result
-        if (res != null) {
-            val (t, rec) = res
-            SiteCard(modifier = Modifier.fillMaxWidth()) {
-                SheetRow(w.t("opSheetMain"), "+${t.main}")
-                if (g.run.lines.size > 1) SheetRow(w.t("opSheetLines"), "+${t.lines}")
-                SheetRow(if (t.tour) w.t("opSheetTour") else w.t("opSheetLives", t.lives), "+${t.end}")
-                if (rec.before > 0) {
-                    SheetRow(w.t("opSheetRun"), "${t.total}", sub = true)
-                    SheetRow(w.t("opSheetBefore"), "−${minOf(rec.before, t.total)}", sub = true)
-                    SheetRow(w.t("opSheetNew"), "⭐ +${rec.award}", bold = true)
-                } else SheetRow(w.t("opSheetTotal"), "⭐ ${t.total}", bold = true)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ChunkyButton(onClick = { round++ }, bg = Paper, modifier = Modifier.weight(1f)) { Text(w.t("again"), color = Ink, fontWeight = FontWeight.ExtraBold) }
-                    val done = rec.lessonDone
-                    ChunkyButton(onClick = { if (done != null) onLessonDone(done) else onBack() }, modifier = Modifier.weight(1f)) {
-                        Text(w.t(if (done != null) "lessonSummary" else "toOpenings"), color = Ink, fontWeight = FontWeight.ExtraBold)
+        },
+        cat = { CatSays(g.say, minHeight = 64.dp) },
+        board = {
+            Board(
+                position = g.node.state,
+                flip = game.player == 'b',
+                selected = g.tap.selected,
+                targets = g.tap.targets(g.node.state, g.phase == RunPhase.PLAYER),
+                lastMove = g.last,
+                arrow = g.arrow,
+                arrowColor = ArrowGreen,
+                dimmed = g.phase == RunPhase.PAUSED && !g.blink,
+                onTap = g::onTap,
+                tint = if (g.blink) GoodTint else null,
+                slideLast = g.slide,
+                mover = g.mover(),
+                promo = g.tap.promo,
+                onPromo = g::onPromo,
+                rejected = g.tap.rejected,
+                pause = g.pause,
+            )
+        },
+        below = {
+            val res = g.result
+            if (res != null) {
+                val (t, rec) = res
+                SiteCard(modifier = Modifier.fillMaxWidth()) {
+                    SheetRow(w.t("opSheetMain"), "+${t.main}")
+                    if (g.run.lines.size > 1) SheetRow(w.t("opSheetLines"), "+${t.lines}")
+                    SheetRow(if (t.tour) w.t("opSheetTour") else w.t("opSheetLives", t.lives), "+${t.end}")
+                    if (rec.before > 0) {
+                        SheetRow(w.t("opSheetRun"), "${t.total}", sub = true)
+                        SheetRow(w.t("opSheetBefore"), "−${minOf(rec.before, t.total)}", sub = true)
+                        SheetRow(w.t("opSheetNew"), "⭐ +${rec.award}", bold = true)
+                    } else SheetRow(w.t("opSheetTotal"), "⭐ ${t.total}", bold = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ChunkyButton(onClick = { round++ }, bg = Paper, modifier = Modifier.weight(1f)) { Text(w.t("again"), color = Ink, fontWeight = FontWeight.ExtraBold) }
+                        val done = rec.lessonDone
+                        ChunkyButton(onClick = { if (done != null) onLessonDone(done) else onBack() }, modifier = Modifier.weight(1f)) {
+                            Text(w.t(if (done != null) "lessonSummary" else "toOpenings"), color = Ink, fontWeight = FontWeight.ExtraBold)
+                        }
                     }
                 }
             }
-        }
-    }
+        },
+    )
     if (quitting) ConfirmDialog(w.t("quitConfirm"), yes = w.t("quit"), no = w.t("stay"),
         onYes = { quitting = false; onBack() }, onNo = { quitting = false })
 }

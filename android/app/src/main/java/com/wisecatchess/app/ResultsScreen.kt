@@ -38,13 +38,11 @@ fun ResultsScreen(lesson: Lesson, onShelf: () -> Unit, onNext: () -> Unit) {
     val d = r1 - lesson.r0
     val line = remember(lesson) { w.t(if (lesson.clean == lesson.n) "resAllClean" else if (d > 0) "resUp" else "resGood") }
     LaunchedEffect(lesson) { Fx.big(); Fx.confetti(150) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    // upright — one page; lying — the title and the Cat on the left, the numbers and the buttons on the right
+    TwoPanePage(center = true, left = {
         BubbleText(w.t("lessonPassed", lesson.num), 34.sp, Modifier.fillMaxWidth().padding(top = 8.dp), outline = 4.dp, shadow = 5.dp, textAlign = TextAlign.Center)
         CatSays(line, catSize = 96.dp)
+    }, right = {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             Stat("⭐ ${lesson.pts}", w.word("pointsW", lesson.pts), Modifier.weight(1f).fillMaxHeight())
             Stat("${lesson.n}", w.word("puzzlesW", lesson.n), Modifier.weight(1f).fillMaxHeight())
@@ -65,7 +63,7 @@ fun ResultsScreen(lesson: Lesson, onShelf: () -> Unit, onNext: () -> Unit) {
                 Text(w.t("nextLesson"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
             }
         }
-    }
+    })
 }
 
 /** One number of the lesson in its card (the site's .stat): the number big, what it counts under it. */

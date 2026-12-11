@@ -1,5 +1,11 @@
 package com.wisecatchess.app
 
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -329,4 +335,113 @@ fun ConfirmDialog(text: String, yes: String, no: String, onYes: () -> Unit, onNo
             }
         },
     )
+}
+
+
+/** The side margin of a page (the site's .page / .home { max-width: 560px; margin: 0 auto }): on a phone 16 dp, on a
+ *  tablet as much as keeps the page `max` wide in the middle. */
+fun pageSide(width: Dp, max: Dp = 560.dp): Dp = maxOf(16.dp, (width - max) / 2)
+
+/** The screen's shape (this window, from the configuration): lying — wider than tall and at least 600 dp wide (a phone
+ *  on its side, a tablet lying): the screens put two panes side by side instead of one long column; low — lying and
+ *  less than 520 dp high (a phone on its side): titles and the Cat get smaller, and every pane scrolls by itself. */
+data class ScreenShape(val width: Dp, val height: Dp) {
+    val lying: Boolean get() = width > height && width >= 600.dp
+    val low: Boolean get() = lying && height < 520.dp
+}
+
+@Composable
+fun screenShape(): ScreenShape {
+    val c = LocalConfiguration.current
+    return ScreenShape(c.screenWidthDp.dp, c.screenHeightDp.dp)
+}
+
+/**
+ * The play screen's layout — the site's .play / .arena with its board size (--bs):
+ * upright — the bar on top, the Cat's words, the board, the rest under it, all as wide as the board
+ *   (the board: the width less 32 dp, at most 560 dp and the height less 340 dp, at least 250 dp);
+ * lying (ScreenShape.lying) — the board on the left, fixed, as big as the height allows; on the right a column that
+ *   scrolls by itself: the Cat and the rest. High enough (a tablet) — the bar stays on top as on the site; low
+ *   (a phone on its side) — the bar goes into the right column too (no height for it on top).
+ */
+@Composable
+fun PlayLayout(
+    header: @Composable ColumnScope.() -> Unit,
+    cat: @Composable ColumnScope.() -> Unit,
+    board: @Composable () -> Unit,
+    below: @Composable ColumnScope.() -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val w = maxWidth; val h = maxHeight
+        val lying = w > h && w >= 600.dp
+        val low = lying && h < 560.dp
+        when {
+            lying -> {
+                val pad = if (low) 8.dp else 16.dp
+                val gap = if (low) 18.dp else 28.dp
+                val top = if (low) 0.dp else 90.dp                  // the bar on top (a tablet)
+                // the board: the height less the margins (and the bar), leaving the right column at least 300 dp
+                val bs = maxOf(220.dp, minOf(h - pad * 2 - top - (if (low) 0.dp else 10.dp), 680.dp, w - 32.dp - gap - 300.dp))
+                val side = (w - 32.dp - gap - bs).coerceIn(300.dp, 440.dp)
+                Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = pad), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (!low) Column(Modifier.widthIn(max = bs + gap + side).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp), content = header)
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Top) {
+                        Box(Modifier.size(bs)) { board() }
+                        Column(Modifier.width(side).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = if (low) 0.dp else 6.dp, bottom = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(if (low) 8.dp else 10.dp)) {
+                            if (low) header()
+                            cat(); below()
+                        }
+                    }
+                }
+            }
+            else -> Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Column(Modifier.widthIn(max = 980.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp), content = header)
+                val bs = maxOf(250.dp, minOf(w - 32.dp, 560.dp, h - 340.dp))
+                Column(Modifier.width(bs), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    cat()
+                    Box(Modifier.size(bs)) { board() }
+                    below()
+                }
+            }
+        }
+    }
+}
+
+/** Two panes side by side when lying (ScreenShape.lying), each scrolling by itself, both together at most `wideMax`
+ *  wide in the middle (the site's #app: 1100 px); upright — one page (PageColumn, `max` wide): the left, then the right. */
+@Composable
+fun TwoPanePage(
+    max: Dp = 560.dp, wideMax: Dp = 1100.dp, leftWeight: Float = 1f, rightWeight: Float = 1f, spacing: Dp = 14.dp, center: Boolean = false,
+    left: @Composable ColumnScope.() -> Unit, right: @Composable ColumnScope.() -> Unit,
+) {
+    val sc = screenShape()
+    if (!sc.lying) { PageColumn(max = max, spacing = spacing, center = center) { left(); right() }; return }
+    val align = if (center) Alignment.CenterHorizontally else Alignment.Start
+    val pad = if (sc.low) 10.dp else 16.dp
+    Row(Modifier.fillMaxSize().padding(horizontal = pageSide(sc.width, wideMax)), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        Column(Modifier.weight(leftWeight).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = pad),
+            verticalArrangement = Arrangement.spacedBy(spacing), horizontalAlignment = align, content = left)
+        Column(Modifier.weight(rightWeight).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = pad),
+            verticalArrangement = Arrangement.spacedBy(spacing), horizontalAlignment = align, content = right)
+    }
+}
+
+/** A page that scrolls, as the site's .page: at most `max` wide in the middle of a tablet (pageSide), 16 dp from the
+ *  edges of a phone. */
+@Composable
+fun PageColumn(max: Dp = 560.dp, spacing: Dp = 14.dp, center: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = pageSide(maxWidth, max), vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(spacing),
+            horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start,
+            content = content,
+        )
+    }
 }

@@ -11,8 +11,11 @@
         android:label="${appLabel}"
         android:supportsRtl="true"
         android:theme="@style/Theme.WiseCat">
+        <!-- turning the phone or tablet, folding, a split screen: the screens just lay out again (Compose),
+             the activity isn't made anew — a lesson in progress stays where it is -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

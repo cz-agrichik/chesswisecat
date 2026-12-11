@@ -1,5 +1,10 @@
 package com.wisecatchess.app
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -15,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,28 +73,8 @@ fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit) {
     val dayFmt = DateTimeFormatter.ofPattern("EEE, d MMMM", locale)
     val today = LocalDate.now(zone)
 
-    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.padding(top = 8.dp)) { BackButton(w.app("back"), onBack) }
-                Text(w.t("histTitle", player.name), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
-                val pct = if (player.played > 0) Math.round(player.clean * 100.0 / player.played).toInt() else 0
-                Row(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(vertical = 10.dp)) {
-                    for ((big, small) in listOf("✅ ${player.played}" to w.t("histSolved"), "★★ $pct%" to w.t("histCleanPct"), "🏆 ${player.bestRating}" to w.t("histBest"))) {
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(big, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-                            Text(small, color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        }
-                    }
-                }
-                if (h.isEmpty()) Text(w.t("histEmpty"), color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(16.dp))
-                else {
-                    RatingChart(h)
-                    val n = h.count { it.k == null }
-                    if (n > 0) Text(w.t("histLast", n), color = Ink.copy(alpha = 0.7f), fontSize = 13.sp)
-                }
-            }
-        }
+    // the days, newest first: the day, its puzzles and the rating from its start to its end, then every puzzle
+    fun LazyListScope.daysList() {
         for ((day, items) in days) {
             item(key = "d$day") {
                 val first = items.last(); val last = items.first()
@@ -107,6 +93,50 @@ fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit) {
             items(items) { e -> EntryRow(e, content, w, time.format(Instant.ofEpochMilli(e.t).atZone(zone))) { url -> uri.openUri(url) } }
         }
         item { Box(Modifier.height(24.dp)) }
+    }
+
+    val lying = screenShape().lying
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (lying) {
+            // lying: the totals and the rating line on the left, the days on the right
+            Row(Modifier.fillMaxSize().padding(horizontal = pageSide(maxWidth, 1060.dp)), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) { HistoryHead(player, w, onBack) }
+                LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    daysList()
+                }
+            }
+        } else LazyColumn(
+            // upright: a page in the middle of a tablet, as the site's .page (560 dp)
+            Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = pageSide(maxWidth)), verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item { HistoryHead(player, w, onBack) }
+            daysList()
+        }
+    }
+}
+
+/** The top of the history: back, the title, the totals, the rating line (or "nothing yet"). */
+@Composable
+private fun HistoryHead(player: Player, w: Words, onBack: () -> Unit) {
+    val h = player.history
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.padding(top = 8.dp)) { BackButton(w.app("back"), onBack) }
+        Text(w.t("histTitle", player.name), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+        val pct = if (player.played > 0) Math.round(player.clean * 100.0 / player.played).toInt() else 0
+        Row(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(vertical = 10.dp)) {
+            for ((big, small) in listOf("✅ ${player.played}" to w.t("histSolved"), "★★ $pct%" to w.t("histCleanPct"), "🏆 ${player.bestRating}" to w.t("histBest"))) {
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(big, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                    Text(small, color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+            }
+        }
+        if (h.isEmpty()) Text(w.t("histEmpty"), color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(16.dp))
+        else {
+            RatingChart(h)
+            val n = h.count { it.k == null }
+            if (n > 0) Text(w.t("histLast", n), color = Ink.copy(alpha = 0.7f), fontSize = 13.sp)
+        }
     }
 }
 
@@ -140,7 +170,8 @@ private fun EntryRow(e: HistoryEntry, content: Content, w: Words, time: String, 
             "d" -> {
                 Text(opening?.icon ?: "♞", fontSize = 18.sp)
                 Column(Modifier.weight(1f)) {
-                    Text(opening?.name(w.lang) ?: e.id, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    // an opening no longer in the catalog (regrouped, removed): "Openings", not its id
+                    Text(opening?.name(w.lang) ?: w.t("openings"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     val mv = figurine(e.m ?: "")
                     Text(
                         if (mv.isEmpty()) w.t("histDrill", "") else w.t(when (e.x) { "shown" -> "histDrillShown"; "fail" -> "histDrillFail"; else -> "histDrillOk" }, mv),
@@ -151,7 +182,7 @@ private fun EntryRow(e: HistoryEntry, content: Content, w: Words, time: String, 
             }
             "o" -> {
                 Text(opening?.icon ?: "♞", fontSize = 18.sp)
-                Text("${w.t("openings")}: ${opening?.name(w.lang) ?: e.id}", color = Ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Text(w.t("openings") + (opening?.name(w.lang)?.let { ": $it" } ?: ""), color = Ink, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 Text("+${e.s} ⭐", color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
             else -> {   // 'r': the rating set by hand (old histories)

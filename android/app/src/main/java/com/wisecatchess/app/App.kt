@@ -60,6 +60,8 @@ private sealed interface Screen {
     /** kind — "kids" | "adult": the build's (Edition.openingsKind). */
     data class Openings(override val lib: Lib, override val note: String?, val kind: String) : Ready
     data class OpeningRun(override val lib: Lib, override val note: String?, val id: String, val kind: String) : Ready
+    /** «How it works» (Tutorial.kt), from ❓ on the shelf. */
+    data class Tutorial(override val lib: Lib, override val note: String?) : Ready
     /** The end of a lesson (the site's results screen); book — where "Next lesson" goes (null — all the books). */
     data class Results(override val lib: Lib, override val note: String?, val lesson: Lesson, val book: BookMeta?) : Ready
 }
@@ -121,15 +123,21 @@ fun App(store: ContentStore, players: FamilyStore) {
             val player = family.current
             if (player == null) { LaunchedEffect(Unit) { screen = Screen.Players(lib, note) }; return@Box }
             val shelf = { screen = Screen.Shelf(lib, note) }
+            // the language chosen on the walkthrough's first page — the player's, as in the form
+            val setLang: (String) -> Unit = { l -> player.lang = l; player.updatedAt = System.currentTimeMillis(); save() }
             when (s) {
-                is Screen.Shelf -> HomeScreen(
+                // a player's first shelf on this phone: «How it works» first (once; then from ❓)
+                is Screen.Shelf -> if (!Tutorial.seen(player.id)) TutorialScreen(player, onLang = setLang, onDone = { Tutorial.markSeen(player.id) })
+                else HomeScreen(
                     lib.content, note, player, saved,
                     players = { screen = Screen.Players(lib, note) },
                     history = { screen = Screen.History(lib, note) },
                     book = { b -> screen = Screen.Book(lib, note, b) },
                     openings = { kind -> screen = Screen.Openings(lib, note, kind) },
                     solve = { screen = Screen.Solve(lib, note, null) },
+                    help = { screen = Screen.Tutorial(lib, note) },
                 )
+                is Screen.Tutorial -> TutorialScreen(player, onLang = setLang, onDone = { Tutorial.markSeen(player.id); shelf() })
                 is Screen.Book -> BookScreen(
                     s.book, lib.content.index.books.indexOf(s.book), lib.content.puzzles(s.book.id), player,
                     onSolve = { screen = Screen.Solve(lib, note, s.book) },
