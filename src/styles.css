@@ -618,6 +618,22 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .mv.lv5 { background: #C6F0CF; color: #0F4A22; }
 .mv.lv6 { background: #6CCB86; color: #0B3A1A; }
 .mv.lv7 { background: #1F7A3E; color: #fff; }
+/* «🎲 Ходы в обучении»: every move that can be a card now, the most likely first (app/openings.js → queue) */
+.opqbtn { margin: -4px 0 14px; }
+.modal:has(.opqueue) { width: min(560px, 100%); }
+.opqueue h2 { margin-bottom: 6px; }
+.oqsub { font-weight: 600; font-size: .9rem; margin: 0 0 10px; }
+.oqoff { font-weight: 700; color: #C62F4B; margin: 0 0 10px; }
+.oqlist { list-style: none; margin: 0 0 12px; padding: 0 4px 0 0; max-height: 58vh; overflow-y: auto; }
+.oqlist li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 10px; align-items: start; padding: 7px 0; border-bottom: 2px dashed var(--grey); }
+.oqlist li:last-child { border-bottom: 0; }
+.oqp { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.oqp b { display: block; font-weight: 800; font-size: 1.1rem; }
+.oqp small { display: block; color: var(--muted); font-weight: 700; font-size: .75rem; }
+.oqline { font-weight: 700; line-height: 1.75; overflow-wrap: anywhere; }
+.oqline .mn { color: var(--muted); font-weight: 600; margin-right: 2px; }
+.oqline .mv:not(.pre) { font-weight: 800; }
+.oqbody small { display: block; color: var(--muted); font-weight: 700; line-height: 1.3; }
 .drill-lv b { letter-spacing: 2px; color: #E2563F; }
 .drill-lv b.mv { letter-spacing: 0; padding: 2px 8px; font-size: 1rem; }
 .drill-lv b.mv.lv3, .drill-lv b.mv.lv5 { color: #0F4A22; }

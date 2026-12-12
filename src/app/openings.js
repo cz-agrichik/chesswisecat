@@ -2,7 +2,9 @@
    for «Папакот») and the old "go through the whole opening" mode ('opening').
    A section per opening: "learn in lessons" (the opening cards of game/drill.js), how much is
    learned, the moves viewer (the study as moves, our moves coloured by level; figurines or
-   letters), and "go through" — learning the whole opening at once (game/opening-controller.js). */
+   letters), and "go through" — learning the whole opening at once (game/opening-controller.js).
+   Above the list, «🎲 Ходы в обучении»: every move that can be an opening card now, the most likely
+   first, with its chance (Drill.chances) and weight. */
 (function () {
   const { h, esc, $ } = UI;
   const T = Texts;
@@ -17,9 +19,12 @@
   function listScreen(kind) {
     const pl = Progress.current();
     const adult = kind === 'adult' && App.isPapakot(pl);
-    const el = h(`<section class="page openings ${adult ? 'adultlist' : ''}"><h1></h1><p class="muted opsub"></p><div class="oplist"></div></section>`);
+    const el = h(`<section class="page openings ${adult ? 'adultlist' : ''}"><h1></h1><p class="muted opsub"></p>
+      <button class="btn ghost small opqbtn" data-queue>🎲 <span></span></button><div class="oplist"></div></section>`);
     el.querySelector('h1').textContent = T.t(adult ? 'adultOpenings' : 'openings');
     el.querySelector('.opsub').textContent = T.t(adult ? 'adultOpeningsSub' : 'openingsSub');
+    el.querySelector('[data-queue] span').textContent = T.t('opQueue');
+    el.querySelector('[data-queue]').onclick = () => queue(pl);
     const list = el.querySelector('.oplist');
     for (const g of OpeningBook.list(adult ? 'adult' : 'kids')) list.append(section(pl, g));
     return el;
@@ -73,6 +78,7 @@
     if (fig) s = s.replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
     return s + (n.nag || '');
   };
+  const LV = { grey: 'lv0', red: 'lv1', yellow: 'lv3', light: 'lv5', green: 'lv6', dark: 'lv7' };
   /** The study as moves (paragraphs). Our moves are coloured by Drill.colour: grey — later, red — to
       learn, yellow — learned, green — known for sure (played by itself in the cards). */
   function movesHtml(pl, g, fig) {
@@ -81,7 +87,7 @@
       if (before.has(n)) return 'pre';
       if (n.parent.state.turn !== g.player) return 'opp';
       if (n !== n.parent.children[0]) return 'alt';
-      return { grey: 'lv0', red: 'lv1', yellow: 'lv3', light: 'lv5', green: 'lv6', dark: 'lv7' }[Drill.colour(pl, g, Drill.keyOf(n.parent.state))];
+      return LV[Drill.colour(pl, g, Drill.keyOf(n.parent.state))];
     };
     const num = (n, force) => {
       const s = n.parent.state;
@@ -134,6 +140,47 @@
     };
     el.querySelectorAll('.opfig .segb').forEach(b => b.onclick = () => { figurine = b.dataset.f === '1'; draw(); });
     draw();
+    const close = UI.modal(el);
+    el.querySelector('[data-close]').onclick = () => close();
+  }
+
+  /* ---------- the moves being learned, by chance ---------- */
+  /** 34% · 4,2% · 0,3% · <0,1% (in the language's number format). */
+  function pctOf(x) {
+    const v = x * 100, loc = T.locale(), f = n => n.toLocaleString(loc, { maximumFractionDigits: 1 });
+    return (v >= 10 ? Math.round(v) : v >= 0.1 ? f(v) : '<' + f(0.1)) + '%';
+  }
+  /** A weight: 246, 1, 1/3, 1/9… */
+  const weightOf = w => (w >= 1 ? String(Math.round(w * 100) / 100) : '1/' + Math.round(1 / w));
+  /** The whole line from the study's first move to the target move (the target coloured by its level). */
+  function lineHtml(target, cls, fig) {
+    const ns = []; for (let n = target; n && n.parent; n = n.parent) ns.unshift(n);
+    return ns.map((n, i) => {
+      const s = n.parent.state, num = s.turn === 'w' ? `<span class="mn">${s.full}.</span>` : i === 0 ? `<span class="mn">${s.full}…</span>` : '';
+      return `${num}<span class="mv ${n === target ? cls : 'pre'}">${esc(sanOf(n, fig))}</span>`;
+    }).join(' ');
+  }
+  /** Every move that can be an opening card now (Drill.cards — red moves and the leaves), the most likely
+      first: the chance among the opening cards and the weight (red: 1 + the moves of ours behind it), the
+      line, the opening (+ how many other checked openings have the same move, Drill.openingsWith). */
+  function queue(pl) {
+    const cs = Drill.cards(pl).sort((a, b) => b.weight - a.weight), ch = Drill.chances(cs);
+    const el = h(`<div class="opqueue"><h2></h2><p class="muted oqsub"></p><p class="oqoff" hidden></p><ol class="oqlist"></ol>
+      <button class="btn wide" data-close></button></div>`);
+    el.querySelector('h2').textContent = T.t('opQueue');
+    el.querySelector('.oqsub').textContent = T.t(cs.length ? 'opQueueSub' : 'opQueueEmpty');
+    const share = Number.isFinite(pl.openingShare) ? pl.openingShare : CONFIG.drill.defaultShare;
+    if (cs.length && share <= 0) { const o = el.querySelector('.oqoff'); o.hidden = false; o.textContent = T.t('opQueueOff'); }
+    const list = el.querySelector('.oqlist');
+    cs.forEach((c, i) => {
+      const more = Drill.openingsWith(pl, Drill.moveKey(c.key, c.move.uci)).filter(g => g !== c.g).length;
+      const li = h(`<li><div class="oqp"><b></b><small></small></div><div class="oqbody"><div class="oqline">${lineHtml(c.move, LV[Drill.colour(pl, c.g, c.key)], figurine)}</div><small></small></div></li>`);
+      li.querySelector('.oqp b').textContent = pctOf(ch[i]);
+      li.querySelector('.oqp small').textContent = T.t('opQueueWeight', weightOf(c.weight));
+      li.querySelector('.oqbody small').textContent = T.openingName(c.g.id) + (more ? ' ' + T.t('opQueueMore', more) : '');
+      list.append(li);
+    });
+    el.querySelector('[data-close]').textContent = T.t('done');
     const close = UI.modal(el);
     el.querySelector('[data-close]').onclick = () => close();
   }

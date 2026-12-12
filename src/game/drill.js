@@ -36,7 +36,8 @@
    card's opening; the others there are "also good". Old progress (drill.lv[opening][position]) is
    converted when a player is loaded (Progress → Drill.migrate).
 
-   Drill.cards(player) — red moves of the checked openings; Drill.pick / maybe — one card;
+   Drill.cards(player) — red moves of the checked openings; Drill.pick / maybe — one card; Drill.chances —
+   how often each card comes (the list «Ходы в обучении» on the openings screen);
    Drill.accepted(player, state) — good moves (uci); Drill.colour(player, game, key);
    DrillController — one card on a board. */
 const Drill = (function () {
@@ -46,7 +47,8 @@ const Drill = (function () {
 
   /** All our moves of an opening: [{ node — the position, move — the node of our move, key,
       before — keys of our moves on the way }] (one per position); moves: key → uci of every move of
-      ours the opening has there. */
+      ours the opening has there; trunk — our moves played by themselves before the opening's start
+      (moveKeys); has — every moveKey of ours the opening has (its moves and the trunk). */
   function index(g) {
     if (cache.has(g.id)) return cache.get(g.id);
     const items = [], byKey = new Map(), moves = new Map();
@@ -62,7 +64,10 @@ const Drill = (function () {
     // a leaf: no move of ours after it (no item has it as the last move of its way)
     const inner = new Set(items.map(it => it.before[it.before.length - 1]).filter(Boolean));
     for (const it of items) it.leaf = !inner.has(it.key);
-    const r = { items, moves, byKey };
+    const trunk = [];
+    for (let n = g.start || g.root; n && n.parent; n = n.parent) if (n.parent.state.turn === g.player) trunk.push(moveKey(keyOf(n.parent.state), n.uci));
+    const has = new Set(trunk.concat(items.map(it => moveKey(it.key, it.move.uci))));
+    const r = { items, moves, byKey, trunk, has };
     cache.set(g.id, r);
     return r;
   }
@@ -130,9 +135,7 @@ const Drill = (function () {
   function behindOf(games) {
     const behind = new Map();
     for (const g of games) {
-      const { items: its, byKey } = index(g);
-      const trunk = [];   // our moves played by themselves before the opening's start
-      for (let n = g.start || g.root; n && n.parent; n = n.parent) if (n.parent.state.turn === g.player) trunk.push(moveKey(keyOf(n.parent.state), n.uci));
+      const { items: its, byKey, trunk } = index(g);   // trunk: our moves played by themselves before the start
       for (const x of its) {
         const mk = moveKey(x.key, x.move.uci);
         for (const bm of trunk.concat(x.before.map(k => moveKey(k, byKey.get(k).move.uci)))) {
@@ -169,6 +172,16 @@ const Drill = (function () {
     }
     return out;
   }
+  /** The checked openings that have this move (moveKey) — as a move of theirs or played by itself before their start. */
+  const openingsWith = (p, mk) => checked(p).filter(g => index(g).has.has(mk));
+  /** How often each card comes in the long run (0…1, in the same order) if nothing changes: pick() never gives
+      the same card twice in a row, so a card of weight w out of the total W comes in a share ∝ w·(W − w) (the
+      steady state of that chain), not w/W; one card — always. The order is the same as by weight. */
+  function chances(cs) {
+    if (cs.length < 2) return cs.map(() => 1);
+    const W = cs.reduce((s, c) => s + c.weight, 0), raw = cs.map(c => c.weight * (W - c.weight)), S = raw.reduce((s, x) => s + x, 0);
+    return raw.map(x => x / S);
+  }
   /** A random red card — not the same as the last one when there is another (with few cards a plain random
       pick often repeats and feels like "in a row"). */
   let last = null;
@@ -201,7 +214,7 @@ const Drill = (function () {
     return pick(p);
   }
   return { keyOf, items, cards, pick, maybe, accepted, mastery, levelOf, stored, setLevel, moveKey, moveKeyOf, migrate,
-    isOn, isFam, checked, colour, pathTo, weight };
+    isOn, isFam, checked, colour, pathTo, weight, chances, openingsWith };
 })();
 
 /* DrillController — one opening card on a BoardController (see the top of the file).
