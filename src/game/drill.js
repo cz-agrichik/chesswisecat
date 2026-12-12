@@ -16,9 +16,12 @@
    level 0 — the arrow (0 → 1); level 1–2 — right or another good move +points and +1 level, a
    mistake −1 level.
 
-   Which card comes: a random one of the red moves, the yellow LEAVES (our last move of a line — no
-   move of ours after it, so no card would play it on the way) with the same chance, and the green
-   leaves with a smaller one (1/3 of it at 5, 1/9 at 6, …). So the drill never ends: the ends of the
+   Which card comes: a random one, by weights. A red move — 1 + every move of ours behind it in all the
+   checked openings (the same move in several openings — all their trees; an opening that starts after it,
+   its first moves played by themselves, is behind it too), so a move that opens much comes first — 1.e4
+   that nine openings start with is learned at once, before the ends of the lines.
+   The yellow LEAVES (our last move of a line — no move of ours after it, so no card would play it on the
+   way) — 1, the green leaves less (1/3 at 5, 1/9 at 6, …). So the drill never ends: the ends of the
    lines keep coming back now and then. A yellow or green target: right → +1 level, a mistake → one
    level down (a green one — back to yellow).
    "All familiar" (drill.fam[id]): every move of that opening is at least level 1 — no meeting by the
@@ -121,25 +124,47 @@ const Drill = (function () {
     for (let n = it.node; n && n !== (it.g.start || it.g.root); n = n.parent) path.unshift(n);
     return path;
   }
-  /** Red moves of the checked openings — what a card can ask now. */
-  /** How likely a move is to be a card (0 — never): red 1, a yellow leaf 1, a green leaf 1/3 at 5, 1/9 at 6, … */
-  function weight(p, it) {
+  /** What is behind each move of ours in these openings: moveKey → the moves of ours after it (moveKeys). The
+      same move in several openings — the moves after it in every one of them; an opening that starts later
+      (its first moves played by themselves) — behind each move of ours on that way too. */
+  function behindOf(games) {
+    const behind = new Map();
+    for (const g of games) {
+      const { items: its, byKey } = index(g);
+      const trunk = [];   // our moves played by themselves before the opening's start
+      for (let n = g.start || g.root; n && n.parent; n = n.parent) if (n.parent.state.turn === g.player) trunk.push(moveKey(keyOf(n.parent.state), n.uci));
+      for (const x of its) {
+        const mk = moveKey(x.key, x.move.uci);
+        for (const bm of trunk.concat(x.before.map(k => moveKey(k, byKey.get(k).move.uci)))) {
+          if (bm === mk) continue;
+          let s = behind.get(bm);
+          if (!s) behind.set(bm, s = new Set());
+          s.add(mk);
+        }
+      }
+    }
+    return behind;
+  }
+  /** How likely a move is to be a card (0 — never): red 1 + `behind` (how many moves of ours are behind it),
+      a yellow leaf 1, a green leaf 1/3 at 5, 1/9 at 6, … */
+  function weight(p, it, behind = 0) {
     const lv = levelOf(p, it.g.id, it.key);
     if (!ready(p, it)) return 0;
-    if (lv < D().maxLevel) return 1;
+    if (lv < D().maxLevel) return 1 + behind;
     if (!it.leaf) return 0;
     return lv < D().greenLevel ? 1 : Math.pow(D().askBase, -(lv - D().greenLevel + 1));
   }
-  /** What a card can ask now: red moves and the leaves (with their weights). */
+  /** What a card can ask now: red moves and the leaves (with their weights; behind — how many moves of ours
+      are behind the move in the checked openings). */
   function cards(p) {
-    const out = [], seen = new Set();
-    for (const g of checked(p)) {
+    const out = [], seen = new Set(), games = checked(p), behind = behindOf(games);
+    for (const g of games) {
       for (const it of items(g)) {
         const mk = moveKey(it.key, it.move.uci);
         if (seen.has(mk)) continue;   // the same move in another checked opening: one card
         seen.add(mk);
-        const w = weight(p, it);
-        if (w > 0) out.push(Object.assign({ level: levelOf(p, g.id, it.key), weight: w, path: pathTo(it) }, it));
+        const b = behind.has(mk) ? behind.get(mk).size : 0, w = weight(p, it, b);
+        if (w > 0) out.push(Object.assign({ level: levelOf(p, g.id, it.key), weight: w, behind: b, path: pathTo(it) }, it));
       }
     }
     return out;

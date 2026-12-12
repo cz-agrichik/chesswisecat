@@ -47,6 +47,7 @@ const CONFIG = {
   // target gives +points. The target: level 0 — shown with an arrow (→ 1); level 1–2 — right or another
   // good move +points and +1 level, a mistake −1 level. A mistake on the way: the arrow, then the card
   // ends (that move −1 level). A move can be learned once all our moves before it are learned.
+  // Which red move a card asks: by weight 1 + the moves of ours behind it (game/drill.js) — the trunk first.
   // Green moves (greenLevel and up) are still asked now and then, like yellow ones: level L with the
   // chance 1 / askBase^(L − greenLevel + 1) (5 — 1/3, 6 — 1/9, 7 — 1/27 …); right → +1 level (up to
   // topLevel), a mistake → back to greenLevel − 1 (yellow). From darkLevel they are played on the way

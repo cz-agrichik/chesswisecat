@@ -12,8 +12,9 @@ class DrillItem(val g: Game, val node: Node, val move: Node, val key: String, va
     var leaf = false; internal set
 }
 
-/** A card: the target move and the way to it from the start; weight — how likely it is to come. */
-class DrillCard(val item: DrillItem, val level: Int, val weight: Double, val path: List<Node>) {
+/** A card: the target move and the way to it from the start; weight — how likely it is to come; behind — how many
+ *  moves of ours are behind it in the checked openings. */
+class DrillCard(val item: DrillItem, val level: Int, val weight: Double, val path: List<Node>, val behind: Int = 0) {
     val g get() = item.g
     val key get() = item.key
     val move get() = item.move
@@ -105,11 +106,37 @@ class Drill(private val book: OpeningBook) {
         return path
     }
 
-    /** How likely a move is to be a card (0 — never): red 1, a yellow leaf 1, a green leaf 1/3 at 5, 1/9 at 6, … */
-    fun weight(p: Player, it: DrillItem): Double {
+    /** What is behind each move of ours in these openings: moveKey → the moves of ours after it (moveKeys). The same
+     *  move in several openings — the moves after it in every one of them; an opening that starts later (its first
+     *  moves played by themselves) — behind each move of ours on that way too. As the site's behindOf. */
+    private fun behindOf(games: List<Game>): Map<String, Set<String>> {
+        val behind = HashMap<String, MutableSet<String>>()
+        for (g in games) {
+            val ix = index(g)
+            val trunk = ArrayList<String>()   // our moves played by themselves before the opening's start
+            var n: Node = g.start
+            while (true) {
+                val par = n.parent ?: break
+                if (par.state.turn == g.player) trunk += moveKey(par.state.key, n.uci!!)
+                n = par
+            }
+            for (x in ix.items) {
+                val mk = moveKey(x.key, x.move.uci!!)
+                for (bm in trunk + x.before.map { k -> moveKey(k, ix.byKey.getValue(k).move.uci!!) }) {
+                    if (bm == mk) continue
+                    behind.getOrPut(bm) { HashSet() }.add(mk)
+                }
+            }
+        }
+        return behind
+    }
+
+    /** How likely a move is to be a card (0 — never): red 1 + `behind` (how many moves of ours are behind it — the
+     *  trunk first: 1.e4 of nine openings is learned at once), a yellow leaf 1, a green leaf 1/3 at 5, 1/9 at 6, … */
+    fun weight(p: Player, it: DrillItem, behind: Int = 0): Double {
         val lv = levelOf(p, it.g.id, it.key)
         if (!ready(p, it)) return 0.0
-        if (lv < Config.DRILL_MAX_LEVEL) return 1.0
+        if (lv < Config.DRILL_MAX_LEVEL) return 1.0 + behind
         if (!it.leaf) return 0.0
         return if (lv < Config.DRILL_GREEN_LEVEL) 1.0 else Config.DRILL_ASK_BASE.pow(-(lv - Config.DRILL_GREEN_LEVEL + 1).toDouble())
     }
@@ -117,10 +144,13 @@ class Drill(private val book: OpeningBook) {
     /** What a card can ask now: red moves and the leaves (with their weights); the same move in two checked openings — once. */
     fun cards(p: Player, adult: Boolean): List<DrillCard> {
         val out = ArrayList<DrillCard>(); val seen = HashSet<String>()
-        for (g in checked(p, adult)) for (it in items(g)) {
-            if (!seen.add(moveKey(it.key, it.move.uci!!))) continue
-            val w = weight(p, it)
-            if (w > 0) out += DrillCard(it, levelOf(p, g.id, it.key), w, pathTo(it))
+        val games = checked(p, adult); val behind = behindOf(games)
+        for (g in games) for (it in items(g)) {
+            val mk = moveKey(it.key, it.move.uci!!)
+            if (!seen.add(mk)) continue
+            val b = behind[mk]?.size ?: 0
+            val w = weight(p, it, b)
+            if (w > 0) out += DrillCard(it, levelOf(p, g.id, it.key), w, pathTo(it), b)
         }
         return out
     }

@@ -86,7 +86,7 @@ let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648
 for (const setup of ['empty', 'some', 'most', 'fam']) {
   const p = fresh();
   for (const g of OB.visible(true)) {
-    if (g.kind === 'kids' || g.id === 'a-center-main') p.drill.on[g.id] = true;
+    if (g.kind === 'kids' || g.id === 'a-center-line' || g.id === 'a-sicilian-nd4') p.drill.on[g.id] = true;   // 1.e4 learned in one, played by itself in the other
     if (setup === 'fam' && g.id === 'sicilian') (p.drill.fam = {})[g.id] = true;
     for (const it of Drill.items(g)) {
       const r = rnd();
