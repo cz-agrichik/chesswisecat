@@ -3,7 +3,8 @@
        node tools/build-data.js           — build data/
        node tools/build-data.js --check   — only check that data/ is up to date (tests/data.test.js does it too)
    content/ — what people edit, as it comes:
-     catalog.json         — the order, ids, colours, icons and names (every language) of books and openings
+     catalog.json         — the order, ids, colours, icons (emoji + "art", a picture of src/ui/opening-art.js)
+                            and names (every language) of books and openings
      books/<id>.csv       — a Lichess puzzle CSV, as is
      openings/<id>.pgn    — a Lichess study chapter (or a whole study + "chapter" in the catalog), as is
    data/ — made by this tool, never by hand:
@@ -93,8 +94,11 @@ function build() {
     const root = { fen: C.toFEN(g.root.state), children: g.root.children.map(tree) };
     const file = `openings/${o.id}.json`, text = json({ schema: SCHEMA, id: o.id, player: g.player, start, root });
     out[file] = text;
-    return { id: o.id, kind: o.kind, icon: o.icon || '♞', player: g.player, name: texts(o.name, o.id), main: texts(o.main, o.id),
-      file, hash: hash(text), bytes: Buffer.byteLength(text), moves };
+    const e = { id: o.id, kind: o.kind, icon: o.icon || '♞' };
+    if (o.art) e.art = o.art;   // the picture (src/ui/opening-art.js); the emoji stays for clients without it
+    if (o.rating) e.rating = o.rating;   // the approximate rating the study is for (1000, 2000)
+    return Object.assign(e, { player: g.player, name: texts(o.name, o.id), main: texts(o.main, o.id),
+      file, hash: hash(text), bytes: Buffer.byteLength(text), moves });
   });
 
   const version = hash(json([books, openings].map(l => l.map(x => x.hash))) + json(cat));
@@ -110,19 +114,13 @@ function diff(out) {
   return bad.concat(extra.map(f => f + ' (not in the catalog)'));
 }
 
-module.exports = { build, diff, SCHEMA, LANGS };
-
-if (require.main === module) {
-  const out = build();
-  if (process.argv.includes('--check')) {
-    const d = diff(out);
-    console.log(d.length ? 'data/ is out of date: ' + d.join(', ') + '\nrun: node tools/build-data.js' : 'data/ is up to date');
-    process.exit(d.length ? 1 : 0);
-  }
+/** Write the built data to data/ (files no longer in the catalog are deleted): { changed, removed: [paths], line }. */
+function write(out) {
+  const removed = [];
   for (const d of ['books', 'openings']) {
     const dir = path.join(DATA, d);
     fs.mkdirSync(dir, { recursive: true });
-    for (const f of fs.readdirSync(dir)) if (!out[`${d}/${f}`]) fs.unlinkSync(path.join(dir, f));   // removed from the catalog
+    for (const f of fs.readdirSync(dir)) if (!out[`${d}/${f}`]) { fs.unlinkSync(path.join(dir, f)); removed.push(`${d}/${f}`); }   // removed from the catalog
   }
   let changed = 0;
   for (const [f, text] of Object.entries(out)) {
@@ -132,5 +130,18 @@ if (require.main === module) {
   }
   const idx = JSON.parse(out['index.json']);
   const kb = Object.values(out).reduce((a, t) => a + Buffer.byteLength(t), 0) / 1024;
-  console.log(`data/: ${idx.books.length} books (${idx.books.reduce((a, b) => a + b.count, 0)} puzzles), ${idx.openings.length} openings, ${kb.toFixed(0)} KB; ${changed} file(s) changed; version ${idx.version}`);
+  const line = `data/: ${idx.books.length} books (${idx.books.reduce((a, b) => a + b.count, 0)} puzzles), ${idx.openings.length} openings, ${kb.toFixed(0)} KB; ${changed} file(s) changed; version ${idx.version}`;
+  return { changed, removed, line };
+}
+
+module.exports = { build, write, diff, core, SCHEMA, LANGS };
+
+if (require.main === module) {
+  const out = build();
+  if (process.argv.includes('--check')) {
+    const d = diff(out);
+    console.log(d.length ? 'data/ is out of date: ' + d.join(', ') + '\nrun: node tools/build-data.js' : 'data/ is up to date');
+    process.exit(d.length ? 1 : 0);
+  }
+  console.log(write(out).line);
 }

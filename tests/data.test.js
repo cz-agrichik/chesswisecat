@@ -73,7 +73,13 @@ module.exports = {
     // the children's set: the Italian and the Scandinavian for White, the Sicilian for Black (its PGN has no
     // Orientation — the side comes from "--color black" in the Annotator header)
     const kids = C.openings().filter(x => x.kind === 'kids').map(x => `${x.id}:${x.player}`).join();
-    assert(kids === 'italian:w,scandinavian:w,sicilian:b', 'the children\'s openings: ' + kids);
+    assert(kids === 'italian:w,scandinavian:w,sicilian:b,indian:b', 'the children\'s openings: ' + kids);
+    // every opening has a picture the site draws (src/ui/opening-art.js) and an emoji for the app
+    const art = { }; vm.createContext(art);
+    vm.runInContext(fs.readFileSync(path.join(SRC, 'ui', 'opening-art.js'), 'utf8').replace(/^const (\w+) =/m, 'var $1 ='), art);
+    for (const o of C.openings()) assert(art.OpeningArt.names.includes(o.art) && o.icon, `${o.id}: art '${o.art}' is not drawn in src/ui/opening-art.js (or no icon)`);
+    for (const o of C.openings()) assert(o.rating === (o.kind === 'adult' ? 2000 : 1000), `${o.id}: the rating the study is for — ${o.rating}`);
+    assert(pageFiles().includes('ui/opening-art.js'), 'the page loads ui/opening-art.js');
     assert(ctx.Pgn.parseGame('[Annotator "gen --color black"]\n\n1. e4 c5 *').player === 'b' && ctx.Pgn.parseGame('[Orientation "white"]\n[Annotator "--color black"]\n\n1. e4 *').player === 'w'
       && ctx.Pgn.parseGame('1. e4 *').player === 'w', 'the side: Orientation, else --color in Annotator, else White');
     assert(OB.get('a-center-4th').start !== OB.get('a-center-4th').root, 'a grown-up chapter that continues another starts after its first moves');

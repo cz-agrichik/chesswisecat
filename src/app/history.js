@@ -85,7 +85,7 @@
     return r;
   }
   const deltaHtml = d => `<em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">🏅&nbsp;${T.signed(d)}</em>`;
-  const openingIcon = o => `<i class="hicon" aria-hidden="true">${o && o.icon || '♞'}</i>`;
+  const openingIcon = o => OpeningArt.html(o, 'hicon');
 
   /** A puzzle: the book; how it went, the puzzle's level (its word in the hint) and the rating change. */
   function puzzleRow(e, fmtTime) {

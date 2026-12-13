@@ -586,6 +586,8 @@
       "id": "italian",
       "kind": "kids",
       "icon": "🍳",
+      "art": "pan",
+      "rating": 1000,
       "name": {
         "en": "Italian Game",
         "ru": "Итальянская партия",
@@ -606,6 +608,8 @@
       "id": "scandinavian",
       "kind": "kids",
       "icon": "⛵",
+      "art": "ship",
+      "rating": 1000,
       "name": {
         "en": "Scandinavian Defence",
         "ru": "Скандинавская защита",
@@ -626,6 +630,8 @@
       "id": "sicilian",
       "kind": "kids",
       "icon": "🌋",
+      "art": "volcano",
+      "rating": 1000,
       "name": {
         "en": "Sicilian Defence",
         "ru": "Сицилианская защита",
@@ -636,9 +642,27 @@
       "source": "openings/sicilian.pgn"
     },
     {
+      "id": "indian",
+      "kind": "kids",
+      "icon": "🐘",
+      "art": "elephant",
+      "rating": 1000,
+      "name": {
+        "en": "Indian Defence",
+        "ru": "Индийская защита",
+        "el": "Ινδική άμυνα",
+        "uz": "Hind himoyasi",
+        "kk": "Үнді қорғанысы"
+      },
+      "main": null,
+      "source": "openings/indian.pgn"
+    },
+    {
       "id": "a-center-line",
       "kind": "adult",
       "icon": "♕",
+      "art": "center",
+      "rating": 2000,
       "name": {
         "en": "Center Game: main line, 4…Nf6 5.Nc3 Bb4",
         "ru": "Центральный дебют: главная линия, 4…Nf6 5.Nc3 Bb4",
@@ -654,6 +678,8 @@
       "id": "a-center-4th",
       "kind": "adult",
       "icon": "♕",
+      "art": "center",
+      "rating": 2000,
       "name": {
         "en": "Center Game: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7",
         "ru": "Центральный дебют: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7",
@@ -669,6 +695,8 @@
       "id": "a-center-bb4-b6",
       "kind": "adult",
       "icon": "♕",
+      "art": "center",
+      "rating": 2000,
       "name": {
         "en": "Center Game: 4…Bb4+, 4…b6",
         "ru": "Центральный дебют: 4…Bb4+, 4…b6",
@@ -684,6 +712,8 @@
       "id": "a-center-2nd",
       "kind": "adult",
       "icon": "♕",
+      "art": "center",
+      "rating": 2000,
       "name": {
         "en": "Center Game: 3…d6, 3…Nf6, 3…c5 and 2…Nc6, 2…d6, 2…Nf6",
         "ru": "Центральный дебют: 3…d6, 3…Nf6, 3…c5 и 2…Nc6, 2…d6, 2…Nf6",
@@ -699,6 +729,8 @@
       "id": "a-sicilian-nd4",
       "kind": "adult",
       "icon": "♝",
+      "art": "volcano",
+      "rating": 2000,
       "name": {
         "en": "Sicilian: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6",
         "ru": "Сицилианская: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6",
@@ -714,6 +746,8 @@
       "id": "a-sicilian-nc6-e6",
       "kind": "adult",
       "icon": "♝",
+      "art": "volcano",
+      "rating": 2000,
       "name": {
         "en": "Sicilian, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; and 2…e6",
         "ru": "Сицилианская, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; и 2…e6",
@@ -729,6 +763,8 @@
       "id": "a-sicilian-d6",
       "kind": "adult",
       "icon": "♝",
+      "art": "volcano",
+      "rating": 2000,
       "name": {
         "en": "Sicilian: 2…d6 — Nge2 and g3",
         "ru": "Сицилианская: 2…d6 — Nge2 и g3",
@@ -744,6 +780,8 @@
       "id": "a-french-bg5",
       "kind": "adult",
       "icon": "♟",
+      "art": "eiffel",
+      "rating": 2000,
       "name": {
         "en": "French: Classical, 4.Bg5",
         "ru": "Французская: классический вариант, 4.Bg5",
@@ -759,6 +797,8 @@
       "id": "a-french-nc3",
       "kind": "adult",
       "icon": "♟",
+      "art": "eiffel",
+      "rating": 2000,
       "name": {
         "en": "French: 3…Bb4, 3…dxe4, 3…c5 and 2…c5, 2…c6, 2…b6",
         "ru": "Французская: 3…Bb4, 3…dxe4, 3…c5 и 2…c5, 2…c6, 2…b6",
@@ -774,6 +814,8 @@
       "id": "a-caro-c4-qxd5",
       "kind": "adult",
       "icon": "♜",
+      "art": "shield",
+      "rating": 2000,
       "name": {
         "en": "Caro-Kann, 2.c4: 4…Qxd5",
         "ru": "Каро-Канн, 2.c4: 4…Qxd5",
@@ -789,6 +831,8 @@
       "id": "a-caro-c4-g6",
       "kind": "adult",
       "icon": "♜",
+      "art": "shield",
+      "rating": 2000,
       "name": {
         "en": "Caro-Kann: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) and 1…g6",
         "ru": "Каро-Канн: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) и 1…g6",
@@ -804,6 +848,8 @@
       "id": "a-scandi-nc3",
       "kind": "adult",
       "icon": "♛",
+      "art": "ship",
+      "rating": 2000,
       "name": {
         "en": "Scandinavian: 2.Nc3",
         "ru": "Скандинавская: 2.Nc3",
@@ -819,6 +865,8 @@
       "id": "a-pirc-sicilian",
       "kind": "adult",
       "icon": "♞",
+      "art": "hedgehog",
+      "rating": 2000,
       "name": {
         "en": "Pirc 1…d6, and the Sicilian 2.Nc3 g6, 2…a6",
         "ru": "Защита Пирца 1…d6 и Сицилианская 2.Nc3 g6, 2…a6",
@@ -834,6 +882,8 @@
       "id": "a-alekhine-etc",
       "kind": "adult",
       "icon": "♚",
+      "art": "knight",
+      "rating": 2000,
       "name": {
         "en": "Alekhine and rare: 1…Nf6, 1…Nc6, 1…b6",
         "ru": "Алехин и редкие: 1…Nf6, 1…Nc6, 1…b6",

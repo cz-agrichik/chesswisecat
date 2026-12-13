@@ -510,6 +510,10 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .opcard { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; color: var(--text); font: inherit; cursor: pointer; }
 .opcard:active { transform: translateY(3px); }
 .opicon { font-size: 2.2rem; line-height: 1; flex: none; }
+/* the openings' pictures (ui/opening-art.js): in the list, the run's title, the history */
+svg.opicon { width: 56px; height: 56px; display: block; }
+svg.ptart { width: 1.5em; height: 1.5em; vertical-align: -0.4em; }
+svg.hicon { width: 20px; height: 20px; display: block; }
 .optxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .optxt b { font-size: 1.2rem; font-weight: 800; }
 .optxt small { color: var(--muted); font-weight: 700; }
@@ -593,6 +597,19 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .opsec { display: grid; gap: 10px; padding: 14px 16px; }
 .opsec.on { background: var(--sun-soft); }
 .ophead { display: flex; align-items: center; gap: 14px; }
+/* the header across the card: its colour is the side — white for White, the black pieces' blue for Black */
+.opsec .ophead { margin: -14px -16px 4px; padding: 12px 16px; border-radius: 21px 21px 0 0; border-bottom: 3px solid var(--ink); }
+.opsec.side-w .ophead { background: #FFFFFF; color: #23264A; }
+.opsec.side-b .ophead { background: #363A72; color: #FFFFFF; }
+.opsec.side-w .ophead .optxt small { color: #5A5F95; }
+.opsec.side-b .ophead .optxt small { color: #C3C7F0; }
+.opsec.side-b .opking { background: #4A4F8E; }
+.opsec.side-w .opking { background: #EEF7FD; }
+.adult .opsec.side-w .opking { background: #EBECD0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .opsec.side-b .ophead { background: #0E1030; } }
+:root[data-theme="dark"] .opsec.side-b .ophead { background: #0E1030; }
+.opright { flex: none; display: grid; justify-items: center; gap: 5px; }
+.oprating { font-size: .72rem; font-weight: 800; white-space: nowrap; padding: 2px 7px; border-radius: 999px; background: var(--sun); color: #23264A; border: 2px solid #23264A; }
 .opcheck { display: flex; align-items: center; gap: 10px; font-weight: 800; cursor: pointer; }
 .opcheck input { width: 26px; height: 26px; accent-color: #23874A; flex: none; }
 .opmastery { display: grid; gap: 4px; }

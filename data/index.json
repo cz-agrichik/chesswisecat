@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": "d1f22d721b908bb4",
+ "version": "8899204fba34c268",
  "langs": [
   "en",
   "ru",
@@ -675,6 +675,8 @@
    "id": "italian",
    "kind": "kids",
    "icon": "🍳",
+   "art": "pan",
+   "rating": 1000,
    "player": "w",
    "name": {
     "en": "Italian Game",
@@ -699,6 +701,8 @@
    "id": "scandinavian",
    "kind": "kids",
    "icon": "⛵",
+   "art": "ship",
+   "rating": 1000,
    "player": "w",
    "name": {
     "en": "Scandinavian Defence",
@@ -723,6 +727,8 @@
    "id": "sicilian",
    "kind": "kids",
    "icon": "🌋",
+   "art": "volcano",
+   "rating": 1000,
    "player": "b",
    "name": {
     "en": "Sicilian Defence",
@@ -733,14 +739,36 @@
    },
    "main": null,
    "file": "openings/sicilian.json",
-   "hash": "06b297c0b23dfd18",
-   "bytes": 4599,
-   "moves": 13
+   "hash": "becf231528896b6c",
+   "bytes": 7378,
+   "moves": 22
+  },
+  {
+   "id": "indian",
+   "kind": "kids",
+   "icon": "🐘",
+   "art": "elephant",
+   "rating": 1000,
+   "player": "b",
+   "name": {
+    "en": "Indian Defence",
+    "ru": "Индийская защита",
+    "el": "Ινδική άμυνα",
+    "uz": "Hind himoyasi",
+    "kk": "Үнді қорғанысы"
+   },
+   "main": null,
+   "file": "openings/indian.json",
+   "hash": "9d0cab2232abfae8",
+   "bytes": 2266,
+   "moves": 6
   },
   {
    "id": "a-center-line",
    "kind": "adult",
    "icon": "♕",
+   "art": "center",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "Center Game: main line, 4…Nf6 5.Nc3 Bb4",
@@ -765,6 +793,8 @@
    "id": "a-center-4th",
    "kind": "adult",
    "icon": "♕",
+   "art": "center",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "Center Game: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7",
@@ -789,6 +819,8 @@
    "id": "a-center-bb4-b6",
    "kind": "adult",
    "icon": "♕",
+   "art": "center",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "Center Game: 4…Bb4+, 4…b6",
@@ -813,6 +845,8 @@
    "id": "a-center-2nd",
    "kind": "adult",
    "icon": "♕",
+   "art": "center",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "Center Game: 3…d6, 3…Nf6, 3…c5 and 2…Nc6, 2…d6, 2…Nf6",
@@ -837,6 +871,8 @@
    "id": "a-sicilian-nd4",
    "kind": "adult",
    "icon": "♝",
+   "art": "volcano",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "Sicilian: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6",
@@ -861,6 +897,8 @@
    "id": "a-sicilian-nc6-e6",
    "kind": "adult",
    "icon": "♝",
+   "art": "volcano",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "Sicilian, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; and 2…e6",
@@ -885,6 +923,8 @@
    "id": "a-sicilian-d6",
    "kind": "adult",
    "icon": "♝",
+   "art": "volcano",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "Sicilian: 2…d6 — Nge2 and g3",
@@ -909,6 +949,8 @@
    "id": "a-french-bg5",
    "kind": "adult",
    "icon": "♟",
+   "art": "eiffel",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "French: Classical, 4.Bg5",
@@ -933,6 +975,8 @@
    "id": "a-french-nc3",
    "kind": "adult",
    "icon": "♟",
+   "art": "eiffel",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "French: 3…Bb4, 3…dxe4, 3…c5 and 2…c5, 2…c6, 2…b6",
@@ -957,6 +1001,8 @@
    "id": "a-caro-c4-qxd5",
    "kind": "adult",
    "icon": "♜",
+   "art": "shield",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "Caro-Kann, 2.c4: 4…Qxd5",
@@ -981,6 +1027,8 @@
    "id": "a-caro-c4-g6",
    "kind": "adult",
    "icon": "♜",
+   "art": "shield",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "Caro-Kann: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) and 1…g6",
@@ -1005,6 +1053,8 @@
    "id": "a-scandi-nc3",
    "kind": "adult",
    "icon": "♛",
+   "art": "ship",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "Scandinavian: 2.Nc3",
@@ -1029,6 +1079,8 @@
    "id": "a-pirc-sicilian",
    "kind": "adult",
    "icon": "♞",
+   "art": "hedgehog",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "Pirc 1…d6, and the Sicilian 2.Nc3 g6, 2…a6",
@@ -1053,6 +1105,8 @@
    "id": "a-alekhine-etc",
    "kind": "adult",
    "icon": "♚",
+   "art": "knight",
+   "rating": 2000,
    "player": "w",
    "name": {
     "en": "Alekhine and rare: 1…Nf6, 1…Nc6, 1…b6",

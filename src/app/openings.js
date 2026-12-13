@@ -3,7 +3,8 @@
    A section per opening: "learn in lessons" (the opening cards of game/drill.js), how much is
    learned, the moves viewer (the study as moves, our moves coloured by level; figurines or
    letters), and "go through" — learning the whole opening at once (game/opening-controller.js).
-   Above the list, «🎲 Ходы в обучении»: every move that can be an opening card now, the most likely
+   A section's header: white for White, the black pieces' blue for Black; under the king — the rating the
+   study is for (🏅 1000 / 2000). Above the list, «🎲 Ходы в обучении»: every move that can be an opening card now, the most likely
    first, with its chance (Drill.chances) and weight. */
 (function () {
   const { h, esc, $ } = UI;
@@ -33,10 +34,12 @@
   /** One opening: name, "learn in lessons", how much is learned, the moves, go through. */
   function section(pl, g) {
     const st = (pl.openings || {})[g.id];
-    const el = h(`<section class="card opsec">
-      <div class="ophead"><span class="opicon" aria-hidden="true">${g.icon || '♞'}</span>
+    // the header's colour is the side (white / the black pieces' blue); the card's yellow — "learn in lessons"
+    const el = h(`<section class="card opsec side-${g.player}">
+      <div class="ophead">${OpeningArt.html(g, 'opicon')}
         <span class="optxt"><b></b><small class="opside"></small><small class="opmain"></small></span>
-        <span class="opking ${g.player}" aria-hidden="true">${UI.piece(g.player === 'w' ? 'K' : 'k')}</span></div>
+        <span class="opright"><span class="opking ${g.player}" aria-hidden="true">${UI.piece(g.player === 'w' ? 'K' : 'k')}</span>
+        ${g.rating ? `<small class="oprating" title="${esc(T.t('opRating', g.rating))}">🏅 ${g.rating}</small>` : ''}</span></div>
       <label class="opcheck"><input type="checkbox"><span></span></label>
       <label class="opcheck opfam"><input type="checkbox"><span></span></label>
       <div class="opmastery"><div class="mbar" aria-hidden="true"><i class="m7"></i><i class="m6"></i><i class="m5"></i><i class="m3"></i><i class="m12"></i></div><small></small></div>
@@ -221,7 +224,7 @@
         </div>
       </div>
     </section>`);
-    el.querySelector('.ptxt b').textContent = `${run.g.icon || ''} ${T.openingName(run.id)}`;
+    el.querySelector('.ptxt b').innerHTML = `${OpeningArt.html(run.g, 'ptart')} ${esc(T.openingName(run.id))}`;
     el.querySelector('[data-quit]').onclick = () => UI.confirm(T.t('quitConfirm'), T.t('quit'), () => App.go('openings', listArg()));
     run.board = new BoardController(el.querySelector('#board'));
     return el;

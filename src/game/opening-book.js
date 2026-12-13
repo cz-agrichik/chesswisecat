@@ -20,7 +20,7 @@ const OpeningBook = (function () {
     root.children = (t.root.children || []).map(c => node(root, c));
     let start = root;
     for (const u of t.start || []) start = start.children.find(c => c.uci === u) || start;
-    return { id: meta.id, icon: meta.icon, kind: meta.kind, player: t.player, root, start };
+    return { id: meta.id, icon: meta.icon, art: meta.art, rating: meta.rating, kind: meta.kind, player: t.player, root, start };
   }
   function load() {
     if (games) return games;
