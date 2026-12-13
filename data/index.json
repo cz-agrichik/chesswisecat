@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": "3dacddaf6989633f",
+ "version": "d1f22d721b908bb4",
  "langs": [
   "en",
   "ru",
@@ -677,11 +677,11 @@
    "icon": "🍳",
    "player": "w",
    "name": {
-    "en": "King's Pawn",
-    "ru": "Королевская пешка",
-    "el": "Πιόνι του βασιλιά",
-    "uz": "Shoh piyodasi",
-    "kk": "Патша пешкасы"
+    "en": "Italian Game",
+    "ru": "Итальянская партия",
+    "el": "Ιταλική παρτίδα",
+    "uz": "Italyan partiyasi",
+    "kk": "Итальян партиясы"
    },
    "main": {
     "en": "main line: the Fried Liver Attack",
@@ -691,33 +691,33 @@
     "kk": "негізгі нұсқа: «қуырылған бауыр» шабуылы"
    },
    "file": "openings/italian.json",
-   "hash": "9f86e663561d355f",
-   "bytes": 7558,
+   "hash": "f308fbc89b19697e",
+   "bytes": 6845,
    "moves": 26
   },
   {
-   "id": "queens-gambit",
+   "id": "scandinavian",
    "kind": "kids",
-   "icon": "👑",
+   "icon": "⛵",
    "player": "w",
    "name": {
-    "en": "Queen's Pawn",
-    "ru": "Ферзевая пешка",
-    "el": "Πιόνι της βασίλισσας",
-    "uz": "Farzin piyodasi",
-    "kk": "Уәзір пешкасы"
+    "en": "Scandinavian Defence",
+    "ru": "Скандинавская защита",
+    "el": "Σκανδιναβική άμυνα",
+    "uz": "Skandinaviya himoyasi",
+    "kk": "Скандинавия қорғанысы"
    },
    "main": {
-    "en": "main line: the Queen's Gambit Accepted",
-    "ru": "главная линия: принятый ферзевый гамбит",
-    "el": "κύρια γραμμή: αποδεκτό γκαμπί της βασίλισσας",
-    "uz": "asosiy variant: qabul qilingan farzin gambiti",
-    "kk": "негізгі нұсқа: қабылданған уәзір гамбиті"
+    "en": "main line: a bishop pin wins the queen",
+    "ru": "главная линия: связка слоном выигрывает ферзя",
+    "el": "κύρια γραμμή: το κάρφωμα με τον αξιωματικό κερδίζει τη βασίλισσα",
+    "uz": "asosiy variant: fil bilan bogʻlash farzinni yutadi",
+    "kk": "негізгі нұсқа: пілмен байлау уәзірді ұтады"
    },
-   "file": "openings/queens-gambit.json",
-   "hash": "0065715c53c71fcc",
-   "bytes": 9704,
-   "moves": 27
+   "file": "openings/scandinavian.json",
+   "hash": "244da58944a1485d",
+   "bytes": 1697,
+   "moves": 7
   },
   {
    "id": "sicilian",
@@ -733,9 +733,9 @@
    },
    "main": null,
    "file": "openings/sicilian.json",
-   "hash": "37168852e27bba7f",
-   "bytes": 7189,
-   "moves": 17
+   "hash": "06b297c0b23dfd18",
+   "bytes": 4599,
+   "moves": 13
   },
   {
    "id": "a-center-line",

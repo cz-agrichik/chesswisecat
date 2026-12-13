@@ -23,7 +23,7 @@ Firestore. Всё, что описано здесь, — **контракт**: �
   ],
   "openings": [
     { "id": "italian", "kind": "kids", "icon": "🍳", "player": "w",
-      "name": { "en": "King's Pawn", "ru": "Королевская пешка", "el": "…" },
+      "name": { "en": "Italian Game", "ru": "Итальянская партия", "el": "…" },
       "main": { "ru": "главная линия: атака «жареная печень»", "en": "…" },
       "file": "openings/italian.json", "hash": "…", "bytes": 12345, "moves": 26 }
   ]

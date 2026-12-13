@@ -1,4 +1,4 @@
-/* Openings: the list shows the studies; learning the Italian Game with a few mistakes:
+/* Openings: the list shows the studies; learning the Sicilian (our first move has other good ones) with a few mistakes:
    main move → on; another good move from the study → no life lost, arrow; a bad move →
    a life lost; a second bad move on the same move → arrow. Points: 3 for the main line
    + 2 per life left; the run goes to the history and to the lesson. Then a run where all
@@ -38,7 +38,7 @@ module.exports = {
     await p.click('.opbtn'); await p.waitForTimeout(200);
     assert((await p.$$('.opsec')).length === 3, 'three openings in the list');
     await shot(p, 'openings-list');
-    await p.click('.opsec >> nth=0 >> [data-run]'); await p.waitForTimeout(300);
+    await p.click('.opsec >> nth=2 >> [data-run]'); await p.waitForTimeout(300);
     let s = await waitPlayer(p);
     assert(s.lives === 5 && s.li === 0, 'start: 5 lives, the first line');
 
@@ -66,8 +66,8 @@ module.exports = {
     const pl = await p.evaluate(() => Progress.current());
     const side = await p.evaluate(() => App.openings.run().ctrl.lines.length - 1), full = 3 + side + 3 * 2;
     assert(pl.points === full, `points: 3 for the main line + 1 × ${side} other lines + 2 × 3 lives = ${full}, got ` + pl.points);
-    assert(pl.history[0].k === 'o' && pl.history[0].id === 'italian' && pl.history[0].s === full, 'history entry: ' + JSON.stringify(pl.history[0]));
-    assert(pl.openings.italian.best === full && pl.lesson.pts === full, 'best result and lesson points');
+    assert(pl.history[0].k === 'o' && pl.history[0].id === 'sicilian' && pl.history[0].s === full, 'history entry: ' + JSON.stringify(pl.history[0]));
+    assert(pl.openings.sicilian.best === full && pl.lesson.pts === full, 'best result and lesson points');
 
     // a run that spends all lives
     await p.click('[data-again]'); await p.waitForTimeout(300);
@@ -77,13 +77,13 @@ module.exports = {
     s = await finishAll(p); await p.waitForTimeout(400);
     const pl2 = await p.evaluate(() => Progress.current());
     assert(pl2.history[0].r === 2 && pl2.history[0].s === 0, 'all lives spent: 2 for the run, but more already earned in 12 h → +0, got ' + JSON.stringify(pl2.history[0]));
-    assert(pl2.points === full && pl2.openings.italian.n === 2 && pl2.openings.italian.best === full, 'two runs, nothing new, best kept');
+    assert(pl2.points === full && pl2.openings.sicilian.n === 2 && pl2.openings.sicilian.best === full, 'two runs, nothing new, best kept');
     // within the window only the new points; after 12 hours the full points again
     const w = await p.evaluate(full => {
-      const pl = Progress.current(), a = Progress.recordOpening(pl, 'italian', full + 2);
-      pl.openings.italian.t0 -= 13 * 3600e3;
-      const b = Progress.recordOpening(pl, 'italian', 5);
-      return [a.award, b.award, pl.openings.italian.got];
+      const pl = Progress.current(), a = Progress.recordOpening(pl, 'sicilian', full + 2);
+      pl.openings.sicilian.t0 -= 13 * 3600e3;
+      const b = Progress.recordOpening(pl, 'sicilian', 5);
+      return [a.award, b.award, pl.openings.sicilian.got];
     }, full);
     assert(w.join() === '2,5,5', 'points window: ' + w.join());
 

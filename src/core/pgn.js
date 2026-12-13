@@ -5,7 +5,8 @@
    The root has no move; root.state is the start position. Comments are skipped;
    move marks (!, !?, !!, ?!, ?, ??, $1…$6) are kept in node.nag.
 
-   Lines (Pgn.lines): the child plays one side ("player", from the Orientation header).
+   Lines (Pgn.lines): the child plays one side ("player", from the Orientation header; without one — from
+   "--color black" in the Annotator header, as the study generator writes it; else White).
    - At the child's turn the first move in the PGN is the move to learn; the other
      moves there are "also good" (accepted as good, but the child is asked to play
      the main one).
@@ -81,7 +82,9 @@ const Pgn = (function () {
       if (nag) node.nag = nag;
       cur = node; last = node;
     }
-    const o = (headers.Orientation || '').toLowerCase();
+    // the side: Orientation (a Lichess study); none — the generator's "--color black|white" in Annotator
+    const flag = /--color[\s=]+(white|black)\b/i.exec(headers.Annotator || '');
+    const o = (headers.Orientation || (flag && flag[1]) || '').toLowerCase();
     const player = o === 'black' ? 'b' : 'w';
     return { headers, root, player };
   }

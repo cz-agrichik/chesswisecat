@@ -70,6 +70,12 @@ module.exports = {
     }
     T.setLang('en');
     assert(C.opening('italian').moves === 26, 'italian: the study has 26 moves of ours, ' + C.opening('italian').moves);
+    // the children's set: the Italian and the Scandinavian for White, the Sicilian for Black (its PGN has no
+    // Orientation — the side comes from "--color black" in the Annotator header)
+    const kids = C.openings().filter(x => x.kind === 'kids').map(x => `${x.id}:${x.player}`).join();
+    assert(kids === 'italian:w,scandinavian:w,sicilian:b', 'the children\'s openings: ' + kids);
+    assert(ctx.Pgn.parseGame('[Annotator "gen --color black"]\n\n1. e4 c5 *').player === 'b' && ctx.Pgn.parseGame('[Orientation "white"]\n[Annotator "--color black"]\n\n1. e4 *').player === 'w'
+      && ctx.Pgn.parseGame('1. e4 *').player === 'w', 'the side: Orientation, else --color in Annotator, else White');
     assert(OB.get('a-center-4th').start !== OB.get('a-center-4th').root, 'a grown-up chapter that continues another starts after its first moves');
 
     // random order: the same lines and moves, one main line, depth first (each line parts from the one before)

@@ -13,12 +13,29 @@ module.exports = {
   name: 'openings: the moves being learned, by chance',
   browser: true,
   async run(browser) {
-    const kids = { italian: true, 'queens-gambit': true, sicilian: true };
+    const kids = { italian: true, scandinavian: true, sicilian: true };
     let p = await openApp(browser, { storage: onePlayer({ lang: 'ru', drill: { on: kids, mv: {} } }) });
 
-    // the chances against 6000 real picks (the same card never twice in a row)
+    // the list: openings off in the settings (the default) → a warning above it; 1.e4 of the Italian and
+    // the Scandinavian is one move, first; then 1…c5
+    await p.click('.opbtn'); await p.waitForTimeout(200);
+    assert((await p.innerText('[data-queue]')).includes('Ходы в обучении'), 'the button above the list');
+    await p.click('[data-queue]'); await p.waitForTimeout(150);
+    let r = await rows(p);
+    assert(r.length === 2 && r[0].line === '1.e4' && r[0].note.includes('и ещё в 1 дебюте') && r[1].line === '1.e4 c5', 'two first moves: ' + JSON.stringify(r));
+    assert(r.every(x => /lv1/.test(x.target) && /^вес \d+$/.test(x.w)), 'red, with a weight: ' + JSON.stringify(r));
+    assert(num(r[0].pct) >= num(r[1].pct), 'the most likely first: ' + r.map(x => x.pct).join(' '));
+    assert(await p.isVisible('.oqoff'), 'openings are off in the settings: a warning');
+    await shot(p, 'opqueue-kids');
+    await p.click('[data-close]'); await p.waitForTimeout(100);
+    assert(!(await p.isVisible('.opqueue')), 'closed');
+
+    // 1.e4 learned: three cards (2.♘f3 after 1…e5, 2.exd5 after 1…d5, 1…c5); the chances against 6000 real
+    // picks (the same card never twice in a row)
     const sim = await p.evaluate(() => {
-      const pl = Progress.current(), cs = Drill.cards(pl), ch = Drill.chances(cs), W = cs.reduce((s, c) => s + c.weight, 0);
+      const pl = Progress.current(); pl.openingShare = 28;
+      Drill.setLevel(pl, 'italian', Drill.items(OpeningBook.get('italian'))[0].key, 3);
+      const cs = Drill.cards(pl), ch = Drill.chances(cs), W = cs.reduce((s, c) => s + c.weight, 0);
       const mk = c => c.key + ' ' + c.move.uci, n = {}, N = 6000;
       for (let i = 0; i < N; i++) { const c = Drill.pick(pl); n[mk(c)] = (n[mk(c)] || 0) + 1; }
       return cs.map((c, i) => ({ uci: c.move.uci, chance: ch[i], naive: c.weight / W, got: (n[mk(c)] || 0) / N }));
@@ -28,28 +45,12 @@ module.exports = {
     const low = sim.reduce((a, b) => (a.naive < b.naive ? a : b));
     assert(low.got > low.naive + 0.02, 'the lightest card comes more often than w/W: no repeats ' + JSON.stringify(low));
 
-    // the list: openings off in the settings (the default) → a warning above it
-    await p.click('.opbtn'); await p.waitForTimeout(200);
-    assert((await p.innerText('[data-queue]')).includes('Ходы в обучении'), 'the button above the list');
-    await p.click('[data-queue]'); await p.waitForTimeout(150);
-    let r = await rows(p);
-    assert(r.length === 3, 'three moves in the list: ' + JSON.stringify(r));
-    assert(r.every((x, i) => !i || num(r[i - 1].pct) >= num(x.pct)), 'the most likely first: ' + r.map(x => x.pct).join(' '));
-    assert(r.every(x => /^1\./.test(x.line) && /lv1/.test(x.target) && /^вес \d+$/.test(x.w) && x.note.length > 3), 'first moves, red, a weight and the opening: ' + JSON.stringify(r));
-    assert(await p.isVisible('.oqoff'), 'openings are off in the settings: a warning');
-    await shot(p, 'opqueue-kids');
-    await p.click('[data-close]'); await p.waitForTimeout(100);
-    assert(!(await p.isVisible('.opqueue')), 'closed');
-
-    // openings on → no warning; learning 1.e4 brings its next moves in, and the list follows
-    await p.evaluate(() => {
-      const pl = Progress.current(); pl.openingShare = 28;
-      const it = Drill.items(OpeningBook.get('italian'))[0]; Drill.setLevel(pl, 'italian', it.key, 3);
-    });
+    // openings on → no warning; the next moves of both white openings, with their lines
     await p.click('[data-queue]'); await p.waitForTimeout(150);
     r = await rows(p);
     assert(!(await p.isVisible('.oqoff')), 'openings on: no warning');
-    assert(r.length > 2 && !r.some(x => x.line === '1.e4') && r.some(x => /^1\.e4 e5 2\./.test(x.line)), 'after 1.e4: its next move, with the line: ' + JSON.stringify(r));
+    assert(r.length === 3 && !r.some(x => x.line === '1.e4') && r.some(x => /^1\.e4 e5 2\./.test(x.line)) && r.some(x => /^1\.e4 d5 2\./.test(x.line)), 'after 1.e4: its next moves, with the lines: ' + JSON.stringify(r));
+    assert(r.every((x, i) => !i || num(r[i - 1].pct) >= num(x.pct)), 'the most likely first: ' + r.map(x => x.pct).join(' '));
     await p.click('[data-close]');
     assert(!p.errors.length, p.errors.join('\n'));
     await p.close();

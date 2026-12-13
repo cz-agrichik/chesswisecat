@@ -64,8 +64,9 @@
     };
     bar();
     const w = Progress.openingWindow(pl, g.id), MAX = OpeningController.max(g);
-    el.querySelector('.opbest').textContent = w && w.got ? T.t('opWindow', w.got, MAX, Math.max(1, Math.ceil((w.ends - Date.now()) / 3600e3)))
-      : st && st.n ? T.t('opBest', st.best, MAX) : T.t('opNotYet');
+    // a record over today's maximum (the study got shorter since): shown as the maximum
+    el.querySelector('.opbest').textContent = w && w.got ? T.t('opWindow', Math.min(w.got, MAX), MAX, Math.max(1, Math.ceil((w.ends - Date.now()) / 3600e3)))
+      : st && st.n ? T.t('opBest', Math.min(st.best, MAX), MAX) : T.t('opNotYet');
     el.querySelector('[data-view]').onclick = () => viewer(pl, g);
     el.querySelector('[data-run]').onclick = () => { UI.sound.unlock(); start(g.id); };
     return el;

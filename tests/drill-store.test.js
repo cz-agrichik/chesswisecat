@@ -18,13 +18,12 @@ module.exports = {
     const r = await p.evaluate(([S, E]) => {
       const pl = Progress.current();
       return { mv: pl.drill.mv, lv: pl.drill.lv, it: Drill.levelOf(pl, 'italian', S), ac: Drill.levelOf(pl, 'a-center-line', S),
-        qg: Drill.levelOf(pl, 'queens-gambit', S), e5: Drill.levelOf(pl, 'italian', E), acE5: Drill.levelOf(pl, 'a-center-line', E) };
+        e5: Drill.levelOf(pl, 'italian', E), acE5: Drill.levelOf(pl, 'a-center-line', E) };
     }, [START, AFTER_E5]);
     assert(r.mv[START + ' e2e4'] === 5 && r.mv[AFTER_E5 + ' g1f3'] === 2, 'converted to "<position> <move>", the higher of two openings: ' + JSON.stringify(r.mv));
     assert(JSON.stringify(r.lv) === JSON.stringify({ gone: { 'x w - -': 4 } }), 'what can\'t be converted stays: ' + JSON.stringify(r.lv));
     assert(r.it === 5 && r.ac === 5, '1.e4 is one knowledge in both openings');
-    assert(r.qg === 0, '1.d4 in the same position is another knowledge');
-    assert(r.e5 === 2 && r.acE5 === 0, 'after 1.e4 e5: Nf3 (King\'s Pawn) and d4 (Center Game) are different moves');
+    assert(r.e5 === 2 && r.acE5 === 0, 'after 1.e4 e5: Nf3 (Italian) and d4 (Center Game) are different moves in the same position');
     // saved in the new format: a reload keeps it
     await p.reload(); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)'));
     const r2 = await p.evaluate(S => { const pl = Progress.current(); Drill.setLevel(pl, 'a-center-line', S, 6); return Drill.levelOf(pl, 'italian', S); }, START);

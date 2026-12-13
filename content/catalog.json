@@ -587,11 +587,11 @@
       "kind": "kids",
       "icon": "🍳",
       "name": {
-        "en": "King's Pawn",
-        "ru": "Королевская пешка",
-        "el": "Πιόνι του βασιλιά",
-        "uz": "Shoh piyodasi",
-        "kk": "Патша пешкасы"
+        "en": "Italian Game",
+        "ru": "Итальянская партия",
+        "el": "Ιταλική παρτίδα",
+        "uz": "Italyan partiyasi",
+        "kk": "Итальян партиясы"
       },
       "main": {
         "en": "main line: the Fried Liver Attack",
@@ -603,24 +603,24 @@
       "source": "openings/italian.pgn"
     },
     {
-      "id": "queens-gambit",
+      "id": "scandinavian",
       "kind": "kids",
-      "icon": "👑",
+      "icon": "⛵",
       "name": {
-        "en": "Queen's Pawn",
-        "ru": "Ферзевая пешка",
-        "el": "Πιόνι της βασίλισσας",
-        "uz": "Farzin piyodasi",
-        "kk": "Уәзір пешкасы"
+        "en": "Scandinavian Defence",
+        "ru": "Скандинавская защита",
+        "el": "Σκανδιναβική άμυνα",
+        "uz": "Skandinaviya himoyasi",
+        "kk": "Скандинавия қорғанысы"
       },
       "main": {
-        "en": "main line: the Queen's Gambit Accepted",
-        "ru": "главная линия: принятый ферзевый гамбит",
-        "el": "κύρια γραμμή: αποδεκτό γκαμπί της βασίλισσας",
-        "uz": "asosiy variant: qabul qilingan farzin gambiti",
-        "kk": "негізгі нұсқа: қабылданған уәзір гамбиті"
+        "en": "main line: a bishop pin wins the queen",
+        "ru": "главная линия: связка слоном выигрывает ферзя",
+        "el": "κύρια γραμμή: το κάρφωμα με τον αξιωματικό κερδίζει τη βασίλισσα",
+        "uz": "asosiy variant: fil bilan bogʻlash farzinni yutadi",
+        "kk": "негізгі нұсқа: пілмен байлау уәзірді ұтады"
       },
-      "source": "openings/queens-gambit.pgn"
+      "source": "openings/scandinavian.pgn"
     },
     {
       "id": "sicilian",

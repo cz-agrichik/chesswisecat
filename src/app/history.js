@@ -1,6 +1,9 @@
 /* app/history.js — what the player solved and how it went: totals, a rating line and
    the last puzzles grouped by day. The data is player.history (game/progress.js keeps
-   the last Progress.HISTORY_MAX puzzles). A row opens the puzzle on Lichess. */
+   the last Progress.HISTORY_MAX puzzles). A row opens the puzzle on Lichess.
+   A day: its stars (⭐ — every point of the day, puzzles and openings together), then puzzles by
+   result (★★ / ★ / 🌱), openings by result (✓ right / ✗ missed / 🌱 met / ▶ gone through whole)
+   and the rating. Every row is the same: time, icon, what + how it went, the stars it gave. */
 (function () {
   const { h, esc } = UI;
   const T = Texts;
@@ -39,38 +42,67 @@
     const fmtDay = new Intl.DateTimeFormat(T.locale(), { weekday: 'short', day: 'numeric', month: 'long' });
     const fmtTime = new Intl.DateTimeFormat(T.locale(), { hour: '2-digit', minute: '2-digit', hour12: false });
     const first = g.items[g.items.length - 1], last = g.items[0];
-    const puzzles = g.items.filter(e => !e.k), clean = puzzles.filter(e => e.s >= CONFIG.points.clean).length;
-    const r0 = first.R - first.d, r1 = last.R;
-    const head = h(`<div class="hday-h"><b></b><span></span><em class="${r1 > r0 ? 'up' : r1 < r0 ? 'down' : ''}">🏅 ${r0} → ${r1}</em></div>`);
+    const r0 = first.R - first.d, r1 = last.R, S = dayStats(g.items);
+    const head = h(`<div class="hday-h"><div class="hday-top"><b></b><span class="hday-st" title="${esc(T.t('histDayStars'))}">⭐ ${S.stars}</span></div>
+      <div class="hday-s"></div></div>`);
     head.querySelector('b').textContent = g.k === today ? T.t('today') : g.k === yest ? T.t('yesterday') : fmtDay.format(new Date(last.t));
-    head.querySelector('span').textContent = puzzles.length ? T.t('histDay', puzzles.length, clean) : '';
+    // "label n: ★★ 4 · ★ 2 — ⭐ 10" (the stars of the kind only when the day has both kinds)
+    const both = S.pz && S.op;
+    const line = (label, n, parts, stars) => `<span class="hds"><b>${esc(label)} ${n}</b>: ${parts.filter(x => x[0])
+      .map(([k, sym, cls, word]) => `<span class="${cls}" title="${esc(word)}">${sym}&nbsp;${k}</span>`).join(' · ')}${both ? `&nbsp;— ⭐&nbsp;${stars}` : ''}</span>`;
+    const stats = [];
+    if (S.pz) stats.push(line(T.t('histDayPuzzles'), S.pz, [[S.c2, '★★', 'r-good', T.t('resClean')], [S.c1, '★', 'r-mid', T.t('resMistakes')], [S.c0, '🌱', 'r-bad', T.t('resGuided')]], S.pzStars));
+    if (S.op) stats.push(line(T.t('histDayOpenings'), S.op, [[S.ok, '✓', 'r-good', T.t('histDayOk')], [S.fail, '✗', 'r-bad', T.t('histDayFail')], [S.met, '🌱', 'r-met', T.t('histDayMet')], [S.run, '▶', 'r-met', T.t('histDayRun')]], S.opStars));
+    stats.push(`<em class="${r1 > r0 ? 'up' : r1 < r0 ? 'down' : ''}">🏅 ${r1 === r0 ? r1 : `${r0} → ${r1}`}</em>`);
+    head.querySelector('.hday-s').innerHTML = stats.join('');
     const list = h('<div class="card hlist"></div>');
-    for (const e of g.items) {
-      if (e.k === 'o') { list.append(openingRow(e, fmtTime)); continue; }
-      if (e.k === 'd') { list.append(drillRow(e, fmtTime)); continue; }
-      if (e.k === 'r') { list.append(ratingRow(e, fmtTime)); continue; }
-      const vol = PuzzleSource.getVolume(e.v), res = App.resultMark(e.s);
-      const row = h(`<a class="hrow" target="_blank" rel="noopener" href="https://lichess.org/training/${encodeURIComponent(e.id)}">
-        <small class="htime">${fmtTime.format(new Date(e.t))}</small>
-        <i class="hdot" style="--c:${vol ? App.bookColor(vol) : 'var(--grey)'}"></i><span class="hbook"></span>
-        <span class="hpr">${e.r}</span><span class="vc ${res[0]}" title="${esc(T.t(res[2]))}">${res[1]}</span>
-        <em class="${e.d > 0 ? 'up' : e.d < 0 ? 'down' : ''}">${T.signed(e.d)}</em></a>`);
-      row.querySelector('.hbook').textContent = vol ? T.bookTitle(vol) : e.v;
-      list.append(row);
-    }
+    for (const e of g.items) list.append(e.k === 'o' ? openingRow(e, fmtTime) : e.k === 'd' ? drillRow(e, fmtTime) : e.k === 'r' ? ratingRow(e, fmtTime) : puzzleRow(e, fmtTime));
     return [head, list];
   }
 
-  /** An opening run: its name and the points it gave. */
+  /** A day's totals: all its stars; puzzles by result (c2 ★★ / c1 ★ / c0 🌱) and their stars; openings
+      (cards: ok / fail / met; runs) and their stars. */
+  function dayStats(items) {
+    const P = CONFIG.points, S = { stars: 0, pz: 0, pzStars: 0, c2: 0, c1: 0, c0: 0, op: 0, opStars: 0, ok: 0, fail: 0, met: 0, run: 0 };
+    for (const e of items) {
+      if (e.k === 'r') continue;
+      const st = e.s || 0;
+      S.stars += st;
+      if (!e.k) { S.pz++; S.pzStars += st; S[st >= P.clean ? 'c2' : st >= P.withMistakes ? 'c1' : 'c0']++; }
+      else { S.op++; S.opStars += st; S[e.k === 'o' ? 'run' : e.x === 'fail' ? 'fail' : e.x === 'shown' ? 'met' : 'ok']++; }
+    }
+    return S;
+  }
+
+  /** One row, the same for every kind: time, icon, what (+ how it went below), the stars it gave. */
+  function row(e, fmtTime, { href, cls = '', icon, title, sub, stars = true }) {
+    const r = h(href ? `<a class="hrow ${cls}" target="_blank" rel="noopener"></a>` : `<div class="hrow ${cls}"></div>`);
+    if (href) r.href = href;
+    r.innerHTML = `<small class="htime">${fmtTime.format(new Date(e.t))}</small>${icon}
+      <span class="hbody"><b class="hbook"></b><span class="hsit">${sub}</span></span>
+      <span class="hpts ${stars && !e.s ? 'zero' : ''}">${stars ? `${e.s ? '+' + e.s : 0} ⭐` : ''}</span>`;
+    r.querySelector('.hbook').textContent = title;
+    return r;
+  }
+  const deltaHtml = d => `<em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">🏅&nbsp;${T.signed(d)}</em>`;
+  const openingIcon = o => `<i class="hicon" aria-hidden="true">${o && o.icon || '♞'}</i>`;
+
+  /** A puzzle: the book; how it went, the puzzle's level (its word in the hint) and the rating change. */
+  function puzzleRow(e, fmtTime) {
+    const vol = PuzzleSource.getVolume(e.v), res = App.resultMark(e.s);
+    return row(e, fmtTime, {
+      href: `https://lichess.org/training/${encodeURIComponent(e.id)}`, cls: 'pz',
+      icon: `<i class="hdot" style="--c:${vol ? App.bookColor(vol) : 'var(--grey)'}"></i>`,
+      title: vol ? T.bookTitle(vol) : e.v,
+      sub: `<span class="res ${res[0]}">${esc(T.t(res[2]))}</span> · <span title="${esc(T.t('histPuzzleLv', e.r))}">${e.r}</span> · ${deltaHtml(e.d)}`,
+    });
+  }
+
+  /** An opening run: its name; the run's result (the stars: only what was not earned yet in the window). */
   function openingRow(e, fmtTime) {
     const o = Content.opening(e.id);
-    const row = h(`<div class="hrow op"><small class="htime">${fmtTime.format(new Date(e.t))}</small>
-      <i class="hicon" aria-hidden="true">${o && o.icon || '♞'}</i><span class="hbook"></span><span class="hpr"></span>
-      <span class="hpts">+${e.s} ⭐</span></div>`);
     // an opening no longer in the catalog (regrouped, removed): no name — not its id
-    const name = o ? T.openingName(e.id) : '';
-    row.querySelector('.hbook').textContent = e.k === 'd' ? T.t('histDrill', name) : T.t('openings') + (name ? `: ${name}` : '');
-    return row;
+    return row(e, fmtTime, { cls: 'op run', icon: openingIcon(o), title: o ? T.openingName(e.id) : T.t('openings'), sub: esc(T.t('histRun', e.r)) });
   }
 
   /** An opening card: the opening and how it went with our move ("Introduced to 1…c5" / "Right: …" /
@@ -80,23 +112,19 @@
     const o = Content.opening(e.id);
     const fen = e.v && e.v.split(' ').length >= 4 ? e.v : '';
     const side = fen.split(' ')[1] === 'b' ? 'black' : 'white';
-    const row = h(fen ? `<a class="hrow op" target="_blank" rel="noopener" href="https://lichess.org/analysis/standard/${encodeURIComponent(fen.replace(/ /g, '_')).replace(/%2F/g, '/')}?color=${side}"></a>` : '<div class="hrow op"></div>');
-    row.innerHTML = `<small class="htime">${fmtTime.format(new Date(e.t))}</small><i class="hicon" aria-hidden="true">${o && o.icon || '♞'}</i>
-      <span class="hbook"><b></b><br><span class="hsit"></span></span><span class="hpr"></span><span class="hpts">${e.s ? `+${e.s} ⭐` : ''}</span>`;
-    row.querySelector('.hbook b').textContent = o ? T.openingName(e.id) : T.t('openings');   // gone from the catalog: no id
     const move = (e.m || '').replace(/(^|[.…])([KQRBN])/, (_, a, c) => a + FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
-    row.querySelector('.hsit').textContent = move ? T.t(e.x === 'shown' ? 'histDrillShown' : e.x === 'fail' ? 'histDrillFail' : 'histDrillOk', move) : T.t('histDrill', '');
-    if (e.x) row.classList.add('d-' + e.x);
-    return row;
+    return row(e, fmtTime, {
+      href: fen && `https://lichess.org/analysis/standard/${encodeURIComponent(fen.replace(/ /g, '_')).replace(/%2F/g, '/')}?color=${side}`,
+      cls: 'op' + (e.x ? ' d-' + e.x : ''), icon: openingIcon(o),
+      title: o ? T.openingName(e.id) : T.t('openings'),   // gone from the catalog: no id
+      sub: esc(move ? T.t(e.x === 'shown' ? 'histDrillShown' : e.x === 'fail' ? 'histDrillFail' : 'histDrillOk', move) : T.t('histDrill', '')),
+    });
   }
 
   /** The rating set by hand: before → after. */
   function ratingRow(e, fmtTime) {
-    const row = h(`<div class="hrow rset"><small class="htime">${fmtTime.format(new Date(e.t))}</small>
-      <i class="hicon" aria-hidden="true">✏️</i><span class="hbook"></span><span class="hpr">${e.r} → ${e.R}</span><span></span>
-      <em class="${e.d > 0 ? 'up' : e.d < 0 ? 'down' : ''}">${T.signed(e.d)}</em></div>`);
-    row.querySelector('.hbook').textContent = T.t('histRatingSet');
-    return row;
+    return row(e, fmtTime, { cls: 'rset', icon: '<i class="hicon" aria-hidden="true">✏️</i>', title: T.t('histRatingSet'),
+      sub: `🏅 ${e.r} → ${e.R} · ${deltaHtml(e.d).replace('🏅&nbsp;', '')}`, stars: false });
   }
 
   /** Small rating line over the stored history (oldest → newest). */
