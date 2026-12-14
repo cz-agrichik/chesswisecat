@@ -24,7 +24,9 @@
       <div class="bookcase"><div class="bc-top">${esc(T.t('shelf'))}</div><div class="bc-body"></div></div>
     </section>`);
     el.querySelector('.title').textContent = T.t('appName');
-    (el.querySelector('[data-adult]') || el.querySelector('[data-op]')).after(metersEl(pl));
+    const meters = metersEl(pl);
+    (el.querySelector('[data-adult]') || el.querySelector('[data-op]')).after(meters);
+    meters.after(LevelCard.el(pl.rating));   // the level by the puzzle rating, and the Lichess rapid it means
     const ad = el.querySelector('[data-adult]');
     if (ad) ad.onclick = () => { UI.sound.unlock(); App.go('openings', 'adult'); };   // only for «Папакот»
     el.querySelector('[data-op]').onclick = () => { UI.sound.unlock(); App.go('openings'); };

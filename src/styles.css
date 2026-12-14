@@ -454,6 +454,27 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 
 /* ---------- history ---------- */
 .history .meters { margin: 0 0 14px; }
+/* the level by the puzzle rating (app/level-card.js): badge · words · Lichess rapid */
+.lvcard { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 14px; }
+.history .lvcard { margin: 0 0 14px; }
+.lvleft { flex: none; }
+.lvbadge { position: relative; display: block; width: 54px; height: 54px; border-radius: 16px; background: var(--paper-2); border: 3px solid var(--ink); }
+.lvbadge .lvpiece { position: absolute; inset: 3px 7px 7px 3px; --fill: #FFFFFF; --line: #23264A; }
+.lvbadge .lvpiece svg, .lvbadge .lvpiece img { width: 100%; height: 100%; display: block; }
+.lvnum { position: absolute; right: -9px; bottom: -8px; min-width: 26px; padding: 1px 5px; border-radius: 999px; border: 2px solid var(--ink);
+  font: 800 .78rem/1.25 Georgia, 'Times New Roman', serif; letter-spacing: .5px; text-align: center; color: #23264A; }
+.lvbadge.silver .lvnum { background: linear-gradient(160deg, #FFFFFF, #C9CFDC 55%, #9AA2B5); }
+.lvbadge.gold .lvnum { background: linear-gradient(160deg, #FFF3B0, #F5C518 55%, #C98A00); }
+.lvbadge.solo { display: grid; place-items: center; border-radius: 50%; background: linear-gradient(160deg, #FFF3B0, #F5C518 55%, #C98A00); }
+.lvbadge.solo .lvnum { position: static; border: 0; background: none; font-size: 1.6rem; min-width: 0; padding: 0; }
+.lvtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lvtxt b { font-weight: 800; font-size: 1.05rem; line-height: 1.2; }
+.lvtxt small { color: var(--muted); font-weight: 700; font-size: .85rem; }
+.lvtxt small:empty { display: none; }
+.lvrapid { flex: none; max-width: 40%; text-align: right; display: flex; flex-direction: column; align-items: flex-end; padding-left: 12px; border-left: 2px dashed var(--grey); }
+.lvrapid small { color: var(--muted); font-weight: 700; font-size: .78rem; white-space: nowrap; }
+.lvrapid b { font-weight: 800; font-size: 1.25rem; line-height: 1.15; white-space: nowrap; }
+.lvrapid i { font-style: normal; color: var(--muted); font-size: .66rem; line-height: 1.2; }
 .hempty { padding: 18px; text-align: center; font-weight: 700; }
 .hchart { position: relative; padding: 10px 12px 6px; margin-bottom: 6px; }
 .hchart svg { display: block; width: 100%; height: 90px; }

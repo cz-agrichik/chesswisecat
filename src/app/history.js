@@ -18,6 +18,7 @@
       <div class="meter"><b>★★ ${pct}%</b><small>${esc(T.t('histCleanPct'))}</small></div>
       <div class="meter"><b>🏆 ${pl.bestRating}</b><small>${esc(T.t('histBest'))}</small></div>
     </div>`));
+    el.append(LevelCard.el(pl.rating));   // the level by the puzzle rating and the Lichess rapid it means
     if (!H.length) { el.append(h(`<p class="card hempty">${esc(T.t('histEmpty'))}</p>`)); return el; }
     el.append(ratingChart(H));
     const nPuzzles = H.filter(e => !e.k).length;
