@@ -1,25 +1,37 @@
 /* app/level-card.js — the player's level by the puzzle rating (game/levels.js), on the home screen and in the
-   history: a badge (the level's piece with a Roman numeral — silver for the junior ranks, gold for the adult
-   ones; the adult 1st is the gold numeral alone), its words ("Опытный Конь III", "до Слона II ещё 🏅 20"),
-   and the Lichess rapid of players who solve at this level ("≈ 1200", ±100…200 in small print). The rank it
-   stands for is only in the badge's hint. */
+   history: a badge (a colour level — a book spine of the shelf's colour; a piece level — the piece with a
+   Roman numeral: bronze IV for the pawn, silver for the junior ranks, gold for the adult ones; the adult 1st
+   is the gold numeral alone), its words ("Синий уровень, до фиолетового уровня ещё 🏅 40", "Опытный Конь
+   III, до Слона II ещё 🏅 20"), and the Lichess rapid of players who solve at this level ("≈ 1200", how far
+   off it may be in small print). The rank it stands for is only in the badge's hint.
+   LevelCard.pill(level) — a small badge with the level's short name (the openings list: who a study is for). */
 const LevelCard = (function () {
   const { h, esc } = UI;
   const T = Texts;
 
-  const nameOf = l => `${T.t('lvName')[l.id]}${l.num ? ' ' + l.num : ''}`;
+  const nameOf = l => (l.colour ? T.t('lvColor')[l.id] : `${T.t('lvName')[l.id]}${l.num ? ' ' + l.num : ''}`);
+  const shortOf = l => (l.colour ? T.t('lvShort')[l.id] : nameOf(l));
   const toNameOf = l => `${T.t('lvTo')[l.id]}${l.num ? ' ' + l.num : ''}`;
 
-  /** The badge: the piece and its numeral (the pawn — the piece alone; the top level — the numeral alone). */
-  function badge(l) {
-    return `<span class="lvbadge ${l.metal || ''} ${l.piece ? '' : 'solo'}">${l.piece ? `<span class="lvpiece">${UI.piece(l.piece.toUpperCase())}</span>` : ''}`
+  /** The badge: a colour level — a book spine of its colour; a piece level — the piece and its numeral (the top
+      level — the numeral alone). */
+  function badge(l, cls = '') {
+    if (l.colour) return `<span class="lvbadge book ${cls}" style="--c:${l.colour}"><i></i><i></i></span>`;
+    return `<span class="lvbadge ${l.metal || ''} ${l.piece ? '' : 'solo'} ${cls}">${l.piece ? `<span class="lvpiece">${UI.piece(l.piece.toUpperCase())}</span>` : ''}`
       + `${l.num ? `<b class="lvnum">${l.num}</b>` : ''}</span>`;
+  }
+
+  /** A small badge and the level's short name, with a hint (who an opening study is for). */
+  function pill(l, hint) {
+    const el = h(`<span class="lvpill" title="${esc(hint || '')}">${badge(l, 'mini')}<b class="lvpname"></b></span>`);
+    el.querySelector('.lvpname').textContent = shortOf(l);
+    return el;
   }
 
   /** The words for a rating: { title, sub } (sub — how far to the next level, or ''). */
   function words(rating) {
     const o = Levels.of(rating), l = o.level, to = o.next ? T.t('lvToNext', toNameOf(o.next), o.toNext) : '';
-    if (o.phase === 'novice') return { title: nameOf(l), sub: to };
+    if (o.phase === 'colour') return { title: nameOf(l), sub: to };
     if (o.phase === 'begin') return { title: `${T.t('lvBegin')[l.id]} ${nameOf(l)}`, sub: '' };
     if (o.phase === 'mid') return { title: nameOf(l), sub: to };
     return { title: `${T.t('lvExp')[l.id]} ${nameOf(l)}`, sub: to };
@@ -41,5 +53,5 @@ const LevelCard = (function () {
     return card;
   }
 
-  return { el, words, badge };
+  return { el, words, badge, pill };
 })();

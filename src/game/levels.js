@@ -2,11 +2,15 @@
    Lichess players (tools/rating-study.js; it rewrites the block between the rating-study marks):
    - Levels.rapidOf(rating) — the Lichess rapid rating of players who solve puzzles at that level (the median;
      half of them are within about ±100, most within ±200);
-   - Levels.of(rating) — a playful level that stands for the Russian chess ranks (ЕВСК): Пешка (a novice, below
-     the 3rd junior rank) → Конь III, Слон II, Ладья I (the junior ranks, silver numerals) → Ферзь III, Король II
-     (the adult 3rd and 2nd, gold) → I (the adult 1st, a gold numeral alone). A level is a zone of the puzzle
-     rating from its threshold A to the next one's B: its first quarter is "beginner", the middle half plain,
-     the last quarter "experienced"; how many rating points to the next level is said in the middle and the end.
+   - Levels.of(rating) — a playful level. Novices go by the colours of the rainbow, as the books on the shelf
+     (a colour level = the rating of the books of that colour: red … violet), then Пешка IV (bronze, the last
+     novice level, ~120 points) → Конь III, Слон II, Ладья I (the junior ranks of ЕВСК, silver numerals) →
+     Ферзь III, Король II (the adult 3rd and 2nd, gold) → I (the adult 1st, a gold numeral alone). A piece
+     level is a zone of the puzzle rating from its threshold A to the next one's B: its first quarter is
+     "beginner", the middle half plain, the last quarter "experienced"; how many rating points to the next
+     level is said in the middle and the end. A colour level always says how far the next one is;
+   - Levels.forStudy(rapid, round) — the level of the pupils an opening study is for: the study's Lichess
+     rapid → the puzzle rating with that median rapid → its level ('down') or the next one ('up').
    How a threshold is found: the rank's ЕВСК norm (the average opponents' ФШР rating for 50 % of the points)
    + the ФШР → Lichess rapid offset (from the players who wrote their FIDE/ФШР rating in their profile) → the
    puzzle rating at which the median rapid reaches it. Below FIDE 1400 there are no OTB ratings (FIDE doesn't
@@ -25,17 +29,27 @@ const Levels = (function () {
   };
   // </rating-study>
 
-  /** The levels, lowest first: piece (its drawing; none — the numeral alone), numeral, metal, the ЕВСК rank and
-      its norm (ФШР of the opponents for 50 %). */
-  const LEVELS = [
-    { id: 'p', piece: 'p' },
+  /** The colour levels: from the books of each colour (their median puzzle rating, December 2026: red 550,
+      orange 730, yellow 850, green 940, light blue 1010, blue 1110, violet 1200) — a level starts halfway
+      between its books and the ones before. The colours are the shelf's. */
+  const COLOURS = [
+    { id: 'red', colour: '#E53935', at: -Infinity }, { id: 'orange', colour: '#F57C00', at: 640 }, { id: 'yellow', colour: '#FFD60A', at: 790 },
+    { id: 'green', colour: '#43A047', at: 890 }, { id: 'lblue', colour: '#29B6F6', at: 980 }, { id: 'blue', colour: '#283593', at: 1060 },
+    { id: 'violet', colour: '#7B3FA6', at: 1160 },
+  ];
+  const PAWN = 120;   // the pawn's zone: the last novice level, right below the 3rd junior rank
+
+  /** The levels, lowest first: colour levels, then piece levels: piece (its drawing; none — the numeral alone),
+      numeral, metal, the ЕВСК rank and its norm (ФШР of the opponents for 50 %). */
+  const LEVELS = COLOURS.concat([
+    { id: 'p', piece: 'p', num: 'IV', metal: 'bronze' },
     { id: 'n', piece: 'n', num: 'III', metal: 'silver', rank: 'III юн.', fshr: 1100 },
     { id: 'b', piece: 'b', num: 'II', metal: 'silver', rank: 'II юн.', fshr: 1200 },
     { id: 'r', piece: 'r', num: 'I', metal: 'silver', rank: 'I юн.', fshr: 1300 },
     { id: 'q', piece: 'q', num: 'III', metal: 'gold', rank: 'III', fshr: 1500 },
     { id: 'k', piece: 'k', num: 'II', metal: 'gold', rank: 'II', fshr: 1700 },
     { id: 'c', piece: null, num: 'I', metal: 'gold', rank: 'I', fshr: 1900 },
-  ].map(l => Object.assign(l, { at: l.id === 'p' ? -Infinity : STUDY.at[l.id] }));
+  ]).map(l => (l.colour ? l : Object.assign(l, { at: l.id === 'p' ? Math.max(COLOURS[COLOURS.length - 1].at + 60, STUDY.at.n - PAWN) : STUDY.at[l.id] })));
   const TOP = 340;   // the last level has no next one: its zone is taken this wide
 
   /** Piecewise-linear through points [[x, y]…], straight on past the ends. */
@@ -55,16 +69,30 @@ const Levels = (function () {
     return r < 600 ? null : Math.round(r / 50) * 50;
   }
 
-  /** The level of a puzzle rating: { level, next, phase: 'novice' | 'begin' | 'mid' | 'exp', toNext }. */
-  function of(rating) {
+  /** The index of the level of a puzzle rating in LEVELS. */
+  function indexOf(rating) {
     let i = 0;
     while (i + 1 < LEVELS.length && rating >= LEVELS[i + 1].at) i++;
-    const level = LEVELS[i], next = LEVELS[i + 1] || null;
+    return i;
+  }
+
+  /** The level of a puzzle rating: { level, next, phase: 'colour' | 'begin' | 'mid' | 'exp', toNext }. */
+  function of(rating) {
+    const i = indexOf(rating), level = LEVELS[i], next = LEVELS[i + 1] || null;
     const toNext = next ? Math.max(1, Math.ceil(next.at - rating)) : null;
-    if (i === 0) return { level, next, phase: 'novice', toNext };
+    if (level.colour) return { level, next, phase: 'colour', toNext };
     const x = (rating - level.at) / ((next ? next.at : level.at + TOP) - level.at);
     return { level, next, phase: x < 0.25 ? 'begin' : x < 0.75 ? 'mid' : 'exp', toNext };
   }
 
-  return { of, rapidOf, rapidRaw, LEVELS, STUDY };
+  /** The puzzle rating whose players' median rapid is `rapid`. */
+  function puzzleFor(rapid) { let lo = -2000, hi = 6000; for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (rapidRaw(m) < rapid) lo = m; else hi = m; } return lo; }
+
+  /** The level a study for this Lichess rapid is for: its level, or the next one with round 'up'. */
+  function forStudy(rapid, round = 'down') {
+    const i = indexOf(puzzleFor(rapid));
+    return LEVELS[Math.min(LEVELS.length - 1, i + (round === 'up' ? 1 : 0))];
+  }
+
+  return { of, forStudy, puzzleFor, rapidOf, rapidRaw, LEVELS, COLOURS, STUDY };
 })();

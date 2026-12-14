@@ -3,8 +3,9 @@
    A section per opening: "learn in lessons" (the opening cards of game/drill.js), how much is
    learned, the moves viewer (the study as moves, our moves coloured by level; figurines or
    letters), and "go through" — learning the whole opening at once (game/opening-controller.js).
-   A section's header: white for White, the black pieces' blue for Black; under the king — the rating the
-   study is for (🏅 1000 / 2000). Above the list, «🎲 Ходы в обучении»: every move that can be an opening card now, the most likely
+   A section's header: white for White, the black pieces' blue for Black; under the king — the pupils' level
+   the study is for (game/levels.js: the study's Lichess rapid → a level, rounded down or up as the catalog
+   says — app/level-card.js draws it). Above the list, «🎲 Ходы в обучении»: every move that can be an opening card now, the most likely
    first, with its chance (Drill.chances) and weight. */
 (function () {
   const { h, esc, $ } = UI;
@@ -39,7 +40,7 @@
       <div class="ophead">${OpeningArt.html(g, 'opicon')}
         <span class="optxt"><b></b><small class="opside"></small><small class="opmain"></small></span>
         <span class="opright"><span class="opking ${g.player}" aria-hidden="true">${UI.piece(g.player === 'w' ? 'K' : 'k')}</span>
-        ${g.rating ? `<small class="oprating" title="${esc(T.t('opRating', g.rating))}">🏅 ${g.rating}</small>` : ''}</span></div>
+        <span class="oplevel"></span></span></div>
       <label class="opcheck"><input type="checkbox"><span></span></label>
       <label class="opcheck opfam"><input type="checkbox"><span></span></label>
       <div class="opmastery"><div class="mbar" aria-hidden="true"><i class="m7"></i><i class="m6"></i><i class="m5"></i><i class="m3"></i><i class="m12"></i></div><small></small></div>
@@ -47,6 +48,8 @@
       <small class="opbest muted"></small>
     </section>`);
     el.querySelector('b').textContent = T.openingName(g.id);
+    // who the study is for: the pupils' level of its Lichess rapid, rounded as the catalog says
+    if (g.rating) el.querySelector('.oplevel').append(LevelCard.pill(Levels.forStudy(g.rating, g.round), T.t('lvOpLevel', g.rating)));
     el.querySelector('.opside').textContent = `${T.t(g.player === 'w' ? 'forWhite' : 'forBlack')} · ${T.t('opMoves', movesToLearn(g))}`;
     const main = T.openingMain(g.id), mEl = el.querySelector('.opmain');
     if (main) mEl.textContent = main; else mEl.remove();

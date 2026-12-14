@@ -37,9 +37,10 @@ module.exports = {
     await p.evaluate(() => { const orig = OpeningController.prototype.later; OpeningController.prototype.later = function (ms, fn) { return orig.call(this, ms / 10, fn); }; });
     await p.click('.opbtn'); await p.waitForTimeout(200);
     assert((await p.$$('.opsec')).length === 4 && (await p.$$('.opsec svg.opicon')).length === 4, 'four openings in the list, each with its picture');
-    // the rating each study is for, and the header's colour by the side (White light, Black the black pieces' blue)
-    const heads = await p.$$eval('.opsec', ss => ss.map(s => [s.querySelector('.oprating').textContent, s.className.match(/side-(\w)/)[1], getComputedStyle(s.querySelector('.ophead')).backgroundColor]));
-    assert(heads.every(x => x[0] === '🏅 1000') && heads.map(x => x[1]).join('') === 'wwbb', 'ratings and sides: ' + JSON.stringify(heads));
+    // who each study is for (all are Lichess rapid 1000: the Italian and the Sicilian rounded down to Blue, the
+    // Scandinavian and the Indian up to Violet), and the header's colour by the side
+    const heads = await p.$$eval('.opsec', ss => ss.map(s => [s.querySelector('.oplevel .lvpname').textContent, s.className.match(/side-(\w)/)[1], getComputedStyle(s.querySelector('.ophead')).backgroundColor]));
+    assert(heads.map(x => x[0]).join() === 'Blue,Violet,Blue,Violet' && heads.map(x => x[1]).join('') === 'wwbb', 'levels and sides: ' + JSON.stringify(heads));
     assert(heads[0][2] === heads[1][2] && heads[2][2] === heads[3][2] && heads[0][2] !== heads[2][2], 'the header colour follows the side: ' + JSON.stringify(heads));
     await shot(p, 'openings-list');
     await p.click('.opsec >> nth=2 >> [data-run]'); await p.waitForTimeout(300);

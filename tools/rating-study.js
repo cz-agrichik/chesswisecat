@@ -3,9 +3,11 @@
    (every band: ≤1300 … open), their public ratings by the Lichess API.
        node tools/rating-study.js [--players 15000] [--write] [--save sample.csv]
        node tools/rating-study.js --from sample.csv [--write]          (the analysis again, no network)
-   LICHESS_TOKEN — a personal API token (lichess.org/account/oauth/token, no scopes needed): requests are made
-   as you, and Lichess lets them go faster (about 10 000 players / 10 min; anonymous — about 4 500, then a long
-   pause). Without it the study still runs, slowly.
+   A personal Lichess API token (lichess.org/account/oauth/token, no scopes needed) makes the requests yours,
+   and Lichess lets them go faster (about 10 000 players / 10 min; anonymous — about 4 500, then a long pause).
+   As in bestopening/best_first_move.py it comes from a file: LICHESS_TOKEN (environment), else
+   tools/lichess_token.txt, else ../bestopening/lichess_token.txt (the openings generator's), else the tool asks
+   and keeps it in tools/lichess_token.txt (not in git); an empty answer — anonymous, slowly.
    Steps: past rapid arenas from lichess.org/tournament/history/* → their players (/api/tournament/{id}/results)
    → a random sample of them, 300 at a time (/api/users, POST) → only players who really solve puzzles and
    play rapid: 200+ puzzles and 30+ rapid games, settled ratings (not provisional, RD ≤ 90), seen in 60 days,
@@ -98,13 +100,32 @@ function rewrite(src, r, date) {
 
 /* ---------- the network ---------- */
 const sleep = ms => new Promise(res => setTimeout(res, ms));
-const TOKEN = process.env.LICHESS_TOKEN || '';
-let pace = TOKEN ? 18000 : 40000;   // between /api/users requests: 10 000 players / 10 min with a token
+const OWN_TOKEN = path.join(__dirname, 'lichess_token.txt'), GEN_TOKEN = path.join(ROOT, '..', 'bestopening', 'lichess_token.txt');
+let TOKEN = '', pace = 40000;   // between /api/users requests; 18 s with a token (10 000 players / 10 min)
+
+/** The token: the environment, our file, the openings generator's file, or asked (and kept in our file). */
+async function loadToken() {
+  const read = f => { try { return fs.readFileSync(f, 'utf8').trim(); } catch (e) { return ''; } };
+  let t = (process.env.LICHESS_TOKEN || '').trim() || read(OWN_TOKEN) || read(GEN_TOKEN);
+  if (!t && process.stdin.isTTY) {
+    console.log('A Lichess token makes the study faster: https://lichess.org/account/oauth/token (no scopes needed).');
+    const rl = require('readline').createInterface({ input: process.stdin, output: process.stdout });
+    t = (await new Promise(res => rl.question('Paste it and press Enter (empty — anonymous, slow): ', res))).trim();
+    rl.close();
+    if (t) fs.writeFileSync(OWN_TOKEN, t);
+  }
+  TOKEN = t; pace = t ? 18000 : 40000;
+}
 
 async function get(url, opts = {}, tries = 6) {
   for (let k = 0; k < tries; k++) {
     const res = await fetch(url, Object.assign({}, opts, { headers: Object.assign({ 'User-Agent': 'chesswisecat rating-study' }, TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {}, opts.headers || {}) }));
     if (res.status === 429) { const w = 65000 * (k + 1); process.stdout.write(` [429: waiting ${w / 1000}s]`); pace *= 1.5; await sleep(w); continue; }
+    if (res.status === 401 && TOKEN) {   // a wrong or revoked token: forget ours, go on anonymously
+      console.log('\nthe token is not accepted (401): going on anonymously' + (fs.existsSync(OWN_TOKEN) ? '; tools/lichess_token.txt is removed' : ''));
+      if (fs.existsSync(OWN_TOKEN)) fs.unlinkSync(OWN_TOKEN);
+      TOKEN = ''; pace = 40000; continue;
+    }
     if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
     return res;
   }
@@ -186,6 +207,7 @@ module.exports = { arenasIn, analyze, usable, bins, interp, inverse, rewrite, bl
 if (require.main === module) {
   (async () => {
     const args = process.argv.slice(2), val = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : null; };
+    if (!val('--from')) await loadToken();
     const players = val('--from') ? fromCsv(fs.readFileSync(val('--from'), 'utf8')) : await collect(+(val('--players') || 15000));
     if (val('--save')) { fs.writeFileSync(val('--save'), toCsv(players)); console.log(`saved: ${val('--save')}`); }
     const src = fs.readFileSync(LEVELS, 'utf8');

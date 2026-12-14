@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": "8899204fba34c268",
+ "version": "d30857e13855455f",
  "langs": [
   "en",
   "ru",
@@ -677,6 +677,7 @@
    "icon": "🍳",
    "art": "pan",
    "rating": 1000,
+   "round": "down",
    "player": "w",
    "name": {
     "en": "Italian Game",
@@ -703,6 +704,7 @@
    "icon": "⛵",
    "art": "ship",
    "rating": 1000,
+   "round": "up",
    "player": "w",
    "name": {
     "en": "Scandinavian Defence",
@@ -729,6 +731,7 @@
    "icon": "🌋",
    "art": "volcano",
    "rating": 1000,
+   "round": "down",
    "player": "b",
    "name": {
     "en": "Sicilian Defence",
@@ -749,6 +752,7 @@
    "icon": "🐘",
    "art": "elephant",
    "rating": 1000,
+   "round": "up",
    "player": "b",
    "name": {
     "en": "Indian Defence",

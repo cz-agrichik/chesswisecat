@@ -588,6 +588,7 @@
       "icon": "🍳",
       "art": "pan",
       "rating": 1000,
+      "round": "down",
       "name": {
         "en": "Italian Game",
         "ru": "Итальянская партия",
@@ -610,6 +611,7 @@
       "icon": "⛵",
       "art": "ship",
       "rating": 1000,
+      "round": "up",
       "name": {
         "en": "Scandinavian Defence",
         "ru": "Скандинавская защита",
@@ -632,6 +634,7 @@
       "icon": "🌋",
       "art": "volcano",
       "rating": 1000,
+      "round": "down",
       "name": {
         "en": "Sicilian Defence",
         "ru": "Сицилианская защита",
@@ -647,6 +650,7 @@
       "icon": "🐘",
       "art": "elephant",
       "rating": 1000,
+      "round": "up",
       "name": {
         "en": "Indian Defence",
         "ru": "Индийская защита",

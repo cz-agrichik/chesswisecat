@@ -465,6 +465,19 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
   font: 800 .78rem/1.25 Georgia, 'Times New Roman', serif; letter-spacing: .5px; text-align: center; color: #23264A; }
 .lvbadge.silver .lvnum { background: linear-gradient(160deg, #FFFFFF, #C9CFDC 55%, #9AA2B5); }
 .lvbadge.gold .lvnum { background: linear-gradient(160deg, #FFF3B0, #F5C518 55%, #C98A00); }
+/* a colour level: a book spine of the shelf's colour (two bands, as on the shelf) */
+.lvbadge.book { width: 34px; margin: 0 10px; border-radius: 7px; background: linear-gradient(90deg, rgba(255,255,255,.28), rgba(255,255,255,0) 40%, rgba(0,0,0,.12)), var(--c); }
+.lvbadge.book i { position: absolute; left: 0; right: 0; height: 4px; background: rgba(255,255,255,.55); }
+.lvbadge.book i:first-child { top: 9px; } .lvbadge.book i:last-child { bottom: 9px; }
+.lvbadge.bronze .lvnum { background: linear-gradient(160deg, #FFE2C4, #D08A4E 55%, #8E5428); }
+/* small: the openings list (who a study is for) */
+.lvpill { display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 800; white-space: nowrap; }
+.lvbadge.mini { width: 26px; height: 26px; border-width: 2px; border-radius: 8px; }
+.lvbadge.mini.book { width: 16px; margin: 0 5px; border-radius: 4px; }
+.lvbadge.mini.book i { height: 2px; } .lvbadge.mini.book i:first-child { top: 4px; } .lvbadge.mini.book i:last-child { bottom: 4px; }
+.lvbadge.mini .lvpiece { inset: 1px 4px 4px 1px; }
+.lvbadge.mini .lvnum { right: -7px; bottom: -6px; min-width: 0; padding: 0 3px; font-size: .55rem; border-width: 1.5px; }
+.lvbadge.mini.solo .lvnum { font-size: .9rem; }
 .lvbadge.solo { display: grid; place-items: center; border-radius: 50%; background: linear-gradient(160deg, #FFF3B0, #F5C518 55%, #C98A00); }
 .lvbadge.solo .lvnum { position: static; border: 0; background: none; font-size: 1.6rem; min-width: 0; padding: 0; }
 .lvtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -629,8 +642,9 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .adult .opsec.side-w .opking { background: #EBECD0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .opsec.side-b .ophead { background: #0E1030; } }
 :root[data-theme="dark"] .opsec.side-b .ophead { background: #0E1030; }
-.opright { flex: none; display: grid; justify-items: center; gap: 5px; }
-.oprating { font-size: .72rem; font-weight: 800; white-space: nowrap; padding: 2px 7px; border-radius: 999px; background: var(--sun); color: #23264A; border: 2px solid #23264A; }
+.opright { flex: none; display: grid; justify-items: center; gap: 6px; }
+.oplevel:empty { display: none; }
+.oplevel .lvpill { padding: 2px 8px 2px 2px; border-radius: 999px; background: #FFFFFF; color: #23264A; border: 2px solid #23264A; }
 .opcheck { display: flex; align-items: center; gap: 10px; font-weight: 800; cursor: pointer; }
 .opcheck input { width: 26px; height: 26px; accent-color: #23874A; flex: none; }
 .opmastery { display: grid; gap: 4px; }

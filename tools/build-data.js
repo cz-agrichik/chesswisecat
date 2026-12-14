@@ -96,7 +96,8 @@ function build() {
     out[file] = text;
     const e = { id: o.id, kind: o.kind, icon: o.icon || '♞' };
     if (o.art) e.art = o.art;   // the picture (src/ui/opening-art.js); the emoji stays for clients without it
-    if (o.rating) e.rating = o.rating;   // the approximate rating the study is for (1000, 2000)
+    if (o.rating) e.rating = o.rating;   // the Lichess rapid the study is made of (1000, 2000)
+    if (o.round) e.round = o.round;      // the pupils' level it is for: that rapid's level ('down') or the next ('up')
     return Object.assign(e, { player: g.player, name: texts(o.name, o.id), main: texts(o.main, o.id),
       file, hash: hash(text), bytes: Buffer.byteLength(text), moves });
   });
