@@ -62,7 +62,7 @@ Texts.add('en', { name: "English", locale: 'en-GB',
   histDay: (n, c) => `${n} ${plural(n, ['puzzle', 'puzzles'])} · ★★ ${c}`,
   histDayStars: 'stars this day', histDayPuzzles: 'Puzzles', histDayOpenings: 'Openings',
   histDayOk: 'right', histDayFail: 'missed', histDayMet: 'met', histDayRun: 'gone through whole',
-  histPuzzleLv: r => `level ${r}`, histRun: n => `Gone through whole, result ${n}`,
+  histDelta: 'Rating change', histPuzzleLv: r => `level ${r}`, histRun: n => `Gone through whole, result ${n}`,
   resClean: 'no mistakes', resMistakes: 'with mistakes', resGuided: 'with arrows',
   // the cat
   hello: (name, goal) => `Meow! I'm the Wise Chess Cat. ${name}, in every lesson we collect ${goal} points. Tap "Solve"!`,

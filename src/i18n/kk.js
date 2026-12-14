@@ -67,7 +67,7 @@ Texts.add('kk', { name: "Қазақша", locale: 'kk-KZ',
   histDay: (n, c) => `${n} есеп · ★★ ${c}`,
   histDayStars: 'күндегі жұлдыздар', histDayPuzzles: 'Есептер', histDayOpenings: 'Дебюттер',
   histDayOk: 'дұрыс', histDayFail: 'қате', histDayMet: 'танысу', histDayRun: 'толық өтілді',
-  histPuzzleLv: r => `деңгейі ${r}`, histRun: n => `Толық өтілді, нәтиже ${n}`,
+  histDelta: 'Рейтингтің өзгерісі', histPuzzleLv: r => `деңгейі ${r}`, histRun: n => `Толық өтілді, нәтиже ${n}`,
   resClean: 'қатесіз', resMistakes: 'қателермен', resGuided: 'жебелермен',
   // the cat
   hello: (name, goal) => `Мияу! Мен — Ғалым Мысық-Шахматшы. ${name}, әр сабақта ${goal} ұпай жинаймыз. «Шешу» батырмасын бас!`,

@@ -66,7 +66,7 @@ Texts.add('uz', { name: "Oʻzbekcha", locale: 'uz-UZ',
   histDay: (n, c) => `${n} ta masala · ★★ ${c}`,
   histDayStars: 'kunlik yulduzlar', histDayPuzzles: 'Masalalar', histDayOpenings: 'Debyutlar',
   histDayOk: 'toʻgʻri', histDayFail: 'xato', histDayMet: 'tanishuv', histDayRun: 'toʻliq oʻtildi',
-  histPuzzleLv: r => `darajasi ${r}`, histRun: n => `Toʻliq oʻtildi, natija ${n}`,
+  histDelta: 'Reyting oʻzgarishi', histPuzzleLv: r => `darajasi ${r}`, histRun: n => `Toʻliq oʻtildi, natija ${n}`,
   resClean: 'xatosiz', resMistakes: 'xatolar bilan', resGuided: 'strelkalar bilan',
   // the cat
   hello: (name, goal) => `Myau! Men — Olim Mushuk-Shaxmatchi. ${name}, har bir darsda ${goal} ball yigʻamiz. «Yechish»ni bos!`,

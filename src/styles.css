@@ -507,7 +507,12 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .r-good { color: #1F8A4C; } .r-mid { color: #B7791F; } .r-bad { color: #D23B55; } .r-met { color: var(--muted); }
 .hlist { padding: 4px 10px; }
 /* every row the same: time · icon · what (+ how it went) · the stars it gave */
-.hrow { display: grid; grid-template-columns: auto 18px minmax(0, 1fr) 3.6em; align-items: center; gap: 8px; padding: 8px 0; color: inherit; text-decoration: none; font-weight: 700; }
+.hrow { display: grid; grid-template-columns: auto 18px minmax(0, 1fr) 3.4em 3.9em; align-items: center; gap: 8px; padding: 8px 0; color: inherit; text-decoration: none; font-weight: 700; }
+.hbook .hpr { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hrow.pz .hbook { display: block; }   /* a book's name is short enough: not cut, so its puzzle's rating is never hidden */
+@media (max-width: 440px) { .hrow { gap: 6px; grid-template-columns: auto 18px minmax(0, 1fr) 3em 3.5em; } .hlist { padding: 4px 8px; } }
+.hrow .hdelta { font-weight: 800; white-space: nowrap; justify-self: end; }   /* a wide change (a hand-set rating) goes left, into the empty stars */
+.hrow .hdelta.zero { opacity: .4; }
 .hbody { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .hbody .hbook { font-weight: 800; }
 .hsit .res.c2 { color: #1F8A4C; } .hsit .res.c1 { color: #B7791F; } .hsit .res.c0 { color: #D23B55; }

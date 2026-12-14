@@ -3,7 +3,8 @@
    the last Progress.HISTORY_MAX puzzles). A row opens the puzzle on Lichess.
    A day: its stars (⭐ — every point of the day, puzzles and openings together), then puzzles by
    result (★★ / ★ / 🌱), openings by result (✓ right / ✗ missed / 🌱 met / ▶ gone through whole)
-   and the rating. Every row is the same: time, icon, what + how it went, the stars it gave. */
+   and the rating. Every row is the same: time, icon, what + how it went, the stars it gave, the rating
+   change (a column of its own: puzzles and a hand-set rating; openings do not move the rating). */
 (function () {
   const { h, esc } = UI;
   const T = Texts;
@@ -75,27 +76,31 @@
     return S;
   }
 
-  /** One row, the same for every kind: time, icon, what (+ how it went below), the stars it gave. */
-  function row(e, fmtTime, { href, cls = '', icon, title, sub, stars = true }) {
+  /** One row, the same for every kind: time, icon, what (+ extra after the name, how it went below), the
+      stars it gave, the rating change (only where the rating can move: delta true). */
+  function row(e, fmtTime, { href, cls = '', icon, title, extra = '', sub, stars = true, delta = false }) {
     const r = h(href ? `<a class="hrow ${cls}" target="_blank" rel="noopener"></a>` : `<div class="hrow ${cls}"></div>`);
     if (href) r.href = href;
+    const d = e.d || 0;
     r.innerHTML = `<small class="htime">${fmtTime.format(new Date(e.t))}</small>${icon}
-      <span class="hbody"><b class="hbook"></b><span class="hsit">${sub}</span></span>
-      <span class="hpts ${stars && !e.s ? 'zero' : ''}">${stars ? `${e.s ? '+' + e.s : 0} ⭐` : ''}</span>`;
-    r.querySelector('.hbook').textContent = title;
+      <span class="hbody"><b class="hbook"><span class="hname"></span>${extra}</b><span class="hsit">${sub}</span></span>
+      <span class="hpts ${stars && !e.s ? 'zero' : ''}">${stars ? `${e.s ? '+' + e.s : 0}&nbsp;⭐` : ''}</span>
+      <em class="hdelta ${delta ? (d > 0 ? 'up' : d < 0 ? 'down' : 'zero') : ''}" title="${delta ? esc(T.t('histDelta')) : ''}">${delta ? `${T.signed(d)}&nbsp;🏅` : ''}</em>`;
+    r.querySelector('.hname').textContent = title;
     return r;
   }
-  const deltaHtml = d => `<em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">🏅&nbsp;${T.signed(d)}</em>`;
   const openingIcon = o => OpeningArt.html(o, 'hicon');
 
-  /** A puzzle: the book; how it went, the puzzle's level (its word in the hint) and the rating change. */
+  /** A puzzle: the book and the puzzle's rating ("Long defence (1123)", its word in the hint); how it went;
+      the rating change in its column. */
   function puzzleRow(e, fmtTime) {
     const vol = PuzzleSource.getVolume(e.v), res = App.resultMark(e.s);
     return row(e, fmtTime, {
       href: `https://lichess.org/training/${encodeURIComponent(e.id)}`, cls: 'pz',
       icon: `<i class="hdot" style="--c:${vol ? App.bookColor(vol) : 'var(--grey)'}"></i>`,
       title: vol ? T.bookTitle(vol) : e.v,
-      sub: `<span class="res ${res[0]}">${esc(T.t(res[2]))}</span> · <span title="${esc(T.t('histPuzzleLv', e.r))}">${e.r}</span> · ${deltaHtml(e.d)}`,
+      extra: e.r ? ` <span class="hpr" title="${esc(T.t('histPuzzleLv', e.r))}">(${e.r})</span>` : '',
+      sub: `<span class="res ${res[0]}">${esc(T.t(res[2]))}</span>`, delta: true,
     });
   }
 
@@ -122,10 +127,10 @@
     });
   }
 
-  /** The rating set by hand: before → after. */
+  /** The rating set by hand: before → after; the change in its column. */
   function ratingRow(e, fmtTime) {
     return row(e, fmtTime, { cls: 'rset', icon: '<i class="hicon" aria-hidden="true">✏️</i>', title: T.t('histRatingSet'),
-      sub: `🏅 ${e.r} → ${e.R} · ${deltaHtml(e.d).replace('🏅&nbsp;', '')}`, stars: false });
+      sub: `🏅 ${e.r} → ${e.R}`, stars: false, delta: true });
   }
 
   /** Small rating line over the stored history (oldest → newest). */

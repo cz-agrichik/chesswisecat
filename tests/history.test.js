@@ -1,6 +1,8 @@
 /* The history by day: the day's stars (⭐ — puzzles and openings together) on the right of the day, then
    puzzles by result, openings by result and the rating; every row — puzzle, opening card, opening run —
-   has its stars in the same column ("0 ⭐" faded), a hand-set rating has none. */
+   has its stars in the same column ("0 ⭐" faded), a hand-set rating has none; the rating change is the
+   next column (puzzles and a hand-set rating; empty for openings); a puzzle is "Book (its rating)" with
+   only how it went below. */
 const { assert, openApp, onePlayer, shot } = require('./helpers');
 
 module.exports = {
@@ -26,7 +28,9 @@ module.exports = {
     await p.reload(); await p.waitForTimeout(300);
     await p.click('.topbar .icon-btn[title]'); await p.waitForTimeout(300);
     const days = await p.$$eval('.hday-h', a => a.map(d => ({ stars: d.querySelector('.hday-st').textContent, stats: d.querySelector('.hday-s').innerText.replace(/\s+/g, ' ') })));
-    const rows = await p.$$eval('.hlist', a => a.map(l => [...l.querySelectorAll('.hrow')].map(r => ({ cls: r.className, pts: r.querySelector('.hpts').textContent.trim(), zero: r.querySelector('.hpts').classList.contains('zero'), text: r.innerText.replace(/\s+/g, ' ') }))));
+    const rows = await p.$$eval('.hlist', a => a.map(l => [...l.querySelectorAll('.hrow')].map(r => ({ cls: r.className, pts: r.querySelector('.hpts').textContent.replace(/\s+/g, ' ').trim(), zero: r.querySelector('.hpts').classList.contains('zero'),
+      dl: r.querySelector('.hdelta').textContent.replace(/\s+/g, ' ').trim(), book: r.querySelector('.hbook').textContent, sit: r.querySelector('.hsit').textContent, text: r.innerText.replace(/\s+/g, ' '),
+      cols: [...r.children].map((c, i, a) => Math.round(c.getBoundingClientRect()[i === a.length - 1 ? 'right' : 'left'])) }))));   // the change: right-aligned
     await shot(p, 'history-days');
     assert(days.length === 2 && days[0].stars === '⭐ 11', 'today: 11 stars ' + JSON.stringify(days));
     assert(/Задачи 3: ★★ 1 · ★ 1 · 🌱 1 — ⭐ 3/.test(days[0].stats) && /Дебюты 4: ✓ 1 · ✗ 1 · 🌱 1 · ▶ 1 — ⭐ 8/.test(days[0].stats) && /🏅 130 → 129/.test(days[0].stats),
@@ -35,8 +39,12 @@ module.exports = {
     const t = rows[0];
     assert(t.length === 7 && t.map(r => r.pts).join() === '+5 ⭐,+1 ⭐,0 ⭐,+2 ⭐,0 ⭐,+1 ⭐,+2 ⭐', 'every row has its stars in one column: ' + t.map(r => r.pts).join());
     assert(t.filter(r => r.zero).length === 2, 'zero stars faded');
-    assert(/Пройден целиком, результат 16/.test(t[0].text) && /Знакомство с 2\.♘f3/.test(t[1].text) && /без ошибок · \d+ · 🏅 \+9/.test(t[6].text), 'what and how it went: ' + t.map(r => r.text).join(' | '));
-    assert(rows[1].length === 1 && rows[1][0].pts === '' && /🏅 90 → 130 · \+40/.test(rows[1][0].text), 'a hand-set rating: no stars ' + JSON.stringify(rows[1]));
+    assert(/Пройден целиком, результат 16/.test(t[0].text) && /Знакомство с 2\.♘f3/.test(t[1].text), 'what and how it went: ' + t.map(r => r.text).join(' | '));
+    const pzr = await p.evaluate(() => PuzzleSource.getVolumes()[0].puzzles.slice(0, 3).map(z => z.rating));
+    assert(/ \(\d+\)$/.test(t[6].book) && t[6].book.endsWith(`(${pzr[0]})`) && t[6].sit === 'без ошибок', 'a puzzle: "Book (rating)", below only how it went: ' + JSON.stringify(t[6]));
+    assert(t.map(r => r.dl).join() === ',,,,−5 🏅,−5 🏅,+9 🏅', 'the rating change: puzzles only, in its column: ' + t.map(r => r.dl).join());
+    assert(t.every(r => r.cols.join() === t[0].cols.join()), 'the columns line up: ' + t.map(r => r.cols.join('/')).join(' '));
+    assert(rows[1].length === 1 && rows[1][0].pts === '' && rows[1][0].dl === '+40 🏅' && rows[1][0].sit === '🏅 90 → 130', 'a hand-set rating: no stars, the change in its column ' + JSON.stringify(rows[1]));
     assert(!p.errors.length, p.errors.join('\n'));
     await p.close();
   },
