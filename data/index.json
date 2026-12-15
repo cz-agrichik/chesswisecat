@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": "d30857e13855455f",
+ "version": "2cf547b279919625",
  "langs": [
   "en",
   "ru",
@@ -724,6 +724,54 @@
    "hash": "244da58944a1485d",
    "bytes": 1697,
    "moves": 7
+  },
+  {
+   "id": "philidor",
+   "kind": "kids",
+   "icon": "🎵",
+   "art": "notes",
+   "rating": 1200,
+   "round": "down",
+   "player": "w",
+   "name": {
+    "en": "Philidor Defence",
+    "ru": "Защита Филидора",
+    "el": "Άμυνα Φιλιντόρ",
+    "uz": "Filidor himoyasi",
+    "kk": "Филидор қорғанысы"
+   },
+   "main": null,
+   "file": "openings/philidor.json",
+   "hash": "baf99807bdc228df",
+   "bytes": 3964,
+   "moves": 15
+  },
+  {
+   "id": "russian",
+   "kind": "kids",
+   "icon": "🪆",
+   "art": "matryoshka",
+   "rating": 1200,
+   "round": "down",
+   "player": "w",
+   "name": {
+    "en": "Russian Game",
+    "ru": "Русская партия",
+    "el": "Ρωσική παρτίδα",
+    "uz": "Rus partiyasi",
+    "kk": "Орыс партиясы"
+   },
+   "main": {
+    "en": "main line: a discovered check wins the queen",
+    "ru": "главная линия: вскрытый шах выигрывает ферзя",
+    "el": "κύρια γραμμή: σαχ με αποκάλυψη κερδίζει τη βασίλισσα",
+    "uz": "asosiy variant: ochiq shoh farzinni yutadi",
+    "kk": "негізгі нұсқа: ашық шах уәзірді ұтады"
+   },
+   "file": "openings/russian.json",
+   "hash": "45f00a331662fb1f",
+   "bytes": 2792,
+   "moves": 10
   },
   {
    "id": "sicilian",

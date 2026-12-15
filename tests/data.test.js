@@ -70,15 +70,17 @@ module.exports = {
     }
     T.setLang('en');
     assert(C.opening('italian').moves === 26, 'italian: the study has 26 moves of ours, ' + C.opening('italian').moves);
-    // the children's set: the Italian and the Scandinavian for White, the Sicilian for Black (its PGN has no
-    // Orientation — the side comes from "--color black" in the Annotator header)
+    // the children's set: the Italian, the Scandinavian, Philidor's and the Russian for White, the Sicilian and
+    // the Indian for Black (their PGNs have no Orientation — the side comes from "--color black" in the Annotator)
     const kids = C.openings().filter(x => x.kind === 'kids').map(x => `${x.id}:${x.player}`).join();
-    assert(kids === 'italian:w,scandinavian:w,sicilian:b,indian:b', 'the children\'s openings: ' + kids);
+    assert(kids === 'italian:w,scandinavian:w,philidor:w,russian:w,sicilian:b,indian:b', 'the children\'s openings: ' + kids);
+    const r = id => C.opening(id).rating + ':' + C.opening(id).round;
+    assert(['italian', 'scandinavian', 'philidor', 'russian', 'sicilian', 'indian'].map(r).join() === '1000:down,1000:up,1200:down,1200:down,1000:down,1000:up', 'ratings and rounding: ' + ['italian', 'scandinavian', 'philidor', 'russian', 'sicilian', 'indian'].map(r));
     // every opening has a picture the site draws (src/ui/opening-art.js) and an emoji for the app
     const art = { }; vm.createContext(art);
     vm.runInContext(fs.readFileSync(path.join(SRC, 'ui', 'opening-art.js'), 'utf8').replace(/^const (\w+) =/m, 'var $1 ='), art);
     for (const o of C.openings()) assert(art.OpeningArt.names.includes(o.art) && o.icon, `${o.id}: art '${o.art}' is not drawn in src/ui/opening-art.js (or no icon)`);
-    for (const o of C.openings()) assert(o.rating === (o.kind === 'adult' ? 2000 : 1000), `${o.id}: the rating the study is for — ${o.rating}`);
+    for (const o of C.openings()) assert(o.kind === 'adult' ? o.rating === 2000 : [1000, 1200].includes(o.rating), `${o.id}: the rating the study is for — ${o.rating}`);
     assert(pageFiles().includes('ui/opening-art.js'), 'the page loads ui/opening-art.js');
     assert(ctx.Pgn.parseGame('[Annotator "gen --color black"]\n\n1. e4 c5 *').player === 'b' && ctx.Pgn.parseGame('[Orientation "white"]\n[Annotator "--color black"]\n\n1. e4 *').player === 'w'
       && ctx.Pgn.parseGame('1. e4 *').player === 'w', 'the side: Orientation, else --color in Annotator, else White');

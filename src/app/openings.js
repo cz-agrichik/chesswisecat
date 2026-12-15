@@ -36,7 +36,7 @@
   function section(pl, g) {
     const st = (pl.openings || {})[g.id];
     // the header's colour is the side (white / the black pieces' blue); the card's yellow — "learn in lessons"
-    const el = h(`<section class="card opsec side-${g.player}">
+    const el = h(`<section class="card opsec side-${g.player}" data-op="${g.id}">
       <div class="ophead">${OpeningArt.html(g, 'opicon')}
         <span class="optxt"><b></b><small class="opside"></small><small class="opmain"></small></span>
         <span class="opright"><span class="opking ${g.player}" aria-hidden="true">${UI.piece(g.player === 'w' ? 'K' : 'k')}</span>

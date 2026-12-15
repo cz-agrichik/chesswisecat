@@ -94,6 +94,28 @@ const OpeningArt = (function () {
         `<path d="M55 27 Q66 37 68 56" fill="none" stroke="${L}" stroke-width="${2 / 0.42}"/><circle cx="39" cy="36" r="4.2" fill="${L}"/>`
         + `<rect x="22" y="78" width="56" height="12" rx="6" fill="#FFFFFF" ${ol(2.4 / 0.42)}/>`)}</g>`
       + pawn(8.5, 39.5, 0.17, '#363A72', 2) + pawn(17, 43, 0.15, '#363A72', 2),
+    // Philidor's: he was a composer too, and said that pawns are the soul of chess — notes and a pawn
+    notes: disc('#F1E6FF')
+      + `<path d="M8.5 22 Q20 18.5 32 22 T56 21.5" fill="none" stroke="#C7B3EA" stroke-width="1.6"/><path d="M7.5 28.5 Q20 25 32 28.5 T57 28" fill="none" stroke="#C7B3EA" stroke-width="1.6"/>`
+      + `<path d="M39 42.5 L39 18 L52 14.5 L52 39" fill="none" ${ol(2.8)}/><path d="M39 18 L52 14.5 L52 20.5 L39 24 Z" fill="${L}" ${ol(2)}/>`
+      + `<ellipse cx="34" cy="43.5" rx="5.6" ry="4.3" transform="rotate(-22 34 43.5)" fill="#7B3FA6" ${ol()}/>`
+      + `<ellipse cx="47" cy="40" rx="5.6" ry="4.3" transform="rotate(-22 47 40)" fill="#7B3FA6" ${ol()}/>`
+      + `<circle cx="32.2" cy="42.2" r="1.4" fill="#D9C2F2"/><circle cx="45.2" cy="38.7" r="1.4" fill="#D9C2F2"/>`
+      + pawn(6.5, 27, 0.29, '#FFFFFF'),
+    // the Russian Game: a matryoshka
+    matryoshka: disc('#FFF0D9')
+      + `<path d="M32 7.5 Q44.5 7.5 45 20.5 Q45.3 25 43 28.5 Q51.5 36.5 50 47.5 Q48.5 56.5 32 56.5 Q15.5 56.5 14 47.5 Q12.5 36.5 21 28.5 Q18.7 25 19 20.5 Q19.5 7.5 32 7.5 Z" fill="#E2563F" ${ol(2.6)}/>`
+      + [[23.5, 13.5], [40.5, 13.5], [19.5, 36], [44.5, 36], [18.5, 46], [45.5, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="#FFD6CC"/>`).join('')
+      + `<ellipse cx="32" cy="20.5" rx="8.6" ry="8" fill="#FFE7D1" ${ol(2)}/>`
+      + `<path d="M23.6 19 Q25 13 32 13.2 Q39 13 40.4 19 Q35.5 16 32 18 Q28.5 16 23.6 19 Z" fill="#8A552F" ${ol(1.6)}/>`
+      + `<circle cx="28.8" cy="21.6" r="1.2" fill="${L}"/><circle cx="35.2" cy="21.6" r="1.2" fill="${L}"/>`
+      + `<circle cx="27" cy="24.6" r="1.7" fill="#FF9A8B"/><circle cx="37" cy="24.6" r="1.7" fill="#FF9A8B"/>`
+      + `<path d="M30.3 25.4 Q32 26.8 33.7 25.4" fill="none" ${ol(1.4)}/>`
+      + `<path d="M21 28.5 Q32 33.5 43 28.5" fill="none" stroke="#B83A28" stroke-width="2"/>`
+      + `<ellipse cx="32" cy="44" rx="11" ry="10.2" fill="#FFF6E4" ${ol(2)}/>`
+      + `<path d="M28 50.5 Q24.5 50 23.5 46.5 Q27.5 46.3 29.5 49 M36 50.5 Q39.5 50 40.5 46.5 Q36.5 46.3 34.5 49" fill="#5E9F4E" ${ol(1.4)}/>`
+      + [0, 72, 144, 216, 288].map(a => `<circle cx="${(32 + 3.7 * Math.sin(a * Math.PI / 180)).toFixed(1)}" cy="${(42 - 3.7 * Math.cos(a * Math.PI / 180)).toFixed(1)}" r="2.7" fill="#FFC531" ${ol(1.4)}/>`).join('')
+      + `<circle cx="32" cy="42" r="2.2" fill="#E2563F" ${ol(1.4)}/>`,
   };
 
   /** The picture of an opening (its index entry or OpeningBook's game: { art, icon }), or its emoji. */

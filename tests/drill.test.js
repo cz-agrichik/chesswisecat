@@ -11,7 +11,7 @@
    move 1…c5 has other good moves — 1…e6, 1…d5 …). */
 const { assert, openApp, onePlayer, shot } = require('./helpers');
 
-const ID = 'sicilian', SEC = '.opsec >> nth=2';   // the third section: Italian, Scandinavian, Sicilian, Indian
+const ID = 'sicilian', SEC = `.opsec[data-op="${ID}"]`;
 const START = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3';        // after 1.e4: our 1…c5
 const AFTER_E5 = 'rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -';  // after 1.e4 c5 2.Nf3: our 2…e6
 const st = p => p.evaluate(() => { const s = App.play.session(), c = s && s.card, dc = s && s.puzzle;
@@ -52,7 +52,7 @@ module.exports = {
     assert((await p.evaluate(() => CONFIG.drill.defaultShare)) === 0, 'by default: no opening cards');
     // the openings screen: check the Sicilian
     await p.click('.opbtn'); await p.waitForTimeout(200);
-    assert((await p.$$('.opsec')).length === 4, 'four sections');
+    assert((await p.$$('.opsec')).length === 6, 'six sections');
     await p.click(`${SEC} >> .opcheck`); await p.waitForTimeout(100);
     assert((await p.evaluate(() => Progress.current().drill.on)).sicilian, 'checked');
     await shot(p, 'drill-openings');

@@ -36,14 +36,16 @@ module.exports = {
     // ten times faster: the pauses between moves are for children, not for tests
     await p.evaluate(() => { const orig = OpeningController.prototype.later; OpeningController.prototype.later = function (ms, fn) { return orig.call(this, ms / 10, fn); }; });
     await p.click('.opbtn'); await p.waitForTimeout(200);
-    assert((await p.$$('.opsec')).length === 4 && (await p.$$('.opsec svg.opicon')).length === 4, 'four openings in the list, each with its picture');
-    // who each study is for (all are Lichess rapid 1000: the Italian and the Sicilian rounded down to Blue, the
-    // Scandinavian and the Indian up to Violet), and the header's colour by the side
+    assert((await p.$$('.opsec')).length === 6 && (await p.$$('.opsec svg.opicon')).length === 6, 'six openings in the list, each with its picture');
+    // who each study is for (Lichess rapid 1000: the Italian and the Sicilian rounded down to Blue, the
+    // Scandinavian and the Indian up to Violet; rapid 1200 — puzzles ≈ 1340 — rounded down: Philidor's and the
+    // Russian are Pawn IV),
+    // and the header's colour by the side
     const heads = await p.$$eval('.opsec', ss => ss.map(s => [s.querySelector('.oplevel .lvpname').textContent, s.className.match(/side-(\w)/)[1], getComputedStyle(s.querySelector('.ophead')).backgroundColor]));
-    assert(heads.map(x => x[0]).join() === 'Blue,Violet,Blue,Violet' && heads.map(x => x[1]).join('') === 'wwbb', 'levels and sides: ' + JSON.stringify(heads));
-    assert(heads[0][2] === heads[1][2] && heads[2][2] === heads[3][2] && heads[0][2] !== heads[2][2], 'the header colour follows the side: ' + JSON.stringify(heads));
+    assert(heads.map(x => x[0]).join() === 'Blue,Violet,Pawn IV,Pawn IV,Blue,Violet' && heads.map(x => x[1]).join('') === 'wwwwbb', 'levels and sides: ' + JSON.stringify(heads));
+    assert(heads.slice(0, 4).every(x => x[2] === heads[0][2]) && heads[4][2] === heads[5][2] && heads[0][2] !== heads[4][2], 'the header colour follows the side: ' + JSON.stringify(heads));
     await shot(p, 'openings-list');
-    await p.click('.opsec >> nth=2 >> [data-run]'); await p.waitForTimeout(300);
+    await p.click('.opsec[data-op="sicilian"] [data-run]'); await p.waitForTimeout(300);
     let s = await waitPlayer(p);
     assert(s.lives === 5 && s.li === 0, 'start: 5 lives, the first line');
 
@@ -81,7 +83,10 @@ module.exports = {
     assert(s.tour && s.lives === 0, 'after 5 mistakes: arrows mode');
     s = await finishAll(p); await p.waitForTimeout(400);
     const pl2 = await p.evaluate(() => Progress.current());
-    assert(pl2.history[0].r === 2 && pl2.history[0].s === 0, 'all lives spent: 2 for the run, but more already earned in 12 h → +0, got ' + JSON.stringify(pl2.history[0]));
+    // the lines come in a random order (a random reply at every fork), so how many were done before the lives ran
+    // out varies: the run gives the tour bonus (2) + those lines, less than a clean run; already earned → +0
+    const r2 = pl2.history[0].r;
+    assert(r2 >= 2 && r2 < full && pl2.history[0].s === 0, 'all lives spent: less than a clean run, but more already earned in 12 h → +0, got ' + JSON.stringify(pl2.history[0]));
     assert(pl2.points === full && pl2.openings.sicilian.n === 2 && pl2.openings.sicilian.best === full, 'two runs, nothing new, best kept');
     // within the window only the new points; after 12 hours the full points again
     const w = await p.evaluate(full => {

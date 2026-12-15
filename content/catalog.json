@@ -629,6 +629,46 @@
       "source": "openings/scandinavian.pgn"
     },
     {
+      "id": "philidor",
+      "kind": "kids",
+      "icon": "🎵",
+      "art": "notes",
+      "rating": 1200,
+      "round": "down",
+      "name": {
+        "en": "Philidor Defence",
+        "ru": "Защита Филидора",
+        "el": "Άμυνα Φιλιντόρ",
+        "uz": "Filidor himoyasi",
+        "kk": "Филидор қорғанысы"
+      },
+      "main": null,
+      "source": "openings/philidor.pgn"
+    },
+    {
+      "id": "russian",
+      "kind": "kids",
+      "icon": "🪆",
+      "art": "matryoshka",
+      "rating": 1200,
+      "round": "down",
+      "name": {
+        "en": "Russian Game",
+        "ru": "Русская партия",
+        "el": "Ρωσική παρτίδα",
+        "uz": "Rus partiyasi",
+        "kk": "Орыс партиясы"
+      },
+      "main": {
+        "en": "main line: a discovered check wins the queen",
+        "ru": "главная линия: вскрытый шах выигрывает ферзя",
+        "el": "κύρια γραμμή: σαχ με αποκάλυψη κερδίζει τη βασίλισσα",
+        "uz": "asosiy variant: ochiq shoh farzinni yutadi",
+        "kk": "негізгі нұсқа: ашық шах уәзірді ұтады"
+      },
+      "source": "openings/russian.pgn"
+    },
+    {
       "id": "sicilian",
       "kind": "kids",
       "icon": "🌋",
