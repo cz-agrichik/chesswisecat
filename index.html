@@ -24,7 +24,9 @@
 <script>
   /* VERSION — поднимать при каждом изменении файлов в src/: новый номер = новые адреса,
      и браузер не возьмёт старые скрипты из кеша. Порядок FILES важен. */
-  const VERSION = '86';
+  const VERSION = '90';
+  // «Игры с Майей» (game/engines.js, game/game-controller.js, app/game.js) are not here: App.openGame loads them
+  // only when the games are opened.
   const FILES = [
     'styles.css',
     'config.js',
@@ -78,7 +80,7 @@
       fetch(location.pathname, { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(t => {
         const m = /const VERSION = '([^']+)'/.exec(t), fresh = m && m[1];
         if (!fresh || fresh === VERSION) return;
-        if (window.App && App.debug && App.debug().screen === 'play') return;   // try again later
+        if (window.App && App.debug && ['play', 'game'].includes(App.debug().screen)) return;   // try again later (a game is saved, but mid-move)
         try { if (sessionStorage.getItem('reloadedTo') === fresh) return; sessionStorage.setItem('reloadedTo', fresh); } catch (e) { /* ignore */ }
         const u = new URL(location.href); u.searchParams.set('v', fresh);
         location.replace(u.toString());

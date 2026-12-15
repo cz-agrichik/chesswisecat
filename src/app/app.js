@@ -124,8 +124,34 @@ const App = (function () {
     window.addEventListener('resize', () => { if (screen === 'home' && Math.abs(window.innerWidth - lastW) > 30) { lastW = window.innerWidth; render(); } });
   }
 
+  /* ---- «Игры с Майей»: their code is not loaded with the site (index.html FILES) — only when the games are
+     opened; the engines load later still, on the screen of a game (game/engines.js). Nothing of it at start. ---- */
+  const GAME_FILES = ['game/engines.js', 'game/game-controller.js', 'app/game.js'];
+  const gameLoaded = new Set();
+  let gameCode = null;
+  /** Can this browser play: the site over http(s) (not the single-file artifact), WebAssembly, workers, import maps. */
+  function gameAvailable() {
+    return !window.ARTIFACT_BUILD && /^https?:/.test(location.protocol) && typeof WebAssembly === 'object'
+      && typeof Worker === 'function' && !!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'));
+  }
+  /** The game's code, once (a file that failed is tried again next time; the ones that came stay). */
+  function loadGame() {
+    if (!gameCode) gameCode = GAME_FILES.reduce((p, f) => p.then(() => gameLoaded.has(f) || new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = `src/${f}?v=${typeof VERSION === 'string' ? VERSION : ''}`;
+      s.onload = () => { gameLoaded.add(f); res(); };
+      s.onerror = () => { s.remove(); rej(new Error('not loaded: ' + f)); };
+      document.head.append(s);
+    })), Promise.resolve()).catch(e => { gameCode = null; throw e; });
+    return gameCode;
+  }
+  /** The games' list (or a game: its id). */
+  function openGame(id) {
+    return loadGame().then(() => (id ? go('game', id) : go('games')), e => { console.warn('game:', e); UI.toast(T.t('gameLoadFail')); });
+  }
+
   return {
-    screen: register, go, show, render, refresh, applyLang, boot, isPapakot,
+    screen: register, go, show, render, refresh, applyLang, boot, isPapakot, gameAvailable, loadGame, openGame,
     current: () => screen,
     GOAL, bookColor, spineInk, lessonView, allBooks, pauseSecOf, resultMark, showPause, hidePause,
     debug: () => ({ screen, session: App.play && App.play.session() }),

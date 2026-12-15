@@ -18,24 +18,39 @@ const Content = (function () {
     Object.assign(files, map);
     index = idx;
   }
+  /** A JSON file. A failed request — no network, or the server stumbling (GitHub Pages answers 503 now and then,
+      and while a new version is being published a file may be missing for a moment) — is tried again after
+      0.6 s and after 2 s before giving up. */
   async function getJSON(url, opts) {
-    const r = await fetch(url, opts);
-    if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
-    return r.json();
+    for (let k = 0; ; k++) {
+      try {
+        const r = await fetch(url, opts);
+        if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+        return await r.json();
+      } catch (e) {
+        if (k >= 2) throw e;
+        await new Promise(res => setTimeout(res, k ? 2000 : 600));
+      }
+    }
   }
-  /** Download data/: onProgress(0…1) by bytes. Rejects without the network (the page offers to retry). */
+  /** Download data/: onProgress(0…1) by bytes, 6 files at a time (not all at once: a burst of requests is what
+      makes the server stumble). Rejects without the network (the page offers to retry). */
   async function load(onProgress) {
     if (window.CONTENT_INLINE) { set(window.CONTENT_INLINE); if (onProgress) onProgress(1); return; }
     const idx = await getJSON(BASE + 'index.json', { cache: 'no-store' });
     if (idx.schema !== SCHEMA) throw new Error('data schema ' + idx.schema);
     const list = idx.books.concat(idx.openings), total = list.reduce((a, x) => a + x.bytes, 0) || 1;
     const map = { 'index.json': idx };
-    let done = 0;
-    await Promise.all(list.map(async x => {
-      map[x.file] = await getJSON(`${BASE}${x.file}?h=${x.hash}`);
-      done += x.bytes;
-      if (onProgress) onProgress(done / total);
-    }));
+    let done = 0, next = 0;
+    const worker = async () => {
+      while (next < list.length) {
+        const x = list[next++];
+        map[x.file] = await getJSON(`${BASE}${x.file}?h=${x.hash}`);
+        done += x.bytes;
+        if (onProgress) onProgress(done / total);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(6, list.length) }, worker));
     set(map);
   }
 

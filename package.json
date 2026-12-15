@@ -8,6 +8,9 @@
     "stats": "node tools/book-stats.js"
   },
   "devDependencies": {
+    "chess.js": "1.4.0",
+    "maia3-js": "0.2.0",
+    "onnxruntime-web": "1.31.1",
     "playwright": "^1.47.0"
   }
 }

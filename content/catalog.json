@@ -669,6 +669,29 @@
       "source": "openings/russian.pgn"
     },
     {
+      "id": "whiteother",
+      "kind": "kids",
+      "icon": "🧭",
+      "art": "compass",
+      "rating": 1200,
+      "round": "down",
+      "name": {
+        "en": "1.e4: other defences",
+        "ru": "1.e4: другие защиты",
+        "el": "1.e4: άλλες άμυνες",
+        "uz": "1.e4: boshqa himoyalar",
+        "kk": "1.e4: басқа қорғаныстар"
+      },
+      "main": {
+        "en": "Sicilian, French, Caro-Kann, Pirc",
+        "ru": "Сицилианская, Французская, Каро-Канн, Пирц",
+        "el": "Σικελική, Γαλλική, Καρο-Καν, Πιρτς",
+        "uz": "Sitsiliya, Fransuz, Karo-Kann, Pirts",
+        "kk": "Сицилия, Француз, Каро-Канн, Пирц"
+      },
+      "source": "openings/whiteother.pgn"
+    },
+    {
       "id": "sicilian",
       "kind": "kids",
       "icon": "🌋",

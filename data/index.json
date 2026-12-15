@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": "2cf547b279919625",
+ "version": "bd562285ec7ee5e1",
  "langs": [
   "en",
   "ru",
@@ -771,6 +771,33 @@
    "file": "openings/russian.json",
    "hash": "45f00a331662fb1f",
    "bytes": 2792,
+   "moves": 10
+  },
+  {
+   "id": "whiteother",
+   "kind": "kids",
+   "icon": "🧭",
+   "art": "compass",
+   "rating": 1200,
+   "round": "down",
+   "player": "w",
+   "name": {
+    "en": "1.e4: other defences",
+    "ru": "1.e4: другие защиты",
+    "el": "1.e4: άλλες άμυνες",
+    "uz": "1.e4: boshqa himoyalar",
+    "kk": "1.e4: басқа қорғаныстар"
+   },
+   "main": {
+    "en": "Sicilian, French, Caro-Kann, Pirc",
+    "ru": "Сицилианская, Французская, Каро-Канн, Пирц",
+    "el": "Σικελική, Γαλλική, Καρο-Καν, Πιρτς",
+    "uz": "Sitsiliya, Fransuz, Karo-Kann, Pirts",
+    "kk": "Сицилия, Француз, Каро-Канн, Пирц"
+   },
+   "file": "openings/whiteother.json",
+   "hash": "18a7fb955bfbd832",
+   "bytes": 4101,
    "moves": 10
   },
   {

@@ -16,9 +16,9 @@
     const el = screen();
     el.bar.parentNode.hidden = true;
     const slow = setTimeout(() => { el.bar.parentNode.hidden = false; }, 250);   // a fast load shows nothing
+    // a fault while starting the game is not "no internet": boot() is outside the catch (its error goes to the console)
     Content.load(f => { el.bar.style.width = Math.round(f * 100) + '%'; })
-      .then(() => { clearTimeout(slow); App.boot(); })
-      .catch(e => {
+      .then(() => { clearTimeout(slow); App.boot(); }, e => {
         clearTimeout(slow);
         console.warn('Content: not loaded —', e && e.message || e);
         el.bar.parentNode.hidden = true;

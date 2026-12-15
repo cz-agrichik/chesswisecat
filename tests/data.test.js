@@ -70,12 +70,13 @@ module.exports = {
     }
     T.setLang('en');
     assert(C.opening('italian').moves === 26, 'italian: the study has 26 moves of ours, ' + C.opening('italian').moves);
-    // the children's set: the Italian, the Scandinavian, Philidor's and the Russian for White, the Sicilian and
-    // the Indian for Black (their PGNs have no Orientation — the side comes from "--color black" in the Annotator)
+    // the children's set: the Italian, the Scandinavian, Philidor's, the Russian and 1.e4 against the other
+    // defences for White, the Sicilian and the Indian for Black (their PGNs have no Orientation — the side comes
+    // from "--color black" in the Annotator)
     const kids = C.openings().filter(x => x.kind === 'kids').map(x => `${x.id}:${x.player}`).join();
-    assert(kids === 'italian:w,scandinavian:w,philidor:w,russian:w,sicilian:b,indian:b', 'the children\'s openings: ' + kids);
-    const r = id => C.opening(id).rating + ':' + C.opening(id).round;
-    assert(['italian', 'scandinavian', 'philidor', 'russian', 'sicilian', 'indian'].map(r).join() === '1000:down,1000:up,1200:down,1200:down,1000:down,1000:up', 'ratings and rounding: ' + ['italian', 'scandinavian', 'philidor', 'russian', 'sicilian', 'indian'].map(r));
+    assert(kids === 'italian:w,scandinavian:w,philidor:w,russian:w,whiteother:w,sicilian:b,indian:b', 'the children\'s openings: ' + kids);
+    const r = id => C.opening(id).rating + ':' + C.opening(id).round, kidIds = ['italian', 'scandinavian', 'philidor', 'russian', 'whiteother', 'sicilian', 'indian'];
+    assert(kidIds.map(r).join() === '1000:down,1000:up,1200:down,1200:down,1200:down,1000:down,1000:up', 'ratings and rounding: ' + kidIds.map(r));
     // every opening has a picture the site draws (src/ui/opening-art.js) and an emoji for the app
     const art = { }; vm.createContext(art);
     vm.runInContext(fs.readFileSync(path.join(SRC, 'ui', 'opening-art.js'), 'utf8').replace(/^const (\w+) =/m, 'var $1 ='), art);

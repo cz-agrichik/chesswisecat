@@ -1,11 +1,12 @@
 /* tests/helpers.js — shared bits for the browser tests (Playwright + Chromium).
    The site is served over http from this folder (the page downloads data/ — fetch can't read file://),
    Google Fonts are blocked so tests don't depend on the network, and every test starts with its own
-   localStorage. */
+   localStorage. The jsDelivr CDN (Maia for a game: maia3-js, onnxruntime-web, chess.js) is answered from
+   node_modules — the same packages and versions, devDependencies in package.json (npm install). */
 const path = require('path'), fs = require('fs'), http = require('http');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(__dirname, 'out');
-const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.mjs': 'application/javascript', '.wasm': 'application/wasm' };
 /** A static server of the project folder: resolves to its base URL (http://127.0.0.1:<port>/). One per process. */
 let serving = null;
 function serve() {
@@ -24,6 +25,21 @@ function serve() {
 }
 fs.mkdirSync(OUT, { recursive: true });
 
+/** An npm package's folder in node_modules (the project's or NODE_PATH's), or null. */
+function pkgDir(name) {
+  const bases = [path.join(ROOT, 'node_modules')].concat((process.env.NODE_PATH || '').split(path.delimiter).filter(Boolean));
+  for (const b of bases) { const d = path.join(b, name); if (fs.existsSync(path.join(d, 'package.json'))) return d; }
+  return null;
+}
+/** https://cdn.jsdelivr.net/npm/<package>@<version>/<file> → that file from node_modules (the version must match). */
+function cdnFile(url) {
+  const m = /^https:\/\/cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^@/]+)@([^/]+)\/([^?#]*)/.exec(url);
+  const d = m && pkgDir(m[1]);
+  if (!d || JSON.parse(fs.readFileSync(path.join(d, 'package.json'), 'utf8')).version !== m[2]) return null;
+  const f = path.join(d, m[3]);
+  return f.startsWith(d) && fs.existsSync(f) && fs.statSync(f).isFile() ? f : null;
+}
+
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
 /** A fresh page; `storage` (optional) is written to localStorage before the app starts. */
@@ -33,6 +49,12 @@ async function openApp(browser, { width = 360, height = 740, storage = null } = 
   page.on('pageerror', e => page.errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/ERR_|fonts/.test(m.text())) page.errors.push(m.text()); });
   await page.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
+  await page.route(/^https:\/\/cdn\.jsdelivr\.net\//, r => {
+    const f = cdnFile(r.request().url());
+    if (!f) return r.abort();
+    r.fulfill({ path: f, contentType: TYPES[path.extname(f)] || 'application/octet-stream', headers: { 'Access-Control-Allow-Origin': '*' } });
+  });
+  await page.route(/huggingface\.co/, r => r.abort());
   await page.goto((await serve()) + 'index.html');
   await page.evaluate(s => { localStorage.clear(); if (s) localStorage.setItem('chesswisecat.v1', JSON.stringify(s)); }, storage);
   await page.reload();
@@ -62,4 +84,4 @@ async function solveRest(page) {
 }
 const shot = (page, name, full = false) => page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: full });
 
-module.exports = { ROOT, OUT, serve, assert, openApp, onePlayer, state, playRight, playWrong, solveRest, shot };
+module.exports = { ROOT, OUT, serve, assert, pkgDir, openApp, onePlayer, state, playRight, playWrong, solveRest, shot };

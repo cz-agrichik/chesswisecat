@@ -116,6 +116,13 @@ const OpeningArt = (function () {
       + `<path d="M28 50.5 Q24.5 50 23.5 46.5 Q27.5 46.3 29.5 49 M36 50.5 Q39.5 50 40.5 46.5 Q36.5 46.3 34.5 49" fill="#5E9F4E" ${ol(1.4)}/>`
       + [0, 72, 144, 216, 288].map(a => `<circle cx="${(32 + 3.7 * Math.sin(a * Math.PI / 180)).toFixed(1)}" cy="${(42 - 3.7 * Math.cos(a * Math.PI / 180)).toFixed(1)}" r="2.7" fill="#FFC531" ${ol(1.4)}/>`).join('')
       + `<circle cx="32" cy="42" r="2.2" fill="#E2563F" ${ol(1.4)}/>`,
+    // 1.e4 against the other defences: a compass — one first move, many roads
+    compass: disc('#DFF3FF')
+      + `<circle cx="32" cy="32" r="21" fill="#FFFFFF" ${ol(2.6)}/>`
+      + [0, 90, 180, 270].map(a => `<path d="M32 13.5 L33.8 18 L30.2 18 Z" fill="${L}" transform="rotate(${a} 32 32)"/>`).join('')
+      + [45, 135, 225, 315].map(a => `<circle cx="32" cy="15.5" r="1.2" fill="#9AA0D6" transform="rotate(${a} 32 32)"/>`).join('')
+      + `<g transform="rotate(35 32 32)"><path d="M32 16.5 L37 32 L27 32 Z" fill="#E2563F" ${ol(1.8)}/><path d="M32 47.5 L37 32 L27 32 Z" fill="#363A72" ${ol(1.8)}/></g>`
+      + `<circle cx="32" cy="32" r="3.2" fill="#FFC531" ${ol(1.6)}/>`,
   };
 
   /** The picture of an opening (its index entry or OpeningBook's game: { art, icon }), or its emoji. */

@@ -58,7 +58,8 @@
     stats.push(`<em class="${r1 > r0 ? 'up' : r1 < r0 ? 'down' : ''}">🏅 ${r1 === r0 ? r1 : `${r0} → ${r1}`}</em>`);
     head.querySelector('.hday-s').innerHTML = stats.join('');
     const list = h('<div class="card hlist"></div>');
-    for (const e of g.items) list.append(e.k === 'o' ? openingRow(e, fmtTime) : e.k === 'd' ? drillRow(e, fmtTime) : e.k === 'r' ? ratingRow(e, fmtTime) : puzzleRow(e, fmtTime));
+    for (const e of g.items) list.append(e.k === 'o' ? openingRow(e, fmtTime) : e.k === 'd' ? drillRow(e, fmtTime) : e.k === 'r' ? ratingRow(e, fmtTime)
+      : e.k === 'g' ? gameRow(e, fmtTime) : puzzleRow(e, fmtTime));
     return [head, list];
   }
 
@@ -67,7 +68,7 @@
   function dayStats(items) {
     const P = CONFIG.points, S = { stars: 0, pz: 0, pzStars: 0, c2: 0, c1: 0, c0: 0, op: 0, opStars: 0, ok: 0, fail: 0, met: 0, run: 0 };
     for (const e of items) {
-      if (e.k === 'r') continue;
+      if (e.k === 'r' || e.k === 'g') continue;   // a hand-set rating, a game with Maia: no stars
       const st = e.s || 0;
       S.stars += st;
       if (!e.k) { S.pz++; S.pzStars += st; S[st >= P.clean ? 'c2' : st >= P.withMistakes ? 'c1' : 'c0']++; }
@@ -131,6 +132,17 @@
   function ratingRow(e, fmtTime) {
     return row(e, fmtTime, { cls: 'rset', icon: '<i class="hicon" aria-hidden="true">✏️</i>', title: T.t('histRatingSet'),
       sub: `🏅 ${e.r} → ${e.R}`, stars: false, delta: true });
+  }
+
+  /** A game with Maia: begun (and the colour) or how it ended and why. A tap opens the games (to continue one). */
+  function gameRow(e, fmtTime) {
+    const res = { win: 'c2', loss: 'c0', draw: 'c1' }[e.v];
+    const sub = e.v === 'start' ? `${esc(T.t('histGameStart'))} · ${esc(T.t(e.m === 'b' ? 'gamesAsB' : 'gamesAsW'))}`
+      : `<span class="res ${res}">${esc(T.t('gameResult')[e.v])}</span>${e.x ? ' · ' + esc(T.t('gameEnd')[e.x]) : ''}`;
+    const r = row(e, fmtTime, { cls: 'gm', icon: `<i class="hicon" aria-hidden="true">${e.v === 'start' ? (e.m === 'b' ? '♚' : '♔') : { win: '🏆', loss: '🙀', draw: '🤝' }[e.v]}</i>`,
+      title: T.t('histGame', e.r), sub, stars: false });
+    if (App.gameAvailable()) { r.setAttribute('role', 'button'); r.tabIndex = 0; r.onclick = () => App.openGame(); }
+    return r;
   }
 
   /** Small rating line over the stored history (oldest → newest). */

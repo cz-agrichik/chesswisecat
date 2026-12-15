@@ -36,14 +36,14 @@ module.exports = {
     // ten times faster: the pauses between moves are for children, not for tests
     await p.evaluate(() => { const orig = OpeningController.prototype.later; OpeningController.prototype.later = function (ms, fn) { return orig.call(this, ms / 10, fn); }; });
     await p.click('.opbtn'); await p.waitForTimeout(200);
-    assert((await p.$$('.opsec')).length === 6 && (await p.$$('.opsec svg.opicon')).length === 6, 'six openings in the list, each with its picture');
+    assert((await p.$$('.opsec')).length === 7 && (await p.$$('.opsec svg.opicon')).length === 7, 'seven openings in the list, each with its picture');
     // who each study is for (Lichess rapid 1000: the Italian and the Sicilian rounded down to Blue, the
     // Scandinavian and the Indian up to Violet; rapid 1200 — puzzles ≈ 1340 — rounded down: Philidor's and the
-    // Russian are Pawn IV),
+    // Russian and 1.e4 against the other defences are Pawn IV),
     // and the header's colour by the side
     const heads = await p.$$eval('.opsec', ss => ss.map(s => [s.querySelector('.oplevel .lvpname').textContent, s.className.match(/side-(\w)/)[1], getComputedStyle(s.querySelector('.ophead')).backgroundColor]));
-    assert(heads.map(x => x[0]).join() === 'Blue,Violet,Pawn IV,Pawn IV,Blue,Violet' && heads.map(x => x[1]).join('') === 'wwwwbb', 'levels and sides: ' + JSON.stringify(heads));
-    assert(heads.slice(0, 4).every(x => x[2] === heads[0][2]) && heads[4][2] === heads[5][2] && heads[0][2] !== heads[4][2], 'the header colour follows the side: ' + JSON.stringify(heads));
+    assert(heads.map(x => x[0]).join() === 'Blue,Violet,Pawn IV,Pawn IV,Pawn IV,Blue,Violet' && heads.map(x => x[1]).join('') === 'wwwwwbb', 'levels and sides: ' + JSON.stringify(heads));
+    assert(heads.slice(0, 5).every(x => x[2] === heads[0][2]) && heads[5][2] === heads[6][2] && heads[0][2] !== heads[5][2], 'the header colour follows the side: ' + JSON.stringify(heads));
     await shot(p, 'openings-list');
     await p.click('.opsec[data-op="sicilian"] [data-run]'); await p.waitForTimeout(300);
     let s = await waitPlayer(p);

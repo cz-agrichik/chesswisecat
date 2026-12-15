@@ -73,7 +73,9 @@
     <ul>
       <li>fonts — from Google Fonts;</li>
       <li>the sign-in libraries — from Google (Firebase) and Telegram, only when signing in or signed in;</li>
-      <li>a puzzle in the history opens on lichess.org (the puzzles come from the Lichess puzzle database) — only if you tap it.</li>
+      <li>a puzzle in the history opens on lichess.org (the puzzles come from the Lichess puzzle database) — only if you tap it;</li>
+      <li>a game with Maia: her model and the programs that run it — from the jsDelivr CDN (the model, if that fails, from Hugging Face),
+        only when the game screen is opened. The game itself runs in the browser: the moves are not sent anywhere.</li>
     </ul>
     <p>These servers, like any, see your IP address and the page the request came from.</p>
 
@@ -94,7 +96,9 @@
         хранится ещё и в его аккаунте (Firebase Firestore, Google) — чтобы открываться на других устройствах. Google при входе передаёт имя, почту,
         фото и идентификатор аккаунта; Telegram — идентификатор, имя, имя пользователя и фото (телефон не запрашиваем), а браузер заводит
         в Firebase анонимную учётную запись. От детей нужно только имя или прозвище и аватар — ни возраста, ни почты, ни фото. Мы ничего не продаём,
-        рекламы, слежки и аналитики нет. Шрифты грузятся с Google Fonts, библиотеки входа — с серверов Google и Telegram, только при входе.
+        рекламы, слежки и аналитики нет. Шрифты грузятся с Google Fonts, библиотеки входа — с серверов Google и Telegram, только при входе;
+        соперница Майя (модель и программы для неё) — с CDN jsDelivr или Hugging Face, только на экране партии, а сама партия
+        идёт в браузере, ходы никуда не отправляются.
         Выйти можно на экране игроков, а удалить данные из аккаунта — написав на
         <a href="mailto:grichikandrey@gmail.com">grichikandrey@gmail.com</a>. Игра предоставляется бесплатно и «как есть», без гарантий.</p>
     </div>

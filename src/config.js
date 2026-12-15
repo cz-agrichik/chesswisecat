@@ -39,6 +39,14 @@ const CONFIG = {
   // that window (best 7 so far, now 11 → +4); after windowHours the full points again.
   openings: { lives: 5, mainLine: 3, sideLine: 1, perLife: 2, tourBonus: 2, windowHours: 12 },
 
+  // Games against Maia (app/game.js, game/game-controller.js, game/engines.js). Maia-3 plays as a human of the
+  // level chosen for the game (min…max by step, Lichess rating; by default the child's own — the rapid that the
+  // puzzle rating means, game/levels.js), picking her move at random by how often such players make it; she waits
+  // at least maiaMs. After each move of the child: how often players of the child's level make it, and
+  // Stockfish's balance (sfDepth plies or sfMs, whichever first). A move is marked ?! / ? / ?? when the child's
+  // winning chances (−1…1, as on Lichess) fell by `marks` or more.
+  game: { min: 600, max: 2600, step: 50, maiaMs: 700, sfDepth: 14, sfMs: 1500, marks: { '?!': 0.1, '?': 0.2, '??': 0.3 } },
+
   // Opening cards inside a lesson (game/drill.js). Each player chooses how often a lesson gives an
   // opening card instead of a puzzle (%): shares[i] with the names in i18n → drillShares.
   // Every move of ours in a checked opening has a level. A card is one move to learn (the target):

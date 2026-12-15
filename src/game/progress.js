@@ -14,6 +14,8 @@ const Progress = (function () {
   const NAME_MAX = 14;
   const HISTORY_MAX = 400;   // last puzzles kept per player for the history screen
   const LEVEL_MAX = 3000;   // the puzzle level set by hand: 0 … LEVEL_MAX
+  const GAMES_MAX = 100;    // finished games with Maia kept per player (the oldest go); games being played — up to 20
+  const GAME_ENDS = ['mate', 'stalemate', 'repetition', 'fifty', 'material', 'resign'];
   const S = { players: [], currentId: null, muted: !CONFIG.soundOnByDefault, lang: 'en', deleted: {} };
   const listeners = new Set();
   const changed = () => listeners.forEach(fn => fn());
@@ -73,6 +75,7 @@ const Progress = (function () {
       for (const k of Object.keys(v.openings).slice(0, 100)) { const o = v.openings[k] || {}; p.openings[String(k).slice(0, 40)] = { n: int(o.n), best: int(o.best), t0: int(o.t0), got: int(o.got) }; }
     }
     if (Array.isArray(v.recent)) p.recent = v.recent.filter(x => typeof x === 'string').map(x => x.slice(0, 40)).slice(0, 50);
+    if (Array.isArray(v.games)) { const gs = v.games.map(cleanGame).filter(Boolean); if (gs.length) p.games = gs.slice(0, GAMES_MAX + 20); }
     const L = v.lesson;
     if (L && typeof L === 'object') p.lesson = { num: int(L.num, 1), pts: int(L.pts), n: int(L.n), clean: int(L.clean), r0: int(L.r0) };
     return p;
@@ -81,9 +84,17 @@ const Progress = (function () {
       d rating change, R rating after. Newest first. An opening run: k 'o', id the opening, s its points.
       An opening card: k 'd', id the opening, v the position (FEN), m our move ('1…c5'), x how it went
       ('shown' — introduced, 'ok' — played right, 'fail' — a mistake), r the move's level after, s points (0/1).
-      A rating set by hand (only in old histories — the rating can't be edited any more): k 'r', id 'set', r before, d the change, R after. */
+      A rating set by hand (only in old histories — the rating can't be edited any more): k 'r', id 'set', r before, d the change, R after.
+      A game with Maia: k 'g', id the game, v 'start' (begun) or how it ended for the child ('win' | 'loss' | 'draw'),
+      r Maia's level, m the child's colour ('w' | 'b'), x why it ended (GAME_ENDS), s 0, d 0, R the rating (unchanged). */
   function cleanEntry(e) {
     if (!e || typeof e !== 'object' || typeof e.id !== 'string') return null;
+    if (e.k === 'g') {
+      const v = ['start', 'win', 'loss', 'draw'].includes(e.v) ? e.v : 'start';
+      const out = { t: int(e.t), id: e.id.slice(0, 24), v, r: int(e.r), s: 0, d: 0, R: int(e.R), k: 'g', m: e.m === 'b' ? 'b' : 'w' };
+      if (v !== 'start' && GAME_ENDS.includes(e.x)) out.x = e.x;
+      return out;
+    }
     const o = e.k === 'o';   // an opening run: s = points earned, not 0..2
     const out = { t: int(e.t), id: e.id.slice(0, 40), v: String(e.v || '').slice(0, 40), r: int(e.r), s: Math.min(o ? 99 : 2, int(e.s)),
       d: Number.isFinite(+e.d) ? Math.round(+e.d) : 0, R: int(e.R) };
@@ -310,6 +321,57 @@ const Progress = (function () {
       lesson: lessonDone || Object.assign({}, L), lessonDone };
   }
 
+  /* ---------- games with Maia (app/game.js) ---------- */
+  /** A stored game: id, t0 begun, t last move (ms), c the child's colour, e Maia's level, me the child's level
+      (Maia tells how often players of it make the child's moves), m the moves (UCI, space-separated, from the
+      start position), res how it ended for the child ('win' | 'loss' | 'draw'; none — still being played), why. */
+  function cleanGame(g) {
+    if (!g || typeof g !== 'object' || typeof g.id !== 'string' || !/^g[\w]{1,23}$/.test(g.id)) return null;
+    const lv = x => Math.min(2600, Math.max(600, int(x, 600)));
+    const m = String(g.m || '').trim().replace(/\s+/g, ' ');
+    const out = { id: g.id, t0: int(g.t0), t: int(g.t), c: g.c === 'b' ? 'b' : 'w', e: lv(g.e), me: lv(g.me),
+      m: /^([a-h][1-8][a-h][1-8][qrbn]?( |$))*$/.test(m) ? m.slice(0, 5000) : '' };
+    if (['win', 'loss', 'draw'].includes(g.res)) { out.res = g.res; out.why = GAME_ENDS.includes(g.why) ? g.why : 'resign'; }
+    return out;
+  }
+  const gameMoves = g => (g.m ? g.m.split(' ') : []);
+  const gameOf = (p, id) => (p && p.games || []).find(g => g.id === id) || null;
+  function gameEntry(p, g, v) {
+    const e = { t: Date.now(), id: g.id, v, r: g.e, s: 0, d: 0, R: p.rating, k: 'g', m: g.c };
+    if (v !== 'start') e.x = g.why;
+    p.history.unshift(e);
+    if (p.history.length > HISTORY_MAX) p.history.length = HISTORY_MAX;
+  }
+  /** A new game: the child's colour, Maia's level, the child's level. Goes to the history as begun. */
+  function startGame(p, { color, elo, me }) {
+    const now = Date.now();
+    const g = cleanGame({ id: 'g' + now.toString(36) + Math.random().toString(36).slice(2, 5), t0: now, t: now, c: color, e: elo, me, m: '' });
+    const all = [g].concat(p.games || []);   // newest first
+    p.games = all.filter(x => !x.res).slice(0, 20).concat(all.filter(x => x.res).slice(0, GAMES_MAX));
+    gameEntry(p, g, 'start');
+    touch(p);
+    return g;
+  }
+  /** A move of the game (the child's or Maia's), saved at once: a game can be left and continued. */
+  function gameMove(p, id, uci) {
+    const g = gameOf(p, id); if (!g || g.res) return;
+    g.m = g.m ? g.m + ' ' + uci : uci; g.t = Date.now();
+    touch(p);
+  }
+  /** The end: how it went for the child and why. Goes to the history. */
+  function endGame(p, id, res, why) {
+    const g = gameOf(p, id); if (!g || g.res) return;
+    g.res = res; g.why = why; g.t = Date.now();
+    gameEntry(p, g, res);
+    touch(p);
+  }
+  function deleteGame(p, id) {
+    if (!gameOf(p, id)) return;
+    p.games = p.games.filter(g => g.id !== id);
+    if (!p.games.length) delete p.games;
+    touch(p);
+  }
+
   /** Ticks for a volume: how many puzzles were met / solved / solved cleanly. */
   function volumeStats(p, vol) {
     let seen = 0, solved = 0, clean = 0;
@@ -324,6 +386,7 @@ const Progress = (function () {
   return {
     AVATARS, NAME_MAX, HISTORY_MAX, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
     record, recordOpening, openingWindow, setDrillOn, setDrillFam, recordDrill, pointsFor, expected, lessonOf, volumeStats,
+    startGame, gameMove, endGame, deleteGame, gameOf, gameMoves, GAMES_MAX,
     family, normFamily, familyEmpty, applyFamily, canon, hasProgress,
     initCloud: () => Cloud.init(), markBusy: (id, on) => Cloud.markBusy(id, on),
     onChange: fn => listeners.add(fn),

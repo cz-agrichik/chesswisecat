@@ -21,15 +21,18 @@
       <button class="cta" data-go><span class="cta-play" aria-hidden="true"></span><span class="cta-txt"><b>${esc(T.t('solve'))}</b><small></small></span></button>
       <button class="btn wide opbtn" data-op><span aria-hidden="true">♞</span> ${esc(T.t('openings'))}</button>
       ${App.isPapakot(pl) ? `<button class="btn wide opbtn adultbtn" data-adult><span aria-hidden="true">♚</span> ${esc(T.t('adultOpenings'))}</button>` : ''}
+      ${App.gameAvailable() ? `<button class="btn wide opbtn gamebtn" data-game><span aria-hidden="true">♟</span> ${esc(T.t('gamesBtn'))}</button>` : ''}
       <div class="bookcase"><div class="bc-top">${esc(T.t('shelf'))}</div><div class="bc-body"></div></div>
     </section>`);
     el.querySelector('.title').textContent = T.t('appName');
     const meters = metersEl(pl);
-    (el.querySelector('[data-adult]') || el.querySelector('[data-op]')).after(meters);
+    (el.querySelector('[data-game]') || el.querySelector('[data-adult]') || el.querySelector('[data-op]')).after(meters);
     meters.after(LevelCard.el(pl.rating));   // the level by the puzzle rating, and the Lichess rapid it means
     const ad = el.querySelector('[data-adult]');
     if (ad) ad.onclick = () => { UI.sound.unlock(); App.go('openings', 'adult'); };   // only for «Папакот»
     el.querySelector('[data-op]').onclick = () => { UI.sound.unlock(); App.go('openings'); };
+    const gb = el.querySelector('[data-game]');
+    if (gb) gb.onclick = () => { UI.sound.unlock(); App.openGame(); };   // games with Maia: their code loads now (app/game.js)
     el.querySelector('#catSay').textContent = !all ? T.t('soonPuzzles') : pl.played ? T.cat.welcomeBack(pl.name) : T.cat.hello(pl.name, GOAL);
     const cta = el.querySelector('[data-go]');
     if (all) {

@@ -23,7 +23,7 @@ module.exports = {
     await p.click('.boot .btn');
     await p.waitForFunction(() => document.querySelector('#app > :not(.boot)'));
     assert(asked.includes('data/index.json') && asked.some(u => /^data\/books\/fork\.json\?h=[0-9a-f]{16}$/.test(u)), 'index.json, then files by hash: ' + asked.slice(0, 4).join(' '));
-    assert(await p.evaluate(() => PuzzleSource.getVolumes().length === Content.books().length && OpeningBook.list('kids').length === 6), 'books and openings are there');
+    assert(await p.evaluate(() => PuzzleSource.getVolumes().length === Content.books().length && OpeningBook.list('kids').length === 7), 'books and openings are there');
     assert(!errors.length, errors.join('\n'));
     await p.close();
 

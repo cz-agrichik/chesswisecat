@@ -1,0 +1,146 @@
+/* A game with Maia (app/game.js, game/game-controller.js, game/engines.js):
+   - the rules a game needs beyond ChessCore: short notation (SAN), the end (mate, stalemate, too few pieces,
+     50 moves, three repetitions), winning chances;
+   - the flow with stand-in engines: Maia moves first when the child plays Black, the child's move gets Maia's
+     share and Stockfish's balance before / after, a big drop marks it ?? on the board, mate ends the game;
+   - a stored game continued from its moves;
+   - the real thing: the home button → the games (Maia's level — the child's own by default), a new game, Maia
+     (Maia-3) answers, the panel fills, every move saved, leave and continue, resign → finished: PGN, delete;
+     the start and the end in the history. */
+const { openApp, onePlayer, assert, shot, pkgDir } = require('./helpers');
+
+module.exports = {
+  name: 'a game with Maia: rules, flow, the real engines',
+  browser: true,
+  async run(browser) {
+    // Maia comes from the jsDelivr CDN; the tests answer it from node_modules
+    const miss = ['maia3-js', 'onnxruntime-web', 'chess.js'].filter(n => !pkgDir(n));
+    assert(!miss.length, `npm install first (devDependencies: ${miss.join(', ')})`);
+    const p = await openApp(browser, { width: 400, height: 900, storage: onePlayer({ lang: 'ru', rating: 1100 }) });
+    // nothing of the game at start: no code, no import map, no requests to the CDN
+    const atStart = await p.evaluate(() => [typeof Engines, typeof GameController, !!document.querySelector('script[type="importmap"]'),
+      performance.getEntriesByType('resource').filter(r => /jsdelivr|huggingface|vendor\//.test(r.name)).length]);
+    assert(atStart.join() === 'undefined,undefined,false,0', 'nothing of the game at start: ' + atStart);
+    await p.evaluate(() => App.loadGame());
+
+    const rules = await p.evaluate(() => {
+      const G = GameController, F = s => ChessCore.parseFEN(s), M = (s, u) => G.san(s, ChessCore.findMove(s, u));
+      const start = F(G.START);
+      const knights = F('rnbqkbnr/pppppppp/8/8/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 0 2');   // Nb1 and Nf3 both reach d2
+      const castle = F('r3k2r/pppqbppp/2np1n2/4p3/2B1P1b1/2NP1N2/PPPBQPPP/R3K2R w KQkq - 6 8');
+      const promo = F('7k/4P3/8/8/8/8/8/K7 w - - 0 1');
+      const ep = F('rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3');
+      const rooks = F('k7/8/8/8/8/8/4K3/R6R w - - 0 1');
+      const san = [M(start, 'e2e4'), M(start, 'g1f3'), M(knights, 'b1d2'), M(castle, 'e1g1'), M(castle, 'e1c1'), M(promo, 'e7e8q'),
+        M(ep, 'e5f6'), M(rooks, 'a1d1'), M(F('6k1/5ppp/8/8/8/8/8/K2R4 w - - 0 1'), 'd1d8')];
+      const out = (fen, keys) => { const s = F(fen); const o = G.outcome([s], keys || [G.key(s)]); return o ? (o.winner || '-') + ':' + o.reason : 'none'; };
+      const r3 = G.key(start);
+      return {
+        san,
+        ends: [out('rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3'), out('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1'),
+          out('8/8/4k3/8/8/2KB4/8/8 w - - 0 1'), out('8/8/4k3/8/8/2KN4/8/8 w - - 0 1'), out('8/8/4bk2/8/8/2KB4/8/8 w - - 0 1'),
+          out('8/8/3bk3/8/8/2KB4/8/8 w - - 0 1'), out('8/8/4k3/8/8/2KR4/8/8 w - - 99 80'), out('8/8/4k3/8/8/2KR4/8/8 w - - 100 80'),
+          out(G.START, [r3, 'x', r3, 'y', r3]), out(G.START, [r3, 'x', r3])],
+        ch: [G.chances({ cp: 0 }), G.chances({ cp: 300 }).toFixed(2), G.chances({ mate: 3, mine: false })],
+      };
+    });
+    assert(rules.san.join() === 'e4,Nf3,Nbd2,O-O,O-O-O,e8=Q+,exf6,Rad1,Rd8#', 'short notation: ' + rules.san.join());
+    assert(rules.ends.join() === 'b:mate,-:stalemate,-:material,-:material,-:material,none,none,-:fifty,-:repetition,none', 'the end of a game: ' + rules.ends.join());
+    assert(rules.ch[0] === 0 && rules.ch[1] === '0.50' && rules.ch[2] === -1, 'winning chances: ' + rules.ch);
+
+    // the flow with stand-in engines: the child is Black; Maia plays f3, g4; the child e5 (Stockfish: +5 for
+    // White — a blunder for Black, ??), then Qh4# — the child wins
+    const flow = await p.evaluate(async () => {
+      const el = document.createElement('div'); document.body.append(el);
+      const board = new BoardController(el), events = [];
+      const maiaMoves = ['f2f3', 'g2g4'];
+      const fake = {
+        ask: async (fen) => { const s = ChessCore.parseFEN(fen), moves = new Map(ChessCore.legal(s).map(m => [ChessCore.uci(m), 0.01]));
+          if (fen.startsWith('rnbqkbnr/pppppppp/8/8/8/5P2')) moves.set('e7e5', 0.4).set('d7d5', 0.5);
+          return { moves, move: s.turn === 'w' ? maiaMoves.shift() : 'e7e5' }; },
+        evaluate: async fen => (fen.startsWith('rnbqkbnr/pppp1ppp/8/4p3/8/5P2') ? { cp: 500 } : fen.includes('6Pq') ? { mate: 0, win: 'b' } : { cp: 0 }),
+      };
+      const c = new GameController(board, { color: 'b', engines: fake, delayMs: 0, onEvent: (t, d) => events.push([t, d]) });
+      c.start();
+      const until = async f => { for (let i = 0; i < 100 && !f(); i++) await new Promise(r => setTimeout(r, 20)); };
+      await until(() => c.myTurn);
+      const first = c.moves.join();
+      c.attempt(ChessCore.findMove(c.state, 'e7e5'));
+      await until(() => c.myTurn);
+      const glyph = !!el.querySelector('.glyph');
+      c.attempt(ChessCore.findMove(c.state, 'd8h4'));
+      await until(() => c.over);
+      await new Promise(r => setTimeout(r, 50));
+      const pick = t => events.filter(e => e[0] === t).map(e => e[1]);
+      const share = pick('share')[0], ev = pick('eval').filter(e => e.me);
+      return { first, moves: c.moves.join(), glyph, share: [share.uci, share.share, share.top.san], marks: ev.map(e => e.mark),
+        before: ev[0] && ev[0].before, after: ev[0] && ev[0].after, over: pick('over')[0], sans: pick('move').map(e => e.san).join(' ') };
+    });
+    assert(flow.first === 'f2f3', 'Maia moves first when the child plays Black: ' + flow.first);
+    assert(flow.sans === 'f3 e5 g4 Qh4#' && flow.over.result === 'win' && flow.over.reason === 'mate', 'the game to mate: ' + JSON.stringify(flow));
+    assert(flow.share.join() === 'e7e5,0.4,d5', 'Maia\'s share of the child\'s move and the most common one: ' + flow.share);
+    assert(flow.marks[0] === '??' && flow.glyph && flow.before.cp === 0 && flow.after.cp === -500, 'a blunder: ' + JSON.stringify(flow));
+
+    // a stored game continued: its moves are replayed, the child (White) moves next
+    const resumed = await p.evaluate(() => {
+      const el = document.createElement('div'); document.body.append(el);
+      const c = new GameController(new BoardController(el), { color: 'w', moves: ['e2e4', 'e7e5', 'zz', 'g1f3'], engines: { ask: async () => ({ moves: new Map(), move: '' }), evaluate: async () => ({ cp: 0 }) } });
+      return [c.moves.join(), c.myTurn];
+    });
+    assert(resumed.join() === 'e2e4,e7e5,true', 'a game continued from its moves (up to the first bad one): ' + resumed);
+
+    // the real thing: home → the games → Maia's level (the child's own by default) → White → e4 → Maia answers,
+    // the panel fills → to the list (the game stays) → continue → resign → finished: PGN, delete; the history
+    await p.goto(p.url()); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('.home'));
+    await p.click('[data-game]');
+    await p.waitForSelector('.games');
+    const lv = await p.evaluate(() => [document.querySelector('.games input[type="range"]').value, App.game.myLevel(Progress.current()), document.querySelector('.glv-me').textContent]);
+    assert(lv[0] === String(lv[1]) && lv[1] === 1050 && lv[2] === 'твой уровень по задачам ≈ 1050', 'Maia\'s level: the child\'s own by default: ' + lv);
+    await p.$eval('.games input[type="range"]', r => { r.value = '800'; r.dispatchEvent(new Event('input')); });
+    await shot(p, 'games-list');
+    await p.click('[data-color="w"]');
+    await p.waitForFunction(() => App.game.now() && App.game.now().ctrl && App.game.now().ctrl.myTurn, null, { timeout: 60000 });
+    const rec0 = await p.evaluate(() => { const g = Progress.current().games[0]; return [g.c, g.e, g.me, g.m, Progress.current().history[0].k, Progress.current().history[0].v]; });
+    assert(rec0.join() === 'w,800,1050,,g,start', 'a new game stored and begun in the history: ' + rec0);
+    await p.evaluate(() => { const c = App.game.now().ctrl; c.attempt(ChessCore.findMove(c.state, 'e2e4')); });
+    await p.waitForFunction(() => { const c = App.game.now().ctrl; return c.moves.length === 2 && c.myTurn; }, null, { timeout: 30000 });
+    await p.waitForFunction(() => /\d%/.test(document.querySelector('.gshare').textContent) && /[+−]?\d/.test(document.querySelector('.geval').textContent), null, { timeout: 30000 });
+    const panel = await p.evaluate(() => ({ share: document.querySelector('.gshare').textContent, top: document.querySelector('.gtop').textContent,
+      ev: document.querySelector('.geval').textContent, was: document.querySelector('.gwas').textContent, her: document.querySelector('.gher .gsan').textContent,
+      saved: Progress.current().games[0].m }));
+    assert(/^Так ходят \d+% игроков уровня 1050$/.test(panel.share) && panel.top, 'Maia on e4, for the child\'s level: ' + JSON.stringify(panel));
+    assert(/^[+−]?\d,\d — /.test(panel.ev) && /^было [+−]?\d,\d$/.test(panel.was) && panel.her, 'Stockfish on e4 and Maia\'s answer: ' + JSON.stringify(panel));
+    assert(/^e2e4 [a-h][1-8][a-h][1-8]$/.test(panel.saved), 'both moves saved at once: ' + panel.saved);
+    await shot(p, 'game-move');
+    await p.click('[data-quit]'); await p.waitForSelector('.games');
+    const now = await p.$$eval('[data-list="now"] .grow', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ')));
+    assert(now.length === 1 && /Майя 800/.test(now[0]) && /белыми · 1 ход/.test(now[0]), 'the game stays to be continued: ' + now);
+    await p.click('[data-list="now"] [data-cont]');
+    await p.waitForFunction(() => App.game.now() && App.game.now().ctrl && App.game.now().ctrl.myTurn, null, { timeout: 30000 });
+    assert(await p.evaluate(() => App.game.now().ctrl.moves.length === 2), 'continued from its moves');
+    await p.click('[data-resign]'); await p.waitForTimeout(150);
+    await p.click('[data-yes]'); await p.waitForTimeout(200);
+    const end = await p.evaluate(() => [document.querySelector('.gend').hidden, document.querySelector('.gend h2').textContent, document.querySelector('.gend p').textContent]);
+    assert(!end[0] && end[1] === 'Майя победила' && end[2] === 'Партия сдана.', 'resigned: ' + end);
+    await shot(p, 'game-over');
+    await p.click('.gend [data-list]'); await p.waitForSelector('.games');
+    const done = await p.evaluate(() => ({ rows: [...document.querySelectorAll('[data-list="done"] .grow')].map(r => r.innerText.replace(/\s+/g, ' ')),
+      now: document.querySelectorAll('[data-list="now"] .grow').length, pgn: App.game.pgn(Progress.current(), Progress.current().games[0]),
+      hist: Progress.current().history.slice(0, 2).map(e => [e.k, e.v, e.x || '', e.r, e.m].join(':')) }));
+    assert(done.now === 0 && done.rows.length === 1 && /Поражение · сдача/.test(done.rows[0]), 'finished: ' + JSON.stringify(done.rows));
+    assert(/\[White "Тёма"\]/.test(done.pgn) && /\[Black "Maia 800"\]/.test(done.pgn) && /\[Result "0-1"\]/.test(done.pgn) && /\n\n1\. e4 \S+ 0-1\n$/.test(done.pgn), 'the PGN: ' + done.pgn);
+    assert(done.hist.join() === 'g:loss:resign:800:w,g:start::800:w', 'the history: begun and ended: ' + done.hist);
+    // the history after a reload (the stored player goes through sanitize): the two game rows
+    await p.reload(); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)'));
+    await p.click('.topbar .icon-btn[title]'); await p.waitForTimeout(200);
+    const rows = await p.$$eval('.hrow.gm', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ')));
+    assert(rows.length === 2 && /Игра с Майей 800 Поражение · сдача/.test(rows[0]) && /Игра с Майей 800 началась · белыми/.test(rows[1]), 'game rows in the history: ' + rows);
+    await shot(p, 'history-games');
+    // delete the finished game
+    await p.click('.hrow.gm'); await p.waitForSelector('.games');
+    await p.click('[data-list="done"] [data-del]'); await p.waitForTimeout(150); await p.click('[data-yes]'); await p.waitForTimeout(150);
+    assert(await p.evaluate(() => !Progress.current().games && !document.querySelector('[data-list="done"] .grow')), 'the game deleted');
+    assert(!p.errors.length, p.errors.join('\n'));
+    await p.close();
+  },
+};

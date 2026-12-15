@@ -112,13 +112,18 @@ white2000 — 17 глав → 14, ходы те же).
 - Игрок (`v: 2`): `id, v, name, avatar, rating, bestRating, points, played, clean, lessonsDone, lesson,
   best { puzzleId: 0|1|2 }, recent [puzzleId], pauseSec, lang, gender ('n'|'m'|'f'), level (null | число),
   history [entry], openings { id: { n, best, t0, got } }, openingShare, drill { on {id: true},
-  fam? {id: true}, mv { moveKey: level }, lv? }, createdAt, updatedAt`.
+  fam? {id: true}, mv { moveKey: level }, lv? }, games? [game], createdAt, updatedAt`.
+  `games` (с v90; поля нет, пока не было ни одной партии) — партии с Майей, новые сверху: `{ id: 'g…', t0, t, c: 'w'|'b'
+  (цвет ребёнка), e (уровень Майи, 600…2600), me (уровень ребёнка, по которому Майя говорит «так ходят N%»),
+  m: 'e2e4 e7e5 …' (ходы UCI через пробел от начальной позиции), res?: 'win'|'loss'|'draw' (нет — партия идёт),
+  why?: 'mate'|'stalemate'|'repetition'|'fifty'|'material'|'resign' }`; не больше 20 идущих и 100 законченных.
   `drill.lv { openingId: { key: level } }` — старый формат (до v72): при загрузке игрока переводится в `mv`
   (ход берётся из дерева дебюта; из двух дебютов — больший уровень). Что перевести нельзя (дебюта или позиции
   уже нет в data/), остаётся в `lv` как есть.
   Точная нормализация — `sanitize` в `src/game/progress.js` (что в ней нет — не сохраняется).
 - Запись истории (новые сверху, не больше HISTORY_MAX): задача `{ t, id, v: bookId, r, s, d, R }`; прогон дебюта
   `k: 'o'`; карточка дебюта `k: 'd', v: FEN, m: '1…c5', x: 'shown'|'ok'|'fail'`; старое ручное изменение
-  рейтинга `k: 'r'`. Подробно — комментарий у `cleanEntry` в `progress.js`.
+  рейтинга `k: 'r'`; партия с Майей (с v90) `k: 'g', id: id партии, v: 'start'|'win'|'loss'|'draw', r: уровень Майи,
+  m: 'w'|'b', x: why (у конца), s: 0, d: 0` — только поля, которые уже есть у записи (приложение их сохраняет). Подробно — комментарий у `cleanEntry` в `progress.js`.
 - Числа уровней дебютов (`CONFIG.drill`: 3 — выучен, 5 — зелёный, 7 — тёмно-зелёный, до 20) — тоже часть
   контракта: уровни в `drill.lv` значат одно и то же на сайте и в приложении.
