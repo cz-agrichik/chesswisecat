@@ -633,7 +633,7 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .adultbtn { background: #312E2B; color: #fff; }
 
 /* ---------- the openings screen: a section per opening (app/openings.js) ---------- */
-.opsec { display: grid; gap: 10px; padding: 14px 16px; }
+.opsec { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 16px; }   /* a long name never widens the page */
 .opsec.on { background: var(--sun-soft); }
 .ophead { display: flex; align-items: center; gap: 14px; }
 /* the header across the card: its colour is the side — white for White, the black pieces' blue for Black */
@@ -650,6 +650,17 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .opright { flex: none; display: grid; justify-items: center; gap: 6px; }
 .oplevel:empty { display: none; }
 .oplevel .lvpill { padding: 2px 8px 2px 2px; border-radius: 999px; background: #FFFFFF; color: #23264A; border: 2px solid #23264A; }
+.optxt b { overflow-wrap: anywhere; }   /* only a word longer than the line is broken */
+/* a phone: the king stays on the right, the level goes under the name (beside the king it squeezed the name) */
+@media (max-width: 480px) {
+  .ophead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "art txt king" "art lvl king"; column-gap: 12px; row-gap: 6px; }
+  .ophead > .opicon { grid-area: art; }
+  .ophead > .optxt { grid-area: txt; }
+  .opright { display: contents; }
+  .opking { grid-area: king; }
+  .oplevel { grid-area: lvl; justify-self: start; }
+  svg.opicon { width: 48px; height: 48px; }
+}
 .opcheck { display: flex; align-items: center; gap: 10px; font-weight: 800; cursor: pointer; }
 .opcheck input { width: 26px; height: 26px; accent-color: #23874A; flex: none; }
 .opmastery { display: grid; gap: 4px; }
