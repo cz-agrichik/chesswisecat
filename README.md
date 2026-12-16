@@ -66,6 +66,8 @@ tools/
   build-data.js              content/ → data/ (и --check: data/ свежая)
   import-openings.js         новые / обновлённые студии дебютов одной командой (+ отчёт, + .bat для удаления)
   rating-study.js            исследование «рейтинг задач → рапид Lichess / ФШР» по игрокам Lichess (→ game/levels.js)
+  maia_level.py              (Python) на какой уровень похожа партия из PGN — за обоих игроков, по модели Maia-3:
+                             pip install onnxruntime chess numpy; python tools/maia_level.py game.pgn [--brief]
   export-fixtures.js         эталонные ответы логики сайта для тестов Android-приложения (android/core/src/test/resources)
   export-texts.js            слова сайта (i18n) для Android-приложения (android/core/src/main/resources/i18n/texts.json)
                              и взрослые реплики приложения (android/i18n-adult → texts-adult.json)
@@ -264,6 +266,12 @@ philidor1200.pgn (с другим именем, например filidore1200.pg
 и chess.js — с CDN jsDelivr (модель, если jsDelivr не отдал, — с Hugging Face), в репозитории их нет; Stockfish (2 МБ) —
 в vendor/ (Web Worker должен быть с самого сайта). Нет сети до jsDelivr — «Майя не загрузилась». Кнопки нет в
 однофайловой сборке (артефакт) и там, где браузер не умеет WebAssembly / import maps (Safari до 16.4).
+Уровень игрока по партии (например, скачанной здесь PGN) — `python tools/maia_level.py game.pgn [--brief]`
+(Python: onnxruntime, chess, numpy; модель сама скачивается в tools/.cache/): для каждого игрока — рейтинг, при котором
+его ходы для Майи самые вероятные, разброс и сколько ходов совпало с её выбором; ещё (без --brief) — оценка по ходу
+партии (после каждого хода — что говорят ходы до него; это суммы уже посчитанного, без новых прогонов модели), кривая
+по уровням и самые «нетипичные» ходы. По одной партии — грубо (±200 и шире на коротких), несколько партий одного игрока в файле
+складываются. Перенос кодирования maia3-js сверен с сайтом до 4-го знака.
 Тест `tests/game.test.js` играет с настоящими движками: для него `npm install` (те же пакеты в devDependencies,
 запросы к jsDelivr тесты берут из node_modules).
 
