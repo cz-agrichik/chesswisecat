@@ -41,7 +41,7 @@ module.exports = {
       assert(!/lv[A-Z]|undefined/.test(card.t + card.s + card.n), `${lang}: a missing word ${JSON.stringify(card)}`);
       if (lang === 'ru') {
         assert(card.t === 'Опытный Конь III' && card.s === 'до Слона II ещё 🏅 20', 'ru words: ' + JSON.stringify(card));
-        await p.click('.topbar .icon-btn[title]'); await p.waitForTimeout(250);
+        await p.evaluate(() => App.go('home')); await p.click('[data-history]'); await p.waitForTimeout(250);
         assert(await p.isVisible('.history .lvcard'), 'the card in the history');
         await shot(p, 'levels-history');
       }

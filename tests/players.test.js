@@ -36,6 +36,13 @@ module.exports = {
     await p.fill('input[name=lv]', ''); await p.click('button[type=submit]'); await p.waitForTimeout(250);
     r = await p.evaluate(() => Progress.current());
     assert(r.level === null && r.rating === 100, 'empty level → by the rating again: ' + JSON.stringify([r.level, r.rating]));
+    // editing saves by itself: a change and Escape — no «Done» — is kept; the header says «saved»
+    await p.click('.pcard-wrap:nth-child(1) .pedit'); await p.waitForTimeout(150);
+    await p.click('.ps .segb[data-s="5"]'); await p.waitForTimeout(80);
+    assert(await p.isVisible('.pf-saved.on'), 'the sheet says the change is saved');
+    await p.fill('input[name=nm]', 'Νίκος Κ'); await p.waitForTimeout(600); await p.fill('input[name=nm]', 'Νίκος'); await p.keyboard.press('Escape'); await p.waitForTimeout(250);
+    r = await p.evaluate(() => Progress.current());
+    assert(r.pauseSec === 5 && r.name === 'Νίκος' && !(await p.$('.modal')), 'saved without «Done»: ' + JSON.stringify([r.pauseSec, r.name]));
     await p.evaluate(() => App.go('home')); await p.waitForTimeout(150);
 
     // second player in Russian

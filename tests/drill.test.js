@@ -51,7 +51,7 @@ module.exports = {
     const p = await openApp(browser, { width: 400, height: 860, storage: onePlayer({ lang: 'ru', openingShare: 100 }) });
     assert((await p.evaluate(() => CONFIG.drill.defaultShare)) === 0, 'by default: no opening cards');
     // the openings screen: check the Sicilian
-    await p.click('.opbtn'); await p.waitForTimeout(200);
+    await p.click('[data-op]'); await p.waitForTimeout(200);
     assert((await p.$$('.opsec')).length === 7, 'seven sections');
     await p.click(`${SEC} >> .opcheck`); await p.waitForTimeout(100);
     assert((await p.evaluate(() => Progress.current().drill.on)).sicilian, 'checked');

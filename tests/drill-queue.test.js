@@ -18,7 +18,7 @@ module.exports = {
 
     // the list: openings off in the settings (the default) → a warning above it; 1.e4 of the Italian and
     // the Scandinavian is one move, first; then 1…c5
-    await p.click('.opbtn'); await p.waitForTimeout(200);
+    await p.click('[data-op]'); await p.waitForTimeout(200);
     assert((await p.innerText('[data-queue]')).includes('Ходы в обучении'), 'the button above the list');
     await p.click('[data-queue]'); await p.waitForTimeout(150);
     let r = await rows(p);
@@ -57,7 +57,7 @@ module.exports = {
 
     // nothing checked
     p = await openApp(browser, { storage: onePlayer({ lang: 'ru', openingShare: 28 }) });
-    await p.click('.opbtn'); await p.waitForTimeout(200);
+    await p.click('[data-op]'); await p.waitForTimeout(200);
     await p.click('[data-queue]'); await p.waitForTimeout(150);
     assert((await rows(p)).length === 0 && (await p.innerText('.oqsub')).includes('Учить в уроках'), 'nothing checked: "nothing yet"');
     assert(!p.errors.length, p.errors.join('\n'));

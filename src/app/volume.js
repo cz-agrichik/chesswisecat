@@ -8,6 +8,7 @@
     if (!vol) { App.show('home'); return null; }
     const st = Progress.volumeStats(pl, vol);
     const el = h(`<section class="page">
+      <button class="backlink" data-shelf><span aria-hidden="true">←</span> ${esc(T.t('shelf'))}</button>
       <div class="packhead"><div class="cover" style="--c:${App.bookColor(vol)}"><span>${vol.index + 1}</span></div>
         <div><h1></h1><p class="muted"></p></div></div>
       <button class="btn wide" data-start></button>
@@ -26,6 +27,7 @@
       c.title = T.t('puzzleN', i + 1);
       grid.append(c);
     });
+    el.querySelector('[data-shelf]').onclick = () => App.go('shelf');
     const sb = el.querySelector('[data-start]');
     sb.textContent = T.t('solveBook');
     sb.onclick = () => { UI.sound.unlock(); App.play.start(vol); };

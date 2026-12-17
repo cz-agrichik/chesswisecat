@@ -26,7 +26,7 @@ module.exports = {
       pl.rating = 129; Progress.save();
     });
     await p.reload(); await p.waitForTimeout(300);
-    await p.click('.topbar .icon-btn[title]'); await p.waitForTimeout(300);
+    await p.evaluate(() => App.go('home')); await p.click('[data-history]'); await p.waitForTimeout(300);
     const days = await p.$$eval('.hday-h', a => a.map(d => ({ stars: d.querySelector('.hday-st').textContent, stats: d.querySelector('.hday-s').innerText.replace(/\s+/g, ' ') })));
     const rows = await p.$$eval('.hlist', a => a.map(l => [...l.querySelectorAll('.hrow')].map(r => ({ cls: r.className, pts: r.querySelector('.hpts').textContent.replace(/\s+/g, ' ').trim(), zero: r.querySelector('.hpts').classList.contains('zero'),
       dl: r.querySelector('.hdelta').textContent.replace(/\s+/g, ' ').trim(), book: r.querySelector('.hbook').textContent, sit: r.querySelector('.hsit').textContent, text: r.innerText.replace(/\s+/g, ' '),

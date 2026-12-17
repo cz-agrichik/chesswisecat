@@ -50,7 +50,7 @@ const App = (function () {
   /** Data changed elsewhere (e.g. another device): redraw unless a puzzle or a dialog is open. */
   function refresh() { if (screen !== 'play' && screen !== 'opening' && !document.querySelector('.modal-bd')) render(); }
 
-  /* ---------- top bar: player, history, home, sound ---------- */
+  /* ---------- top bar: player, home, sound ---------- */
   function topbar() {
     const pl = Progress.current();
     const bar = h('<header class="topbar"></header>');
@@ -58,10 +58,7 @@ const App = (function () {
       const chip = h(`<button class="chip" aria-label="${esc(T.t('players'))}"><span class="av">${pl.avatar}</span><span class="name"></span></button>`);
       chip.querySelector('.name').textContent = pl.name;
       chip.onclick = () => go('players');
-      const hb = h(`<button class="icon-btn" aria-label="${esc(T.t('history'))}" title="${esc(T.t('history'))}">📈</button>`);
-      if (screen === 'history') hb.classList.add('on');
-      hb.onclick = () => go('history');
-      bar.append(chip, hb);
+      bar.append(chip);   // the history: a tile on the home screen (app/home.js)
     }
     bar.append(h('<span class="spacer"></span>'));
     if (screen !== 'home' && pl) { const b = h(`<button class="icon-btn" aria-label="${esc(T.t('home'))}">🏠</button>`); b.onclick = () => go('home'); bar.append(b); }
@@ -121,7 +118,7 @@ const App = (function () {
     render();
     Progress.initCloud();
     let lastW = window.innerWidth;
-    window.addEventListener('resize', () => { if (screen === 'home' && Math.abs(window.innerWidth - lastW) > 30) { lastW = window.innerWidth; render(); } });
+    window.addEventListener('resize', () => { if ((screen === 'home' || screen === 'shelf') && Math.abs(window.innerWidth - lastW) > 30) { lastW = window.innerWidth; render(); } });
   }
 
   /* ---- «Игры с Майей»: their code is not loaded with the site (index.html FILES) — only when the games are

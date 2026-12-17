@@ -9,7 +9,7 @@ module.exports = {
   async run(browser) {
     for (const lang of ['ru', 'en', 'el', 'kk', 'uz']) for (const w of [320, 390]) for (const who of ['kid', 'adult']) {
       const p = await openApp(browser, { width: w, height: 900, storage: onePlayer({ lang, rating: 1100, name: who === 'adult' ? 'Папакот' : 'Константин Константинович' }) });
-      if (who === 'adult') await p.evaluate(() => App.go('openings', 'adult')); else await p.click('.opbtn');
+      if (who === 'adult') await p.evaluate(() => App.go('openings', 'adult')); else await p.click('[data-op]');
       await p.waitForSelector('.opsec');
       const r = await p.evaluate(() => ({
         doc: document.documentElement.scrollWidth,

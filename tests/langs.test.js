@@ -21,7 +21,9 @@ module.exports = {
     assert((await p.innerText('.title')).includes('Olim Mushuk'), 'the title in Uzbek');
     const me = await p.evaluate(() => Progress.current());
     assert(me.lang === 'uz' && me.gender === 'n', 'saved: ' + JSON.stringify([me.lang, me.gender]));
-    // the books are named in Uzbek (data/index.json)
+    // the books are named in Uzbek (data/index.json); the home tile says how many there are
+    assert((await p.innerText('[data-shelf]')).includes('ta kitob'), 'the shelf tile in Uzbek');
+    await p.click('[data-shelf]'); await p.waitForTimeout(200);
     assert((await p.innerText('.bookcase')).includes('Vilka'), 'the shelf should show the Uzbek titles');
 
     // edit → Kazakh
@@ -31,8 +33,9 @@ module.exports = {
     await p.click('button[type=submit]'); await p.waitForTimeout(300);
     await p.evaluate(() => App.go('home')); await p.waitForTimeout(200);
     assert((await p.innerText('.cta')).includes('Шешу'), 'home should be in Kazakh');
-    assert((await p.innerText('.bookcase')).includes('Шанышқы'), 'the shelf should show the Kazakh titles');
     await shot(p, 'home-kk-320', true);
+    await p.click('[data-shelf]'); await p.waitForTimeout(200);
+    assert((await p.innerText('.bookcase')).includes('Шанышқы'), 'the shelf should show the Kazakh titles');
     assert(!p.errors.length, p.errors.join('\n'));
     await p.close();
   },

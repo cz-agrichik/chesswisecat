@@ -1,38 +1,95 @@
-/* app/home.js — the home screen: the cat, the big Solve button, the counters and
-   the bookcase with all the books. */
+/* app/home.js — the home screen and the shelf.
+   Home: the cat with a word, the progress card (rating, points, lessons and the level they mean — on top: it
+   matters most), the big Solve button, and the tiles that open the rest — the openings, games with Maia, the
+   puzzle shelf, the history, the level by a game (maia-level.html). The app's name is not shown (only for screen readers):
+   the cat says who we are.
+   Shelf ('shelf'): the bookcase with all the books — a tile on the home screen opens it. */
 (function () {
   const { h, esc } = UI;
   const T = Texts;
 
-  function metersEl(pl) {
-    return h(`<div class="meters card">
-      <div class="meter"><b>🏅 ${pl.rating}</b><small>${esc(T.t('rating'))}</small></div>
-      <div class="meter"><b>⭐ ${pl.points}</b><small>${esc(T.word('pointsW', pl.points))}</small></div>
-      <div class="meter"><b>🎓 ${pl.lessonsDone}</b><small>${esc(T.word('lessonsW', pl.lessonsDone))}</small></div>
-    </div>`);
+  /** Rating, points, lessons — and under them the level by the puzzle rating (app/level-card.js). */
+  function progressEl(pl) {
+    const el = h(`<div class="progress card">
+      <div class="meters">
+        <div class="meter"><b>🏅 ${pl.rating}</b><small>${esc(T.t('rating'))}</small></div>
+        <div class="meter"><b>⭐ ${pl.points}</b><small>${esc(T.word('pointsW', pl.points))}</small></div>
+        <div class="meter"><b>🎓 ${pl.lessonsDone}</b><small>${esc(T.word('lessonsW', pl.lessonsDone))}</small></div>
+      </div></div>`);
+    el.append(LevelCard.el(pl.rating));
+    return el;
+  }
+
+  /* ---------- the tiles' pictures: drawn like the pieces and the Cat (dark outline, flat colours) ---------- */
+  const INK = '#23264A';
+  const ol = (w = 2.6) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  /** A small board: n × n squares from (x, y), each s wide. */
+  const board = (x, y, n, s, light = '#FFF3C8', dark = '#79C9A0') => {
+    let g = `<rect x="${x}" y="${y}" width="${n * s}" height="${n * s}" rx="5" fill="${light}" ${ol()}/>`;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if ((r + c) % 2) g += `<rect x="${x + c * s}" y="${y + r * s}" width="${s}" height="${s}" fill="${dark}"/>`;
+    return g + `<rect x="${x}" y="${y}" width="${n * s}" height="${n * s}" rx="5" fill="none" ${ol()}/>`;
+  };
+  const pieceAt = (p, x, y, size, side) => `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 100 100" class="${side}"><use href="#pc-${p}" class="piece-svg"/></svg>`;
+  const PICS = {
+    // the openings: a knight jumps along a dotted arrow
+    openings: () => `<svg viewBox="0 0 96 72" aria-hidden="true">${board(10, 10, 4, 13)}
+      <path d="M30 52 Q36 20 62 22" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/>
+      <path d="M57 15 L66 22 L57 28" fill="none" ${ol(3)}/>${pieceAt('n', 52, 6, 44, 'w')}</svg>`,
+    // games with Maia: a board and two pieces facing each other
+    games: () => `<svg viewBox="0 0 96 72" aria-hidden="true">${board(14, 8, 4, 14)}
+      ${pieceAt('k', 6, 22, 44, 'b')}${pieceAt('q', 46, 22, 44, 'w')}</svg>`,
+    // the shelf: books of the shelf's colours
+    shelf: () => {
+      const cs = ['#E53935', '#FB8C00', '#FDD835', '#43A047', '#29B6F6', '#3949AB', '#8E24AA'];
+      const hs = [44, 50, 40, 52, 46, 42, 48];
+      let x = 12, g = '';
+      cs.forEach((c, i) => {
+        const w = 9.5, y = 62 - hs[i];
+        g += `<rect x="${x}" y="${y}" width="${w}" height="${hs[i]}" rx="2" fill="${c}" ${ol(2.2)}/><rect x="${x}" y="${y + 6}" width="${w}" height="4" fill="#fff" opacity=".6"/>`;
+        x += w + 1.6;
+      });
+      return `<svg viewBox="0 0 96 72" aria-hidden="true">${g}<rect x="6" y="62" width="84" height="6" rx="2" fill="#A86B3C" ${ol(2.2)}/></svg>`;
+    },
+    // the level by a game: a score sheet and the line of a level going up
+    level: () => `<svg viewBox="0 0 96 72" aria-hidden="true">
+      <rect x="14" y="8" width="56" height="58" rx="6" fill="#fff" ${ol()}/>
+      <path d="M22 20 H46 M22 28 H40 M22 36 H44" ${ol(2)} opacity=".35"/>
+      <path d="M22 56 L34 46 L44 50 L60 30" fill="none" stroke="#E89B0C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="60" cy="30" r="4" fill="#E89B0C" ${ol(2)}/>
+      <circle cx="70" cy="46" r="12" fill="#CFEAFF" ${ol(3)}/><path d="M79 55 L88 64" ${ol(5)}/></svg>`,
+    // the history: a calendar page, one day with a star
+    history: () => {
+      let g = `<rect x="16" y="10" width="64" height="56" rx="7" fill="#fff" ${ol()}/><path d="M16 26 H80 V17 Q80 10 73 10 H23 Q16 10 16 17 Z" fill="#FF7A8A" ${ol()}/>`
+        + `<path d="M30 6 V15 M66 6 V15" ${ol(4)}/>`;
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) if (!(r === 1 && c === 3)) g += `<rect x="${22 + c * 11}" y="${31 + r * 11}" width="7" height="7" rx="2" fill="#23264A" opacity=".18"/>`;
+      g += `<g transform="translate(58.5 45.5)"><path d="M0 -10 L3 -3.2 L10.5 -3 L4.6 1.8 L6.6 9 L0 5 L-6.6 9 L-4.6 1.8 L-10.5 -3 L-3 -3.2 Z" fill="#FFC83D" ${ol(2)}/></g>`;
+      return `<svg viewBox="0 0 96 72" aria-hidden="true">${g}</svg>`;
+    },
+    // the grown-ups' openings (only for «Папакот»)
+    adult: () => `<svg viewBox="0 0 96 72" aria-hidden="true">${board(18, 10, 4, 13, '#F0D9B5', '#B58863')}${pieceAt('k', 40, 10, 48, 'b')}</svg>`,
+  };
+
+  /** A tile: a picture on its colour, the name and one line under it. */
+  function tile(kind, title, sub, attr) {
+    const el = h(`<button class="tile2 t-${kind}" ${attr}><span class="tpic">${PICS[kind]()}</span><span class="ttxt"><b></b><small></small></span></button>`);
+    el.querySelector('b').textContent = title;
+    el.querySelector('small').textContent = sub;
+    return el;
   }
 
   function homeScreen() {
     const pl = Progress.current(), vols = PuzzleSource.getVolumes(), all = App.allBooks();
     const L = App.lessonView(pl), GOAL = App.GOAL;
     const el = h(`<section class="home">
-      <h1 class="title"></h1>
-      <div class="study">${UI.cat('big')}<div class="bubble" id="catSay"></div></div>
-      <button class="cta" data-go><span class="cta-play" aria-hidden="true"></span><span class="cta-txt"><b>${esc(T.t('solve'))}</b><small></small></span></button>
-      <button class="btn wide opbtn" data-op><span aria-hidden="true">♞</span> ${esc(T.t('openings'))}</button>
-      ${App.isPapakot(pl) ? `<button class="btn wide opbtn adultbtn" data-adult><span aria-hidden="true">♚</span> ${esc(T.t('adultOpenings'))}</button>` : ''}
-      ${App.gameAvailable() ? `<button class="btn wide opbtn gamebtn" data-game><span aria-hidden="true">♟</span> ${esc(T.t('gamesBtn'))}</button>` : ''}
-      <div class="bookcase"><div class="bc-top">${esc(T.t('shelf'))}</div><div class="bc-body"></div></div>
+      <h1 class="title vh"></h1>
+      <div class="hcol hcol-a"><div class="study">${UI.cat('big')}<div class="bubble" id="catSay"></div></div></div>
+      <div class="hcol hcol-b">
+        <button class="cta" data-go><span class="cta-play" aria-hidden="true"></span><span class="cta-txt"><b>${esc(T.t('solve'))}</b><small></small></span></button>
+        <div class="tiles"></div>
+      </div>
     </section>`);
     el.querySelector('.title').textContent = T.t('appName');
-    const meters = metersEl(pl);
-    (el.querySelector('[data-game]') || el.querySelector('[data-adult]') || el.querySelector('[data-op]')).after(meters);
-    meters.after(LevelCard.el(pl.rating));   // the level by the puzzle rating, and the Lichess rapid it means
-    const ad = el.querySelector('[data-adult]');
-    if (ad) ad.onclick = () => { UI.sound.unlock(); App.go('openings', 'adult'); };   // only for «Папакот»
-    el.querySelector('[data-op]').onclick = () => { UI.sound.unlock(); App.go('openings'); };
-    const gb = el.querySelector('[data-game]');
-    if (gb) gb.onclick = () => { UI.sound.unlock(); App.openGame(); };   // games with Maia: their code loads now (app/game.js)
+    el.querySelector('.hcol-a').append(progressEl(pl));
     el.querySelector('#catSay').textContent = !all ? T.t('soonPuzzles') : pl.played ? T.cat.welcomeBack(pl.name) : T.cat.hello(pl.name, GOAL);
     const cta = el.querySelector('[data-go]');
     if (all) {
@@ -40,13 +97,40 @@
       cta.onclick = () => { UI.sound.unlock(); App.play.start(all); };
     } else { cta.disabled = true; cta.querySelector('small').textContent = T.t('noPuzzles'); }
 
+    const tiles = el.querySelector('.tiles');
+    const add = (t, fn) => { t.onclick = () => { UI.sound.unlock(); fn(); }; tiles.append(t); };
+    add(tile('openings', T.t('openings'), T.t('tileOpeningsSub'), 'data-op'), () => App.go('openings'));
+    if (App.isPapakot(pl)) add(tile('adult', T.t('adultOpenings'), T.t('tileAdultSub'), 'data-adult'), () => App.go('openings', 'adult'));   // only for «Папакот»
+    if (App.gameAvailable()) add(tile('games', T.t('gamesBtn'), T.t('tileGamesSub'), 'data-game'), () => App.openGame());   // games with Maia: their code loads now (app/game.js)
+    let solved = 0, n = 0;
+    for (const v of vols) { const st = Progress.volumeStats(pl, v); solved += st.solved; n += st.n; }
+    add(tile('shelf', T.t('shelf'), T.t('shelfSub', vols.length, n ? Math.round(solved / n * 100) : 0), 'data-shelf'), () => App.go('shelf'));
+    // the history: today's stars, as the history counts them (puzzles and openings; a game or a hand-set rating — none)
+    const day = new Date().toDateString();
+    const stars = (pl.history || []).filter(e => new Date(e.t).toDateString() === day && e.k !== 'r' && e.k !== 'g').reduce((a, e) => a + (e.s || 0), 0);
+    add(tile('history', T.t('history'), stars ? `${T.t('today')}: ⭐ ${stars}` : T.t('tileHistoryIdle'), 'data-history'), () => App.go('history'));
+    if (/^https?:/.test(location.protocol) && !window.ARTIFACT_BUILD) {   // the page by a PGN (maia-level.html) — next to index.html
+      const lt = tile('level', T.t('levelTile'), T.t('levelTileSub'), 'data-level');
+      lt.onclick = () => { location.href = 'maia-level.html'; };
+      tiles.append(lt);
+    }
+    if (tiles.children.length % 2) tiles.lastElementChild.classList.add('wide');
+    return el;
+  }
+
+  /* ---------- the shelf: all the books ---------- */
+  function shelfScreen() {
+    const pl = Progress.current(), vols = PuzzleSource.getVolumes();
+    const el = h(`<section class="page shelfpage">
+      <div class="bookcase"><div class="bc-top"></div><div class="bc-body"></div></div>
+    </section>`);
+    el.querySelector('.bc-top').textContent = T.t('shelf');
     // bookcase — grows with the number of books; the last slot always hints at more to come
     const body = el.querySelector('.bc-body');
-    // usable shelf width, mirroring the CSS: one column on phones, half the page on landscape tablets
+    // usable shelf width, mirroring the CSS (.shelfpage: up to 760px)
     const cw = document.documentElement.clientWidth;
-    const twoCol = window.matchMedia && matchMedia('(min-width: 900px) and (orientation: landscape)').matches;
-    const width = (twoCol ? (Math.min(1060, cw - 32) - 32) / 2 : Math.min(560, cw - 32)) - 36;
-    const perShelf = Math.max(3, Math.min(8, Math.floor((width - 12 + 6) / 56)));
+    const width = Math.min(760, cw - 32) - 36;
+    const perShelf = Math.max(3, Math.min(12, Math.floor((width - 12 + 6) / 56)));
     // the "soon" slot and the plant only go where there is room: never a shelf of their own
     const items = vols.map(v => bookEl(v, pl));
     if (items.length % perShelf !== 0) items.push(h(`<div class="book soon" aria-label="${esc(T.t('soonBook'))}"><span class="book-num">…</span><span class="book-cap">${esc(T.t('soon'))}</span></div>`));
@@ -72,4 +156,5 @@
   }
 
   App.screen('home', homeScreen);
+  App.screen('shelf', shelfScreen);
 })();

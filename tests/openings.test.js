@@ -35,7 +35,7 @@ module.exports = {
     const p = await openApp(browser, { storage: onePlayer() });
     // ten times faster: the pauses between moves are for children, not for tests
     await p.evaluate(() => { const orig = OpeningController.prototype.later; OpeningController.prototype.later = function (ms, fn) { return orig.call(this, ms / 10, fn); }; });
-    await p.click('.opbtn'); await p.waitForTimeout(200);
+    await p.click('[data-op]'); await p.waitForTimeout(200);
     assert((await p.$$('.opsec')).length === 7 && (await p.$$('.opsec svg.opicon')).length === 7, 'seven openings in the list, each with its picture');
     // who each study is for (Lichess rapid 1000: the Italian and the Sicilian rounded down to Blue, the
     // Scandinavian and the Indian up to Violet; rapid 1200 — puzzles ≈ 1340 — rounded down: Philidor's and the
@@ -98,7 +98,7 @@ module.exports = {
     assert(w.join() === '2,5,5', 'points window: ' + w.join());
 
     await p.click('[data-next]'); await p.waitForTimeout(200);
-    await p.click('.topbar .icon-btn[title]'); await p.waitForTimeout(200);
+    await p.evaluate(() => App.go('home')); await p.click('[data-history]'); await p.waitForTimeout(200);
     await shot(p, 'history-openings');
     assert((await p.$$('.hrow.op')).length === 4, 'four opening runs in the history');
     assert(!p.errors.length, p.errors.join('\n'));

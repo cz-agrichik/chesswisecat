@@ -132,7 +132,7 @@ module.exports = {
     assert(done.hist.join() === 'g:loss:resign:800:w,g:start::800:w', 'the history: begun and ended: ' + done.hist);
     // the history after a reload (the stored player goes through sanitize): the two game rows
     await p.reload(); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)'));
-    await p.click('.topbar .icon-btn[title]'); await p.waitForTimeout(200);
+    await p.evaluate(() => App.go('home')); await p.click('[data-history]'); await p.waitForTimeout(200);
     const rows = await p.$$eval('.hrow.gm', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ')));
     assert(rows.length === 2 && /Игра с Майей 800 Поражение · сдача/.test(rows[0]) && /Игра с Майей 800 началась · белыми/.test(rows[1]), 'game rows in the history: ' + rows);
     await shot(p, 'history-games');

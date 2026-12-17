@@ -26,49 +26,85 @@
     return el;
   }
 
-  /** Create (p = null) or edit a player. Changing the language redraws the form in
-      that language straight away; closing without saving goes back to the player's own. */
+  /** Create (p = null) or edit a player — a sheet that comes up from the bottom (a dialog on a wide screen).
+      Editing saves every change at once (a quiet «Saved» in the header) — «Done» only closes. Creating keeps a
+      draft until «Done». Changing the language redraws the form in that language straight away. */
   function playerModal(p, draft) {
     const d = draft || { name: p ? p.name : '', av: p ? Progress.AVATARS.indexOf(p.avatar) : 0, ps: App.pauseSecOf(p), lang: p ? p.lang : T.lang(), gender: p ? p.gender : 'n', lv: p && p.level != null ? p.level : '', sh: p && Number.isFinite(p.openingShare) ? p.openingShare : CONFIG.drill.defaultShare };
+    if (d.av < 0) d.av = 0;
     T.setLang(d.lang); T.setGender(d.gender);
-    const el = h(`<form autocomplete="off"><h2>${esc(T.t(p ? 'editPlayer' : 'newPlayer'))}</h2>
-      <p class="field" style="margin:0">${esc(T.t('language'))}</p>
-      <div class="seg lang" role="radiogroup" aria-label="${esc(T.t('language'))}">${T.LANGS.map(l => `<button type="button" class="segb" data-l="${l.code}" role="radio"><span class="flag">${l.flag}</span>${l.name}</button>`).join('')}</div>
-      <p class="field" style="margin:0">${esc(T.t('genderQ'))}</p>
-      <div class="seg gen" role="radiogroup" aria-label="${esc(T.t('genderQ'))}">${T.GENDERS.map(x => `<button type="button" class="segb" data-g="${x}" role="radio">${{ m: '👦', f: '👧', n: '🙂' }[x]} ${esc(T.genderName(x))}</button>`).join('')}</div>
-      <label class="field">${esc(T.t('name'))}<input name="nm" maxlength="${Progress.NAME_MAX}" placeholder="${esc(T.t('namePh'))}" enterkeyhint="done"></label>
-      <p class="field" style="margin:0">${esc(T.t('whoAreYou'))}</p>
-      <div class="avs">${Progress.AVATARS.map((a, i) => `<button type="button" class="avb ${i === d.av ? 'on' : ''}" data-i="${i}" aria-label="${esc(T.avName(i))}">${a}</button>`).join('')}</div>
-      <p class="field" style="margin:0">${esc(T.t('pauseLabel'))}</p>
-      <div class="seg ps" role="radiogroup" aria-label="${esc(T.t('pauseLabel'))}">${CONFIG.pauseOptions.map(s => `<button type="button" class="segb" data-s="${s}" role="radio">${esc(s ? T.t('sec', s) : T.t('none'))}</button>`).join('')}</div>
-      <p class="field" style="margin:0">♞ ${esc(T.t('drillShareLabel'))}</p>
-      <div class="seg sh" role="radiogroup" aria-label="${esc(T.t('drillShareLabel'))}">${CONFIG.drill.shares.map((x, i) => `<button type="button" class="segb" data-sh="${x}" role="radio">${esc(T.t('drillShares')[i])}<small>${x}%</small></button>`).join('')}</div>
-      <label class="field">🎯 ${esc(T.t('levelLabel'))}<input name="lv" type="number" inputmode="numeric" min="0" max="${Progress.LEVEL_MAX}" step="50" placeholder="${esc(T.t('levelAuto'))}"><small class="muted fieldhint">${esc(T.t('levelHint', p ? p.rating : CONFIG.rating.start))}</small></label>
-      <button class="btn wide" type="submit">${esc(T.t(p ? 'save' : 'done'))}</button>
-      ${p ? `<button type="button" class="linkbtn danger" data-del>🗑 ${esc(T.t('delPlayer'))}</button>` : ''}</form>`);
+    const SH = CONFIG.drill.shares;
+    const el = h(`<form class="pform" autocomplete="off">
+      <div class="pf-head"><h2>${esc(T.t(p ? 'editPlayer' : 'newPlayer'))}</h2><span class="pf-saved" aria-live="polite"></span>
+        <button class="btn small pf-done" type="submit">${esc(T.t('done'))}</button></div>
+      <div class="pf-body">
+        <div class="pf-who">
+          <span class="pf-av" aria-hidden="true"></span>
+          <label class="pf-name"><span class="pf-lbl">${esc(T.t('name'))}</span><input name="nm" maxlength="${Progress.NAME_MAX}" placeholder="${esc(T.t('namePh'))}" enterkeyhint="done"></label>
+        </div>
+        <div class="avs" role="radiogroup" aria-label="${esc(T.t('whoAreYou'))}">${Progress.AVATARS.map((a, i) => `<button type="button" class="avb" data-i="${i}" role="radio" aria-label="${esc(T.avName(i))}">${a}</button>`).join('')}</div>
+        <div class="pf-group">
+          <div class="pf-row"><span class="pf-lbl">${esc(T.t('language'))}</span>
+            <div class="seg lang" role="radiogroup" aria-label="${esc(T.t('language'))}">${T.LANGS.map(l => `<button type="button" class="segb" data-l="${l.code}" role="radio"><span class="flag">${l.flag}</span>${l.name}</button>`).join('')}</div></div>
+          <div class="pf-row"><span class="pf-lbl">${esc(T.t('genderQ'))}</span>
+            <div class="seg gen" role="radiogroup" aria-label="${esc(T.t('genderQ'))}">${T.GENDERS.map(x => `<button type="button" class="segb" data-g="${x}" role="radio">${{ m: '👦', f: '👧', n: '🙂' }[x]} ${esc(T.genderName(x))}</button>`).join('')}</div></div>
+        </div>
+        <div class="pf-group">
+          <div class="pf-row"><span class="pf-lbl">${esc(T.t('pauseLabel'))}</span>
+            <div class="seg ps" role="radiogroup" aria-label="${esc(T.t('pauseLabel'))}">${CONFIG.pauseOptions.map(x => `<button type="button" class="segb" data-s="${x}" role="radio">${esc(x ? T.t('sec', x) : T.t('none'))}</button>`).join('')}</div></div>
+          <div class="pf-row"><span class="pf-lbl">♞ ${esc(T.t('drillShareLabel'))}<b class="pf-val sh-val"></b></span>
+            <input class="pf-range sh" name="sh" type="range" min="0" max="${SH.length - 1}" step="1" aria-label="${esc(T.t('drillShareLabel'))}"></div>
+          <label class="pf-row"><span class="pf-lbl">🎯 ${esc(T.t('levelLabel'))}</span>
+            <input name="lv" type="number" inputmode="numeric" min="0" max="${Progress.LEVEL_MAX}" step="50" placeholder="${esc(T.t('levelAuto'))}">
+            <small class="muted fieldhint">${esc(T.t('levelHint', p ? p.rating : CONFIG.rating.start))}</small></label>
+        </div>
+        ${p ? `<button type="button" class="linkbtn danger" data-del>🗑 ${esc(T.t('delPlayer'))}</button>` : ''}
+      </div></form>`);
     const mark = (sel, attr, val) => el.querySelectorAll(sel).forEach(x => { const on = x.dataset[attr] === String(val); x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
-    mark('.ps .segb', 's', d.ps); mark('.sh .segb', 'sh', d.sh);
-    el.querySelectorAll('.sh .segb').forEach(b => b.onclick = () => { d.sh = +b.dataset.sh; mark('.sh .segb', 'sh', d.sh); }); mark('.lang .segb', 'l', d.lang); mark('.gen .segb', 'g', d.gender);
-    el.querySelectorAll('.gen .segb').forEach(b => b.onclick = () => { d.gender = b.dataset.g; T.setGender(d.gender); mark('.gen .segb', 'g', d.gender); });
-    el.querySelectorAll('.ps .segb').forEach(b => b.onclick = () => { d.ps = +b.dataset.s; mark('.ps .segb', 's', d.ps); });
-    el.nm.value = d.name;
-    el.nm.oninput = () => { d.name = el.nm.value; };
-    el.lv.value = d.lv;
-    el.lv.oninput = () => { d.lv = el.lv.value; };
-    el.querySelectorAll('.avb').forEach(b => b.onclick = () => { d.av = +b.dataset.i; el.querySelectorAll('.avb').forEach(x => x.classList.toggle('on', x === b)); });
-    const close = UI.modal(el, () => App.render());
+    const showAv = () => { el.querySelector('.pf-av').textContent = Progress.AVATARS[d.av]; mark('.avb', 'i', d.av); };
+    const showSh = () => { const i = Math.max(0, SH.indexOf(d.sh)); el.sh.value = i; el.querySelector('.sh-val').textContent = `${T.t('drillShares')[i]} · ${SH[i]}%`; el.sh.style.setProperty('--p', `${i / (SH.length - 1) * 100}%`); };
+    showAv(); showSh();
+    mark('.ps .segb', 's', d.ps); mark('.lang .segb', 'l', d.lang); mark('.gen .segb', 'g', d.gender);
+    el.nm.value = d.name; el.lv.value = d.lv;
+
+    // editing: every change is saved straight away (typing — a moment after the last key)
+    const levelOf = () => (String(d.lv).trim() === '' || !Number.isFinite(+d.lv) ? null : +d.lv);   // empty — by the rating
+    let timer = 0, savedTimer = 0;
+    const saved = el.querySelector('.pf-saved');
+    function save(now) {
+      if (!p) return;
+      clearTimeout(timer);
+      const go = () => {
+        Progress.updatePlayer(p.id, { name: d.name, avatarIdx: d.av, pauseSec: d.ps, lang: d.lang, gender: d.gender, level: levelOf(), openingShare: d.sh });
+        saved.textContent = '✓ ' + T.t('saved'); saved.classList.add('on');
+        clearTimeout(savedTimer); savedTimer = setTimeout(() => saved.classList.remove('on'), 1400);
+      };
+      if (now) go(); else timer = setTimeout(go, 400);
+    }
+    const flush = () => { if (timer) save(true); };
+
+    el.querySelectorAll('.avb').forEach(b => b.onclick = () => { d.av = +b.dataset.i; showAv(); save(true); });
+    el.querySelectorAll('.gen .segb').forEach(b => b.onclick = () => { d.gender = b.dataset.g; T.setGender(d.gender); mark('.gen .segb', 'g', d.gender); save(true); });
+    el.querySelectorAll('.ps .segb').forEach(b => b.onclick = () => { d.ps = +b.dataset.s; mark('.ps .segb', 's', d.ps); save(true); });
+    el.sh.oninput = () => { d.sh = SH[+el.sh.value]; showSh(); save(); };
+    el.nm.oninput = () => { d.name = el.nm.value; save(); };
+    el.lv.oninput = () => { d.lv = el.lv.value; save(); };
+
+    const close = UI.modal(el, () => { flush(); App.render(); });
+    const box = el.closest('.modal'); box.classList.add('psheet'); box.parentNode.classList.add('sheet-bd');
     el.querySelectorAll('.lang .segb').forEach(b => b.onclick = () => {
       if (b.dataset.l === d.lang) return;
-      d.lang = b.dataset.l; close(true); playerModal(p, d);
+      d.lang = b.dataset.l; save(true); close(true); playerModal(p, d);
     });
     const del = el.querySelector('[data-del]');
-    if (del) del.onclick = () => { close(true); deleteModal(p); };
+    if (del) del.onclick = () => { flush(); close(true); deleteModal(p); };
     el.onsubmit = e => {
       e.preventDefault();
-      const lv = String(d.lv).trim() === '' || !Number.isFinite(+d.lv) ? null : +d.lv;   // empty — by the rating
-      if (p) { Progress.updatePlayer(p.id, { name: d.name, avatarIdx: d.av, pauseSec: d.ps, lang: d.lang, gender: d.gender, level: lv, openingShare: d.sh }); close(true); App.render(); }
-      else { Progress.addPlayer(d.name, d.av, d.ps, d.lang, d.gender, lv, d.sh); close(true); App.go('home'); }
+      if (p) { save(true); close(true); App.render(); }
+      else { Progress.addPlayer(d.name, d.av, d.ps, d.lang, d.gender, levelOf(), d.sh); close(true); App.go('home'); }
     };
+    el.nm.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); el.nm.blur(); } };   // Enter on a phone keyboard: just hide it
+    if (!p) setTimeout(() => el.nm.focus(), 60);
   }
 
   /** Deleting a player: shows what will be lost and asks to type the name first,

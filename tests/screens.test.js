@@ -21,8 +21,13 @@ module.exports = {
         await shot(p, `home-${tag}`, true);
         const wide = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
         assert(!wide, `${tag}: the home page is wider than the screen`);
-        await p.click('.topbar .icon-btn[title]'); await p.waitForTimeout(200); await shot(p, `history-${tag}`);
+        await p.evaluate(() => App.go('home')); await p.click('[data-history]'); await p.waitForTimeout(200); await shot(p, `history-${tag}`);
         await p.click('.topbar .icon-btn:not([title])'); await p.waitForTimeout(200);
+        await p.click('[data-shelf]'); await p.waitForTimeout(200); await shot(p, `shelf-${tag}`);
+        const wideShelf = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+        assert(!wideShelf, `${tag}: the shelf is wider than the screen`);
+        const cut = await p.evaluate(() => { const r = document.querySelector('.bc-body').getBoundingClientRect().right; return [...document.querySelectorAll('.book')].filter(x => x.getBoundingClientRect().right > r).length; });
+        assert(!cut, `${tag}: ${cut} books stick out of the bookcase`);
         await p.click('.book.tome'); await p.waitForTimeout(200); await shot(p, `volume-${tag}`);
         await p.click('[data-start]'); await p.waitForTimeout(1500); await shot(p, `play-${tag}`);
         await p.click('[data-quit]'); await p.click('[data-yes]'); await p.waitForTimeout(200);

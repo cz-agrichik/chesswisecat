@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Уровень по партии — Maia-3</title>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
 <!-- maia-level.html — the page version of tools/maia_level.py: open a PGN, and Maia-3 (the model of «Игры с Майей»)
      says which level each player's moves look like. Everything runs in the browser: the model and its runtime come
      from the jsDelivr CDN (the same versions as src/game/engines.js), the moves are not sent anywhere. -->
@@ -13,17 +14,35 @@
   "onnxruntime-web": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs"
 } }</script>
 <style>
-  :root { --ink: #23264A; --muted: #5B6190; --bg: #EAF6FC; --card: #FFFFFF; --w: #E89B0C; --b: #363A72; --line: #D5DCEF; }
+  :root { --ink: #23264A; --muted: #555A8A; --bg: #A9E4F7; --card: #FFFFFF; --w: #E89B0C; --b: #363A72; --line: #D5DCEF; --ok: #23874A; --paper-2: #EEF7FD; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 500 16px/1.45 "M PLUS Rounded 1c", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 860px; margin: 0 auto; padding: 18px 14px 40px; }
-  h1 { margin: 4px 0 6px; font-size: 1.6rem; }
+  h1 { margin: 12px 0 4px; font-size: 1.8rem; font-weight: 800; }
   h2 { margin: 0 0 10px; font-size: 1.2rem; }
   h3 { margin: 14px 0 6px; font-size: 1rem; }
   p { margin: 6px 0; }
   .muted { color: var(--muted); }
-  .card { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 14px 16px; margin: 14px 0; box-shadow: 0 4px 0 var(--ink); }
-  .drop { border: 2.5px dashed var(--muted); border-radius: 14px; padding: 22px 14px; text-align: center; cursor: pointer; background: #F7FBFE; }
+  .card { background: var(--card); border: 3px solid var(--ink); border-radius: 22px; padding: 16px 18px; margin: 14px 0; box-shadow: 0 5px 0 var(--ink); }
+  .back { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, .55);
+    color: var(--ink); font-weight: 700; font-size: .95rem; text-decoration: none; }
+  .lead { margin: 8px 0 4px; }
+  /* two steps, each with its own state: the model (loads as soon as the page opens), then the moves */
+  .steps { display: grid; gap: 10px; margin-top: 14px; }
+  .step { display: grid; grid-template-columns: 34px 1fr; gap: 2px 12px; align-items: center; padding: 10px 12px; border-radius: 16px; background: var(--paper-2); }
+  .step .ic { grid-row: 1 / span 3; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: #fff; border: 2.5px solid var(--ink); }
+  .step b { font-weight: 800; }
+  .step .st { color: var(--muted); font-size: .9rem; font-weight: 600; }
+  .step .bar { margin: 4px 0 0; }
+  .step.run .ic { border-color: var(--w); border-right-color: transparent; animation: spin 1s linear infinite; color: transparent; }
+  .step.ok .ic { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .step.ok .st { color: var(--ok); }
+  .step.err .ic { background: #C0392B; border-color: #C0392B; color: #fff; }
+  .step.idle { opacity: .75; }
+  .step.wait .ic { border-style: dashed; border-color: var(--w); }
+  .step .retry { margin-top: 6px; justify-self: start; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .drop { border: 3px dashed var(--muted); border-radius: 18px; padding: 24px 14px; text-align: center; cursor: pointer; background: #F7FBFE; }
   .drop.over { border-color: var(--w); background: #FFF6E3; }
   .drop b { font-size: 1.1rem; }
   .opts { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 10px; }
@@ -31,7 +50,7 @@
   .opts input[type=number] { width: 4.5em; font: inherit; padding: 2px 6px; border: 2px solid var(--line); border-radius: 8px; }
   button { font: inherit; font-weight: 700; border: 2px solid var(--ink); border-radius: 12px; background: #FFC531; color: var(--ink); padding: 6px 14px; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
   button:disabled { opacity: .5; cursor: default; }
-  .bar { height: 12px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: #fff; margin: 8px 0 4px; }
+  .bar { height: 12px; border: 2.5px solid var(--ink); border-radius: 999px; overflow: hidden; background: #fff; margin: 8px 0 4px; }
   .bar i { display: block; height: 100%; width: 0; background: #FFC531; transition: width .2s; }
   .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
   .verdict { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; }
@@ -41,7 +60,7 @@
   .verdict .lv { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 4px 0; }
   .verdict small { display: block; color: var(--muted); }
   svg.chart { width: 100%; height: auto; display: block; }
-  svg.chart text { font: 11px system-ui, sans-serif; fill: var(--muted); }
+  svg.chart text { font: 500 11px "M PLUS Rounded 1c", system-ui, sans-serif; fill: var(--muted); }
   .curve { display: grid; grid-template-columns: 3.2em 1fr 3.4em; gap: 2px 8px; align-items: center; font-size: .85rem; font-variant-numeric: tabular-nums; }
   .curve .c-bar { height: 10px; border-radius: 4px; background: var(--line); }
   .curve .c-bar.best { background: var(--w); }
@@ -61,10 +80,11 @@
 </head>
 <body>
 <main>
+  <a class="back" href="./"><span aria-hidden="true">←</span> Учёный Кот</a>
   <h1>Уровень по партии</h1>
-  <p class="muted">Откройте PGN — модель Maia-3 скажет, на какой рейтинг похожи ходы каждого игрока: при каком уровне его ходы для
+  <p class="muted lead">Откройте PGN — модель Maia-3 скажет, на какой рейтинг похожи ходы каждого игрока: при каком уровне его ходы для
     неё самые вероятные. По одной партии — грубо (обычно ±200, на коротких шире), несколько партий одного игрока в файле
-    складываются. Всё считается в браузере; в первый раз скачивается модель (≈ 40 МБ вместе с программой для неё).</p>
+    складываются. Всё считается в браузере, партии никуда не отправляются.</p>
 
   <div class="card">
     <div class="drop" id="drop" tabindex="0" role="button"><b>Открыть PGN</b><br><span class="muted">или перетащить файл сюда</span></div>
@@ -73,7 +93,12 @@
       <label title="Дебют обычно выучен, а не придуман за доской">Не считать первые <input type="number" id="skip" value="8" min="0" max="60"> полуходов</label>
       <label>Шаг уровня <input type="number" id="step" value="100" min="50" max="400" step="50"></label>
     </div>
-    <div id="progress" hidden><div class="bar"><i></i></div><small class="muted" id="ptext"></small></div>
+    <div class="steps">
+      <div class="step run" id="stModel"><span class="ic">1</span><b>Модель Майи</b><span class="st">Готовлю…</span>
+        <div class="bar" id="mbar"><i></i></div></div>
+      <div class="step idle" id="stRun"><span class="ic">2</span><b>Анализ ходов</b><span class="st" id="ptext">Откройте PGN — можно уже сейчас, пока модель грузится</span>
+        <div id="progress" hidden><div class="bar"><i></i></div></div></div>
+    </div>
   </div>
 
   <div id="out"></div>
@@ -93,21 +118,42 @@ const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
 const fig = san => san.replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
 const movesWord = n => (n % 10 === 1 && n % 100 !== 11 ? 'ход' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'хода' : 'ходов');
 
-/* ---------- Maia, loaded once (onProgress — the model's download) ---------- */
-let maia = null;
-function loadMaia(onProgress) {
+/* ---------- Maia, loaded once — as soon as the page opens (step 1 shows how far) ---------- */
+let maia = null, ready = false;
+const MB = x => (x / 1048576).toLocaleString('ru', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+function setStep(id, state, text, frac) {
+  const el = $(id); el.className = 'step ' + state;
+  if (text != null) el.querySelector('.st').textContent = text;
+  const bar = el.querySelector('.bar i'); if (bar && frac != null) bar.style.width = Math.round(frac * 100) + '%';
+}
+function loadMaia() {
   if (!maia) maia = (async () => {
+    setStep('#stModel', 'run', 'Скачиваю программу модели…', 0); $('#mbar').hidden = false;
     const { Maia3 } = await import(CDN + 'dist/web/index.web.js');
     let error;
     for (const url of MODELS) {
       try {
-        const m = new Maia3({ variant: '5m', url, topK: 0, onProgress: (a, b) => b && onProgress(a / b) });
+        setStep('#stModel', 'run', 'Скачиваю модель…', 0);
+        const m = new Maia3({ variant: '5m', url, topK: 0, proxy: true, onProgress: (a, b) => {
+          if (!b) return;
+          setStep('#stModel', 'run', a < b ? `Скачиваю модель: ${MB(a)} из ${MB(b)} МБ (в первый раз; потом — из кеша)` : 'Запускаю модель…', a / b);
+        } });
         await m.load();
+        setStep('#stModel', 'ok', 'Готова', 1); $('#mbar').hidden = true; ready = true;
         return m;
       } catch (e) { error = e; console.warn('maia: the model from', url, 'failed:', e); }
     }
     throw error;
-  })().catch(e => { maia = null; throw e; });
+  })().catch(e => {
+    maia = null;
+    setStep('#stModel', 'err', `Не загрузилась: ${e && e.message || e}. Проверьте интернет.`); $('#mbar').hidden = true;
+    const el = $('#stModel');
+    if (!el.querySelector('.retry')) {
+      const b = document.createElement('button'); b.className = 'retry'; b.textContent = 'Попробовать ещё раз';
+      b.onclick = () => { b.remove(); loadMaia().catch(() => {}); }; el.append(b);
+    }
+    throw e;
+  });
   return maia;
 }
 
@@ -143,16 +189,21 @@ function parseGame(pgn) {
 async function sweep(m, plies, levels, oppoOf, tick) {
   const lp = plies.map(() => new Float64Array(levels.length));
   const top = plies.map(() => new Array(levels.length));
+  // the model runs in ORT's worker (proxy: true, loadMaia); here the plies go in small chunks so the progress moves often
+  const CHUNK = 24;
   for (let e = 0; e < levels.length; e++) {
     const E = levels[e];
-    const res = await m.predictBatch(plies.map(p => ({ fen: p.fen, priorFens: p.prior, selfElo: E, oppoElo: oppoOf(p, E) })), { topK: 0, maxBatchSize: 64 });
-    res.forEach((r, i) => {
-      const pr = r.moves.get(plies[i].uci) || 0;
-      lp[i][e] = Math.log(Math.max(pr, 1e-9));
-      const [u, q] = r.moves.entries().next().value;   // sorted, the most common first
-      top[i][e] = { uci: u, p: q, mine: pr };
-    });
-    tick();
+    for (let a = 0; a < plies.length; a += CHUNK) {
+      const part = plies.slice(a, a + CHUNK);
+      const res = await m.predictBatch(part.map(p => ({ fen: p.fen, priorFens: p.prior, selfElo: E, oppoElo: oppoOf(p, E) })), { topK: 0, maxBatchSize: 64 });
+      res.forEach((r, j) => {
+        const i = a + j, pr = r.moves.get(plies[i].uci) || 0;
+        lp[i][e] = Math.log(Math.max(pr, 1e-9));
+        const [u, q] = r.moves.entries().next().value;   // sorted, the most common first
+        top[i][e] = { uci: u, p: q, mine: pr };
+      });
+      tick(E, (e + Math.min(1, (a + CHUNK) / plies.length)) / levels.length);
+    }
   }
   return { lp, top };
 }
@@ -168,13 +219,13 @@ function verdict(levels, ll) {
 async function analyse(m, game, levels, skip, tick) {
   const counted = game.plies.filter(p => p.ply >= skip);
   const side = c => counted.filter(p => p.color === c);
-  const one = await sweep(m, counted, levels, (p, E) => E, tick);
+  const one = await sweep(m, counted, levels, (p, E) => E, (E, f) => tick(1, E, f));
   const first = {};
   for (const c of ['w', 'b']) {
     const rows = counted.map((p, i) => (p.color === c ? one.lp[i] : null)).filter(Boolean);
     first[c] = rows.length ? verdict(levels, sum(rows, levels.length)).best : levels[0];
   }
-  const two = await sweep(m, counted, levels, p => first[p.color === 'w' ? 'b' : 'w'], tick);
+  const two = await sweep(m, counted, levels, p => first[p.color === 'w' ? 'b' : 'w'], (E, f) => tick(2, E, f));
   const out = { counted, sides: {} };
   for (const c of ['w', 'b']) {
     const idx = counted.map((p, i) => (p.color === c ? i : -1)).filter(i => i >= 0);
@@ -267,10 +318,9 @@ let busy = false;
 async function run(files) {
   if (busy || !files.length) return;
   busy = true;
-  const out = $('#out'), prog = $('#progress'), bar = prog.querySelector('i'), ptext = $('#ptext');
+  const out = $('#out'), prog = $('#progress');
   out.innerHTML = '';
-  prog.hidden = false;
-  const show = (f, text) => { bar.style.width = Math.round(f * 100) + '%'; ptext.textContent = text; };
+  const show = (f, text) => { prog.hidden = false; setStep('#stRun', 'run', text, f); };
   try {
     const skip = Math.max(0, +$('#skip').value || 0), step = Math.max(50, +$('#step').value || 100);
     const levels = []; for (let v = MIN; v <= MAX; v += step) levels.push(v);
@@ -281,14 +331,32 @@ async function run(files) {
         catch (e) { out.insertAdjacentHTML('beforeend', `<p class="err">${esc(f.name)}: партию не удалось прочитать (${esc(e.message)})</p>`); }
       }
     }
-    if (!games.length) { out.insertAdjacentHTML('beforeend', '<p class="err">В файле нет партий.</p>'); return; }
-    show(0, 'Майя собирается…');
-    const m = await loadMaia(p => show(p, `Майя собирается… ${Math.round(p * 100)}% (в первый раз — около 40 МБ)`));
+    if (!games.length) { setStep('#stRun', 'err', 'В файле нет партий.'); prog.hidden = true; return; }
+    const plies = games.reduce((n, g) => n + Math.max(0, g.plies.length - skip), 0);
+    const ru = (n, a, b, c) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? b : c}`;
+    const what = `${games.length > 1 ? ru(games.length, 'партия', 'партии', 'партий') + ', ' : ''}${ru(plies, 'полуход', 'полухода', 'полуходов')}`;
+    if (!ready) {
+      setStep('#stRun', 'wait', `Жду модель (шаг 1), потом сразу начну: ${what}`, 0); prog.hidden = true;
+    }
+    const m = await loadMaia();
     const totals = new Map();
+    // the whole job's share done: each game weighs as many plies as it has to be counted; and how long is left
+    const weight = games.map(g => Math.max(1, g.plies.length - skip)), all = weight.reduce((a, b) => a + b, 0);
+    const t0 = performance.now();
+    const left = f => {
+      if (f < 0.03) return '';
+      const sec = (performance.now() - t0) / 1000 * (1 - f) / f;
+      return sec < 60 ? ` · осталось ≈ ${Math.max(1, Math.round(sec / 5) * 5)} с` : ` · осталось ≈ ${Math.round(sec / 60)} мин`;
+    };
+    let before = 0;
     for (let gi = 0; gi < games.length; gi++) {
-      let done = 0; const steps = 2 * levels.length;
-      show(0, `Партия ${gi + 1} из ${games.length}…`);
-      const res = await analyse(m, games[gi], levels, skip, () => { done++; show(done / steps, `Партия ${gi + 1} из ${games.length}: ${Math.round(100 * done / steps)}%`); });
+      const g = games.length > 1 ? `Партия ${gi + 1} из ${games.length} · ` : '';
+      show(before / all, `${g}начинаю…`);
+      const res = await analyse(m, games[gi], levels, skip, (pass, E, f) => {
+        const total = (before + weight[gi] * (pass - 1 + f) / 2) / all;
+        show(total, `${g}${pass === 1 ? 'проход 1 из 2: примеряю уровни' : 'проход 2 из 2: уточняю против соперника'} — ${E} · ${Math.round(100 * total)}%${left(total)}`);
+      });
+      before += weight[gi];
       out.insertAdjacentHTML('beforeend', gameHtml(gi + 1, games[gi], res, levels));
       for (const c of ['w', 'b']) {
         const d = res.sides[c]; if (!d.n) continue;
@@ -306,9 +374,10 @@ async function run(files) {
       }).join('') + '</section>');
     }
     prog.hidden = true;
+    setStep('#stRun', 'ok', `Готово, оценено: ${what}. Результаты — ниже`);
   } catch (e) {
     console.error(e);
-    show(0, ''); out.insertAdjacentHTML('beforeend', `<p class="err">Не получилось: ${esc(e.message || e)}. Проверьте интернет (модель грузится с jsDelivr).</p>`);
+    prog.hidden = true; setStep('#stRun', 'err', `Не получилось: ${e.message || e}`);
   } finally { busy = false; }
 }
 
@@ -320,6 +389,7 @@ drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); run([...e.dataTransfer.files]); };
 window.MaiaLevel = { splitGames, parseGame, verdict, run };   // for the tests
+loadMaia().catch(() => {});   // the model starts at once: by the time a PGN is chosen it is (nearly) ready
 </script>
 </body>
 </html>
