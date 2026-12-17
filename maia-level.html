@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Уровень по партии — Maia-3</title>
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<!-- maia-level.html — the page version of tools/maia_level.py: open a PGN, and Maia-3 (the model of «Игры с Майей»)
+     says which level each player's moves look like. Everything runs in the browser: the model and its runtime come
+     from the jsDelivr CDN (the same versions as src/game/engines.js), the moves are not sent anywhere. -->
+<script type="importmap">{ "imports": {
+  "chess.js": "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js",
+  "onnxruntime-web": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs"
+} }</script>
+<style>
+  :root { --ink: #23264A; --muted: #5B6190; --bg: #EAF6FC; --card: #FFFFFF; --w: #E89B0C; --b: #363A72; --line: #D5DCEF; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 18px 14px 40px; }
+  h1 { margin: 4px 0 6px; font-size: 1.6rem; }
+  h2 { margin: 0 0 10px; font-size: 1.2rem; }
+  h3 { margin: 14px 0 6px; font-size: 1rem; }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 14px 16px; margin: 14px 0; box-shadow: 0 4px 0 var(--ink); }
+  .drop { border: 2.5px dashed var(--muted); border-radius: 14px; padding: 22px 14px; text-align: center; cursor: pointer; background: #F7FBFE; }
+  .drop.over { border-color: var(--w); background: #FFF6E3; }
+  .drop b { font-size: 1.1rem; }
+  .opts { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 10px; }
+  .opts label { display: flex; gap: 6px; align-items: center; font-weight: 600; }
+  .opts input[type=number] { width: 4.5em; font: inherit; padding: 2px 6px; border: 2px solid var(--line); border-radius: 8px; }
+  button { font: inherit; font-weight: 700; border: 2px solid var(--ink); border-radius: 12px; background: #FFC531; color: var(--ink); padding: 6px 14px; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+  button:disabled { opacity: .5; cursor: default; }
+  .bar { height: 12px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: #fff; margin: 8px 0 4px; }
+  .bar i { display: block; height: 100%; width: 0; background: #FFC531; transition: width .2s; }
+  .who { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .verdict { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .verdict .side { font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .verdict .side.w { color: var(--w); } .verdict .side.b { color: var(--b); }
+  .verdict .name { font-weight: 700; overflow-wrap: anywhere; }
+  .verdict .lv { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 4px 0; }
+  .verdict small { display: block; color: var(--muted); }
+  svg.chart { width: 100%; height: auto; display: block; }
+  svg.chart text { font: 11px system-ui, sans-serif; fill: var(--muted); }
+  .curve { display: grid; grid-template-columns: 3.2em 1fr 3.4em; gap: 2px 8px; align-items: center; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .curve .c-bar { height: 10px; border-radius: 4px; background: var(--line); }
+  .curve .c-bar.best { background: var(--w); }
+  .curve.b .c-bar.best { background: var(--b); }
+  .curve span:nth-child(3n) { text-align: right; color: var(--muted); }
+  .odd { margin: 4px 0 0; padding-left: 1.2em; }
+  .odd li { margin: 3px 0; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; font-weight: 700; }
+  table { border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; font-size: .9rem; }
+  td, th { padding: 2px 10px 2px 0; text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  .err { color: #C0392B; font-weight: 700; }
+  footer { margin-top: 24px; font-size: .8rem; color: var(--muted); }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Уровень по партии</h1>
+  <p class="muted">Откройте PGN — модель Maia-3 скажет, на какой рейтинг похожи ходы каждого игрока: при каком уровне его ходы для
+    неё самые вероятные. По одной партии — грубо (обычно ±200, на коротких шире), несколько партий одного игрока в файле
+    складываются. Всё считается в браузере; в первый раз скачивается модель (≈ 40 МБ вместе с программой для неё).</p>
+
+  <div class="card">
+    <div class="drop" id="drop" tabindex="0" role="button"><b>Открыть PGN</b><br><span class="muted">или перетащить файл сюда</span></div>
+    <input type="file" id="file" accept=".pgn,text/plain,application/x-chess-pgn" hidden multiple>
+    <div class="opts">
+      <label title="Дебют обычно выучен, а не придуман за доской">Не считать первые <input type="number" id="skip" value="8" min="0" max="60"> полуходов</label>
+      <label>Шаг уровня <input type="number" id="step" value="100" min="50" max="400" step="50"></label>
+    </div>
+    <div id="progress" hidden><div class="bar"><i></i></div><small class="muted" id="ptext"></small></div>
+  </div>
+
+  <div id="out"></div>
+  <footer>Модель — <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a> (CSSLab, University of Toronto,
+    AGPL-3.0), шкала — блиц Lichess. Та же оценка в командной строке — <code>tools/maia_level.py</code>.</footer>
+</main>
+
+<script type="module">
+import { Chess } from 'chess.js';
+
+const CDN = 'https://cdn.jsdelivr.net/npm/maia3-js@0.2.0/';
+const MODELS = [CDN + 'models/maia3_5m.onnx', 'https://huggingface.co/cemoss17/maia3-onnx/resolve/main/maia3_5m.onnx'];
+const MIN = 600, MAX = 2600;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
+const fig = san => san.replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
+const movesWord = n => (n % 10 === 1 && n % 100 !== 11 ? 'ход' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'хода' : 'ходов');
+
+/* ---------- Maia, loaded once (onProgress — the model's download) ---------- */
+let maia = null;
+function loadMaia(onProgress) {
+  if (!maia) maia = (async () => {
+    const { Maia3 } = await import(CDN + 'dist/web/index.web.js');
+    let error;
+    for (const url of MODELS) {
+      try {
+        const m = new Maia3({ variant: '5m', url, topK: 0, onProgress: (a, b) => b && onProgress(a / b) });
+        await m.load();
+        return m;
+      } catch (e) { error = e; console.warn('maia: the model from', url, 'failed:', e); }
+    }
+    throw error;
+  })().catch(e => { maia = null; throw e; });
+  return maia;
+}
+
+/* ---------- PGN → games → plies ---------- */
+/** A file may hold several games: each begins with its tag lines (at [Event …], or the first tag after movetext). */
+function splitGames(text) {
+  const t = text.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
+  const starts = [];
+  const re = /^\[Event\s/gm; let m;
+  while ((m = re.exec(t))) starts.push(m.index);
+  if (!starts.length) return t.trim() ? [t] : [];
+  return starts.map((s, i) => t.slice(s, starts[i + 1] ?? t.length)).filter(x => x.trim());
+}
+/** One game: its tags and its plies — the position before (FEN), up to 7 earlier positions, the move (UCI, SAN). */
+function parseGame(pgn) {
+  const c = new Chess();
+  c.loadPgn(pgn);
+  const headers = c.getHeaders();
+  const moves = c.history({ verbose: true });
+  const fens = [];
+  return {
+    headers,
+    plies: moves.map((mv, i) => {
+      const p = { ply: i, color: mv.color, fen: mv.before, prior: fens.slice(-7), uci: mv.lan, san: mv.san };
+      fens.push(mv.before);
+      return p;
+    }),
+  };
+}
+
+/* ---------- the likelihood ---------- */
+/** For each ply, under each level: log P(the move played), the most common move and its share. */
+async function sweep(m, plies, levels, oppoOf, tick) {
+  const lp = plies.map(() => new Float64Array(levels.length));
+  const top = plies.map(() => new Array(levels.length));
+  for (let e = 0; e < levels.length; e++) {
+    const E = levels[e];
+    const res = await m.predictBatch(plies.map(p => ({ fen: p.fen, priorFens: p.prior, selfElo: E, oppoElo: oppoOf(p, E) })), { topK: 0, maxBatchSize: 64 });
+    res.forEach((r, i) => {
+      const pr = r.moves.get(plies[i].uci) || 0;
+      lp[i][e] = Math.log(Math.max(pr, 1e-9));
+      const [u, q] = r.moves.entries().next().value;   // sorted, the most common first
+      top[i][e] = { uci: u, p: q, mine: pr };
+    });
+    tick();
+  }
+  return { lp, top };
+}
+const sum = (rows, n) => { const s = new Float64Array(n); for (const r of rows) for (let k = 0; k < n; k++) s[k] += r[k]; return s; };
+/** The best level and the plausible range (within 2 of the best log-likelihood ≈ 95%). */
+function verdict(levels, ll) {
+  let b = 0; for (let k = 1; k < ll.length; k++) if (ll[k] > ll[b]) b = k;
+  const ok = levels.filter((_, k) => ll[k] >= ll[b] - 2);
+  return { best: levels[b], lo: ok[0], hi: ok[ok.length - 1], k: b };
+}
+
+/** One game, both players: first both at the same level, then each against the other's estimate (as the Python tool). */
+async function analyse(m, game, levels, skip, tick) {
+  const counted = game.plies.filter(p => p.ply >= skip);
+  const side = c => counted.filter(p => p.color === c);
+  const one = await sweep(m, counted, levels, (p, E) => E, tick);
+  const first = {};
+  for (const c of ['w', 'b']) {
+    const rows = counted.map((p, i) => (p.color === c ? one.lp[i] : null)).filter(Boolean);
+    first[c] = rows.length ? verdict(levels, sum(rows, levels.length)).best : levels[0];
+  }
+  const two = await sweep(m, counted, levels, p => first[p.color === 'w' ? 'b' : 'w'], tick);
+  const out = { counted, sides: {} };
+  for (const c of ['w', 'b']) {
+    const idx = counted.map((p, i) => (p.color === c ? i : -1)).filter(i => i >= 0);
+    const ll = sum(idx.map(i => two.lp[i]), levels.length);
+    const v = verdict(levels, ll);
+    const match = idx.filter(i => two.top[i][v.k].uci === counted[i].uci).length;
+    const odd = idx.filter(i => two.top[i][v.k].uci !== counted[i].uci)
+      .sort((a, b) => two.lp[a][v.k] - two.lp[b][v.k]).slice(0, 3).sort((a, b) => a - b)
+      .map(i => {
+        const p = counted[i], t = two.top[i][v.k];
+        let alt = t.uci; try { alt = new Chess(p.fen).move(t.uci).san; } catch (e) { /* keep the UCI */ }
+        return { p, share: t.mine, alt, altShare: t.p };
+      });
+    out.sides[c] = { n: idx.length, ll, v, match, odd, opp: first[c === 'w' ? 'b' : 'w'], rows: idx.map(i => two.lp[i]), plies: idx.map(i => counted[i]) };
+  }
+  // the estimate move by move: after each full move — by the moves so far
+  const run = [], acc = { w: new Float64Array(levels.length), b: new Float64Array(levels.length) }, seen = { w: 0, b: 0 };
+  counted.forEach((p, i) => {
+    seen[p.color]++;
+    for (let k = 0; k < levels.length; k++) acc[p.color][k] += two.lp[i][k];
+    if (p.color === 'b' || i === counted.length - 1) {
+      run.push({ move: Math.floor(p.ply / 2) + 1, w: seen.w ? verdict(levels, acc.w) : null, b: seen.b ? verdict(levels, acc.b) : null });
+    }
+  });
+  out.run = run;
+  return out;
+}
+
+/* ---------- drawing ---------- */
+function chart(run, levels) {
+  if (run.length < 2) return '';
+  const W = 640, H = 240, L = 44, R = 10, T = 10, B = 26;
+  const m0 = run[0].move, m1 = run[run.length - 1].move;
+  const x = mv => L + (m1 === m0 ? 0 : (mv - m0) / (m1 - m0)) * (W - L - R);
+  const y = v => T + (1 - (v - MIN) / (MAX - MIN)) * (H - T - B);
+  let g = '';
+  for (let v = MIN; v <= MAX; v += 400) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#E3E8F5"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  const stepX = Math.max(1, Math.ceil((m1 - m0) / 10));
+  for (let mv = m0; mv <= m1; mv += stepX) g += `<text x="${x(mv)}" y="${H - 8}" text-anchor="middle">${mv}</text>`;
+  for (const [c, col] of [['w', 'var(--w)'], ['b', 'var(--b)']]) {
+    const pts = run.filter(r => r[c]);
+    if (pts.length < 1) continue;
+    const band = pts.map(r => `${x(r.move)},${y(r[c].hi)}`).concat(pts.slice().reverse().map(r => `${x(r.move)},${y(r[c].lo)}`)).join(' ');
+    g += `<polygon points="${band}" fill="${col}" opacity=".1"/>`;
+    g += `<polyline points="${pts.map(r => `${x(r.move)},${y(r[c].best)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    g += pts.map(r => `<circle cx="${x(r.move)}" cy="${y(r[c].best)}" r="2.6" fill="${col}"/>`).join('');
+  }
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Оценка уровней по ходу партии">${g}</svg>`;
+}
+function curve(levels, s, c) {
+  const top = Math.max(...s.ll);
+  return `<div class="curve ${c}">` + levels.map((lv, k) => {
+    const rel = s.ll[k] - top;
+    return `<span>${lv}</span><div class="c-bar${k === s.v.k ? ' best' : ''}" style="width:${Math.max(2, 100 + rel * 10)}%"></div><span>${rel.toFixed(1)}</span>`;
+  }).join('') + '</div>';
+}
+function gameHtml(gi, game, res, levels) {
+  const h = game.headers, n = Math.ceil(game.plies.length / 2);
+  const name = c => h[c === 'w' ? 'White' : 'Black'] || '?';
+  const elo = c => h[c === 'w' ? 'WhiteElo' : 'BlackElo'];
+  let s = `<section class="card"><h2>${gi}. ${esc(name('w'))} — ${esc(name('b'))} <span class="muted">${esc(h.Result || '*')}, ${n} ${movesWord(n)}</span></h2>`;
+  s += '<div class="who">';
+  for (const c of ['w', 'b']) {
+    const d = res.sides[c];
+    s += `<div class="verdict"><div class="side ${c}">${c === 'w' ? 'белые' : 'чёрные'}</div><div class="name">${esc(name(c))}${elo(c) ? ` <span class="muted">(в PGN: ${esc(elo(c))})</span>` : ''}</div>`;
+    if (!d.n) { s += '<small>мало ходов для оценки</small></div>'; continue; }
+    s += `<div class="lv">≈ ${d.v.best}</div><small>правдоподобно ${d.v.lo}–${d.v.hi}; ходов ${d.n}; как сыграла бы Майя ${d.v.best} — ${Math.round(100 * d.match / d.n)}%</small></div>`;
+  }
+  s += '</div>';
+  if (res.run.length > 1) s += `<h3>По ходу партии</h3>${chart(res.run, levels)}<p class="muted" style="font-size:.85rem">Линия — уровень по ходам до этого момента, полоса — правдоподобный разброс; <b style="color:var(--w)">белые</b>, <b style="color:var(--b)">чёрные</b>. Уровень соперника взят по всей партии.</p>`;
+  for (const c of ['w', 'b']) {
+    const d = res.sides[c]; if (!d.n) continue;
+    s += `<details${c === 'w' ? ' open' : ''}><summary>${c === 'w' ? 'Белые' : 'Чёрные'}: правдоподобие по уровням и нетипичные ходы</summary>`;
+    s += curve(levels, d, c);
+    if (d.odd.length) {
+      s += '<h3>Ходы, меньше всего похожие на этот уровень</h3><ul class="odd">' + d.odd.map(o =>
+        `<li><b>${Math.floor(o.p.ply / 2) + 1}${o.p.color === 'w' ? '.' : '…'}${esc(fig(o.p.san))}</b> — так играют ${(100 * o.share).toLocaleString('ru', { maximumFractionDigits: 1, minimumFractionDigits: 1 })}% игроков ${d.v.best}; чаще всего — ${esc(fig(o.alt))} (${Math.round(100 * o.altShare)}%)</li>`).join('') + '</ul>';
+    } else s += '<p class="muted">Нетипичных ходов нет: каждый ход — самый частый у игроков этого уровня.</p>';
+    s += '</details>';
+  }
+  if (res.run.length) {
+    s += `<details><summary>Таблица по ходам</summary><table><tr><th>ход</th><th>белые</th><th>чёрные</th></tr>` +
+      res.run.map(r => `<tr><td>${r.move}.</td><td>${r.w ? `${r.w.best} <span class="muted">(${r.w.lo}–${r.w.hi})</span>` : '—'}</td><td>${r.b ? `${r.b.best} <span class="muted">(${r.b.lo}–${r.b.hi})</span>` : '—'}</td></tr>`).join('') + '</table></details>';
+  }
+  return s + '</section>';
+}
+
+/* ---------- the run ---------- */
+let busy = false;
+async function run(files) {
+  if (busy || !files.length) return;
+  busy = true;
+  const out = $('#out'), prog = $('#progress'), bar = prog.querySelector('i'), ptext = $('#ptext');
+  out.innerHTML = '';
+  prog.hidden = false;
+  const show = (f, text) => { bar.style.width = Math.round(f * 100) + '%'; ptext.textContent = text; };
+  try {
+    const skip = Math.max(0, +$('#skip').value || 0), step = Math.max(50, +$('#step').value || 100);
+    const levels = []; for (let v = MIN; v <= MAX; v += step) levels.push(v);
+    const games = [];
+    for (const f of files) {
+      for (const pgn of splitGames(await f.text())) {
+        try { const g = parseGame(pgn); if (g.plies.length) games.push(g); }
+        catch (e) { out.insertAdjacentHTML('beforeend', `<p class="err">${esc(f.name)}: партию не удалось прочитать (${esc(e.message)})</p>`); }
+      }
+    }
+    if (!games.length) { out.insertAdjacentHTML('beforeend', '<p class="err">В файле нет партий.</p>'); return; }
+    show(0, 'Майя собирается…');
+    const m = await loadMaia(p => show(p, `Майя собирается… ${Math.round(p * 100)}% (в первый раз — около 40 МБ)`));
+    const totals = new Map();
+    for (let gi = 0; gi < games.length; gi++) {
+      let done = 0; const steps = 2 * levels.length;
+      show(0, `Партия ${gi + 1} из ${games.length}…`);
+      const res = await analyse(m, games[gi], levels, skip, () => { done++; show(done / steps, `Партия ${gi + 1} из ${games.length}: ${Math.round(100 * done / steps)}%`); });
+      out.insertAdjacentHTML('beforeend', gameHtml(gi + 1, games[gi], res, levels));
+      for (const c of ['w', 'b']) {
+        const d = res.sides[c]; if (!d.n) continue;
+        const name = games[gi].headers[c === 'w' ? 'White' : 'Black'] || '?';
+        const t = totals.get(name) || { ll: new Float64Array(levels.length), n: 0, games: 0 };
+        for (let k = 0; k < levels.length; k++) t.ll[k] += d.ll[k];
+        t.n += d.n; t.games++; totals.set(name, t);
+      }
+    }
+    const multi = [...totals].filter(([, t]) => t.games > 1);
+    if (multi.length) {
+      out.insertAdjacentHTML('beforeend', '<section class="card"><h2>По всем партиям игрока вместе</h2>' + multi.map(([name, t]) => {
+        const v = verdict(levels, t.ll);
+        return `<p><b>${esc(name)}</b>: ≈ ${v.best} <span class="muted">(правдоподобно ${v.lo}–${v.hi}; партий ${t.games}, ходов ${t.n})</span></p>`;
+      }).join('') + '</section>');
+    }
+    prog.hidden = true;
+  } catch (e) {
+    console.error(e);
+    show(0, ''); out.insertAdjacentHTML('beforeend', `<p class="err">Не получилось: ${esc(e.message || e)}. Проверьте интернет (модель грузится с jsDelivr).</p>`);
+  } finally { busy = false; }
+}
+
+const drop = $('#drop'), file = $('#file');
+drop.onclick = () => file.click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } };
+file.onchange = () => { run([...file.files]); file.value = ''; };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); run([...e.dataTransfer.files]); };
+window.MaiaLevel = { splitGames, parseGame, verdict, run };   // for the tests
+</script>
+</body>
+</html>

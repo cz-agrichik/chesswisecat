@@ -43,7 +43,8 @@ function cdnFile(url) {
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
 
 /** A fresh page; `storage` (optional) is written to localStorage before the app starts. */
-async function openApp(browser, { width = 360, height = 740, storage = null } = {}) {
+/** A page of the site (not started): errors collected, fonts blocked, jsDelivr answered from node_modules. */
+async function openPage(browser, file, { width = 360, height = 740 } = {}) {
   const page = await browser.newPage({ viewport: { width, height } });
   page.errors = [];
   page.on('pageerror', e => page.errors.push(e.message));
@@ -55,7 +56,11 @@ async function openApp(browser, { width = 360, height = 740, storage = null } = 
     r.fulfill({ path: f, contentType: TYPES[path.extname(f)] || 'application/octet-stream', headers: { 'Access-Control-Allow-Origin': '*' } });
   });
   await page.route(/huggingface\.co/, r => r.abort());
-  await page.goto((await serve()) + 'index.html');
+  await page.goto((await serve()) + file);
+  return page;
+}
+async function openApp(browser, { width = 360, height = 740, storage = null } = {}) {
+  const page = await openPage(browser, 'index.html', { width, height });
   await page.evaluate(s => { localStorage.clear(); if (s) localStorage.setItem('chesswisecat.v1', JSON.stringify(s)); }, storage);
   await page.reload();
   await page.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)'));
@@ -84,4 +89,4 @@ async function solveRest(page) {
 }
 const shot = (page, name, full = false) => page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: full });
 
-module.exports = { ROOT, OUT, serve, assert, pkgDir, openApp, onePlayer, state, playRight, playWrong, solveRest, shot };
+module.exports = { ROOT, OUT, serve, assert, pkgDir, openPage, openApp, onePlayer, state, playRight, playWrong, solveRest, shot };
