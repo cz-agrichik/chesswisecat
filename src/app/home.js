@@ -50,7 +50,7 @@
       });
       return `<svg viewBox="0 0 96 72" aria-hidden="true">${g}<rect x="6" y="62" width="84" height="6" rx="2" fill="#A86B3C" ${ol(2.2)}/></svg>`;
     },
-    // the level by a game: a score sheet and the line of a level going up
+    // the game analyser: a score sheet and a line going up under a magnifier
     level: () => `<svg viewBox="0 0 96 72" aria-hidden="true">
       <rect x="14" y="8" width="56" height="58" rx="6" fill="#fff" ${ol()}/>
       <path d="M22 20 H46 M22 28 H40 M22 36 H44" ${ol(2)} opacity=".35"/>
@@ -109,7 +109,7 @@
     const day = new Date().toDateString();
     const stars = (pl.history || []).filter(e => new Date(e.t).toDateString() === day && e.k !== 'r' && e.k !== 'g').reduce((a, e) => a + (e.s || 0), 0);
     add(tile('history', T.t('history'), stars ? `${T.t('today')}: ⭐ ${stars}` : T.t('tileHistoryIdle'), 'data-history'), () => App.go('history'));
-    if (/^https?:/.test(location.protocol) && !window.ARTIFACT_BUILD) {   // the page by a PGN (maia-level.html) — next to index.html
+    if (/^https?:/.test(location.protocol) && !window.ARTIFACT_BUILD) {   // the game analyser (maia-level.html) — next to index.html
       const lt = tile('level', T.t('levelTile'), T.t('levelTileSub'), 'data-level');
       lt.onclick = () => { location.href = 'maia-level.html'; };
       tiles.append(lt);
