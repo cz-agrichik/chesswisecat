@@ -27,6 +27,25 @@ module.exports = {
     });
     await p.reload(); await p.waitForTimeout(300);
     await p.evaluate(() => App.go('home')); await p.click('[data-history]'); await p.waitForTimeout(300);
+    // on top: solved and the best rating only (no «no mistakes %», no level card)
+    const top = await p.evaluate(() => ({ meters: [...document.querySelectorAll('.history .meters .meter small')].map(m => m.textContent), lv: !!document.querySelector('.history .lvcard') }));
+    assert(top.meters.join() === 'решено,лучший рейтинг' && !top.lv, 'the totals: ' + JSON.stringify(top));
+    // the days are folded: a tap on a day opens what was done
+    assert(await p.$$eval('details.hday', a => a.length === 2 && a.every(d => !d.open)), 'the days start folded');
+    await p.click('details.hday >> nth=0 >> summary');
+    assert(await p.$eval('details.hday', d => d.open && d.querySelector('.hrow').getBoundingClientRect().height > 0), 'a tap opens the day');
+    await p.$$eval('details.hday', a => a.forEach(d => { d.open = true; }));
+    // the charts: a week / a month / all time; the rating — the average of 3 / 10 / 30 puzzles; the puzzles by level
+    const seg = await p.$$eval('[data-chart="rating"] .hseg button', a => a.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')));
+    assert(seg.join() === 'Неделя*,Месяц,Всё время', 'the period switch: ' + seg);
+    const cap = () => p.$eval('[data-chart="rating"] .hc-lbl b', b => b.textContent);
+    assert(/по 3 задачам/.test(await cap()), 'a week: the average of 3: ' + await cap());
+    await p.click('[data-chart="rating"] [data-p="month"]'); assert(/по 10 задачам/.test(await cap()), 'a month: 10');
+    await p.click('[data-chart="rating"] [data-p="all"]'); assert(/по 30 задачам/.test(await cap()), 'all time: 30');
+    const lv = await p.$$eval('[data-chart="levels"] .hlv-c', a => a.map(c => [c.querySelector('.hlv-x').textContent, c.querySelector('small').textContent, c.querySelectorAll('.hlv-bar i').length]));
+    const want = await p.evaluate(() => PuzzleSource.getVolumes()[0].puzzles.slice(0, 3).map(z => Math.floor(z.rating / 100) * 100));
+    const tot = lv.reduce((n, c) => n + (+c[1] || 0), 0);
+    assert(tot === 3 && lv[0][0] === String(Math.min(...want)) && lv[lv.length - 1][0] === String(Math.max(...want)), 'the puzzles by level, by 100: ' + JSON.stringify(lv) + ' ' + want);
     const days = await p.$$eval('.hday-h', a => a.map(d => ({ stars: d.querySelector('.hday-st').textContent, stats: d.querySelector('.hday-s').innerText.replace(/\s+/g, ' ') })));
     const rows = await p.$$eval('.hlist', a => a.map(l => [...l.querySelectorAll('.hrow')].map(r => ({ cls: r.className, pts: r.querySelector('.hpts').textContent.replace(/\s+/g, ' ').trim(), zero: r.querySelector('.hpts').classList.contains('zero'),
       dl: r.querySelector('.hdelta').textContent.replace(/\s+/g, ' ').trim(), book: r.querySelector('.hbook').textContent, sit: r.querySelector('.hsit').textContent, text: r.innerText.replace(/\s+/g, ' '),

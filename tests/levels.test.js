@@ -3,7 +3,7 @@
    rating; novices go by colours (each says how far the next is), then Pawn IV (120 points below the Knight
    III); a piece level's zone splits into beginner (first quarter) / plain (middle half, with the distance to
    the next) / experienced (last quarter, with the distance); a study's level: its rapid's, or the next one;
-   the card on the home screen and in the history, in every language without a missing word. */
+   the card on the home screen (not in the history), in every language without a missing word. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { assert, openApp, onePlayer, shot } = require('./helpers');
 
@@ -32,7 +32,7 @@ module.exports = {
       'the Knight III zone: ' + [1390, 1417, 1418, 1472, 1473, 1499].map(ph));
     assert(ph(1500) === 'b:begin:120' && ph(2570) === 'c:begin:null' && ph(3000) === 'c:exp:null', 'next levels and the top: ' + [ph(1500), ph(2570), ph(3000)]);
 
-    // the card: home and history, words in every language
+    // the card: on the home screen (the history has none), words in every language
     const langs = ['ru', 'en', 'el', 'kk', 'uz'];
     for (const lang of langs) {
       const p = await openApp(browser, { storage: onePlayer({ lang, rating: 1480 }) });
@@ -42,8 +42,7 @@ module.exports = {
       if (lang === 'ru') {
         assert(card.t === 'Опытный Конь III' && card.s === 'до Слона II ещё 🏅 20', 'ru words: ' + JSON.stringify(card));
         await p.evaluate(() => App.go('home')); await p.click('[data-history]'); await p.waitForTimeout(250);
-        assert(await p.isVisible('.history .lvcard'), 'the card in the history');
-        await shot(p, 'levels-history');
+        assert(!(await p.$('.history .lvcard')), 'the level is on the home page only, not in the history');
       }
       assert(!p.errors.length, p.errors.join('\n'));
       await p.close();

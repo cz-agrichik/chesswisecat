@@ -1,6 +1,8 @@
-/* app/history.js — what the player solved and how it went: totals, a rating line and
-   the last puzzles grouped by day. The data is player.history (game/progress.js keeps
-   the last Progress.HISTORY_MAX puzzles). A row opens the puzzle on Lichess.
+/* app/history.js — what the player solved and how it went: the totals (solved, the best rating), the rating line
+   (a week / a month / all time, a moving average of 3 / 10 / 30 puzzles), the puzzles by their level (by 100:
+   ★★ / ★ / 🌱 — green, yellow, red), then the days, each folded (a tap opens what was done that day).
+   The data is player.history (game/progress.js keeps the last Progress.HISTORY_MAX entries — «all time» is those).
+   A row opens the puzzle on Lichess.
    A day: its stars (⭐ — every point of the day, puzzles and openings together), then puzzles by
    result (★★ / ★ / 🌱), openings by result (✓ right / ✗ missed / 🌱 met / ▶ gone through whole)
    and the rating. Every row is the same: time, icon, what + how it went, the stars it gave, the rating
@@ -13,20 +15,96 @@
     const pl = Progress.current(), H = pl.history || [];
     const el = h('<section class="page history"><h1></h1></section>');
     el.querySelector('h1').textContent = T.t('histTitle', pl.name);
-    const pct = pl.played ? Math.round(pl.clean / pl.played * 100) : 0;
-    el.append(h(`<div class="meters card">
+    el.append(h(`<div class="meters card two">
       <div class="meter"><b>✅ ${pl.played}</b><small>${esc(T.t('histSolved'))}</small></div>
-      <div class="meter"><b>★★ ${pct}%</b><small>${esc(T.t('histCleanPct'))}</small></div>
       <div class="meter"><b>🏆 ${pl.bestRating}</b><small>${esc(T.t('histBest'))}</small></div>
     </div>`));
-    el.append(LevelCard.el(pl.rating));   // the level by the puzzle rating and the Lichess rapid it means
     if (!H.length) { el.append(h(`<p class="card hempty">${esc(T.t('histEmpty'))}</p>`)); return el; }
-    el.append(ratingChart(H));
+    el.append(periodCard('rating', H, ratingChart), periodCard('levels', H, levelChart));
     const nPuzzles = H.filter(e => !e.k).length;
     if (nPuzzles) el.append(h(`<p class="muted hlast">${esc(T.t('histLast', nPuzzles))}</p>`));
     for (const g of byDay(H)) el.append(...dayBlock(g));
     return el;
   }
+
+  /* ---------- the charts: a week / a month / all time ---------- */
+  // a period: how far back, and the moving average of the rating over so many puzzles
+  const PERIODS = [{ id: 'week', days: 7, avg: 3 }, { id: 'month', days: 30, avg: 10 }, { id: 'all', days: Infinity, avg: 30 }];
+  const period = { rating: 'week', levels: 'week' };   // the choice of each chart, kept while the site is open
+
+  /** A card with a period switch on top; draw(H, period) gives the chart (redrawn in place on a switch). */
+  function periodCard(key, H, draw) {
+    const card = h(`<div class="card hchart" data-chart="${key}"><div class="hseg" role="group"></div><div class="hc-body"></div></div>`);
+    const seg = card.querySelector('.hseg'), body = card.querySelector('.hc-body');
+    const names = T.t('histPeriods');
+    const show = () => {
+      seg.innerHTML = PERIODS.map((q, i) => `<button type="button" data-p="${q.id}" aria-pressed="${q.id === period[key]}">${esc(names[i])}</button>`).join('');
+      body.replaceChildren(draw(H, PERIODS.find(q => q.id === period[key])));
+    };
+    seg.onclick = e => { const b = e.target.closest('[data-p]'); if (b) { period[key] = b.dataset.p; show(); } };
+    show();
+    return card;
+  }
+  const since = q => (q.days < Infinity ? Date.now() - q.days * 864e5 : -Infinity);
+  const none = () => h(`<p class="muted hc-none">${esc(T.t('histNone'))}</p>`);
+
+  /** The rating over the period: each point — the average of the rating after the last q.avg puzzles (the ones before
+      the period count too, so the line starts right); a hand-set rating is a point as well. Hover — the value. */
+  function ratingChart(H, q) {
+    const all = H.filter(e => !e.k || e.k === 'r').reverse();   // oldest → newest
+    const avg = all.map((e, i) => { const w = all.slice(Math.max(0, i - q.avg + 1), i + 1); return w.reduce((a, b) => a + b.R, 0) / w.length; });
+    const from = since(q), pts = all.map((e, i) => ({ t: e.t, v: Math.round(avg[i]) })).filter(p => p.t >= from);
+    const cap = h(`<div class="hc-lbl"><b>${esc(T.t('histRatingAvg', q.avg))}</b><small class="hc-val"></small></div>`);
+    if (!pts.length) return frag(cap, none());
+    const W = 320, Hh = 110, pad = 8, lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), span = Math.max(20, hi - lo);
+    const x = i => pad + i * (W - 2 * pad) / Math.max(1, pts.length - 1);
+    const y = v => Hh - pad - (v - lo) * (Hh - 2 * pad) / span;
+    const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
+    const fmt = new Intl.DateTimeFormat(T.locale(), { day: 'numeric', month: 'short' });
+    const val = cap.querySelector('.hc-val'), rest = `🏅 ${pts[pts.length - 1].v} · ↑ ${hi} · ↓ ${lo}`;
+    val.textContent = rest;
+    const box = h(`<div class="hc-plot"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true">
+        <path d="${d}L${x(pts.length - 1).toFixed(1)},${Hh}L${x(0).toFixed(1)},${Hh}Z" class="hc-fill"/><path d="${d}" class="hc-line"/>
+        <line class="hc-x" y1="0" y2="${Hh}" visibility="hidden"/></svg></div>`);
+    const cross = box.querySelector('.hc-x');
+    box.onpointermove = e => {   // the nearest point: its value and day
+      const rc = box.getBoundingClientRect(), i = Math.round(((e.clientX - rc.left) / rc.width * W - pad) / ((W - 2 * pad) / Math.max(1, pts.length - 1)));
+      const p = pts[Math.max(0, Math.min(pts.length - 1, i))], k = pts.indexOf(p);
+      cross.setAttribute('x1', x(k)); cross.setAttribute('x2', x(k)); cross.setAttribute('visibility', 'visible');
+      val.textContent = `🏅 ${p.v} · ${fmt.format(new Date(p.t))}`;
+    };
+    box.onpointerleave = () => { cross.setAttribute('visibility', 'hidden'); val.textContent = rest; };
+    return frag(cap, box);
+  }
+
+  /** The puzzles of the period by their level (by 100): how many went ★★ (green), ★ (yellow), 🌱 (red) — a bar each,
+      green at the bottom; the number of puzzles on top, the counts in the hint. */
+  function levelChart(H, q) {
+    const P = CONFIG.points, from = since(q), B = new Map();
+    for (const e of H) {
+      if (e.k || !e.r || e.t < from) continue;
+      const b = Math.floor(e.r / 100) * 100, n = B.get(b) || [0, 0, 0];
+      n[(e.s || 0) >= P.clean ? 0 : (e.s || 0) >= P.withMistakes ? 1 : 2]++; B.set(b, n);
+    }
+    const cap = h(`<div class="hc-lbl"><b>${esc(T.t('histByLevel'))}</b></div>`);
+    if (!B.size) return frag(cap, none());
+    const lo = Math.min(...B.keys()), hi = Math.max(...B.keys()), bins = [];
+    for (let b = lo; b <= hi; b += 100) bins.push([b, B.get(b) || [0, 0, 0]]);
+    const top = Math.max(...bins.map(([, n]) => n[0] + n[1] + n[2]));
+    const cols = ['var(--meadow)', 'var(--sun)', 'var(--berry)'], marks = ['★★', '★', '🌱'];
+    const legend = [T.t('resClean'), T.t('resMistakes'), T.t('resGuided')].map((w, k) => `<span><i style="background:${cols[k]}"></i>${marks[k]} ${esc(w)}</span>`).join('');
+    const bars = h(`<div class="hlv" style="--n:${bins.length}"></div>`);
+    for (const [b, n] of bins) {
+      const tot = n[0] + n[1] + n[2];
+      const col = h(`<div class="hlv-c" title="${b}–${b + 99}: ★★ ${n[0]} · ★ ${n[1]} · 🌱 ${n[2]}"><small>${tot || ''}</small>
+        <div class="hlv-bar" style="height:${(100 * tot / top).toFixed(1)}%">${[2, 1, 0].map(k => (n[k] ? `<i style="flex-grow:${n[k]};background:${cols[k]}"></i>` : '')).join('')}</div>
+        <span class="hlv-x">${b}</span></div>`);
+      bars.append(col);
+    }
+    if (bins.length > 12) bars.classList.add('dense');   // every other level under the bars
+    return frag(cap, bars, h(`<div class="hlv-legend">${legend}</div>`));
+  }
+  const frag = (...els) => { const f = document.createDocumentFragment(); f.append(...els); return f; };
 
   /** Entries (newest first) grouped by calendar day. */
   function byDay(H) {
@@ -45,8 +123,9 @@
     const fmtTime = new Intl.DateTimeFormat(T.locale(), { hour: '2-digit', minute: '2-digit', hour12: false });
     const first = g.items[g.items.length - 1], last = g.items[0];
     const r0 = first.R - first.d, r1 = last.R, S = dayStats(g.items);
-    const head = h(`<div class="hday-h"><div class="hday-top"><b></b><span class="hday-st" title="${esc(T.t('histDayStars'))}">⭐ ${S.stars}</span></div>
-      <div class="hday-s"></div></div>`);
+    // a day — folded: its head (stars, results, rating) is the summary, what was done opens on a tap
+    const day = h(`<details class="hday"><summary class="hday-h"><div class="hday-top"><b></b><span class="hday-st" title="${esc(T.t('histDayStars'))}">⭐ ${S.stars}</span></div>
+      <div class="hday-s"></div></summary></details>`), head = day.querySelector('.hday-h');
     head.querySelector('b').textContent = g.k === today ? T.t('today') : g.k === yest ? T.t('yesterday') : fmtDay.format(new Date(last.t));
     // "label n: ★★ 4 · ★ 2 — ⭐ 10" (the stars of the kind only when the day has both kinds)
     const both = S.pz && S.op;
@@ -60,7 +139,8 @@
     const list = h('<div class="card hlist"></div>');
     for (const e of g.items) list.append(e.k === 'o' ? openingRow(e, fmtTime) : e.k === 'd' ? drillRow(e, fmtTime) : e.k === 'r' ? ratingRow(e, fmtTime)
       : e.k === 'g' ? gameRow(e, fmtTime) : puzzleRow(e, fmtTime));
-    return [head, list];
+    day.append(list);
+    return [day];
   }
 
   /** A day's totals: all its stars; puzzles by result (c2 ★★ / c1 ★ / c0 🌱) and their stars; openings
@@ -143,19 +223,6 @@
       title: T.t('histGame', e.r), sub, stars: false });
     if (App.gameAvailable()) { r.setAttribute('role', 'button'); r.tabIndex = 0; r.onclick = () => App.openGame(); }
     return r;
-  }
-
-  /** Small rating line over the stored history (oldest → newest). */
-  function ratingChart(H) {
-    const pts = H.slice().reverse().map(e => e.R);
-    pts.unshift(H[H.length - 1].R - H[H.length - 1].d);
-    const W = 320, Hh = 90, pad = 6, lo = Math.min(...pts), hi = Math.max(...pts), span = Math.max(20, hi - lo);
-    const x = i => pad + i * (W - 2 * pad) / Math.max(1, pts.length - 1);
-    const y = v => Hh - pad - (v - lo) * (Hh - 2 * pad) / span;
-    const d = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
-    return h(`<div class="card hchart"><div class="hc-lbl"><b>🏅 ${pts[pts.length - 1]}</b><small>↑ ${hi} · ↓ ${lo}</small></div>
-      <svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true">
-        <path d="${d}L${x(pts.length - 1).toFixed(1)},${Hh}L${x(0).toFixed(1)},${Hh}Z" class="hc-fill"/><path d="${d}" class="hc-line"/></svg></div>`);
   }
 
   App.screen('history', historyScreen);

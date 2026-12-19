@@ -113,7 +113,7 @@ module.exports = {
     const D = (await p.evaluate(() => Progress.current().history)).filter(e => e.k === 'd');
     const xs = D.map(e => e.x).reverse().join();
     assert(xs === 'shown,ok,fail,ok,ok,fail,ok,shown,ok,ok', 'history: ' + xs);
-    await p.evaluate(() => App.go('history')); await p.waitForTimeout(200);
+    await p.evaluate(() => App.go('history')); await p.waitForTimeout(200); await p.$$eval('details.hday', a => a.forEach(d => { d.open = true; }));   // the days are folded
     const rows = await p.$$eval('a.hrow.op', a => a.map(x => [x.innerText.replace(/\s+/g, ' '), x.href]));
     assert(rows.some(([t]) => /Сицилианская защита.*(Ознакомл\w*|Знакомство) с 1…c5/.test(t)) && rows.some(([t]) => /Успешно: 2…e6/.test(t)) && rows.some(([t]) => /Неуспешно: 1…c5/.test(t)), 'history rows: ' + rows.map(r => r[0]).join(' | '));
     const link = rows.find(([t]) => /2…e6/.test(t))[1];

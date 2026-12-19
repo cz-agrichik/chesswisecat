@@ -31,7 +31,7 @@ module.exports = {
     const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('chesswisecat.v1')).players[0].drill);
     assert(saved.mv && saved.mv[START + ' e2e4'] === 5 && !(saved.lv && saved.lv.italian), 'stored in the new format');
     // the history: the gone opening's rows have no name, and never its id
-    await p.evaluate(() => App.go('history')); await p.waitForTimeout(200);
+    await p.evaluate(() => App.go('history')); await p.waitForTimeout(200); await p.$$eval('details.hday', a => a.forEach(d => { d.open = true; }));   // the days are folded
     const rows = await p.$$eval('.hrow.op', a => a.map(x => x.innerText.replace(/\s+/g, ' ')));
     assert(rows.length === 2 && rows.every(t => !t.includes('a-center')) && rows.some(t => /: 2\.d4/.test(t)) && rows.some(t => /\+5 ⭐/.test(t)),
       'rows of an opening gone from the catalog: ' + rows.join(' | '));
