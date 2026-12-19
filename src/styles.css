@@ -535,29 +535,36 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .hc-plot svg { display: block; width: 100%; height: 110px; }
 .hc-x { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
 .hc-none { margin: 10px 0 4px; font-weight: 700; }
-/* the puzzles by level: a bar per 100, green ★★ at the bottom, yellow ★, red 🌱 on top */
-.hlv { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; align-items: end; height: 150px; margin-top: 8px; }
-.hlv-c { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; height: 100%; min-width: 0; }
-.hlv-c small { text-align: center; color: var(--muted); font-weight: 800; font-size: .68rem; line-height: 1.3; font-variant-numeric: tabular-nums; }
-.hlv-bar { display: flex; flex-direction: column; gap: 2px; min-height: 0; max-width: 34px; width: 100%; margin: 0 auto; }
-.hlv-bar i { display: block; min-height: 3px; border-radius: 4px; }
-.hlv-x { text-align: center; color: var(--muted); font-weight: 700; font-size: .66rem; margin-top: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
-.hlv.dense .hlv-c:nth-child(even) .hlv-x { visibility: hidden; }
+.hc-axis { display: flex; justify-content: space-between; margin-top: 2px; color: var(--muted); font-weight: 700; font-size: .75rem; }
+.hc-note { margin: 4px 0 0; font-size: .8rem; font-weight: 700; }
+/* the puzzles by level: a row per 100, easy on top; the shares ★★ green / ★ yellow / 🌱 red make the whole row; the count on the right */
+.hlv { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+.hlv-r { display: grid; grid-template-columns: 2.6em minmax(0, 1fr) 2.2em; align-items: center; gap: 8px; }
+.hlv-x { color: var(--muted); font-weight: 800; font-size: .78rem; text-align: right; font-variant-numeric: tabular-nums; }
+.hlv-r small { color: var(--muted); font-weight: 800; font-size: .78rem; text-align: right; font-variant-numeric: tabular-nums; }
+.hlv-bar { display: flex; gap: 2px; height: 20px; }
+.hlv-bar i { display: flex; align-items: center; justify-content: center; min-width: 4px; border-radius: 4px; font-style: normal; font-size: .68rem; font-weight: 800; color: #23264A; overflow: hidden; white-space: nowrap; }
 .hlv-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: .8rem; font-weight: 700; color: var(--muted); }
 .hlv-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .hc-line { fill: none; stroke: var(--meadow); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .hc-fill { fill: var(--meadow); opacity: .18; }
 .hc-lbl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; font-weight: 800; }
 .hc-lbl small { color: var(--muted); font-weight: 700; }
-.hlast { margin: 8px 2px 4px; font-weight: 700; font-size: .9rem; }
+.hkept { margin: -6px 4px 12px; font-weight: 700; font-size: .85rem; }
 /* a day: its stars on the right, then puzzles / openings by result and the rating */
-.hday { margin: 10px 0 0; }
-.hday-h { padding: 8px 12px 8px 34px; position: relative; list-style: none; cursor: pointer; border-radius: 16px; background: var(--paper); border: 2.5px solid var(--ink); }
+.hday { margin: 12px 0 0; }
+/* a day folds: its head is a big button — a round ▾ on the left, a shadow, a press; open — the ▾ turns, the head lights up */
+.hday-h { padding: 10px 14px 10px 54px; position: relative; list-style: none; cursor: pointer; border-radius: 18px; background: var(--paper);
+  border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); transition: transform .08s, box-shadow .08s, background .15s; }
 .hday-h::-webkit-details-marker { display: none; }
-.hday-h::before { content: '▸'; position: absolute; left: 12px; top: 8px; font-size: 1.1rem; font-weight: 800; transition: transform .15s; }
+.hday-h::before { content: ''; position: absolute; left: 12px; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 50%;
+  background: var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7 4l6 6-6 6' fill='none' stroke='%2323264A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
+  border: 2px solid var(--ink); transition: transform .18s; }
+.hday-h:hover { background: var(--paper-2); }
+.hday-h:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.hday[open] > .hday-h { background: var(--sun-soft); }
 .hday[open] > .hday-h::before { transform: rotate(90deg); }
-.hday[open] > .hday-h { border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
-.hday > .hlist { margin-top: 4px; }
+.hday > .hlist { margin-top: 8px; }
 .hday-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .hday-top b { font-size: 1.1rem; font-weight: 800; }
 .hday-st { font-size: 1.15rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }

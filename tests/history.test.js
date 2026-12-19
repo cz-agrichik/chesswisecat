@@ -42,10 +42,18 @@ module.exports = {
     assert(/по 3 задачам/.test(await cap()), 'a week: the average of 3: ' + await cap());
     await p.click('[data-chart="rating"] [data-p="month"]'); assert(/по 10 задачам/.test(await cap()), 'a month: 10');
     await p.click('[data-chart="rating"] [data-p="all"]'); assert(/по 30 задачам/.test(await cap()), 'all time: 30');
-    const lv = await p.$$eval('[data-chart="levels"] .hlv-c', a => a.map(c => [c.querySelector('.hlv-x').textContent, c.querySelector('small').textContent, c.querySelectorAll('.hlv-bar i').length]));
+    // the puzzles by level: a row per 100 (only the levels met), the shares across, the count on the right
+    const lv = await p.$$eval('[data-chart="levels"] .hlv-r', a => a.map(c => [c.querySelector('.hlv-x').textContent, c.querySelector('small').textContent, c.querySelectorAll('.hlv-bar i').length]));
     const want = await p.evaluate(() => PuzzleSource.getVolumes()[0].puzzles.slice(0, 3).map(z => Math.floor(z.rating / 100) * 100));
     const tot = lv.reduce((n, c) => n + (+c[1] || 0), 0);
     assert(tot === 3 && lv[0][0] === String(Math.min(...want)) && lv[lv.length - 1][0] === String(Math.max(...want)), 'the puzzles by level, by 100: ' + JSON.stringify(lv) + ' ' + want);
+    const widths = await p.$$eval('[data-chart="levels"] .hlv-bar', a => a.map(b => Math.round(b.getBoundingClientRect().width)));
+    assert(widths.every(w => w === widths[0]), 'every row is the whole width (shares, not counts): ' + widths);
+    // «solved» counts more than the history keeps: said under the totals
+    await p.evaluate(() => { Progress.current().played = 611; Progress.save(); App.go('history'); }); await p.waitForTimeout(200);
+    const kept = await p.$eval('.hkept', e => e.textContent);
+    assert(/3 из 611/.test(kept), 'the history is shorter than «solved»: ' + kept);
+    await p.$$eval('details.hday', a => a.forEach(d => { d.open = true; }));   // drawn anew: the days folded again
     const days = await p.$$eval('.hday-h', a => a.map(d => ({ stars: d.querySelector('.hday-st').textContent, stats: d.querySelector('.hday-s').innerText.replace(/\s+/g, ' ') })));
     const rows = await p.$$eval('.hlist', a => a.map(l => [...l.querySelectorAll('.hrow')].map(r => ({ cls: r.className, pts: r.querySelector('.hpts').textContent.replace(/\s+/g, ' ').trim(), zero: r.querySelector('.hpts').classList.contains('zero'),
       dl: r.querySelector('.hdelta').textContent.replace(/\s+/g, ' ').trim(), book: r.querySelector('.hbook').textContent, sit: r.querySelector('.hsit').textContent, text: r.innerText.replace(/\s+/g, ' '),

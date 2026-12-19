@@ -2,6 +2,7 @@
    (a week / a month / all time, a moving average of 3 / 10 / 30 puzzles), the puzzles by their level (by 100:
    ★★ / ★ / 🌱 — green, yellow, red), then the days, each folded (a tap opens what was done that day).
    The data is player.history (game/progress.js keeps the last Progress.HISTORY_MAX entries — «all time» is those).
+   «Solved» counts every puzzle ever, the history only the kept ones: when it has fewer, it says so under the totals.
    A row opens the puzzle on Lichess.
    A day: its stars (⭐ — every point of the day, puzzles and openings together), then puzzles by
    result (★★ / ★ / 🌱), openings by result (✓ right / ✗ missed / 🌱 met / ▶ gone through whole)
@@ -20,9 +21,10 @@
       <div class="meter"><b>🏆 ${pl.bestRating}</b><small>${esc(T.t('histBest'))}</small></div>
     </div>`));
     if (!H.length) { el.append(h(`<p class="card hempty">${esc(T.t('histEmpty'))}</p>`)); return el; }
+    // «solved» counts every puzzle ever; the history keeps only the last HISTORY_MAX entries — say so when it is short
+    const kept = H.filter(e => !e.k).length;
+    if (kept < pl.played) el.append(h(`<p class="muted hkept">${esc(T.t('histKept', kept, pl.played))}</p>`));
     el.append(periodCard('rating', H, ratingChart), periodCard('levels', H, levelChart));
-    const nPuzzles = H.filter(e => !e.k).length;
-    if (nPuzzles) el.append(h(`<p class="muted hlast">${esc(T.t('histLast', nPuzzles))}</p>`));
     for (const g of byDay(H)) el.append(...dayBlock(g));
     return el;
   }
@@ -48,37 +50,43 @@
   const since = q => (q.days < Infinity ? Date.now() - q.days * 864e5 : -Infinity);
   const none = () => h(`<p class="muted hc-none">${esc(T.t('histNone'))}</p>`);
 
-  /** The rating over the period: each point — the average of the rating after the last q.avg puzzles (the ones before
-      the period count too, so the line starts right); a hand-set rating is a point as well. Hover — the value. */
+  /** The rating over the period, on a time axis (from the period's start — or the first entry, for all time — to now):
+      each point — the average of the rating after the last q.avg puzzles (the ones before the period count too, so the
+      line starts right); a hand-set rating is a point as well. Under it — the dates; when the stored history begins
+      later than the period, it says from when. Hover — the value and the day. */
   function ratingChart(H, q) {
     const all = H.filter(e => !e.k || e.k === 'r').reverse();   // oldest → newest
     const avg = all.map((e, i) => { const w = all.slice(Math.max(0, i - q.avg + 1), i + 1); return w.reduce((a, b) => a + b.R, 0) / w.length; });
     const from = since(q), pts = all.map((e, i) => ({ t: e.t, v: Math.round(avg[i]) })).filter(p => p.t >= from);
     const cap = h(`<div class="hc-lbl"><b>${esc(T.t('histRatingAvg', q.avg))}</b><small class="hc-val"></small></div>`);
     if (!pts.length) return frag(cap, none());
+    const now = Date.now(), t0 = from > -Infinity ? from : pts[0].t, t1 = Math.max(now, t0 + 1);
     const W = 320, Hh = 110, pad = 8, lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), span = Math.max(20, hi - lo);
-    const x = i => pad + i * (W - 2 * pad) / Math.max(1, pts.length - 1);
+    const x = t => pad + (t - t0) * (W - 2 * pad) / (t1 - t0);
     const y = v => Hh - pad - (v - lo) * (Hh - 2 * pad) / span;
-    const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
+    const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
     const fmt = new Intl.DateTimeFormat(T.locale(), { day: 'numeric', month: 'short' });
     const val = cap.querySelector('.hc-val'), rest = `🏅 ${pts[pts.length - 1].v} · ↑ ${hi} · ↓ ${lo}`;
     val.textContent = rest;
     const box = h(`<div class="hc-plot"><svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true">
-        <path d="${d}L${x(pts.length - 1).toFixed(1)},${Hh}L${x(0).toFixed(1)},${Hh}Z" class="hc-fill"/><path d="${d}" class="hc-line"/>
+        <path d="${d}L${x(pts[pts.length - 1].t).toFixed(1)},${Hh}L${x(pts[0].t).toFixed(1)},${Hh}Z" class="hc-fill"/><path d="${d}" class="hc-line"/>
         <line class="hc-x" y1="0" y2="${Hh}" visibility="hidden"/></svg></div>`);
     const cross = box.querySelector('.hc-x');
-    box.onpointermove = e => {   // the nearest point: its value and day
-      const rc = box.getBoundingClientRect(), i = Math.round(((e.clientX - rc.left) / rc.width * W - pad) / ((W - 2 * pad) / Math.max(1, pts.length - 1)));
-      const p = pts[Math.max(0, Math.min(pts.length - 1, i))], k = pts.indexOf(p);
-      cross.setAttribute('x1', x(k)); cross.setAttribute('x2', x(k)); cross.setAttribute('visibility', 'visible');
+    box.onpointermove = e => {   // the nearest point in time: its value and day
+      const rc = box.getBoundingClientRect(), t = t0 + ((e.clientX - rc.left) / rc.width * W - pad) / (W - 2 * pad) * (t1 - t0);
+      const p = pts.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a));
+      cross.setAttribute('x1', x(p.t)); cross.setAttribute('x2', x(p.t)); cross.setAttribute('visibility', 'visible');
       val.textContent = `🏅 ${p.v} · ${fmt.format(new Date(p.t))}`;
     };
     box.onpointerleave = () => { cross.setAttribute('visibility', 'hidden'); val.textContent = rest; };
-    return frag(cap, box);
+    const axis = h(`<div class="hc-axis"><span>${esc(fmt.format(new Date(t0)))}</span><span>${esc(T.t('today'))}</span></div>`);
+    // the history kept begins inside the period: say from when (a month asked, a week stored — the left of the line is empty)
+    const first = all.length ? all[0].t : now, short = from > -Infinity && first > from + 864e5;
+    return short ? frag(cap, box, axis, h(`<p class="muted hc-note">${esc(T.t('histFrom', fmt.format(new Date(first))))}</p>`)) : frag(cap, box, axis);
   }
 
-  /** The puzzles of the period by their level (by 100): how many went ★★ (green), ★ (yellow), 🌱 (red) — a bar each,
-      green at the bottom; the number of puzzles on top, the counts in the hint. */
+  /** The puzzles of the period by their level (by 100), a row each, the easy ones on top: what share went ★★ (green),
+      ★ (yellow), 🌱 (red) — the whole row is 100%; the number of puzzles on the right, the counts in the hint. */
   function levelChart(H, q) {
     const P = CONFIG.points, from = since(q), B = new Map();
     for (const e of H) {
@@ -88,21 +96,17 @@
     }
     const cap = h(`<div class="hc-lbl"><b>${esc(T.t('histByLevel'))}</b></div>`);
     if (!B.size) return frag(cap, none());
-    const lo = Math.min(...B.keys()), hi = Math.max(...B.keys()), bins = [];
-    for (let b = lo; b <= hi; b += 100) bins.push([b, B.get(b) || [0, 0, 0]]);
-    const top = Math.max(...bins.map(([, n]) => n[0] + n[1] + n[2]));
     const cols = ['var(--meadow)', 'var(--sun)', 'var(--berry)'], marks = ['★★', '★', '🌱'];
     const legend = [T.t('resClean'), T.t('resMistakes'), T.t('resGuided')].map((w, k) => `<span><i style="background:${cols[k]}"></i>${marks[k]} ${esc(w)}</span>`).join('');
-    const bars = h(`<div class="hlv" style="--n:${bins.length}"></div>`);
-    for (const [b, n] of bins) {
-      const tot = n[0] + n[1] + n[2];
-      const col = h(`<div class="hlv-c" title="${b}–${b + 99}: ★★ ${n[0]} · ★ ${n[1]} · 🌱 ${n[2]}"><small>${tot || ''}</small>
-        <div class="hlv-bar" style="height:${(100 * tot / top).toFixed(1)}%">${[2, 1, 0].map(k => (n[k] ? `<i style="flex-grow:${n[k]};background:${cols[k]}"></i>` : '')).join('')}</div>
-        <span class="hlv-x">${b}</span></div>`);
-      bars.append(col);
+    const rows = h('<div class="hlv"></div>');
+    for (const b of [...B.keys()].sort((a, c) => a - c)) {
+      const n = B.get(b), tot = n[0] + n[1] + n[2], pc = k => Math.round(100 * n[k] / tot);
+      rows.append(h(`<div class="hlv-r" title="${b}–${b + 99}: ★★ ${n[0]} (${pc(0)}%) · ★ ${n[1]} (${pc(1)}%) · 🌱 ${n[2]} (${pc(2)}%)">
+        <span class="hlv-x">${b}</span>
+        <div class="hlv-bar">${[0, 1, 2].map(k => (n[k] ? `<i style="flex-grow:${n[k]};background:${cols[k]}">${pc(k) >= 15 ? pc(k) + '%' : ''}</i>` : '')).join('')}</div>
+        <small>${tot}</small></div>`));
     }
-    if (bins.length > 12) bars.classList.add('dense');   // every other level under the bars
-    return frag(cap, bars, h(`<div class="hlv-legend">${legend}</div>`));
+    return frag(cap, rows, h(`<div class="hlv-legend">${legend}</div>`));
   }
   const frag = (...els) => { const f = document.createDocumentFragment(); f.append(...els); return f; };
 

@@ -12,7 +12,7 @@ const Progress = (function () {
   const validAvatar = a => AVATARS.includes(a) || LEGACY_AVATARS.includes(a);
   const SCHEMA = 2;
   const NAME_MAX = 14;
-  const HISTORY_MAX = 400;   // last puzzles kept per player for the history screen
+  const HISTORY_MAX = 1500;   // last entries kept per player for the history screen (puzzles, openings, games; 400 before v96)
   const LEVEL_MAX = 3000;   // the puzzle level set by hand: 0 … LEVEL_MAX
   const GAMES_MAX = 100;    // finished games with Maia kept per player (the oldest go); games being played — up to 20
   const GAME_ENDS = ['mate', 'stalemate', 'repetition', 'fifty', 'material', 'resign'];
