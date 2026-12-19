@@ -544,6 +544,23 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .hlv-r small { color: var(--muted); font-weight: 800; font-size: .78rem; text-align: right; font-variant-numeric: tabular-nums; }
 .hlv-bar { display: flex; gap: 2px; height: 20px; }
 .hlv-bar i { display: flex; align-items: center; justify-content: center; min-width: 4px; border-radius: 4px; font-style: normal; font-size: .68rem; font-weight: 800; color: #23264A; overflow: hidden; white-space: nowrap; }
+.hlv .hlv-x { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* by book: a row per colour (all its books), a tap opens its books; the names need more room than the levels */
+.hbk { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.hbk .hlv-r { grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) 2.2em; }
+@media (min-width: 600px) { .hbk .hlv-r { grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 2.2em; } }
+.hbk .hlv-x { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbk-g > summary { list-style: none; cursor: pointer; border-radius: 10px; padding: 3px 0; }
+.hbk-g > summary::-webkit-details-marker { display: none; }
+.hbk-g > summary:hover { background: var(--paper-2); }
+.hbk-c .hlv-x { color: var(--text); font-size: .85rem; display: flex; align-items: center; gap: 6px; }
+.hbk-c .hlv-x::after { content: '▾'; color: var(--muted); font-size: .8rem; transition: transform .15s; }
+.hbk-g:not([open]) .hbk-c .hlv-x::after { transform: rotate(-90deg); }
+.hbk-g[open] { padding-bottom: 4px; border-bottom: 2px dashed var(--grey); }
+.hbk-g > .hlv { margin: 4px 0 0 18px; gap: 4px; }
+.hbk-b .hlv-bar { height: 16px; }
+.hbk-dot { flex: none; width: 14px; height: 14px; border-radius: 4px; background: var(--c); border: 2px solid var(--ink); }
+.hbk-n { font-weight: 700; }
 .hlv-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: .8rem; font-weight: 700; color: var(--muted); }
 .hlv-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
 .hc-line { fill: none; stroke: var(--meadow); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }

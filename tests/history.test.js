@@ -49,6 +49,14 @@ module.exports = {
     assert(tot === 3 && lv[0][0] === String(Math.min(...want)) && lv[lv.length - 1][0] === String(Math.max(...want)), 'the puzzles by level, by 100: ' + JSON.stringify(lv) + ' ' + want);
     const widths = await p.$$eval('[data-chart="levels"] .hlv-bar', a => a.map(b => Math.round(b.getBoundingClientRect().width)));
     assert(widths.every(w => w === widths[0]), 'every row is the whole width (shares, not counts): ' + widths);
+    // by book: a row per shelf colour (its books together), a tap opens its books (the test's puzzles: one book, red)
+    const bk = await p.evaluate(() => {
+      const g = document.querySelector('[data-chart="books"] details.hbk-g'), c = g.querySelector('.hbk-c');
+      g.open = true;
+      return { groups: document.querySelectorAll('[data-chart="books"] details.hbk-g').length, colour: c.querySelector('.hlv-x').textContent.trim(), n: c.querySelector('small').textContent,
+        books: [...g.querySelectorAll('.hbk-b')].map(b => [b.querySelector('.hlv-x').textContent, b.querySelector('small').textContent]), title: Texts.bookShort(PuzzleSource.getVolumes()[0]) };
+    });
+    assert(bk.groups === 1 && bk.colour === 'Красный' && bk.n === '3' && bk.books.length === 1 && bk.books[0][0] === bk.title && bk.books[0][1] === '3', 'by book, by colour: ' + JSON.stringify(bk));
     // «solved» counts more than the history keeps: said under the totals
     await p.evaluate(() => { Progress.current().played = 611; Progress.save(); App.go('history'); }); await p.waitForTimeout(200);
     const kept = await p.$eval('.hkept', e => e.textContent);
