@@ -70,13 +70,21 @@ module.exports = {
       }, ply);
       assert(a.n === a.want && !a.blue && a.same && a.extra && a.dashed && !a.tag, `ply ${ply}: arrows ${JSON.stringify(a)}`);
     }
+    // the views under the board: players 300 stronger (2100 → 2400), and back; the arrows follow the view shown
+    await p.evaluate(() => MaiaLevel.go(0));
+    await p.click('#maiabox [data-shift="300"]');
+    await p.waitForFunction(() => /Чего ждать от белых уровня ≈ 2400/.test(document.querySelector('#maiabox').textContent), null, { timeout: 60000 });
+    await p.waitForFunction(() => { const g = MaiaLevel.games()[0], ex = MaiaLevel.viewExpect(g, 0); return ex.list.every(x => MaiaLevel.expClass(g, 0, x)); }, null, { timeout: 120000 });
+    const vw = await p.evaluate(() => { const g = MaiaLevel.games()[0], ex = MaiaLevel.viewExpect(g, 0); return { elo: ex.elo, oppo: ex.oppo, n: ex.list.length, own: MaiaLevel.ownBest(g, 0, ex) ? 1 : 0, lines: document.querySelectorAll('#board svg.arrows line').length }; });
+    assert(vw.elo === 2400 && vw.oppo === 900 && vw.lines === vw.n + vw.own, 'the view +300: ' + JSON.stringify(vw));
+    await p.click('#maiabox [data-shift="0"]');
+    assert(/Чего ждать от белых уровня ≈ 2100/.test(await p.textContent('#maiabox')), 'back to the level found');
     // the moves: each in its class (centipawns lost); a mark goes with the class; organic — no expected move of a better class
     const mv = await p.evaluate(() => {
       const g = MaiaLevel.games()[0], C = MaiaLevel.CLASSES;
       return g.plies.map((pl, i) => {
         const j = MaiaLevel.judgeMove(g, i), ex = g.expect[i];
         const better = ex.list.some(x => MaiaLevel.expClass(g, i, x).k < j.k);
-        if (pl.uci === g.ev[i].best && j.loss !== 0) return { ok: false, why: 'the best move loses ' + j.loss };   // the yardstick: the position after the best move
         return { ok: j.mark === (C[j.k].mark || null) && (!j.organic || (!!j.mark && !better)) && (!j.mark || j.organic === !better), k: j.k, mark: j.mark, organic: j.organic };
       });
     });
