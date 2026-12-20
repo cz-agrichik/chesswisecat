@@ -34,7 +34,9 @@ const Engines = (function () {
       let error;
       for (const url of MODELS) {
         try {
-          const m = new Maia3({ variant: '5m', url, topK: 0, onProgress: (a, b) => progress && b && progress(a / b) });
+          // proxy: ONNX Runtime runs the model in its own worker — the page doesn't freeze while Maia counts (a move in
+          // a game, the level by a game: many positions at once)
+          const m = new Maia3({ variant: '5m', url, topK: 0, proxy: true, onProgress: (a, b) => progress && b && progress(a / b) });
           await m.load();
           return m;
         } catch (e) { error = e; console.warn('maia: the model from', url, 'failed:', e); }

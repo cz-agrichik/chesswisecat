@@ -131,15 +131,19 @@ const App = (function () {
     return !window.ARTIFACT_BUILD && /^https?:/.test(location.protocol) && typeof WebAssembly === 'object'
       && typeof Worker === 'function' && !!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'));
   }
-  /** The game's code, once (a file that failed is tried again next time; the ones that came stay). */
+  /** The game's code, once (a file that failed is tried again next time; the ones that came stay). First — is there a
+      newer version of the site (index.html: siteUpdate)? Then the whole page reloads: the server gives the newest files
+      whatever ?v= asks, and new game code with the old texts in memory would show the texts' keys. */
   function loadGame() {
-    if (!gameCode) gameCode = GAME_FILES.reduce((p, f) => p.then(() => gameLoaded.has(f) || new Promise((res, rej) => {
+    if (!gameCode) gameCode = (gameLoaded.size || !window.siteUpdate ? Promise.resolve(false) : window.siteUpdate())
+      .then(reloading => (reloading ? new Promise(() => {}) : null))   // reloading: nothing more here
+      .then(() => GAME_FILES.reduce((p, f) => p.then(() => gameLoaded.has(f) || new Promise((res, rej) => {
       const s = document.createElement('script');
       s.src = `src/${f}?v=${typeof VERSION === 'string' ? VERSION : ''}`;
       s.onload = () => { gameLoaded.add(f); res(); };
       s.onerror = () => { s.remove(); rej(new Error('not loaded: ' + f)); };
       document.head.append(s);
-    })), Promise.resolve()).catch(e => { gameCode = null; throw e; });
+    })), Promise.resolve())).catch(e => { gameCode = null; throw e; });
     return gameCode;
   }
   /** The games' list (or a game: its id). */

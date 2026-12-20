@@ -24,7 +24,7 @@
 <script>
   /* VERSION — поднимать при каждом изменении файлов в src/: новый номер = новые адреса,
      и браузер не возьмёт старые скрипты из кеша. Порядок FILES важен. */
-  const VERSION = '101';
+  const VERSION = '104';
   // «Игры с Майей» (game/engines.js, game/game-controller.js, app/game.js) are not here: App.openGame loads them
   // only when the games are opened.
   const FILES = [
@@ -73,19 +73,33 @@
   /* Self-update: re-read this index.html bypassing the cache and compare VERSION.
      If the server has a newer one, reload at a new address (?v=…) so the stale
      cached page is skipped. Checked on load and whenever the tab comes back to the
-     foreground; never in the middle of a puzzle. One attempt per version (no loops). */
+     foreground; never in the middle of a puzzle. One attempt per version (no loops).
+     Also before code loaded later (the games: App.openGame) — window.siteUpdate(): a new version on the server →
+     the whole page reloads (true), so the new code never meets the old texts in memory. */
   (function () {
-    function check() {
-      if (location.protocol === 'file:') return;   // opened from disk: nothing to compare with
-      fetch(location.pathname, { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(t => {
+    /** The server's VERSION, if newer than this page's (null — the same, or not known). */
+    function fresher() {
+      if (location.protocol === 'file:') return Promise.resolve(null);   // opened from disk: nothing to compare with
+      return fetch(location.pathname, { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(t => {
         const m = /const VERSION = '([^']+)'/.exec(t), fresh = m && m[1];
-        if (!fresh || fresh === VERSION) return;
-        if (window.App && App.debug && ['play', 'game'].includes(App.debug().screen)) return;   // try again later (a game is saved, but mid-move)
-        try { if (sessionStorage.getItem('reloadedTo') === fresh) return; sessionStorage.setItem('reloadedTo', fresh); } catch (e) { /* ignore */ }
-        const u = new URL(location.href); u.searchParams.set('v', fresh);
-        location.replace(u.toString());
-      }).catch(() => {});
+        return fresh && fresh !== VERSION ? fresh : null;
+      }).catch(() => null);
     }
+    /** Reload at the new version's address — once per version (a stale cache must not loop). */
+    function reloadTo(fresh) {
+      try { if (sessionStorage.getItem('reloadedTo') === fresh) return false; sessionStorage.setItem('reloadedTo', fresh); } catch (e) { /* ignore */ }
+      const u = new URL(location.href); u.searchParams.set('v', fresh);
+      location.replace(u.toString());
+      return true;
+    }
+    function check() {
+      fresher().then(fresh => {
+        if (!fresh) return;
+        if (window.App && App.debug && ['play', 'game'].includes(App.debug().screen)) return;   // try again later (a game is saved, but mid-move)
+        reloadTo(fresh);
+      });
+    }
+    window.siteUpdate = () => fresher().then(fresh => !!fresh && reloadTo(fresh));
     window.addEventListener('load', check);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
   })();

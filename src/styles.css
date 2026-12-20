@@ -870,6 +870,28 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .grow .glv.muted { color: var(--muted); font-weight: 700; }
 .grow .glv .linkbtn { display: inline; margin: 0; padding: 2px 0; font-size: .9rem; color: var(--sky-ink, #1F5FA8); }
 .grow .glv .linkbtn:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+.grow .glv-now { display: block; color: var(--muted); }
+.grow .glv-bar { display: block; height: 8px; margin-top: 4px; max-width: 220px; }
+/* a finished game, looked through: ⏮ ◀ ▶ ⏭, the moves (each a button, the current one lit), the analysis */
+.gvcard { padding: 10px 12px; }
+.gvnav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.gvnav .btn { min-height: 44px; font-size: 1.1rem; padding: 4px 0; }
+.gvnav .btn:disabled { opacity: .4; }
+.gvmoves { max-height: 220px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 2px 10px; }
+.gvrow { display: grid; grid-template-columns: 2.4em 1fr 1fr; align-items: center; }
+.gvn { color: var(--muted); font-weight: 800; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.gvm { border: 0; background: none; font: inherit; font-weight: 800; color: var(--text); text-align: left; padding: 4px 6px; border-radius: 8px; cursor: pointer; }
+.gvm:hover { background: var(--paper-2); }
+.gvm.on { background: var(--sun); color: #23264A; }
+.gvan { padding: 12px 14px; margin-top: 12px; }
+.gvan-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gvan-h b { font-size: 1.1rem; }
+.gvres { margin-top: 8px; display: grid; gap: 6px; }
+.gvres .glv-now { color: var(--muted); font-weight: 700; }
+.gvres .glv-bar { height: 10px; }
+.gvlv { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 10px; }
+.gvlv small { grid-column: 1 / -1; color: var(--muted); font-weight: 700; }
+.gvan .linkbtn { margin: 10px 0 0; padding: 4px 0; }
 .glvall { display: grid; gap: 2px; margin: 0 0 14px; padding: 12px 16px; }
 .glvall b { font-size: 1.1rem; font-weight: 800; }
 .glvall small { color: var(--muted); font-weight: 700; }

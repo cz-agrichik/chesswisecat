@@ -5,7 +5,8 @@
      share and Stockfish's balance before / after, a big drop marks it ?? on the board, mate ends the game;
    - a stored game continued from its moves;
    - the real thing: the home button → the games (Maia's level — the child's own by default), a new game, Maia
-     (Maia-3) answers, the panel shows only the moves (a live game is not judged), every move saved, leave and continue, resign (on the top bar) → finished: PGN, delete; an unfinished game deleted; the level by a finished game (kept on this device only), the child's by all;
+     (Maia-3) answers, the panel shows only the moves (a live game is not judged), every move saved, leave and continue, resign (on the top bar) → finished: PGN, delete; an unfinished game deleted; a finished game viewed (moves, ◀ ▶, keys) and
+     analysed — the levels of White and Black (kept on this device only), the child's by all on the list;
      the start and the end in the history. */
 const { openApp, onePlayer, assert, shot, pkgDir } = require('./helpers');
 
@@ -129,7 +130,13 @@ module.exports = {
       now: document.querySelectorAll('[data-list="now"] .grow').length, pgn: App.game.pgn(Progress.current(), Progress.current().games[0]),
       hist: Progress.current().history.slice(0, 2).map(e => [e.k, e.v, e.x || '', e.r, e.m].join(':')) }));
     assert(done.now === 0 && done.rows.length === 1 && /Поражение · сдача/.test(done.rows[0]), 'finished: ' + JSON.stringify(done.rows));
-    assert(/\[White "Тёма"\]/.test(done.pgn) && /\[Black "Maia 800"\]/.test(done.pgn) && /\[Result "0-1"\]/.test(done.pgn) && /\n\n1\. e4 \S+ 0-1\n$/.test(done.pgn), 'the PGN: ' + done.pgn);
+    // the PGN: the seven tags first, the child by name (a human), Maia (a program) with her level, how it ended
+    const tags = done.pgn.split('\n').filter(l => l.startsWith('[')).map(l => l.match(/^\[(\w+) "(.*)"\]$/)).map(m => [m[1], m[2]]);
+    const T7 = tags.slice(0, 7).map(t => t[0]).join(), V = Object.fromEntries(tags);
+    assert(T7 === 'Event,Site,Date,Round,White,Black,Result' && V.White === 'Тёма' && V.Black === 'Maia 800' && V.Result === '0-1'
+      && V.WhiteElo === '1050' && V.BlackElo === '800' && V.WhiteType === 'human' && V.BlackType === 'program' && V.Termination === 'Resignation'
+      && V.EndReason === 'Resignation' && V.PlyCount === '2' && /^Учёный Кот-Шахматист: Майя 800$/.test(V.Event) && /^\d{4}\.\d\d\.\d\d$/.test(V.Date)
+      && /\n\n1\. e4 \S+ 0-1\n$/.test(done.pgn), 'the PGN: ' + done.pgn);
     assert(done.hist.join() === 'g:loss:resign:800:w,g:start::800:w', 'the history: begun and ended: ' + done.hist);
     // the history after a reload (the stored player goes through sanitize): the two game rows
     await p.reload(); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)'));
@@ -153,15 +160,36 @@ module.exports = {
       Progress.endGame(pl, g.id, 'draw', 'repetition'); App.go('games'); return g.id;
     });
     await p.waitForTimeout(200);
-    assert(await p.$eval('[data-list="done"] [data-lv]', b => /Определить уровень/.test(b.textContent)) && await p.$eval('.glvall', e => e.hidden), 'a button to count the level, nothing on top yet');
-    await p.click('[data-list="done"] [data-lv]');
-    await p.waitForFunction(() => /^Уровень: белые ≈ \d+ \(ты\) · чёрные ≈ \d+$/.test((document.querySelector('[data-list="done"] .glv') || {}).textContent || ''), null, { timeout: 120000 });
+    // the list: «Просмотр» (no level yet), nothing on top
+    assert(await p.$eval('[data-list="done"] [data-view]', b => /Просмотр/.test(b.textContent)) && !(await p.$('[data-list="done"] .glv')) && await p.$eval('.glvall', e => e.hidden), 'the list: a view button, no level yet');
+    await p.click('[data-list="done"] [data-view]'); await p.waitForSelector('.gview');
+    // the viewer: the final position; a move clicked → its position; ◀ ▶ and the keys; the start
+    const pos = () => p.evaluate(() => [document.querySelector('.gvm.on') ? document.querySelector('.gvm.on').textContent : '', document.querySelectorAll('#board .pc').length]);
+    await p.waitForTimeout(100);
+    let at = await pos(); assert(at[0] === '♕g6' && at[1] === 30, 'the viewer opens on the final position: ' + at);
+    await p.click('.gvm[data-k="1"]'); at = await pos(); assert(at[0] === 'e4' && at[1] === 32, 'a move clicked — its position: ' + at);
+    await p.click('[data-nav="2"]'); at = await pos(); assert(at[0] === 'e5', '▶: ' + at);
+    await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); at = await pos(); assert(at[0] === '♘c6', '→ →: ' + at);
+    await p.keyboard.press('Home'); at = await pos();
+    assert(at[0] === '' && await p.$eval('[data-nav="0"]', b => b.disabled) && await p.$eval('[data-nav="1"]', b => b.disabled), 'Home — the start, ⏮ ◀ off: ' + at);
+    await shot(p, 'game-view');
+    // «Анализировать»: the levels, with a bar, the page alive (Maia in a worker)
+    await p.evaluate(() => { window.__fr = { n: 0, t0: performance.now(), bar: 0 }; const tick = () => { __fr.n++; const i = document.querySelector('.glv-bar i'); if (i) __fr.bar = Math.max(__fr.bar, parseFloat(i.style.width) || 0); if (!__fr.stop) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+    await p.click('[data-analyse]');
+    await p.waitForFunction(() => document.querySelectorAll('.gvres .gvlv').length === 2, null, { timeout: 120000 });
+    const fr = await p.evaluate(() => { __fr.stop = true; const sec = (performance.now() - __fr.t0) / 1000; return { fps: __fr.n / sec, sec, bar: __fr.bar }; });
+    assert(fr.fps > 15 && fr.bar > 0, 'counting, the page doesn\'t freeze (Maia in a worker) and the bar moves: ' + JSON.stringify(fr));
+    const vres = await p.$$eval('.gvres .gvlv', a => a.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
+    assert(/^♔ Тёма ≈ \d+ правдоподобно \d+–\d+ · по 10 ходам$/.test(vres[0]) && /^♚ Maia 1100 ≈ \d+ правдоподобно/.test(vres[1]) && await p.$eval('[data-analyse]', b => b.hidden), 'the analysis — the levels: ' + vres);
+    await shot(p, 'game-view-levels');
+    await p.click('[data-quit]'); await p.waitForSelector('.games');
+    await p.waitForFunction(() => /^Уровень: белые ≈ \d+ \(ты\) · чёрные ≈ \d+$/.test((document.querySelector('[data-list="done"] .glv') || {}).textContent || '') && !document.querySelector('.glvall').hidden);
     const lvs = await p.evaluate(id => ({ line: document.querySelector('[data-list="done"] .glv').textContent, all: document.querySelector('.glvall').innerText.replace(/\s+/g, ' '),
       stored: JSON.parse(localStorage.getItem(App.game.LEVELS_KEY))[Progress.current().id][id], inProgress: JSON.stringify(Progress.current()).includes('grid') }), gid);
     const w = lvs.stored.w;
-    assert(w.n === 8 && w.best >= 600 && w.best <= 2600 && w.lo <= w.best && w.hi >= w.best && w.grid.length === 21 && lvs.stored.b.n === 8 && lvs.stored.c === 'w', 'stored per game, both sides: ' + JSON.stringify(lvs.stored).slice(0, 200));
+    assert(w.n === 10 && w.best >= 600 && w.best <= 2600 && w.lo <= w.best && w.hi >= w.best && w.grid.length === 21 && lvs.stored.b.n === 10 && lvs.stored.c === 'w', 'stored per game, both sides: ' + JSON.stringify(lvs.stored).slice(0, 200));
     assert(!lvs.inProgress, 'the levels are not in the progress (not synced)');
-    assert(new RegExp('Твой уровень по партиям ≈ ' + w.best + ' .*партий: 1, ходов: 8 · считается и хранится только на этом устройстве').test(lvs.all), 'the child\'s level by all games: ' + lvs.all);
+    assert(new RegExp('Твой уровень по партиям ≈ ' + w.best + ' .*партий: 1, ходов: 10 · считается и хранится только на этом устройстве').test(lvs.all), 'the child\'s level by all games: ' + lvs.all);
     await shot(p, 'games-levels');
     await p.click('[data-list="done"] [data-del]'); await p.waitForTimeout(150); await p.click('[data-yes]'); await p.waitForTimeout(200);
     assert(await p.evaluate(id => !(JSON.parse(localStorage.getItem(App.game.LEVELS_KEY))[Progress.current().id] || {})[id] && document.querySelector('.glvall').hidden, gid), 'its level deleted with it');

@@ -1,8 +1,10 @@
 /* app/game.js — «Игры с Майей» (loaded only when opened: App.openGame). Two screens:
    - 'games': a new game (Maia's level — by default the child's own, the rapid its puzzle rating means; the
-     colour), the games being played (continue, delete) and the finished ones (download as PGN, delete, the level
-     by the game: White's and Black's, by Maia — level/search.js; on top — the child's level by all the games
-     counted). The levels are counted in this browser and kept only here (LEVELS_KEY): not synced;
+     colour), the games being played (continue, delete) and the finished ones (view, delete; the level by the game,
+     if counted; on top — the child's level by all the games counted);
+   - 'gameview' (arg — the game's id): a finished game looked through (the moves, ◀ ▶, the arrow keys) and analysed —
+     for now the level of White and Black by Maia (level/search.js); the PGN from here. The levels are counted in
+     this browser and kept only here (LEVELS_KEY): not synced;
    - 'game' (arg — the game's id): the game on the board against Maia (game/game-controller.js). Every move is
      saved at once (Progress.gameMove), so a game can be left and continued; the start and the end go to the
      history. A live game is not judged: no marks, no «so many play this», no balance — only the moves (the
@@ -95,12 +97,14 @@
       (Maia's — the level chosen, the child's — its level then). onTick(text) — how far. */
   async function countLevel(pl, rec, onTick) {
     const L = await Engines.levelSearch();
-    await Engines.loadMaia(p => onTick(T.t('gLvLoading', Math.round(p * 100))));
+    await Engines.loadMaia(p => onTick(T.t('gLvLoading', Math.round(p * 100)), p));
     const plies = pliesOf(rec), maiaC = rec.c === 'w' ? 'b' : 'w';
     const oppo = { [rec.c]: rec.e, [maiaC]: rec.me || rec.e };   // the opponent of each side, as the game was played
     const n = Math.max(1, plies.filter(p => p.ply >= L.SKIP).length * 9);   // positions, about (5 coarse + some finer levels)
     let done = 0;
-    const res = await L.levelOfGame(inputs => Engines.predictBatch(inputs), plies, oppo, k => { done += k; onTick(T.t('gLvCounting', Math.min(99, Math.round(100 * done / n)))); });
+    const res = await L.levelOfGame(inputs => Engines.predictBatch(inputs), plies, oppo, k => {
+      done += k; const f = Math.min(0.99, done / n); onTick(T.t('gLvCounting', Math.round(100 * f)), f);
+    });
     levelsSave(pl, rec.id, { w: res.w, b: res.b, c: rec.c, t: Date.now() });
     return res;
   }
@@ -113,31 +117,120 @@
     box.hidden = false;
     box.innerHTML = `<b>${esc(T.t('gLvAll', v.best))}</b><small>${esc(T.t('gLvAllSub', v.lo, v.hi, mine.length, mine.reduce((a, s) => a + s.n, 0)))}</small>`;
   }
-  /** A finished game's line: its levels, or the button to count them (or how far the count is). */
-  function levelLine(el, pl, g) {
-    const line = h('<span class="glv"></span>'), r = levelsOf(pl)[g.id];
+  /** A finished game's levels, if counted: «Уровень: белые ≈ … (ты) · чёрные ≈ …» (the ranges in the hint); null — not yet. */
+  function levelText(pl, g) {
+    const r = levelsOf(pl)[g.id]; if (!r) return null;
     const side = c => (r[c].n ? `≈ ${r[c].best}` : '—');
-    if (r) {
-      line.textContent = T.t('gLvGame', side('w'), side('b'), g.c);
-      line.title = ['w', 'b'].filter(c => r[c].n).map(c => `${c === 'w' ? '♔' : '♚'} ${r[c].lo}–${r[c].hi}`).join(' · ');
-      return line;
-    }
-    if (pliesOf(g).length <= 10) { line.textContent = T.t('gLvFew'); line.classList.add('muted'); return line; }   // the first 8 plies are not counted: too few left
-    const b = h(`<button type="button" class="linkbtn" data-lv>📊 ${esc(T.t('gLvFind'))}</button>`);
-    b.disabled = !!counting;
-    b.onclick = async () => {
-      if (counting) return;
-      counting = g.id;
-      el.querySelectorAll('[data-lv]').forEach(x => { x.disabled = true; });
-      const say = t => { b.textContent = t; };
-      say(T.t('gLvCounting', 0));
-      try { await countLevel(pl, g, say); }
-      catch (e) { console.warn('level:', e); counting = null; say(T.t('gLvFail')); setTimeout(() => fill(el, Progress.current()), 2500); return; }
-      counting = null;
-      fill(el, Progress.current());
-    };
-    line.append(b);
+    const line = h('<span class="glv"></span>');
+    line.textContent = T.t('gLvGame', side('w'), side('b'), g.c);
+    line.title = ['w', 'b'].filter(c => r[c].n).map(c => `${c === 'w' ? '♔' : '♚'} ${r[c].lo}–${r[c].hi}`).join(' · ');
     return line;
+  }
+
+  /* ================= a finished game: look through it, analyse it ================= */
+  // The board and the moves: a move clicked, ◀ ▶ (and the arrow keys, Home, End) — its position. «Анализировать» —
+  // for now the level of White and Black by the moves (countLevel; kept on this device only). PGN — from here too.
+  let view = null;   // { board, k, states, moves, key }
+  function viewScreen(id) {
+    endView();
+    const pl = Progress.current(), rec = Progress.gameOf(pl, id);
+    if (!rec) { setTimeout(() => App.show('games'), 0); return h('<section></section>'); }
+    let st = ChessCore.parseFEN(GameController.START);
+    const states = [st], moves = [], sans = [];
+    for (const u of Progress.gameMoves(rec)) {
+      const m = ChessCore.findMove(st, u); if (!m) break;
+      sans.push(GameController.san(st, m)); moves.push(m); st = ChessCore.make(st, m); states.push(st);
+    }
+    const nav = T.t('gvNav');
+    const el = h(`<section class="play game gview">
+      <header class="playbar">
+        <button class="icon-btn" data-quit aria-label="${esc(T.t('gameToList'))}">✕</button>
+        <span class="pav" aria-hidden="true">${pl.avatar}</span>
+        <div class="ptrack"><div class="ptxt"><b></b><span></span></div></div>
+      </header>
+      <div class="arena">
+        <div id="board"></div>
+        <div class="side">
+          <div class="card gvcard">
+            <div class="gvnav">${['⏮', '◀', '▶', '⏭'].map((x, i) => `<button class="btn ghost small" data-nav="${i}" aria-label="${esc(nav[i])}">${x}</button>`).join('')}</div>
+            <div class="gvmoves" role="list"></div>
+          </div>
+          <div class="card gvan">
+            <div class="gvan-h"><b></b><button class="btn small" data-analyse></button></div>
+            <div class="gvres"></div>
+            <button class="linkbtn" data-pgn></button>
+          </div>
+        </div>
+      </div>
+    </section>`);
+    el.querySelector('.ptxt b').textContent = `${T.t('gamesVs', rec.e)} · ${T.t(rec.c === 'w' ? 'gamesAsW' : 'gamesAsB')}`;
+    el.querySelector('.ptxt span').textContent = rec.res ? `${T.t('gameResult')[rec.res]} · ${T.t('gameEnd')[rec.why]}` : '';
+    el.querySelector('.gvan-h b').textContent = T.t('gvAnalysis');
+    el.querySelector('[data-analyse]').textContent = `🔍 ${T.t('gvAnalyse')}`;
+    el.querySelector('[data-pgn]').textContent = `⬇ ${T.t('gamesPgn')}`;
+    el.querySelector('[data-pgn]').onclick = () => download(Progress.current(), rec);
+    el.querySelector('[data-quit]').onclick = () => App.go('games');
+
+    // the moves: «1. e4 e5», each a button (its position); the start — before them
+    const list = el.querySelector('.gvmoves');
+    for (let i = 0; i < sans.length; i += 2) {
+      const row = h(`<div class="gvrow" role="listitem"><span class="gvn">${i / 2 + 1}.</span></div>`);
+      for (const k of [i, i + 1]) if (k < sans.length) row.append(h(`<button type="button" class="gvm" data-k="${k + 1}">${esc(fig(sans[k]))}</button>`));
+      list.append(row);
+    }
+    if (!sans.length) list.append(h(`<p class="muted">${esc(T.t('gamesMoves', 0))}</p>`));
+
+    const board = new BoardController(el.querySelector('#board'));
+    view = { board, k: states.length - 1, states, moves };
+    const show = k => {
+      view.k = k = Math.max(0, Math.min(states.length - 1, k));
+      board.setPosition(states[k], rec.c);
+      if (k) board.setLastMove(moves[k - 1]);
+      list.querySelectorAll('.gvm').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
+      const on = list.querySelector('.gvm.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+      el.querySelector('[data-nav="0"]').disabled = el.querySelector('[data-nav="1"]').disabled = k === 0;
+      el.querySelector('[data-nav="2"]').disabled = el.querySelector('[data-nav="3"]').disabled = k === states.length - 1;
+    };
+    list.onclick = e => { const b = e.target.closest('.gvm'); if (b) show(+b.dataset.k); };
+    el.querySelector('.gvnav').onclick = e => { const b = e.target.closest('[data-nav]'); if (!b) return; const i = +b.dataset.nav; show(i === 0 ? 0 : i === 1 ? view.k - 1 : i === 2 ? view.k + 1 : states.length - 1); };
+    view.key = e => {
+      if (e.target.closest('input, textarea')) return;
+      const k = { ArrowLeft: view.k - 1, ArrowRight: view.k + 1, Home: 0, End: states.length - 1 }[e.key];
+      if (k != null) { e.preventDefault(); show(k); }
+    };
+    document.addEventListener('keydown', view.key);
+    setTimeout(() => show(view.k), 0);   // once the board is on the page: the final position
+
+    // the analysis: for now — the level of White and Black (a result kept → shown at once)
+    const res = el.querySelector('.gvres'), btn = el.querySelector('[data-analyse]');
+    const result = () => {
+      const r = levelsOf(Progress.current())[rec.id]; if (!r) return false;
+      res.innerHTML = ['w', 'b'].map(c => {
+        const d = r[c], who = c === rec.c ? Progress.current().name : `Maia ${rec.e}`;
+        return `<div class="gvlv"><span>${c === 'w' ? '♔' : '♚'} <b>${esc(who)}</b></span><b>${d.n ? `≈ ${d.best}` : '—'}</b>${d.n ? `<small>${esc(T.t('gvRange', d.lo, d.hi, d.n))}</small>` : ''}</div>`;
+      }).join('');
+      btn.hidden = true;
+      return true;
+    };
+    if (sans.length <= 6) { btn.hidden = true; res.innerHTML = `<p class="muted">${esc(T.t('gLvFew'))}</p>`; }
+    else if (!result()) btn.onclick = async () => {
+      if (counting) return;
+      counting = rec.id; btn.disabled = true;
+      res.innerHTML = '<span class="glv-now"></span><span class="gbar glv-bar"><i></i></span>';
+      const say = (t, f) => { if (!res.isConnected) return; res.querySelector('.glv-now').textContent = t; if (f != null) res.querySelector('.glv-bar i').style.width = Math.round(100 * f) + '%'; };
+      say(T.t('gLvCounting', 0), 0);
+      try { await countLevel(Progress.current(), rec, say); }
+      catch (e) { console.warn('level:', e); say(T.t('gLvFail')); btn.disabled = false; return; }
+      finally { counting = null; }
+      if (res.isConnected) result();
+    };
+    return el;
+  }
+  function endView() {
+    if (!view) return;
+    document.removeEventListener('keydown', view.key);
+    view.board.destroy();
+    view = null;
   }
 
   /** The two lists: being played (continue) and finished (PGN, delete). */
@@ -164,11 +257,10 @@
           row.querySelector('.gic').textContent = RES_ICON[g.res];
           row.querySelector('b').textContent = `${T.t('gameResult')[g.res]} · ${T.t('gameEnd')[g.why]}`;
           row.querySelector('small').textContent = `${T.t('gamesVs', g.e)} · ${side} · ${n} · ${fmt.format(new Date(g.t))}`;
-          row.querySelector('.gbody').append(levelLine(el, pl, g));
-          const pgn = h(`<button class="btn ghost small" data-pgn>PGN</button>`);
-          pgn.setAttribute('aria-label', T.t('gamesPgn'));
-          pgn.onclick = () => download(pl, g);
-          row.append(pgn, delBtn(el, g));
+          const lvl = levelText(pl, g); if (lvl) row.querySelector('.gbody').append(lvl);
+          const look = h(`<button class="btn small" data-view>👁 ${esc(T.t('gvView'))}</button>`);
+          look.onclick = () => { UI.sound.unlock(); App.go('gameview', g.id); };
+          row.append(look, delBtn(el, g));
         }
         box.append(row);
       }
@@ -188,17 +280,31 @@
   }
 
   /** A finished (or any) game as PGN: the headers and the moves in short notation. */
+  /** A game as PGN: the seven tags (Event, Site, Date, Round, White, Black, Result), then who played whom (the child —
+      by name, a human; Maia — a program, her level), when (local and UTC), how it ended, how many plies; the moves in
+      short notation, lines up to 80 characters. Any game: one not finished yet — «*». */
   function pgnOf(pl, g) {
     let s = ChessCore.parseFEN(GameController.START);
     const sans = [];
     for (const u of Progress.gameMoves(g)) { const m = ChessCore.findMove(s, u); if (!m) break; sans.push(GameController.san(s, m)); s = ChessCore.make(s, m); }
     const d = new Date(g.t0), p2 = x => String(x).padStart(2, '0');
-    const me = pl.name, maia = `Maia ${g.e}`, white = g.c === 'w' ? me : maia, black = g.c === 'w' ? maia : me;
-    const result = !g.res ? '*' : g.res === 'draw' ? '1/2-1/2' : (g.res === 'win') === (g.c === 'w') ? '1-0' : '0-1';
+    const date = x => `${x.getFullYear()}.${p2(x.getMonth() + 1)}.${p2(x.getDate())}`, time = x => `${p2(x.getHours())}:${p2(x.getMinutes())}:${p2(x.getSeconds())}`;
+    const udate = `${d.getUTCFullYear()}.${p2(d.getUTCMonth() + 1)}.${p2(d.getUTCDate())}`, utime = `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())}`;
+    const me = pl.name || T.t('gameYou'), maia = `Maia ${g.e}`, mine = g.c === 'w';
+    const result = !g.res ? '*' : g.res === 'draw' ? '1/2-1/2' : (g.res === 'win') === mine ? '1-0' : '0-1';
+    const TERM = { resign: 'Resignation', mate: 'Checkmate', stalemate: 'Stalemate', repetition: 'Threefold repetition', fifty: 'Fifty-move rule', material: 'Insufficient material' };
     const tag = (k, v) => `[${k} "${String(v).replace(/["\\]/g, '')}"]`;
-    const head = [tag('Event', 'Game with Maia'), tag('Site', location.host || 'wisecatchess.com'), tag('Date', `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}`),
-      tag('White', white), tag('Black', black), tag('Result', result),
-      tag(g.c === 'w' ? 'BlackElo' : 'WhiteElo', g.e), tag('Termination', g.why === 'resign' ? 'Resignation' : g.res ? 'Normal' : 'Unterminated')];
+    const side = (c, k) => (c === g.c ? k.me : k.maia);
+    const head = [
+      tag('Event', `${T.t('appName')}: ${T.t('gamesVs', g.e)}`), tag('Site', 'https://wisecatchess.com'), tag('Date', date(d)), tag('Round', '-'),
+      tag('White', mine ? me : maia), tag('Black', mine ? maia : me), tag('Result', result),
+      tag('WhiteElo', side('w', { me: g.me || '', maia: g.e })), tag('BlackElo', side('b', { me: g.me || '', maia: g.e })),
+      tag('WhiteType', side('w', { me: 'human', maia: 'program' })), tag('BlackType', side('b', { me: 'human', maia: 'program' })),
+      tag('UTCDate', udate), tag('UTCTime', utime), tag('StartTime', time(d)), tag('TimeControl', '-'),
+      tag('Termination', g.res ? (g.why === 'resign' ? 'Resignation' : 'Normal') : 'Unterminated'),
+      ...(g.res ? [tag('EndReason', TERM[g.why] || g.why)] : []), tag('PlyCount', sans.length),
+      tag('Annotator', 'Maia-3 (CSSLab) · wisecatchess.com'),
+    ].filter(x => !/ ""\]$/.test(x));   // a tag with no value — left out (the child's level of an old game)
     const body = sans.map((x, i) => (i % 2 ? '' : `${i / 2 + 1}. `) + x).join(' ') + ' ' + result;
     // lines of at most 80 characters, as PGN asks
     const lines = []; let line = '';
@@ -206,9 +312,12 @@
     if (line) lines.push(line);
     return head.join('\n') + '\n\n' + lines.join('\n') + '\n';
   }
+  /** The file: «<name> vs Maia 1100 2026-12-20 18-05.pgn» (the child's name as typed, minus what a file name can't hold). */
   function download(pl, g) {
     const d = new Date(g.t0), p2 = x => String(x).padStart(2, '0');
-    const name = `maia-${g.e}-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.pgn`;
+    const who = String(pl.name || 'player').replace(/[\\/:*?"<>|#&'%]+/g, '').trim() || 'player';
+    const [w, b] = g.c === 'w' ? [who, `Maia ${g.e}`] : [`Maia ${g.e}`, who];
+    const name = `${w} vs ${b} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}-${p2(d.getMinutes())}.pgn`;
     const url = URL.createObjectURL(new Blob([pgnOf(pl, g)], { type: 'application/x-chess-pgn' }));
     const a = h(`<a download="${esc(name)}" href="${url}" hidden></a>`);
     document.body.append(a); a.click(); a.remove();
@@ -345,5 +454,6 @@
 
   App.screen('games', gamesScreen);
   App.screen('game', gameScreen, end);
+  App.screen('gameview', viewScreen, endView);
   App.game = { now: () => g, pgn: pgnOf, myLevel, levelsOf, LEVELS_KEY };
 })();

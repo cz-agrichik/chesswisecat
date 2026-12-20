@@ -8,8 +8,9 @@ export const MIN = 600, MAX = 2600;
 // Every 500 first; then each gap between two levels next to a likely one (within KEEP of the best log-likelihood)
 // is halved, until the steps there are 100. Far from the likely levels the steps stay coarse.
 export const COARSE = [600, 1100, 1600, 2100, 2600], FINE = 100, KEEP = 3, CHUNK = 24;
-/** The opening is usually learnt, not thought up at the board: so many plies are not counted for the level. */
-export const SKIP = 8;
+/** The opening is usually learnt, not thought up at the board: so many plies are not counted for the level (the
+    games with Maia; a child's opening ends early. maia-level.html has its own field, 8 by default). */
+export const SKIP = 4;
 
 /** A side's levels so far → { levels (sorted), ll — the sum of log P over its plies at each }. */
 export const curveOf = M => { const levels = [...M.keys()].sort((a, b) => a - b); return { levels, ll: Float64Array.from(levels, E => M.get(E).lp.reduce((a, b) => a + b, 0)) }; };
