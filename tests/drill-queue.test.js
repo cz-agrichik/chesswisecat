@@ -65,7 +65,8 @@ module.exports = {
 
     // the grown-up list, every opening on: 1.e4 first, in all the other openings too
     p = await openApp(browser, { storage: onePlayer({ name: 'Папакот', lang: 'ru', openingShare: 28, drill: { on: {}, mv: {} } }) });
-    const n = await p.evaluate(() => { const pl = Progress.current(); const ids = OpeningBook.list('adult').map(g => g.id); ids.forEach(id => { pl.drill.on[id] = true; }); return ids.length; });
+    // the first folder («Королевский рапид 2000»: 1.e4) on; then the second («Ферзевый блиц 2200»: 1.d4)
+    const n = await p.evaluate(() => { const pl = Progress.current(); const ids = OpeningBook.list('adult').filter(g => g.group === 'kings-rapid-2000').map(g => g.id); ids.forEach(id => { pl.drill.on[id] = true; }); return ids.length; });
     await p.evaluate(() => App.go('openings', 'adult')); await p.waitForTimeout(250);
     await p.click('[data-queue]'); await p.waitForTimeout(200);
     r = await rows(p);
@@ -74,6 +75,12 @@ module.exports = {
     await shot(p, 'opqueue-adult');
     await p.setViewportSize({ width: 1100, height: 800 }); await p.waitForTimeout(150);
     await shot(p, 'opqueue-adult-wide');
+    await p.evaluate(() => { const pl = Progress.current(); pl.drill.on = {}; OpeningBook.list('adult').filter(g => g.group === 'queens-blitz-2200').forEach(g => { pl.drill.on[g.id] = true; }); Progress.save(); });
+    await p.reload(); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)')); await p.waitForTimeout(150);
+    await p.evaluate(() => App.go('openings', 'adult')); await p.waitForTimeout(250);
+    await p.click('[data-queue]'); await p.waitForTimeout(200);
+    const rq = await rows(p);
+    assert(rq.length && rq.every(x => x.line.startsWith('1.d4')) && /и ещё в \d+ дебютах/.test(rq[0].note), 'the London folder: only its lines (1.d4…), the most shared first: ' + JSON.stringify(rq[0]));
     assert(!p.errors.length, p.errors.join('\n'));
     await p.close();
   },

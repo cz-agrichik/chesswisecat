@@ -628,6 +628,22 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 /* ---------- openings ---------- */
 .opsub { margin: -8px 2px 14px; font-weight: 700; }
 .oplist { display: grid; gap: 12px; }
+/* the grown-up openings by folder: a folder is a big button (📁, the name, how many), opened — its openings under it */
+.opfolder > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 54px; position: relative;
+  border-radius: 20px; background: var(--paper); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); transition: transform .08s, box-shadow .08s, background .15s; }
+.opfolder > summary::-webkit-details-marker { display: none; }
+.opfolder > summary::before { content: ''; position: absolute; left: 12px; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 50%;
+  background: var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7 4l6 6-6 6' fill='none' stroke='%2323264A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
+  border: 2px solid var(--ink); transition: transform .18s; }
+.opfolder > summary:hover { background: var(--paper-2); }
+.opfolder > summary:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.opfolder[open] > summary { background: var(--sun-soft); }
+.opfolder[open] > summary::before { transform: rotate(90deg); }
+.opf-ic { font-size: 1.7rem; line-height: 1; }
+.opf-txt { display: grid; min-width: 0; }
+.opf-txt b { font-size: 1.15rem; font-weight: 800; }
+.opf-txt small { color: var(--muted); font-weight: 700; }
+.opfolder > .oplist { margin: 12px 0 4px 14px; }
 .opcard { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; text-align: left; color: var(--text); font: inherit; cursor: pointer; }
 .opcard:active { transform: translateY(3px); }
 .opicon { font-size: 2.2rem; line-height: 1; flex: none; }

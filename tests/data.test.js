@@ -81,7 +81,13 @@ module.exports = {
     const art = { }; vm.createContext(art);
     vm.runInContext(fs.readFileSync(path.join(SRC, 'ui', 'opening-art.js'), 'utf8').replace(/^const (\w+) =/m, 'var $1 ='), art);
     for (const o of C.openings()) assert(art.OpeningArt.names.includes(o.art) && o.icon, `${o.id}: art '${o.art}' is not drawn in src/ui/opening-art.js (or no icon)`);
-    for (const o of C.openings()) assert(o.kind === 'adult' ? o.rating === 2000 : [1000, 1200].includes(o.rating), `${o.id}: the rating the study is for — ${o.rating}`);
+    for (const o of C.openings()) assert(o.kind === 'adult' ? [2000, 2200].includes(o.rating) : [1000, 1200].includes(o.rating), `${o.id}: the rating the study is for — ${o.rating}`);
+    // the grown-up openings by folder: each in one of the catalog's groups, a folder — one study, one rating
+    const G = C.groups(), adultOs = C.openings().filter(o => o.kind === 'adult');
+    assert(G.map(g => g.id).join() === 'kings-rapid-2000,queens-blitz-2200' && G.every(g => g.name.ru && g.name.en && g.name.kk), 'the folders: ' + JSON.stringify(G));
+    assert(adultOs.every(o => G.some(g => g.id === o.group)) && !C.openings().some(o => o.kind === 'kids' && o.group), 'every grown-up opening in a folder, the children\'s in none');
+    for (const g of G) { const r = new Set(adultOs.filter(o => o.group === g.id).map(o => o.rating)); assert(r.size === 1 && g.id.endsWith(String([...r][0])), `${g.id}: one rating, the folder's — ${[...r]}`); }
+    assert(adultOs.filter(o => o.group === 'queens-blitz-2200').length === 16 && adultOs.filter(o => o.group === 'kings-rapid-2000').length === 14, 'the folders hold 14 and 16');
     assert(pageFiles().includes('ui/opening-art.js'), 'the page loads ui/opening-art.js');
     assert(ctx.Pgn.parseGame('[Annotator "gen --color black"]\n\n1. e4 c5 *').player === 'b' && ctx.Pgn.parseGame('[Orientation "white"]\n[Annotator "--color black"]\n\n1. e4 *').player === 'w'
       && ctx.Pgn.parseGame('1. e4 *').player === 'w', 'the side: Orientation, else --color in Annotator, else White');

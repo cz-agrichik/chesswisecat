@@ -98,12 +98,18 @@ function build() {
     if (o.art) e.art = o.art;   // the picture (src/ui/opening-art.js); the emoji stays for clients without it
     if (o.rating) e.rating = o.rating;   // the Lichess rapid the study is made of (1000, 2000)
     if (o.round) e.round = o.round;      // the pupils' level it is for: that rapid's level ('down') or the next ('up')
+    if (o.group) {                       // the folder it is in (the catalog's "groups": the grown-up openings by study)
+      if (!(cat.groups || []).some(x => x.id === o.group)) fail(`${o.id}: group '${o.group}' is not in "groups"`);
+      e.group = o.group;
+    }
     return Object.assign(e, { player: g.player, name: texts(o.name, o.id), main: texts(o.main, o.id),
       file, hash: hash(text), bytes: Buffer.byteLength(text), moves });
   });
 
   const version = hash(json([books, openings].map(l => l.map(x => x.hash))) + json(cat));
-  out['index.json'] = JSON.stringify({ schema: SCHEMA, version, langs: LANGS, books, openings }, null, 1) + '\n';
+  // the folders of the openings, in their order (a list may have none: then no folders)
+  const groups = (cat.groups || []).map(x => { uniq(x.id, 'group'); return { id: x.id, name: texts(x.name, x.id) }; });
+  out['index.json'] = JSON.stringify(Object.assign({ schema: SCHEMA, version, langs: LANGS, books, openings }, groups.length ? { groups } : {}), null, 1) + '\n';
   return out;
 }
 

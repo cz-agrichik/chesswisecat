@@ -27,8 +27,27 @@
     el.querySelector('.opsub').textContent = T.t(adult ? 'adultOpeningsSub' : 'openingsSub');
     el.querySelector('[data-queue] span').textContent = T.t('opQueue');
     el.querySelector('[data-queue]').onclick = () => queue(pl);
-    const list = el.querySelector('.oplist');
-    for (const g of OpeningBook.list(adult ? 'adult' : 'kids')) list.append(section(pl, g));
+    const list = el.querySelector('.oplist'), games = OpeningBook.list(adult ? 'adult' : 'kids');
+    // the grown-up openings by folder (the catalog's groups: a study each — «Королевский рапид 2000», …); a tap opens
+    // one; the openings in no folder — after them
+    const groups = adult ? Content.groups().filter(gr => games.some(g => g.group === gr.id)) : [];
+    for (const gr of groups) list.append(folder(pl, gr, games.filter(g => g.group === gr.id)));
+    for (const g of games) if (!groups.some(gr => gr.id === g.group)) list.append(section(pl, g));
+    return el;
+  }
+
+  const opened = new Set();   // the folders open now (kept while the site is open: back from a run — as they were)
+  /** A folder: its name, how many openings and moves; opened — its openings, as in the list. */
+  function folder(pl, gr, games) {
+    const el = h(`<details class="opfolder" data-group="${esc(gr.id)}"><summary><span class="opf-ic" aria-hidden="true">📁</span>
+      <span class="opf-txt"><b></b><small></small></span></summary><div class="oplist"></div></details>`);
+    el.querySelector('b').textContent = Content.text(gr.name, T.lang());
+    el.querySelector('small').textContent = `${T.t('opCount', games.length)} · ${T.t('opMoves', games.reduce((a, g) => a + movesToLearn(g), 0))}`;
+    const inner = el.querySelector('.oplist');
+    let filled = false;
+    const fill = () => { if (!filled) { filled = true; for (const g of games) inner.append(section(pl, g)); } };   // its cards — when opened
+    if (opened.has(gr.id)) { el.open = true; fill(); }
+    el.addEventListener('toggle', () => { if (el.open) { opened.add(gr.id); fill(); } else opened.delete(gr.id); });
     return el;
   }
 

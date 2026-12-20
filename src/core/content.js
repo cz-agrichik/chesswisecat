@@ -59,6 +59,8 @@ const Content = (function () {
   const openings = () => (index ? index.openings : []);
   const book = id => books().find(b => b.id === id) || null;
   const opening = id => openings().find(o => o.id === id) || null;
+  /** The folders of the openings, in their order: [{ id, name }] (an index without them — none). */
+  const groups = () => (index && index.groups) || [];
   /** A book's puzzles: [{ id, fen, moves: [uci], rating, themes, url }]. */
   const puzzles = id => { const b = book(id), f = b && files[b.file]; return f ? f.puzzles : []; };
   /** An opening's move tree: { player, start: [uci], root: { fen, children: [{ uci, san, nag?, fen, children? }] } }. */
@@ -66,5 +68,5 @@ const Content = (function () {
   /** A text of the catalog ({ en, ru, … }) in the language, else English. */
   const text = (o, lang) => (o ? o[lang] || o.en || '' : '');
 
-  return { SCHEMA, set, load, ready, books, openings, book, opening, puzzles, tree, text, version: () => index && index.version };
+  return { SCHEMA, set, load, ready, books, openings, groups, book, opening, puzzles, tree, text, version: () => index && index.version };
 })();

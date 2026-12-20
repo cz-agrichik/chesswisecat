@@ -16,8 +16,14 @@ module.exports = {
     assert(await p.evaluate(() => document.documentElement.classList.contains('adult')), '«Папа Кот» → the grown-up board');
     assert(await p.isVisible('[data-adult]'), 'the grown-up openings button');
     await p.click('[data-adult]'); await p.waitForTimeout(200);
+    // two folders, closed: «Королевский рапид 2000» (14), «Ферзевый блиц 2200» (16); a tap opens one
+    const folders = await p.$$eval('details.opfolder', a => a.map(d => [d.querySelector('b').textContent, d.querySelector('small').textContent, d.open]));
+    assert(folders.length === 2 && /^Королевский рапид 2000,14 дебютов · \d+ ход/.test(folders[0].join()) && /^Ферзевый блиц 2200,16 дебютов · \d+ ход/.test(folders[1].join())
+      && folders.every(f => !f[2]) && !(await p.$('.opsec')), 'the folders, closed: ' + JSON.stringify(folders));
+    await shot(p, 'adult-folders');
+    await p.click('details.opfolder >> nth=0 >> summary'); await p.waitForTimeout(150);
     const n = (await p.$$('.opsec')).length;
-    assert(n === 14, 'fourteen grown-up openings, got ' + n);
+    assert(n === 14, 'fourteen grown-up openings in the first folder, got ' + n);
     assert((await p.innerText('.opsec >> nth=1')).includes('Центральный дебют'), 'named by its content');
     await shot(p, 'adult-list');
 
@@ -37,7 +43,9 @@ module.exports = {
     assert(s.phase === 'done' && s.done === s.total, 'the chapter is gone through: ' + JSON.stringify(s));
     await p.waitForTimeout(300);
     await p.click('[data-next]'); await p.waitForTimeout(200);
-    assert((await p.$$('.opsec')).length === 14, 'back to the grown-up list');
+    assert((await p.$$('.opsec')).length === 14, 'back to the grown-up list, the folder still open');
+    await p.click('details.opfolder >> nth=1 >> summary'); await p.waitForTimeout(150);
+    assert((await p.$$('.opsec')).length === 30 && (await p.innerText('details.opfolder >> nth=1')).includes('Лондонская система'), 'the second folder: the London System and the rest');
 
     // another name: no button, the children's board
     await p.evaluate(() => { Progress.updatePlayer(Progress.current().id, { name: 'Тёма' }); App.go('home'); });
