@@ -177,7 +177,7 @@ Texts.add('en', { name: "English", locale: 'en-GB',
   drillLevel: 'How well we know it',
   histDrill: name => `Opening in a lesson${name ? ': ' + name : ''}`,
   histDrillShown: m => `Introduced to ${m}`, histDrillOk: m => `Played right: ${m}`, histDrillFail: m => `Missed: ${m}`,
-  adultOpenings: 'Grown-up openings', adultOpeningsSub: 'For Papakot: openings for White, in folders: rapid 2000 and blitz 2200. The same rules as the children\'s ones.',
+  adultOpenings: 'Grown-up openings', adultOpeningsSub: 'For Papakot: openings in folders, for White and for Black. The same rules as the children\'s ones.',
   loadFailed: 'Could not load the puzzles and openings. Check the internet.', tryAgain: 'Try again',
   // games with Maia (app/game.js)
   gamesBtn: 'Games with Maia', gamesTitle: 'Games with Maia', gamesNew: 'New game',

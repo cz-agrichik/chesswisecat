@@ -181,7 +181,7 @@ Texts.add('uz', { name: "Oʻzbekcha", locale: 'uz-UZ',
   drillLevel: 'Yurishni qanchalik bilamiz',
   histDrill: name => `Darsdagi debyut${name ? ': ' + name : ''}`,
   histDrillShown: m => `Tanishildi: ${m}`, histDrillOk: m => `Toʻgʻri: ${m}`, histDrillFail: m => `Xato: ${m}`,
-  adultOpenings: 'Kattalar debyutlari', adultOpeningsSub: 'Papakot uchun: oqlar uchun debyutlar, papkalar boʻyicha: rapid 2000 va blits 2200. Qoidalar bolalarnikidek.',
+  adultOpenings: 'Kattalar debyutlari', adultOpeningsSub: 'Papakot uchun: debyutlar papkalar boʻyicha — oqlar va qoralar uchun. Qoidalar bolalarnikidek.',
   loadFailed: 'Masalalar va debyutlarni yuklab boʻlmadi. Internetni tekshiring.', tryAgain: 'Qayta urinish',
   // games with Maia (app/game.js)
   gamesBtn: 'Maia bilan oʻyinlar', gamesTitle: 'Maia bilan oʻyinlar', gamesNew: 'Yangi partiya',

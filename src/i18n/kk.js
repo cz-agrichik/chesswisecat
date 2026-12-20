@@ -182,7 +182,7 @@ Texts.add('kk', { name: "Қазақша", locale: 'kk-KZ',
   drillLevel: 'Жүрісті қаншалықты білеміз',
   histDrill: name => `Сабақтағы дебют${name ? ': ' + name : ''}`,
   histDrillShown: m => `Танысу: ${m}`, histDrillOk: m => `Дұрыс: ${m}`, histDrillFail: m => `Қате: ${m}`,
-  adultOpenings: 'Ересектер дебюттері', adultOpeningsSub: 'Папакот үшін: ақтар үшін дебюттер, папкалар бойынша: рапид 2000 және блиц 2200. Ережелері балалардікімен бірдей.',
+  adultOpenings: 'Ересектер дебюттері', adultOpeningsSub: 'Папакот үшін: дебюттер папкалар бойынша — ақтар мен қаралар үшін. Ережелері балалардікімен бірдей.',
   loadFailed: 'Есептер мен дебюттерді жүктеу мүмкін болмады. Интернетті тексеріңіз.', tryAgain: 'Қайталап көру',
   // games with Maia (app/game.js)
   gamesBtn: 'Майямен ойындар', gamesTitle: 'Майямен ойындар', gamesNew: 'Жаңа партия',

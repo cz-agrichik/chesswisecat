@@ -179,7 +179,7 @@ Texts.add('ru', { name: "Русский", locale: 'ru-RU',
   drillLevel: 'Как знаем ход',
   histDrill: name => `Дебют в уроке${name ? ': ' + name : ''}`,
   histDrillShown: m => g(`Ознакомлен с ${m}`, `Ознакомлена с ${m}`, `Знакомство с ${m}`), histDrillOk: m => `Успешно: ${m}`, histDrillFail: m => `Неуспешно: ${m}`,
-  adultOpenings: 'Взрослые дебюты', adultOpeningsSub: 'Для Папакота: дебюты за белых, по папкам: рапид 2000 и блиц 2200. Те же правила, что у детских.',
+  adultOpenings: 'Взрослые дебюты', adultOpeningsSub: 'Для Папакота: дебюты по папкам — за белых и за чёрных. Те же правила, что у детских.',
   loadFailed: 'Не получилось загрузить задачи и дебюты. Проверьте интернет.', tryAgain: 'Попробовать ещё раз',
   // games with Maia (app/game.js)
   gamesBtn: 'Игры с Майей', gamesTitle: 'Игры с Майей', gamesNew: 'Новая партия',

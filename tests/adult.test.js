@@ -16,9 +16,10 @@ module.exports = {
     assert(await p.evaluate(() => document.documentElement.classList.contains('adult')), '«Папа Кот» → the grown-up board');
     assert(await p.isVisible('[data-adult]'), 'the grown-up openings button');
     await p.click('[data-adult]'); await p.waitForTimeout(200);
-    // two folders, closed: «Королевский рапид 2000» (14), «Ферзевый блиц 2200» (16); a tap opens one
+    // three folders, closed: «Королевский рапид 2000» (14), «Ферзевый блиц 2200» (16), «Королевский блиц 2200 за чёрных» (8)
     const folders = await p.$$eval('details.opfolder', a => a.map(d => [d.querySelector('b').textContent, d.querySelector('small').textContent, d.open]));
-    assert(folders.length === 2 && /^Королевский рапид 2000,14 дебютов · \d+ ход/.test(folders[0].join()) && /^Ферзевый блиц 2200,16 дебютов · \d+ ход/.test(folders[1].join())
+    assert(folders.length === 3 && /^Королевский рапид 2000,14 дебютов · \d+ ход/.test(folders[0].join()) && /^Ферзевый блиц 2200,16 дебютов · \d+ ход/.test(folders[1].join())
+      && /^Королевский блиц 2200 за чёрных,8 дебютов · \d+ ход/.test(folders[2].join())
       && folders.every(f => !f[2]) && !(await p.$('.opsec')), 'the folders, closed: ' + JSON.stringify(folders));
     await shot(p, 'adult-folders');
     await p.click('details.opfolder >> nth=0 >> summary'); await p.waitForTimeout(150);

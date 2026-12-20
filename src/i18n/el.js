@@ -179,7 +179,7 @@ Texts.add('el', { name: "Ελληνικά", locale: 'el-GR',
   drillLevel: 'Πόσο την ξέρουμε',
   histDrill: name => `Άνοιγμα στο μάθημα${name ? ': ' + name : ''}`,
   histDrillShown: m => `Γνωριμία με ${m}`, histDrillOk: m => `Σωστά: ${m}`, histDrillFail: m => `Λάθος: ${m}`,
-  adultOpenings: 'Ανοίγματα για μεγάλους', adultOpeningsSub: 'Για τον Παπακότ: ανοίγματα με τα λευκά, σε φακέλους: rapid 2000 και blitz 2200. Οι ίδιοι κανόνες με των παιδιών.',
+  adultOpenings: 'Ανοίγματα για μεγάλους', adultOpeningsSub: 'Για τον Παπακότ: ανοίγματα σε φακέλους, με τα λευκά και με τα μαύρα. Οι ίδιοι κανόνες με των παιδιών.',
   loadFailed: 'Δεν φορτώθηκαν οι γρίφοι και τα ανοίγματα. Ελέγξτε το διαδίκτυο.', tryAgain: 'Δοκιμάστε ξανά',
   // games with Maia (app/game.js)
   gamesBtn: 'Παρτίδες με τη Μάια', gamesTitle: 'Παρτίδες με τη Μάια', gamesNew: 'Νέα παρτίδα',
