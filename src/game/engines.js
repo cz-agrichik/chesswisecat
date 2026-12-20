@@ -103,5 +103,16 @@ const Engines = (function () {
   /** Both engines, loaded (onProgress — the model's download). */
   const load = onProgress => Promise.all([loadMaia(onProgress), loadSF()]);
 
-  return { load, ask, evaluate, newGame };
+  /* ---- the level by the games played (app/game.js): Maia in batches, the search of level/search.js ---- */
+  let batchChain = Promise.resolve();
+  /** Maia on many positions at once, one batch after another: [{ fen, priorFens, selfElo, oppoElo }] → [{ moves }]. */
+  function predictBatch(inputs) {
+    const job = batchChain.then(() => loadMaia()).then(m => m.predictBatch(inputs, { topK: 0, maxBatchSize: 64 }));
+    batchChain = job.catch(() => {});
+    return job;
+  }
+  /** The level search (src/level/search.js, an ES module shared with maia-level.html). */
+  const levelSearch = () => import(abs('src/level/search.js'));
+
+  return { load, ask, evaluate, newGame, loadMaia, predictBatch, levelSearch };
 })();

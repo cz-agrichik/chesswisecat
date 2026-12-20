@@ -3,6 +3,8 @@
    Maia — how often players of the child's level (`me`) make this move here (and which move they make most),
    Stockfish — the balance after it and how much the move changed it (a mark ?! / ? / ?? when it lost a lot).
    A game can start from moves already made (`moves`, UCI from the start): a stored game continued.
+   judge: false — no judges at all (no 'share', no 'eval', no marks on the board): a live game, judged only after.
+   The site's games are played so (app/game.js); the judges stay for the tests and a later analysis.
    No DOM of its own: it tells the screen what happens through onEvent(type, data):
      'turn'   { me }                         whose move it is now
      'move'   { me, move, san, ply }         a move was made (ply — its number from 0)
@@ -13,8 +15,8 @@
      'error'  { engine: 'maia'|'sf', error }
    Engines are passed in (Engines by default) so tests can replace them. */
 class GameController {
-  constructor(board, { color = 'w', engines = Engines, elo = CONFIG.game.min, me, moves = [], delayMs = CONFIG.game.maiaMs, onEvent } = {}) {
-    this.board = board; this.color = color; this.engines = engines; this.elo = elo; this.me = me || elo; this.delayMs = delayMs;
+  constructor(board, { color = 'w', engines = Engines, elo = CONFIG.game.min, me, moves = [], delayMs = CONFIG.game.maiaMs, judge = true, onEvent } = {}) {
+    this.board = board; this.judge = judge; this.color = color; this.engines = engines; this.elo = elo; this.me = me || elo; this.delayMs = delayMs;
     this.onEvent = onEvent || (() => {});
     const start = ChessCore.parseFEN(GameController.START);
     this.states = [start];            // the position after each ply (0 — the start)
@@ -53,7 +55,7 @@ class GameController {
     this.board.setInteractive(null);
     this.board.clearGlyphs();   // only the last move of the child keeps its mark
     this._play(m, true);
-    view.then(v => {
+    if (this.judge) view.then(v => {   // Maia on the child's move — only when judging
       let top = null;
       for (const [u, p] of v.moves) if (!top || p > top.share) top = { uci: u, share: p };
       const prev = this.states[ply];
@@ -111,6 +113,7 @@ class GameController {
   }
   /** Stockfish on ply `ply`: the balance before and after, from the child's side, and the mark. */
   _judge(ply, me) {
+    if (!this.judge) return;
     Promise.all([this._evalAt(ply), this._evalAt(ply + 1)]).then(([a, b]) => {
       const before = this._mine(a), after = this._mine(b);
       let mark = null;

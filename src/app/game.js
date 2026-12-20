@@ -1,10 +1,12 @@
 /* app/game.js — «Игры с Майей» (loaded only when opened: App.openGame). Two screens:
    - 'games': a new game (Maia's level — by default the child's own, the rapid its puzzle rating means; the
-     colour), the games being played (continue) and the finished ones (download as PGN, delete);
+     colour), the games being played (continue, delete) and the finished ones (download as PGN, delete, the level
+     by the game: White's and Black's, by Maia — level/search.js; on top — the child's level by all the games
+     counted). The levels are counted in this browser and kept only here (LEVELS_KEY): not synced;
    - 'game' (arg — the game's id): the game on the board against Maia (game/game-controller.js). Every move is
      saved at once (Progress.gameMove), so a game can be left and continued; the start and the end go to the
-     history. After each move of the child: how often players of the child's level make it (Maia) and the
-     balance (Stockfish), with ?! / ? / ?? on the board when the move lost a lot. */
+     history. A live game is not judged: no marks, no «so many play this», no balance — only the moves (the
+     controller's judge: false); how good the moves were is for the analysis after the game. */
 (function () {
   const { h, esc, $ } = UI;
   const T = Texts;
@@ -37,6 +39,7 @@
         <small class="glv-me"></small>
         <div class="row2"><button class="btn" data-color="w"></button><button class="btn" data-color="b"></button></div>
       </div>
+      <div class="card glvall" hidden></div>
       <h2 class="gh gh-now"></h2><div class="card glist" data-list="now"></div>
       <h2 class="gh gh-done"></h2><div class="card glist" data-list="done"></div>
       <small class="gcredits"></small>
@@ -65,10 +68,83 @@
     return el;
   }
 
+  /* ================= the level by the games played ================= */
+  // Counted on this device, kept only here (not in the progress, so not synced): { playerId: { gameId: { w, b, c, t } } };
+  // w, b — level/search.js levelOfGame: { n, best, lo, hi, grid } or { n: 0 }; c — the child's colour.
+  const LEVELS_KEY = 'chesswisecat.levels.v1';
+  const levelsAll = () => { try { return JSON.parse(localStorage.getItem(LEVELS_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const levelsOf = pl => levelsAll()[pl.id] || {};
+  function levelsSave(pl, gid, rec) {
+    const all = levelsAll(), mine = all[pl.id] || (all[pl.id] = {});
+    if (rec) mine[gid] = rec; else delete mine[gid];
+    try { localStorage.setItem(LEVELS_KEY, JSON.stringify(all)); } catch (e) { /* storage full or unavailable */ }
+  }
+  /** A stored game → its plies as the level search wants them: the position before, up to 7 before it, the move. */
+  function pliesOf(rec) {
+    let st = ChessCore.parseFEN(GameController.START);
+    const fens = [ChessCore.toFEN(st)], out = [], moves = Progress.gameMoves(rec);
+    for (let i = 0; i < moves.length; i++) {
+      const m = ChessCore.findMove(st, moves[i]); if (!m) break;
+      out.push({ ply: i, color: i % 2 ? 'b' : 'w', fen: fens[i], prior: fens.slice(Math.max(0, i - 7), i), uci: moves[i] });
+      st = ChessCore.make(st, m); fens.push(ChessCore.toFEN(st));
+    }
+    return out;
+  }
+  let counting = null;   // the game whose level is being counted now (one at a time)
+  /** Count a game's level: Maia (loaded if needed) on its moves; each side against the other's level as played
+      (Maia's — the level chosen, the child's — its level then). onTick(text) — how far. */
+  async function countLevel(pl, rec, onTick) {
+    const L = await Engines.levelSearch();
+    await Engines.loadMaia(p => onTick(T.t('gLvLoading', Math.round(p * 100))));
+    const plies = pliesOf(rec), maiaC = rec.c === 'w' ? 'b' : 'w';
+    const oppo = { [rec.c]: rec.e, [maiaC]: rec.me || rec.e };   // the opponent of each side, as the game was played
+    const n = Math.max(1, plies.filter(p => p.ply >= L.SKIP).length * 9);   // positions, about (5 coarse + some finer levels)
+    let done = 0;
+    const res = await L.levelOfGame(inputs => Engines.predictBatch(inputs), plies, oppo, k => { done += k; onTick(T.t('gLvCounting', Math.min(99, Math.round(100 * done / n)))); });
+    levelsSave(pl, rec.id, { w: res.w, b: res.b, c: rec.c, t: Date.now() });
+    return res;
+  }
+  /** The child's level by all the games counted: each game's curve of its side, added up (level/search.js total). */
+  async function drawAll(el, pl) {
+    const box = el.querySelector('.glvall'), got = levelsOf(pl), ids = new Set((pl.games || []).map(g => g.id));
+    const mine = Object.entries(got).filter(([id, r]) => ids.has(id) && r[r.c] && r[r.c].n).map(([, r]) => r[r.c]);
+    if (!mine.length) { box.hidden = true; return; }
+    const L = await Engines.levelSearch(), v = L.total(mine.map(s => s.grid));
+    box.hidden = false;
+    box.innerHTML = `<b>${esc(T.t('gLvAll', v.best))}</b><small>${esc(T.t('gLvAllSub', v.lo, v.hi, mine.length, mine.reduce((a, s) => a + s.n, 0)))}</small>`;
+  }
+  /** A finished game's line: its levels, or the button to count them (or how far the count is). */
+  function levelLine(el, pl, g) {
+    const line = h('<span class="glv"></span>'), r = levelsOf(pl)[g.id];
+    const side = c => (r[c].n ? `≈ ${r[c].best}` : '—');
+    if (r) {
+      line.textContent = T.t('gLvGame', side('w'), side('b'), g.c);
+      line.title = ['w', 'b'].filter(c => r[c].n).map(c => `${c === 'w' ? '♔' : '♚'} ${r[c].lo}–${r[c].hi}`).join(' · ');
+      return line;
+    }
+    if (pliesOf(g).length <= 10) { line.textContent = T.t('gLvFew'); line.classList.add('muted'); return line; }   // the first 8 plies are not counted: too few left
+    const b = h(`<button type="button" class="linkbtn" data-lv>📊 ${esc(T.t('gLvFind'))}</button>`);
+    b.disabled = !!counting;
+    b.onclick = async () => {
+      if (counting) return;
+      counting = g.id;
+      el.querySelectorAll('[data-lv]').forEach(x => { x.disabled = true; });
+      const say = t => { b.textContent = t; };
+      say(T.t('gLvCounting', 0));
+      try { await countLevel(pl, g, say); }
+      catch (e) { console.warn('level:', e); counting = null; say(T.t('gLvFail')); setTimeout(() => fill(el, Progress.current()), 2500); return; }
+      counting = null;
+      fill(el, Progress.current());
+    };
+    line.append(b);
+    return line;
+  }
+
   /** The two lists: being played (continue) and finished (PGN, delete). */
   function fill(el, pl) {
     const fmt = new Intl.DateTimeFormat(T.locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
     const games = pl.games || [];
+    drawAll(el, pl);
     for (const [key, list] of [['now', games.filter(g => !g.res)], ['done', games.filter(g => g.res)]]) {
       const box = el.querySelector(`[data-list="${key}"]`);
       box.innerHTML = '';
@@ -82,23 +158,33 @@
           row.querySelector('small').textContent = `${side} · ${n} · ${fmt.format(new Date(g.t))}`;
           const b = h(`<button class="btn small" data-cont></button>`); b.textContent = T.t('gamesContinue');
           b.onclick = () => { UI.sound.unlock(); App.go('game', g.id); };
-          row.append(b);
+          row.append(b, delBtn(el, g));
         } else {
           row.classList.add('done');
           row.querySelector('.gic').textContent = RES_ICON[g.res];
           row.querySelector('b').textContent = `${T.t('gameResult')[g.res]} · ${T.t('gameEnd')[g.why]}`;
           row.querySelector('small').textContent = `${T.t('gamesVs', g.e)} · ${side} · ${n} · ${fmt.format(new Date(g.t))}`;
+          row.querySelector('.gbody').append(levelLine(el, pl, g));
           const pgn = h(`<button class="btn ghost small" data-pgn>PGN</button>`);
           pgn.setAttribute('aria-label', T.t('gamesPgn'));
           pgn.onclick = () => download(pl, g);
-          const del = h(`<button class="icon-btn small" data-del>🗑</button>`);
-          del.setAttribute('aria-label', T.t('gamesDelete'));
-          del.onclick = () => UI.confirm(T.t('gamesDeleteAsk'), T.t('gamesDelete'), () => { Progress.deleteGame(Progress.current(), g.id); fill(el, Progress.current()); });
-          row.append(pgn, del);
+          row.append(pgn, delBtn(el, g));
         }
         box.append(row);
       }
     }
+  }
+
+  /** 🗑 — delete a game, finished or not (asked first: it can't be brought back). */
+  function delBtn(el, g) {
+    const del = h(`<button class="icon-btn small" data-del>🗑</button>`);
+    del.setAttribute('aria-label', T.t('gamesDelete'));
+    del.onclick = () => UI.confirm(T.t('gamesDeleteAsk'), T.t('gamesDelete'), () => {
+      const pl = Progress.current();
+      Progress.deleteGame(pl, g.id); levelsSave(pl, g.id, null);   // its level goes too
+      fill(el, pl);
+    });
+    return del;
   }
 
   /** A finished (or any) game as PGN: the headers and the moves in short notation. */
@@ -132,22 +218,6 @@
   /* ================= a game ================= */
   let g = null;   // the game on screen: { id, board, ctrl, color }
 
-  /** A number of pawns from the child's side: +0,4 / −1,2 (the language's decimal comma or point). */
-  function pawns(cp) {
-    const v = Math.round(cp / 10) / 10;
-    const s = Math.abs(v).toLocaleString(T.lang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    return (v > 0 ? '+' : v < 0 ? '−' : '') + s;
-  }
-  /** Stockfish's score in words, from the child's side. */
-  function evalWords(sc) {
-    if (sc.mate != null) return sc.mate === 0 ? T.t('gameMateNow') : T.t(sc.mine ? 'gameMateMe' : 'gameMateHer', sc.mate);
-    const a = Math.abs(sc.cp), me = sc.cp > 0;
-    const k = a < 50 ? 'gameEqual' : a < 150 ? (me ? 'gameEdgeMe' : 'gameEdgeHer') : a < 300 ? (me ? 'gameBetterMe' : 'gameBetterHer') : (me ? 'gameWinMe' : 'gameWinHer');
-    return `${pawns(sc.cp)} — ${T.t(k)}`;
-  }
-  const short = sc => (sc.mate != null ? (sc.mine ? '#' : '−#') + sc.mate : pawns(sc.cp));
-  const pct = p => (p > 0 && p < 0.01 ? '<1' : String(Math.round(p * 100)));
-
   function gameScreen(id) {
     end();   // drawn again (a refresh): the old board and controller go, the game goes on from its saved moves
     const pl = Progress.current(), rec = Progress.gameOf(pl, id);
@@ -157,6 +227,7 @@
         <button class="icon-btn" data-quit aria-label="${esc(T.t('gameToList'))}">✕</button>
         <span class="pav" aria-hidden="true">${pl.avatar}</span>
         <div class="ptrack"><div class="ptxt"><b></b><span></span></div></div>
+        <button class="btn ghost small gresign" data-resign></button>
       </header>
       <div class="arena">
         <div id="board"></div>
@@ -165,15 +236,11 @@
           <div class="card gpanel">
             <div class="gload" hidden><div class="gbar"><i></i></div><small></small></div>
             <div class="gnow" hidden>
-              <div class="gme"><span class="glab"></span> <b class="gsan"></b> <span class="gmark" hidden></span></div>
-              <div class="gmaia"><span aria-hidden="true">👥</span> <span class="gshare"></span><small class="gtop"></small></div>
-              <div class="gsf"><span aria-hidden="true">🐟</span> <span class="geval"></span><small class="gwas"></small>
-                <div class="gbar ev"><i></i></div></div>
+              <div class="gme"><span class="glab"></span> <b class="gsan"></b></div>
               <div class="gher"><span class="glab"></span> <b class="gsan"></b></div>
             </div>
             <div class="gend" hidden><h2></h2><p></p>
               <div class="row2"><button class="btn ghost" data-list></button><button class="btn" data-again></button></div></div>
-            <div class="gtools" hidden><button class="btn ghost" data-resign></button></div>
             <small class="gcredits"></small>
           </div>
         </div>
@@ -182,7 +249,7 @@
     el.querySelector('.ptxt b').textContent = T.t('gamesVs', rec.e);
     el.querySelector('.gme .glab').textContent = T.t('gameYou');
     el.querySelector('.gher .glab').textContent = T.t('gameMaia');
-    el.querySelector('[data-resign]').textContent = T.t('gameResign');
+    el.querySelector('[data-resign]').textContent = `🏳️ ${T.t('gameResign')}`;
     el.querySelector('[data-list]').textContent = T.t('gameToList');
     el.querySelector('[data-again]').textContent = T.t('gameAgain');
     el.querySelector('.gcredits').innerHTML = credits();
@@ -191,7 +258,12 @@
     board.setPosition(ChessCore.parseFEN(GameController.START), rec.c);
     g = { id, board, ctrl: null, color: rec.c };
     el.querySelector('[data-quit]').onclick = () => App.go('games');   // the game stays: it can be continued
-    el.querySelector('[data-resign]').onclick = () => UI.confirm(T.t('gameResignAsk'), T.t('gameResign'), () => g && g.ctrl && g.ctrl.resign());
+    // resign: always there (on the top bar, by ✕), even while Maia and Stockfish load or if they failed to
+    el.querySelector('[data-resign]').onclick = () => UI.confirm(T.t('gameResignAsk'), T.t('gameResign'), () => {
+      if (!g) return;
+      if (g.ctrl) g.ctrl.resign();
+      else finish({ result: 'loss', reason: 'resign' });   // no engines yet: the game ends all the same
+    });
     el.querySelector('[data-list]').onclick = () => App.go('games');
     el.querySelector('[data-again]').onclick = () => {   // the same level and colour
       const n = Progress.startGame(Progress.current(), { color: rec.c, elo: rec.e, me: rec.me });
@@ -221,9 +293,9 @@
     }
     clearTimeout(slow);
     if (g !== mine) return;
-    box.hidden = true; $('.gtools').hidden = false;
+    box.hidden = true;
     Progress.markBusy(Progress.current().id, true);
-    g.ctrl = new GameController(g.board, { color: rec.c, elo: rec.e, me: rec.me, moves, onEvent });
+    g.ctrl = new GameController(g.board, { color: rec.c, elo: rec.e, me: rec.me, moves, judge: false, onEvent });   // a live game: not judged
     g.ctrl.start();
   }
 
@@ -237,35 +309,20 @@
       if (d.me) {
         now.hidden = false;
         now.querySelector('.gme .gsan').textContent = fig(d.san);
-        now.querySelector('.gmark').hidden = true;
-        now.querySelector('.gshare').textContent = '…'; now.querySelector('.gtop').textContent = '';
-        now.querySelector('.geval').textContent = T.t('gameCounting'); now.querySelector('.gwas').textContent = '';
         now.querySelector('.gher').hidden = true;
       } else {
         now.querySelector('.gher').hidden = false;
         now.querySelector('.gher .gsan').textContent = fig(d.san);
         if (!g.ctrl.over) say(/[+#]$/.test(d.san) ? T.t('gameCheck') : T.t('gameYourTurn'));
       }
-    } else if (type === 'share') {
-      now.querySelector('.gshare').textContent = T.t('gameShare', pct(d.share), g.ctrl.me);
-      now.querySelector('.gtop').textContent = d.top.uci === d.uci ? T.t('gameShareTop') : T.t('gameShareOther', fig(d.top.san), pct(d.top.share));
-    } else if (type === 'eval') {
-      const bar = now.querySelector('.gbar.ev i');
-      bar.style.width = Math.round((GameController.chances(d.after) + 1) * 50) + '%';
-      bar.parentElement.classList.toggle('dark', g.color === 'b');
-      if (!d.me) return;
-      now.querySelector('.geval').textContent = evalWords(d.after);
-      now.querySelector('.gwas').textContent = T.t('gameWas', short(d.before));
-      const mk = now.querySelector('.gmark');
-      mk.hidden = !d.mark;
-      if (d.mark) { mk.textContent = `${d.mark} ${T.t('gameMarks')[d.mark]}`; mk.dataset.m = d.mark; }
     } else if (type === 'over') finish(d);
     else if (type === 'error') { console.warn('game:', d.engine, d.error); if (d.engine === 'maia') say(T.t('gameLoadFail')); }
   }
 
   function finish(d) {
     Progress.endGame(Progress.current(), g.id, d.result, d.reason);
-    $('.gtools').hidden = true;
+    const rb = $('[data-resign]'); if (rb) rb.hidden = true;
+    $('.gload').hidden = true;
     const box = $('.gend');
     box.hidden = false;
     box.querySelector('h2').textContent = T.t(d.result === 'win' ? 'gameWon' : d.result === 'loss' ? 'gameLost' : 'gameDrawn');
@@ -288,5 +345,5 @@
 
   App.screen('games', gamesScreen);
   App.screen('game', gameScreen, end);
-  App.game = { now: () => g, pgn: pgnOf, myLevel };
+  App.game = { now: () => g, pgn: pgnOf, myLevel, levelsOf, LEVELS_KEY };
 })();

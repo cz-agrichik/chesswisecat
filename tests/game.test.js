@@ -5,7 +5,7 @@
      share and Stockfish's balance before / after, a big drop marks it ?? on the board, mate ends the game;
    - a stored game continued from its moves;
    - the real thing: the home button → the games (Maia's level — the child's own by default), a new game, Maia
-     (Maia-3) answers, the panel fills, every move saved, leave and continue, resign → finished: PGN, delete;
+     (Maia-3) answers, the panel shows only the moves (a live game is not judged), every move saved, leave and continue, resign (on the top bar) → finished: PGN, delete; an unfinished game deleted; the level by a finished game (kept on this device only), the child's by all;
      the start and the end in the history. */
 const { openApp, onePlayer, assert, shot, pkgDir } = require('./helpers');
 
@@ -104,12 +104,12 @@ module.exports = {
     assert(rec0.join() === 'w,800,1050,,g,start', 'a new game stored and begun in the history: ' + rec0);
     await p.evaluate(() => { const c = App.game.now().ctrl; c.attempt(ChessCore.findMove(c.state, 'e2e4')); });
     await p.waitForFunction(() => { const c = App.game.now().ctrl; return c.moves.length === 2 && c.myTurn; }, null, { timeout: 30000 });
-    await p.waitForFunction(() => /\d%/.test(document.querySelector('.gshare').textContent) && /[+−]?\d/.test(document.querySelector('.geval').textContent), null, { timeout: 30000 });
-    const panel = await p.evaluate(() => ({ share: document.querySelector('.gshare').textContent, top: document.querySelector('.gtop').textContent,
-      ev: document.querySelector('.geval').textContent, was: document.querySelector('.gwas').textContent, her: document.querySelector('.gher .gsan').textContent,
+    await p.waitForTimeout(1500);   // time enough for any judge to speak, were there one
+    // a live game is not judged: only the moves — no marks on the board, no «so many play this», no balance
+    const panel = await p.evaluate(() => ({ me: document.querySelector('.gme .gsan').textContent, her: document.querySelector('.gher .gsan').textContent,
+      judged: ['.gshare', '.geval', '.gmark', '.gwas'].filter(q => document.querySelector(q)), glyphs: document.querySelectorAll('#board .glyph').length,
       saved: Progress.current().games[0].m }));
-    assert(/^Так ходят \d+% игроков уровня 1050$/.test(panel.share) && panel.top, 'Maia on e4, for the child\'s level: ' + JSON.stringify(panel));
-    assert(/^[+−]?\d,\d — /.test(panel.ev) && /^было [+−]?\d,\d$/.test(panel.was) && panel.her, 'Stockfish on e4 and Maia\'s answer: ' + JSON.stringify(panel));
+    assert(panel.me === 'e4' && panel.her && !panel.judged.length && !panel.glyphs, 'a live game, not judged: ' + JSON.stringify(panel));
     assert(/^e2e4 [a-h][1-8][a-h][1-8]$/.test(panel.saved), 'both moves saved at once: ' + panel.saved);
     await shot(p, 'game-move');
     await p.click('[data-quit]'); await p.waitForSelector('.games');
@@ -118,6 +118,7 @@ module.exports = {
     await p.click('[data-list="now"] [data-cont]');
     await p.waitForFunction(() => App.game.now() && App.game.now().ctrl && App.game.now().ctrl.myTurn, null, { timeout: 30000 });
     assert(await p.evaluate(() => App.game.now().ctrl.moves.length === 2), 'continued from its moves');
+    assert(await p.$eval('.playbar [data-resign]', b => !b.hidden && b.getBoundingClientRect().width > 0 && /Сдаться/.test(b.textContent)), 'resign — on the top bar');
     await p.click('[data-resign]'); await p.waitForTimeout(150);
     await p.click('[data-yes]'); await p.waitForTimeout(200);
     const end = await p.evaluate(() => [document.querySelector('.gend').hidden, document.querySelector('.gend h2').textContent, document.querySelector('.gend p').textContent]);
@@ -140,6 +141,30 @@ module.exports = {
     await p.click('.hrow.gm'); await p.waitForSelector('.games');
     await p.click('[data-list="done"] [data-del]'); await p.waitForTimeout(150); await p.click('[data-yes]'); await p.waitForTimeout(150);
     assert(await p.evaluate(() => !Progress.current().games && !document.querySelector('[data-list="done"] .grow')), 'the game deleted');
+    // an unfinished game can be deleted too
+    await p.evaluate(() => { Progress.startGame(Progress.current(), { color: 'b', elo: 900, me: 800 }); App.go('games'); }); await p.waitForTimeout(150);
+    await p.click('[data-list="now"] [data-del]'); await p.waitForTimeout(150); await p.click('[data-yes]'); await p.waitForTimeout(150);
+    assert(await p.evaluate(() => !Progress.current().games && !document.querySelector('[data-list="now"] .grow')), 'the unfinished game deleted');
+    // the level by a finished game: counted here (Maia), kept on this device only (not in the progress), White's and
+    // Black's; on top — the child's level by all the games counted; deleted with its game
+    const gid = await p.evaluate(() => {
+      const pl = Progress.current(), g = Progress.startGame(pl, { color: 'w', elo: 1100, me: 1050 });
+      for (const u of 'e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3 f8c5 c2c3 d7d6 e1g1 e8g8 b1d2 a7a6 c4b3 c5a7 f1e1 c8e6 b3e6 f7e6 d2f1 d8e8 f1g3 e8g6'.split(' ')) Progress.gameMove(pl, g.id, u);
+      Progress.endGame(pl, g.id, 'draw', 'repetition'); App.go('games'); return g.id;
+    });
+    await p.waitForTimeout(200);
+    assert(await p.$eval('[data-list="done"] [data-lv]', b => /Определить уровень/.test(b.textContent)) && await p.$eval('.glvall', e => e.hidden), 'a button to count the level, nothing on top yet');
+    await p.click('[data-list="done"] [data-lv]');
+    await p.waitForFunction(() => /^Уровень: белые ≈ \d+ \(ты\) · чёрные ≈ \d+$/.test((document.querySelector('[data-list="done"] .glv') || {}).textContent || ''), null, { timeout: 120000 });
+    const lvs = await p.evaluate(id => ({ line: document.querySelector('[data-list="done"] .glv').textContent, all: document.querySelector('.glvall').innerText.replace(/\s+/g, ' '),
+      stored: JSON.parse(localStorage.getItem(App.game.LEVELS_KEY))[Progress.current().id][id], inProgress: JSON.stringify(Progress.current()).includes('grid') }), gid);
+    const w = lvs.stored.w;
+    assert(w.n === 8 && w.best >= 600 && w.best <= 2600 && w.lo <= w.best && w.hi >= w.best && w.grid.length === 21 && lvs.stored.b.n === 8 && lvs.stored.c === 'w', 'stored per game, both sides: ' + JSON.stringify(lvs.stored).slice(0, 200));
+    assert(!lvs.inProgress, 'the levels are not in the progress (not synced)');
+    assert(new RegExp('Твой уровень по партиям ≈ ' + w.best + ' .*партий: 1, ходов: 8 · считается и хранится только на этом устройстве').test(lvs.all), 'the child\'s level by all games: ' + lvs.all);
+    await shot(p, 'games-levels');
+    await p.click('[data-list="done"] [data-del]'); await p.waitForTimeout(150); await p.click('[data-yes]'); await p.waitForTimeout(200);
+    assert(await p.evaluate(id => !(JSON.parse(localStorage.getItem(App.game.LEVELS_KEY))[Progress.current().id] || {})[id] && document.querySelector('.glvall').hidden, gid), 'its level deleted with it');
     assert(!p.errors.length, p.errors.join('\n'));
     await p.close();
   },

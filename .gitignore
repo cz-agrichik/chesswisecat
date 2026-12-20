@@ -3,3 +3,7 @@ tests/out/
 dist/
 tools/lichess_token.txt
 tools/.cache/
+# the pictures Claude sends (the desktop app saves them here)
+Claude outputs/
+# the games analysed by hand (tools/maia_level.py, maia-level.html)
+tools/*.pgn
