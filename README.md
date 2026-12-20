@@ -35,6 +35,8 @@ src/
   game/engines.js            движки партии: Maia-3 (соперник, с CDN jsDelivr) и Stockfish (оценка, vendor/) — грузятся на экране партии
   game/game-controller.js    GameController — одна партия с Майей: ходы, нотация, конец партии, оценки ходов ребёнка
                              (эти два файла и app/game.js — не в FILES: грузятся при открытии партии)
+  level/maia-pool.js         Майя на нескольких ядрах: копия страницы + копии в своих воркерах (level/maia-worker.js —
+                             свой ONNX Runtime в каждом; его proxy — один воркер на страницу), пачка берёт свободную
   level/search.js            уровень по Майе (поиск от грубого к точному, сложение партий) — ES-модуль без DOM, общий для
                              maia-level.html и «Игр с Майей» (уровень по партиям; app/game.js грузит его через import())
   level/annotate.js          «Анализ партии» (maia-level.html): классы ходов по Stockfish, моменты и рассказ о партии

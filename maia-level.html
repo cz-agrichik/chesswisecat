@@ -242,6 +242,8 @@ import { Chess } from 'chess.js';
 import { Annotator, CLASSES, BLUE, ORGANIC, chances, scoreText, lossText, cpOfDrop, esc, fig, ru } from './src/level/annotate.js';
 // the level by Maia, searched coarse to fine — shared with the games with Maia
 import { MIN, MAX, COARSE, FINE, CHUNK, curveOf, refine, search, verdict, GRID, onGrid } from './src/level/search.js';
+// Maia on several cores: the page's copy and copies in workers of their own (ONNX Runtime's proxy is one worker for all)
+import { makePool, copiesFor } from './src/level/maia-pool.js';
 
 const CDN = 'https://cdn.jsdelivr.net/npm/maia3-js@0.2.0/';
 const MODELS = [CDN + 'models/maia3_5m.onnx', 'https://huggingface.co/cemoss17/maia3-onnx/resolve/main/maia3_5m.onnx'];
@@ -260,7 +262,7 @@ function setStep(id, state, text, frac) {
 // counts, Stockfish keeps to the cores she leaves (at least one — the bar on the board comes at once); then takes all.
 const CORES = Math.max(2, navigator.hardwareConcurrency || 4);
 const MEM = navigator.deviceMemory || 8;   // GB, rounded (Chrome); unknown — enough
-const MAIA_N = Math.max(1, Math.min(4, Math.floor(CORES / 2), MEM <= 2 ? 1 : MEM <= 4 ? 2 : 4));
+const MAIA_N = copiesFor(CORES, MEM);
 const SF_N = Math.max(1, Math.min(8, CORES - 1));
 let maiaActive = 0;   // Maia's batches counting now
 const sfLimit = () => (maiaActive ? Math.max(1, Math.min(SF_N, CORES - 1 - Math.min(maiaActive, MAIA_N))) : SF_N);
@@ -282,8 +284,8 @@ function loadMaia() {
           setStep('#stModel', 'run', a < b ? `Скачиваю модель: ${MB(a)} из ${MB(b)} МБ (в первый раз; потом — из кеша)` : 'Запускаю модель…', a / b);
         } });
         await m.load();
-        setStep('#stModel', 'ok', MAIA_N > 1 ? `Готова (копий для счёта: ${MAIA_N})` : 'Готова', 1); $('#mbar').hidden = true; ready = true;
-        maiaIdle.push(m); maiaMore(Maia3, url);
+        setStep('#stModel', 'ok', MAIA_N > 1 ? `Готова (копий для счёта: 1 из ${MAIA_N}, остальные загружаются)` : 'Готова', 1); $('#mbar').hidden = true; ready = true;
+        pool = makePool(m, url, MAIA_N, k => { maiaCopies = k; setStep('#stModel', 'ok', `Готова (копий для счёта: ${k} из ${MAIA_N})`, 1); });
         return m;
       } catch (e) { error = e; console.warn('maia: the model from', url, 'failed:', e); }
     }
@@ -329,26 +331,14 @@ function parseGame(pgn) {
 
 /* ---------- the level by Maia: searched coarse to fine ---------- */
 // the search itself — src/level/search.js (shared with the games with Maia)
-/** Maia's copies: the first one loaded (loadMaia), the others after it, from the cache (each — its own worker). A
-    batch takes a free copy (or waits for one): so as many batches count at once as there are copies. */
-const maiaIdle = [], maiaWait = [];
-let maiaCopies = 0;
-function maiaMore(Maia3, url) {
-  maiaCopies = 1;
-  for (let k = 1; k < MAIA_N; k++) {
-    const m = new Maia3({ variant: '5m', url, topK: 0, proxy: true });
-    m.load().then(() => { maiaCopies++; maiaFree(m); }, e => console.warn('maia: a copy failed:', e));
-  }
-}
-const maiaTake = () => (maiaIdle.length ? Promise.resolve(maiaIdle.pop()) : new Promise(res => maiaWait.push(res)));
-function maiaFree(m) { const w = maiaWait.shift(); if (w) w(m); else maiaIdle.push(m); }
+/** Maia's copies (level/maia-pool.js): the page's own and the ones in workers; maiaCopies — how many are ready. */
+let pool = null, maiaCopies = 1;
 /** Maia on a batch, whoever asks (the search, the expectations, the views ±300 under the board) — on a free copy. */
 async function predict(_m, inputs) {
   await loadMaia();
-  const m = await maiaTake();
   maiaActive++;
-  try { return await m.predictBatch(inputs, { topK: 0, maxBatchSize: 64 }); }
-  finally { maiaActive--; maiaFree(m); sfLoop(); }   // a core freed: Stockfish may take it
+  try { return await pool.predict(inputs); }
+  finally { maiaActive--; sfLoop(); }   // a core freed: Stockfish may take it
 }
 /** One game, both players: first both at the same level, then each against the other's estimate (as the Python
     tool). tick(pass, n, S) — n positions done (S — the levels so far, at the start of a round). */

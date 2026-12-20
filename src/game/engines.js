@@ -107,31 +107,18 @@ const Engines = (function () {
   const load = onProgress => Promise.all([loadMaia(onProgress), loadSF()]);
 
   /* ---- the level by the games played (app/game.js): Maia in batches, the search of level/search.js ---- */
-  // Several copies of the model (each its own ONNX Runtime worker), as many as the cores and the memory allow: the
-  // search asks a round's batches at once, a batch takes a free copy. The first copy is the game's own (loadMaia).
-  const CORES = Math.max(2, navigator.hardwareConcurrency || 4), MEM = navigator.deviceMemory || 8;
-  const COPIES = Math.max(1, Math.min(4, Math.floor(CORES / 2), MEM <= 2 ? 1 : MEM <= 4 ? 2 : 4));
-  const idle = [], wait = [];
-  let copies = null;
-  function makeCopies() {
-    if (!copies) copies = loadMaia().then(async first => {
-      idle.push(first);
-      const { Maia3 } = await import(MAIA + 'dist/web/index.web.js');
-      for (let k = 1; k < COPIES; k++) {
-        const m = new Maia3({ variant: '5m', url: maiaUrl, topK: 0, proxy: true });
-        m.load().then(() => free(m), e => console.warn('maia: a copy failed:', e));   // from the cache, a moment
-      }
-    }).catch(e => { copies = null; throw e; });
-    return copies;
+  // Several copies of the model (src/level/maia-pool.js): the game's own (loadMaia) and copies in workers of their own,
+  // each with its own ONNX Runtime (the proxy is one worker for the page: copies made here would queue in it). The
+  // search asks a round's batches at once, a batch takes a free copy.
+  let pool = null;
+  function makePool() {
+    if (!pool) pool = Promise.all([loadMaia(), import(abs('src/level/maia-pool.js'))])
+      .then(([first, P]) => P.makePool(first, maiaUrl, P.copiesFor()))
+      .catch(e => { pool = null; throw e; });
+    return pool;
   }
-  const take = () => (idle.length ? Promise.resolve(idle.pop()) : new Promise(res => wait.push(res)));
-  function free(m) { const w = wait.shift(); if (w) w(m); else idle.push(m); }
   /** Maia on many positions at once: [{ fen, priorFens, selfElo, oppoElo }] → [{ moves }] — on a free copy. */
-  async function predictBatch(inputs) {
-    await makeCopies();
-    const m = await take();
-    try { return await m.predictBatch(inputs, { topK: 0, maxBatchSize: 64 }); } finally { free(m); }
-  }
+  async function predictBatch(inputs) { return (await makePool()).predict(inputs); }
   /** The level search (src/level/search.js, an ES module shared with maia-level.html). */
   const levelSearch = () => import(abs('src/level/search.js'));
 
