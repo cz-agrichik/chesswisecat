@@ -313,11 +313,18 @@ function splitGames(text) {
   if (!starts.length) return t.trim() ? [t] : [];
   return starts.map((s, i) => t.slice(s, starts[i + 1] ?? t.length)).filter(x => x.trim());
 }
+/** The comments of the moves out ({ … } and ; to the end of the line; the tags stay): chess.js 1.4 refuses two comments
+    in a row, and Lichess writes them so — «{ [%eval 0.11] [%clk 0:05:01] } { D00 Queen's Pawn Game… }». Nothing here
+    needs them. */
+function noComments(pgn) {
+  const m = /^(\s*(?:\[[^\]\n]*\]\s*)*)([\s\S]*)$/.exec(pgn);
+  return m[1] + m[2].replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' ');
+}
 /** One game: its tags, its plies — the position before (FEN) and after, up to 7 earlier positions, the move
     (UCI, SAN) — and every position of it (fens[0] — the start, fens[i] — after i plies). */
 function parseGame(pgn) {
   const c = new Chess();
-  c.loadPgn(pgn);
+  c.loadPgn(noComments(pgn));
   const headers = c.getHeaders();
   const moves = c.history({ verbose: true });
   const fens = [];

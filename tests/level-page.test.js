@@ -17,6 +17,9 @@ module.exports = {
     const split = await p.evaluate(() => {
       const two = '[Event "a"]\n[White "X"]\n\n1. e4 { [%clk 0:03:00] } e5 (1... c5 2. Nf3) 2. Nf3 $1 *\n\n[Event "b"]\n[White "Y"]\n\n1. d4 d5 *\n';
       const games = MaiaLevel.splitGames(two).map(MaiaLevel.parseGame);
+      // Lichess: two comments in a row (chess.js alone refuses them), a comment in a variation, a line comment
+      const li = MaiaLevel.parseGame('[Event "c {x}"]\n[White "Z"]\n\n1. d4 { [%eval 0.0] [%clk 0:05:00] } 1... d5 { [%eval 0.27] } { D00 Queen\'s Pawn } 2. Bf4?! { (0.1 → 0.5) Inaccuracy. } (2. c4 { best }) 2... c5 ; a remark\n3. c3 1/2-1/2\n');
+      if (li.plies.map(x => x.uci).join() !== 'd2d4,d7d5,c1f4,c7c5,c2c3' || li.headers.Event !== 'c {x}') throw new Error('lichess: ' + li.plies.map(x => x.uci) + ' ' + li.headers.Event);
       return [games.length, games.map(g => g.headers.White + ':' + g.plies.map(x => x.uci).join(' ')).join(' | '), MaiaLevel.splitGames('1. e4 e5 *').length,
         games[0].plies[2].prior.length, games[0].plies[2].fen.split(' ')[1]];
     });
