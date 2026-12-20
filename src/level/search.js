@@ -1,7 +1,8 @@
 /* level/search.js — a player's level by Maia: how likely the moves played are for players of each level, searched
    coarse to fine. Shared by «Анализ партии» (maia-level.html) and the games with Maia (app/game.js — the child's level
    by the games played). An ES module, no DOM, no engine of its own: Maia's answers come through predict(inputs) —
-   a batch of { fen, priorFens, selfElo, oppoElo } → [{ moves: Map uci → share, the most common first }].
+   a batch of { fen, priorFens, selfElo, oppoElo } → [{ moves: Map uci → share, the most common first }]. A round's
+   batches are asked all at once: predict decides how many run side by side (one per copy of Maia it has).
    A ply: { ply, color, fen — the position before, prior — up to 7 earlier positions, uci }. */
 
 export const MIN = 600, MAX = 2600;
@@ -43,9 +44,9 @@ export async function search(predict, plies, start, oppoOf, onChunk = () => {}, 
       P[c].forEach((p, i) => jobs.push({ c, E, p, i, e }));
     }
     onRound(S, round);
-    for (let a = 0; a < jobs.length; a += CHUNK) {
-      const part = jobs.slice(a, a + CHUNK);
-      const res = await predict(part.map(j => ({ fen: j.p.fen, priorFens: j.p.prior, selfElo: j.E, oppoElo: oppoOf(j.c, j.E) })));
+    // all the round's batches asked at once: predict runs as many side by side as it has Maias (the rest wait)
+    const parts = []; for (let a = 0; a < jobs.length; a += CHUNK) parts.push(jobs.slice(a, a + CHUNK));
+    await Promise.all(parts.map(part => predict(part.map(j => ({ fen: j.p.fen, priorFens: j.p.prior, selfElo: j.E, oppoElo: oppoOf(j.c, j.E) }))).then(res => {
       res.forEach((r, k) => {
         const j = part[k], pr = r.moves.get(j.p.uci) || 0;
         j.e.lp[j.i] = Math.log(Math.max(pr, 1e-9));
@@ -53,7 +54,7 @@ export async function search(predict, plies, start, oppoOf, onChunk = () => {}, 
         j.e.top[j.i] = { uci: u, p: q, mine: pr };
       });
       onChunk(part.length);
-    }
+    })));
     want = { w: refine(S.w), b: refine(S.b) };
   }
   return { S, P };

@@ -56,6 +56,8 @@ async function openPage(browser, file, { width = 360, height = 740 } = {}) {
     r.fulfill({ path: f, contentType: TYPES[path.extname(f)] || 'application/octet-stream', headers: { 'Access-Control-Allow-Origin': '*' } });
   });
   await page.route(/huggingface\.co/, r => r.abort());
+  // CORES=8 node tests/run.js … — the page believes it has so many cores (the pools of Maia and Stockfish grow)
+  if (process.env.CORES) await page.addInitScript(n => Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => n }), +process.env.CORES);
   await page.goto((await serve()) + file);
   return page;
 }

@@ -27,6 +27,10 @@ module.exports = {
     const v = await p.$$eval('.verdict', vs => vs.map(x => [x.querySelector('.lv').textContent, x.querySelector('small').textContent]));
     assert(v[0][0] === '≈ 2100' && /^правдоподобно 800–2600; ходов 5; как сыграла бы Майя 2100 — 100%$/.test(v[0][1]), 'White as the Python tool: ' + v[0]);
     assert(v[1][0] === '≈ 900' && /^правдоподобно 600–1700; ходов 4;/.test(v[1][1]), 'Black (Maia-3 600) as the Python tool: ' + v[1]);
+    // the pools: as many Maias as MAIA_N (all loaded), Stockfish — up to SF_N workers, more than one when there are cores
+    const pools = await p.evaluate(() => MaiaLevel.pools());
+    assert(pools.maia === pools.MAIA_N && pools.sf >= 1 && pools.sf <= pools.SF_N && (pools.SF_N === 1 || pools.sf > 1), 'Maia\'s copies and Stockfish\'s workers: ' + JSON.stringify(pools));
+    if (process.env.CORES) console.log('    pools:', JSON.stringify(pools));
     const parts = await p.evaluate(() => [!!document.querySelector('svg.chart polyline'), document.querySelectorAll('.curve').length, document.querySelectorAll('table tr').length]);
     assert(parts[0] && parts[1] === 2 && parts[2] === 6, 'the chart, two likelihood curves, the table of 5 moves: ' + parts);
     // the levels: searched coarse to fine — fewer than the 21 of the full grid, the same verdicts

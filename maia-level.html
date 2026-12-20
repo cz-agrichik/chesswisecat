@@ -254,6 +254,17 @@ function setStep(id, state, text, frac) {
   const bar = el.querySelector('.bar i'); if (bar && frac != null) bar.style.width = Math.round(frac * 100) + '%';
 }
 
+/* ---------- the cores: several Maias and several Stockfishes side by side ---------- */
+// No shared memory (GitHub Pages can't send the headers it needs): instead several single-threaded workers. Maia —
+// MAIA_N copies of the model (each in its own ONNX Runtime worker: proxy), Stockfish — up to SF_N workers. While Maia
+// counts, Stockfish keeps to the cores she leaves (at least one — the bar on the board comes at once); then takes all.
+const CORES = Math.max(2, navigator.hardwareConcurrency || 4);
+const MEM = navigator.deviceMemory || 8;   // GB, rounded (Chrome); unknown — enough
+const MAIA_N = Math.max(1, Math.min(4, Math.floor(CORES / 2), MEM <= 2 ? 1 : MEM <= 4 ? 2 : 4));
+const SF_N = Math.max(1, Math.min(8, CORES - 1));
+let maiaActive = 0;   // Maia's batches counting now
+const sfLimit = () => (maiaActive ? Math.max(1, Math.min(SF_N, CORES - 1 - Math.min(maiaActive, MAIA_N))) : SF_N);
+
 /* ---------- Maia, loaded once — as soon as the page opens (step 1 shows how far) ---------- */
 let maia = null, ready = false;
 const MB = x => (x / 1048576).toLocaleString('ru', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
@@ -271,7 +282,8 @@ function loadMaia() {
           setStep('#stModel', 'run', a < b ? `Скачиваю модель: ${MB(a)} из ${MB(b)} МБ (в первый раз; потом — из кеша)` : 'Запускаю модель…', a / b);
         } });
         await m.load();
-        setStep('#stModel', 'ok', 'Готова', 1); $('#mbar').hidden = true; ready = true;
+        setStep('#stModel', 'ok', MAIA_N > 1 ? `Готова (копий для счёта: ${MAIA_N})` : 'Готова', 1); $('#mbar').hidden = true; ready = true;
+        maiaIdle.push(m); maiaMore(Maia3, url);
         return m;
       } catch (e) { error = e; console.warn('maia: the model from', url, 'failed:', e); }
     }
@@ -317,12 +329,26 @@ function parseGame(pgn) {
 
 /* ---------- the level by Maia: searched coarse to fine ---------- */
 // the search itself — src/level/search.js (shared with the games with Maia)
-/** Maia, one batch at a time, whoever asks (the search, the expectations, the views ±300 under the board). */
-let maiaChain = Promise.resolve();
-function predict(m, inputs) {
-  const job = maiaChain.then(() => m.predictBatch(inputs, { topK: 0, maxBatchSize: 64 }));
-  maiaChain = job.catch(() => {});
-  return job;
+/** Maia's copies: the first one loaded (loadMaia), the others after it, from the cache (each — its own worker). A
+    batch takes a free copy (or waits for one): so as many batches count at once as there are copies. */
+const maiaIdle = [], maiaWait = [];
+let maiaCopies = 0;
+function maiaMore(Maia3, url) {
+  maiaCopies = 1;
+  for (let k = 1; k < MAIA_N; k++) {
+    const m = new Maia3({ variant: '5m', url, topK: 0, proxy: true });
+    m.load().then(() => { maiaCopies++; maiaFree(m); }, e => console.warn('maia: a copy failed:', e));
+  }
+}
+const maiaTake = () => (maiaIdle.length ? Promise.resolve(maiaIdle.pop()) : new Promise(res => maiaWait.push(res)));
+function maiaFree(m) { const w = maiaWait.shift(); if (w) w(m); else maiaIdle.push(m); }
+/** Maia on a batch, whoever asks (the search, the expectations, the views ±300 under the board) — on a free copy. */
+async function predict(_m, inputs) {
+  await loadMaia();
+  const m = await maiaTake();
+  maiaActive++;
+  try { return await m.predictBatch(inputs, { topK: 0, maxBatchSize: 64 }); }
+  finally { maiaActive--; maiaFree(m); sfLoop(); }   // a core freed: Stockfish may take it
 }
 /** One game, both players: first both at the same level, then each against the other's estimate (as the Python
     tool). tick(pass, n, S) — n positions done (S — the levels so far, at the start of a round). */
@@ -429,21 +455,21 @@ async function expectations(m, g, lv, onChunk) {
     if (i === g.fens.length - 1 && new Chess(fen).isGameOver()) continue;   // nothing to expect after a mate
     pos.push({ i, fen, prior: g.fens.slice(Math.max(0, i - 7), i), c: fen.split(' ')[1] === 'b' ? 'b' : 'w' });
   }
-  const E = [];
-  for (let a = 0; a < pos.length; a += CHUNK) {
-    const part = pos.slice(a, a + CHUNK);
-    const res = await predict(m, part.map(p => ({ fen: p.fen, priorFens: p.prior, selfElo: lv[p.c], oppoElo: lv[p.c === 'w' ? 'b' : 'w'] })));
+  const E = [], parts = [];
+  for (let a = 0; a < pos.length; a += CHUNK) parts.push(pos.slice(a, a + CHUNK));
+  let done = 0;
+  await Promise.all(parts.map(part => predict(m, part.map(p => ({ fen: p.fen, priorFens: p.prior, selfElo: lv[p.c], oppoElo: lv[p.c === 'w' ? 'b' : 'w'] }))).then(res => {   // as many at once as Maia has copies
     res.forEach((r, k) => { const p = part[k]; E[p.i] = expectEntry(g, p.i, r, lv[p.c], lv[p.c === 'w' ? 'b' : 'w']); });
-    onChunk(part.length, Math.min(pos.length, a + CHUNK), pos.length);
-  }
+    done += part.length; onChunk(part.length, done, pos.length);
+  })));
   g.expect = E;
 }
 
-/* ---------- Stockfish (vendor/, as in «Игры с Майей»): one worker, one search at a time ---------- */
+/* ---------- Stockfish (vendor/, as in «Игры с Майей»): up to SF_N workers, each one search at a time ---------- */
 const SF_URL = 'vendor/stockfish-19.0.2/stockfish-19-lite-single.js';
-let sf = null;
-function loadSF() {
-  if (!sf) sf = new Promise((resolve, reject) => {
+/** One Stockfish worker, ready (uci, isready). */
+function newSF() {
+  return new Promise((resolve, reject) => {
     const w = new Worker(new URL(SF_URL, document.baseURI).href), listeners = new Set();
     const u = {
       send: c => w.postMessage(c),
@@ -453,24 +479,30 @@ function loadSF() {
       }),
     };
     w.onmessage = e => { for (const f of [...listeners]) f(String(e.data)); };
-    w.onerror = e => { sf = null; reject(new Error('stockfish: ' + (e.message || 'не запустился'))); };
-    const t = setTimeout(() => { sf = null; w.terminate(); reject(new Error('stockfish: нет ответа')); }, 30000);
+    w.onerror = e => reject(new Error('stockfish: ' + (e.message || 'не запустился')));
+    const t = setTimeout(() => { w.terminate(); reject(new Error('stockfish: нет ответа')); }, 30000);
     u.until(/^readyok/).then(() => { clearTimeout(t); resolve(u); });
     u.send('uci'); u.send('isready');
   });
-  return sf;
 }
+const sfIdle = [], sfWait = [];
+let sfMade = 0;
+/** A free worker: an idle one, a new one (up to SF_N), or the next to be freed. */
+async function sfTake() {
+  if (sfIdle.length) return sfIdle.pop();
+  if (sfMade < SF_N) { sfMade++; try { return await newSF(); } catch (e) { sfMade--; throw e; } }
+  return new Promise(res => sfWait.push(res));
+}
+function sfFree(u) { const w = sfWait.shift(); if (w) w(u); else sfIdle.push(u); }
 /** A position's balance from White's side: { cp } or { mate, win: 'w' | 'b' } (mate 0 — already mated), the best
     move (UCI) and the depth reached. */
 const SF_DEPTH = CONFIG.game.sfDepth, SF_MS = CONFIG.game.sfMs;   // as a game's judge: 14 plies or 1.5 s (16 — twice as long in all)
-let sfChain = Promise.resolve();
-function sfEval(fen) {
-  const job = sfChain.then(() => sfEvalNow(fen));
-  sfChain = job.catch(() => {});
-  return job;
+async function sfEval(fen) {
+  const u = await sfTake();
+  try { return await sfEvalOn(u, fen); } finally { sfFree(u); }
 }
-async function sfEvalNow(fen) {
-  const u = await loadSF(), turn = fen.split(' ')[1] === 'b' ? 'b' : 'w', other = turn === 'w' ? 'b' : 'w';
+async function sfEvalOn(u, fen) {
+  const turn = fen.split(' ')[1] === 'b' ? 'b' : 'w', other = turn === 'w' ? 'b' : 'w';
   let score = null, depth = 0;
   const done = u.until(/^bestmove/, l => {
     const m = / score (cp|mate) (-?\d+)( (lower|upper)bound)?/.exec(l);
@@ -491,7 +523,6 @@ const sfCache = new Map();   // FEN → the judgement (several games, the same p
 const A = new Annotator(sfCache);
 const judgeMove = (g, i) => A.judgeMove(g, i), expClass = (g, i, x) => A.expClass(g, i, x), badShare = (g, i) => A.badShare(g, i);
 const markCol = (g, i, j) => A.markCol(g, i, j), ownBest = (g, i, ex) => A.ownBest(g, i, ex);
-let sfRunning = false;
 const childFens = (g, i) => (g.expect && g.expect[i] ? g.expect[i].list.map(x => x.after) : []);
 function sfWant() {
   const g = games[V.gi]; if (!g) return [];
@@ -507,7 +538,7 @@ function sfStep() {
   const pos = [...new Set(g.fens)], posDone = pos.filter(f => sfCache.has(f)).length;
   const kids = new Set(); g.fens.forEach((_, i) => childFens(g, i).forEach(f => { if (!g.fens.includes(f)) kids.add(f); }));
   const kidsDone = [...kids].filter(f => sfCache.has(f)).length, total = pos.length + kids.size, done = posDone + kidsDone;
-  if (done < total) bgSet('sf', `Stockfish: позиции ${posDone} из ${pos.length}${g.expect ? `, ожидаемые ходы ${kidsDone} из ${kids.size}` : ''}`, done / total);
+  if (done < total) bgSet('sf', `Stockfish${sfBusy.size > 1 ? ` ×${sfBusy.size}` : ''}: позиции ${posDone} из ${pos.length}${g.expect ? `, ожидаемые ходы ${kidsDone} из ${kids.size}` : ''}`, done / total);
   else bgSet('sf', null);
   if (posDone < pos.length) {
     setStep('#stSF', 'run', `Позиции партии: ${posDone} из ${pos.length}${g.expect ? ` · ожидаемые ходы: ${kidsDone} из ${kids.size}` : ''}`,
@@ -523,21 +554,26 @@ function sfStep() {
     $('#sfbar').hidden = false;
   }
 }
-async function sfLoop() {
-  if (sfRunning) return; sfRunning = true;
-  try {
-    for (;;) {
-      const next = sfWant().find(f => !sfCache.has(f));
-      sfStep();
-      if (!next) break;
-      const r = await sfEval(next);
+/** Stockfish's searches, the most needed first (sfWant), as many at once as sfLimit() allows; each one done — the next. */
+const sfBusy = new Set();   // the positions being searched now
+let sfFailed = false;
+function sfLoop() {
+  if (sfFailed) return;
+  for (;;) {
+    if (sfBusy.size >= sfLimit()) break;
+    const next = sfWant().find(f => !sfCache.has(f) && !sfBusy.has(f));
+    if (!next) break;
+    sfBusy.add(next);
+    sfEval(next).then(r => {
       sfCache.set(next, r);
       for (const g of games) g.fens.forEach((f, i) => { if (f === next) g.ev[i] = r; });
       redraw();
-    }
-  } catch (e) {
-    console.error(e); setStep('#stSF', 'err', `Не получилось: ${e.message || e}`); $('#sfbar').hidden = true; bgSet('sf', null);
-  } finally { sfRunning = false; }
+    }, e => {
+      console.error(e); sfFailed = true;
+      setStep('#stSF', 'err', `Не получилось: ${e.message || e}`); $('#sfbar').hidden = true; bgSet('sf', null);
+    }).finally(() => { sfBusy.delete(next); sfLoop(); });
+  }
+  sfStep();
 }
 /** Everything on the board again, once per frame however many judgements came. */
 let redrawing = false;
@@ -715,7 +751,7 @@ $('#relevel').onclick = async () => {
   releveling = true; lvControl();
   try {
     const m = await loadMaia();
-    await expectations(m, g, lv, (n, k, N) => bgSet('maia', `Майя: ожидания на уровнях ${lv.w} и ${lv.b} — позиция ${k} из ${N}`, k / N));
+    await expectations(m, g, lv, (n, k, N) => bgSet('maia', `Майя${maiaCopies > 1 ? ` ×${maiaCopies}` : ''}: ожидания на уровнях ${lv.w} и ${lv.b} — позиция ${k} из ${N}`, k / N));
     g.lv = { w: lv.w, b: lv.b, manual: true };
   } catch (e) { console.error(e); $('#lvnote').textContent = `не получилось: ${e.message || e}`; }
   finally { releveling = false; bgSet('maia', null); lvControl(); redraw(); sfLoop(); }
@@ -828,7 +864,7 @@ async function run(files) {
   busy = true;
   const out = $('#out'), prog = $('#progress');
   out.innerHTML = '';
-  const show = (f, text) => { prog.hidden = false; setStep('#stRun', 'run', text, f); bgSet('maia', 'Майя: ' + text, f); };
+  const show = (f, text) => { prog.hidden = false; setStep('#stRun', 'run', text, f); bgSet('maia', `Майя${maiaCopies > 1 ? ` ×${maiaCopies}` : ''}: ` + text, f); };
   try {
     const skip = Math.max(0, +$('#skip').value || 0);
     const parsed = [];
@@ -918,7 +954,7 @@ file.onchange = () => { run([...file.files]); file.value = ''; };
 drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); run([...e.dataTransfer.files]); };
-window.MaiaLevel = { splitGames, parseGame, verdict, run, refine, curveOf, go: ply => go(ply), state: V, games: () => games, judgeMove, expClass, sfCache, CLASSES, ownBest, badShare, viewExpect };   // for the tests
+window.MaiaLevel = { pools: () => ({ cores: CORES, MAIA_N, SF_N, maia: maiaCopies, sf: sfMade }), splitGames, parseGame, verdict, run, refine, curveOf, go: ply => go(ply), state: V, games: () => games, judgeMove, expClass, sfCache, CLASSES, ownBest, badShare, viewExpect };   // for the tests
 loadMaia().catch(() => {});   // the model starts at once: by the time a PGN is chosen it is (nearly) ready
 </script>
 </body>

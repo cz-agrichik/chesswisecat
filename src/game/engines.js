@@ -14,7 +14,7 @@ const Engines = (function () {
   const SF = 'vendor/stockfish-19.0.2/stockfish-19-lite-single.js';
   const IMPORTS = { 'chess.js': CDN + 'chess.js@1.4.0/dist/esm/chess.js', 'onnxruntime-web': CDN + 'onnxruntime-web@1.31.1/dist/ort.wasm.min.mjs' };
   const abs = p => new URL(p, document.baseURI).href;
-  let maia = null, sf = null, progress = null;
+  let maia = null, sf = null, progress = null, maiaUrl = MODELS[0];
 
   /** The bare imports of maia3-js → these exact versions: an import map, added before the first module of the
       page (the site has no modules of its own, so nothing has been resolved yet). */
@@ -38,6 +38,7 @@ const Engines = (function () {
           // a game, the level by a game: many positions at once)
           const m = new Maia3({ variant: '5m', url, topK: 0, proxy: true, onProgress: (a, b) => progress && b && progress(a / b) });
           await m.load();
+          maiaUrl = url;   // the copies for the level search come from the same place
           return m;
         } catch (e) { error = e; console.warn('maia: the model from', url, 'failed:', e); }
       }
@@ -106,12 +107,30 @@ const Engines = (function () {
   const load = onProgress => Promise.all([loadMaia(onProgress), loadSF()]);
 
   /* ---- the level by the games played (app/game.js): Maia in batches, the search of level/search.js ---- */
-  let batchChain = Promise.resolve();
-  /** Maia on many positions at once, one batch after another: [{ fen, priorFens, selfElo, oppoElo }] → [{ moves }]. */
-  function predictBatch(inputs) {
-    const job = batchChain.then(() => loadMaia()).then(m => m.predictBatch(inputs, { topK: 0, maxBatchSize: 64 }));
-    batchChain = job.catch(() => {});
-    return job;
+  // Several copies of the model (each its own ONNX Runtime worker), as many as the cores and the memory allow: the
+  // search asks a round's batches at once, a batch takes a free copy. The first copy is the game's own (loadMaia).
+  const CORES = Math.max(2, navigator.hardwareConcurrency || 4), MEM = navigator.deviceMemory || 8;
+  const COPIES = Math.max(1, Math.min(4, Math.floor(CORES / 2), MEM <= 2 ? 1 : MEM <= 4 ? 2 : 4));
+  const idle = [], wait = [];
+  let copies = null;
+  function makeCopies() {
+    if (!copies) copies = loadMaia().then(async first => {
+      idle.push(first);
+      const { Maia3 } = await import(MAIA + 'dist/web/index.web.js');
+      for (let k = 1; k < COPIES; k++) {
+        const m = new Maia3({ variant: '5m', url: maiaUrl, topK: 0, proxy: true });
+        m.load().then(() => free(m), e => console.warn('maia: a copy failed:', e));   // from the cache, a moment
+      }
+    }).catch(e => { copies = null; throw e; });
+    return copies;
+  }
+  const take = () => (idle.length ? Promise.resolve(idle.pop()) : new Promise(res => wait.push(res)));
+  function free(m) { const w = wait.shift(); if (w) w(m); else idle.push(m); }
+  /** Maia on many positions at once: [{ fen, priorFens, selfElo, oppoElo }] → [{ moves }] — on a free copy. */
+  async function predictBatch(inputs) {
+    await makeCopies();
+    const m = await take();
+    try { return await m.predictBatch(inputs, { topK: 0, maxBatchSize: 64 }); } finally { free(m); }
   }
   /** The level search (src/level/search.js, an ES module shared with maia-level.html). */
   const levelSearch = () => import(abs('src/level/search.js'));
