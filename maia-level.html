@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Анализ партии — Учёный Кот</title>
+<title>Game analysis — Wise Cat</title>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
 <!-- maia-level.html — the game analyser (the page version of tools/maia_level.py, and more): open a PGN, and
@@ -33,6 +33,8 @@
   p { margin: 6px 0; }
   .muted { color: var(--muted); }
   .card { background: var(--card); border: 3px solid var(--ink); border-radius: 22px; padding: 16px 18px; margin: 14px 0; box-shadow: 0 5px 0 var(--ink); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  #lang { font: inherit; font-weight: 700; padding: 6px 10px; border-radius: 999px; border: 2px solid var(--ink); background: rgba(255, 255, 255, .7); }
   .back { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, .55);
     color: var(--ink); font-weight: 700; font-size: .95rem; text-decoration: none; }
   .lead { margin: 8px 0 4px; }
@@ -118,7 +120,7 @@
   .exp .xb { height: 9px; border-radius: 5px; background: #2D7FF9; opacity: .55; }
   .exp .xp { text-align: right; color: var(--muted); }
   .exp .xl { text-align: right; color: var(--muted); font-size: .8rem; }
-  .exp .played .xm::after { content: " ← сыграно"; font-weight: 700; color: var(--ink); font-size: .8rem; }
+  .exp .played .xm::after { content: var(--played, " ← played"); font-weight: 700; color: var(--ink); font-size: .8rem; }
   .exp .played .xb { outline: 2px solid var(--ink); outline-offset: 1px; }
   .exp > div { display: contents; }
   .maiabox .xout { margin-top: 6px; color: #A0522D; }
@@ -179,37 +181,35 @@
 </head>
 <body>
 <main>
-  <a class="back" href="./"><span aria-hidden="true">←</span> Учёный Кот</a>
-  <h1>Анализ партии</h1>
-  <p class="muted lead">Откройте PGN — партия встанет на доску, Stockfish оценит каждую позицию и отметит ошибки, а модель Maia-3
-    скажет, на какой рейтинг похожи ходы каждого игрока, и в каждой позиции покажет, каких ходов ждать от игрока этого уровня. Уровень ищется сам: сначала грубо, через 500, потом точнее там, где
-    ходы правдоподобны. По одной партии — грубо (обычно ±200, на коротких шире), несколько партий одного игрока в файле
-    складываются. Всё считается в браузере, партии никуда не отправляются.</p>
+  <div class="top"><a class="back" href="./"><span aria-hidden="true">←</span> <span data-t="back"></span></a>
+    <select id="lang" aria-label="Language / Язык"></select></div>
+  <h1 data-t="h1"></h1>
+  <p class="muted lead" data-t="lead"></p>
 
   <div class="card">
-    <div class="drop" id="drop" tabindex="0" role="button"><b>Открыть PGN</b><br><span class="muted">или перетащить файл сюда</span></div>
+    <div class="drop" id="drop" tabindex="0" role="button"><b data-t="open"></b><br><span class="muted" data-t="orDrag"></span></div>
     <input type="file" id="file" accept=".pgn,text/plain,application/x-chess-pgn" hidden multiple>
     <div class="opts">
-      <label title="Дебют обычно выучен, а не придуман за доской — для уровня по Майе">Для уровня не считать первые <input type="number" id="skip" value="8" min="0" max="60"> полуходов</label>
+      <label data-tt="skipHint"><span data-t="skipA"></span> <input type="number" id="skip" value="8" min="0" max="60"> <span data-t="skipB"></span></label>
     </div>
     <div class="steps">
-      <div class="step run" id="stModel"><span class="ic">1</span><b>Модель Майи</b><span class="st">Готовлю…</span>
+      <div class="step run" id="stModel"><span class="ic">1</span><b data-t="stModel"></b><span class="st" data-t0="preparing"></span>
         <div class="bar" id="mbar"><i></i></div></div>
-      <div class="step idle" id="stRun"><span class="ic">2</span><b>Уровень по Майе</b><span class="st" id="ptext">Откройте PGN — можно уже сейчас, пока модель грузится</span>
+      <div class="step idle" id="stRun"><span class="ic">2</span><b data-t="stRun"></b><span class="st" id="ptext" data-t0="stRunIdle"></span>
         <div id="progress" hidden><div class="bar"><i></i></div></div></div>
-      <div class="step idle" id="stSF"><span class="ic">3</span><b>Stockfish</b><span class="st">Оценит каждую позицию партии</span>
+      <div class="step idle" id="stSF"><span class="ic">3</span><b>Stockfish</b><span class="st" data-t0="stSFIdle"></span>
         <div class="bar" id="sfbar" hidden><i></i></div></div>
     </div>
   </div>
 
   <section class="card viewer" id="viewer" hidden>
-    <div class="vhead"><h2 id="vtitle"></h2><select id="gsel" hidden aria-label="Партия"></select>
-      <button type="button" id="flip" title="Смотреть за другую сторону (клавиша F)">⇅ Перевернуть</button></div>
+    <div class="vhead"><h2 id="vtitle"></h2><select id="gsel" hidden data-ta="gameSel"></select>
+      <button type="button" id="flip" data-tt="flipHint" data-t="flip"></button></div>
     <div class="vbody">
       <div>
-        <div class="vboard"><div class="evalbar" id="evalbar" title="Оценка Stockfish"><i></i><span class="hi"></span><span class="lo"></span></div><div class="board" id="board"></div></div>
-        <div class="nav"><button type="button" data-go="first" title="В начало (Home)">⏮</button><button type="button" data-go="prev" title="Назад (←)">◀</button>
-          <button type="button" data-go="next" title="Вперёд (→)">▶</button><button type="button" data-go="last" title="В конец (End)">⏭</button></div>
+        <div class="vboard"><div class="evalbar" id="evalbar" data-tt="evalTitle"><i></i><span class="hi"></span><span class="lo"></span></div><div class="board" id="board"></div></div>
+        <div class="nav"><button type="button" data-go="first" data-tt="navFirst">⏮</button><button type="button" data-go="prev" data-tt="navPrev">◀</button>
+          <button type="button" data-go="next" data-tt="navNext">▶</button><button type="button" data-go="last" data-tt="navLast">⏭</button></div>
         <div class="note" id="note" hidden></div>
       </div>
       <div>
@@ -218,28 +218,28 @@
         <div class="maiabox" id="maiabox"></div>
       </div>
     </div>
-    <svg class="egraph" id="egraph" viewBox="0 0 640 100" role="img" aria-label="Оценка Stockfish по ходу партии"></svg>
+    <svg class="egraph" id="egraph" viewBox="0 0 640 100" role="img" data-ta="graphAria"></svg>
     <div class="marks" id="marks"></div>
   </section>
 
-  <section class="card story" id="story" hidden><h2>Рассказ о партии</h2>
-    <div class="lvctl"><span>Уровни для ожиданий Майи:</span>
-      <label>белые <input type="number" id="lvw" min="600" max="2600" step="50"></label>
-      <label>чёрные <input type="number" id="lvb" min="600" max="2600" step="50"></label>
-      <button type="button" id="relevel">Пересчитать</button><span class="muted" id="lvnote"></span></div>
+  <section class="card story" id="story" hidden><h2 data-t="storyH"></h2>
+    <div class="lvctl"><span data-t="lvFor"></span>
+      <label><span data-t="whiteL"></span> <input type="number" id="lvw" min="600" max="2600" step="50"></label>
+      <label><span data-t="blackL"></span> <input type="number" id="lvb" min="600" max="2600" step="50"></label>
+      <button type="button" id="relevel" data-t="recount"></button><span class="muted" id="lvnote"></span></div>
     <div id="storytext"></div></section>
   <div class="bg" id="bg" hidden role="status" aria-live="polite"><span class="bgspin" aria-hidden="true"></span><span class="bgtext" id="bgtext"></span><span class="bgbar"><i></i></span></div>
 
   <div id="out"></div>
-  <footer>Модель — <a href="https://github.com/CSSLab/maia3" target="_blank" rel="noopener">Maia-3</a> (CSSLab, University of Toronto,
-    AGPL-3.0), шкала — блиц Lichess; оценка — <a href="https://stockfishchess.org" target="_blank" rel="noopener">Stockfish</a> 19 (GPL-3.0).
-    Уровень в командной строке — <code>tools/maia_level.py</code>.</footer>
+  <footer data-th="footer"></footer>
 </main>
 
 <script type="module">
 import { Chess } from 'chess.js';
 // how good the moves are and the story in words — src/level/annotate.js; this page counts (Maia, Stockfish) and draws
-import { Annotator, CLASSES, BLUE, ORGANIC, chances, scoreText, lossText, cpOfDrop, esc, fig, ru } from './src/level/annotate.js';
+import { Annotator, CLASSES, BLUE, ORGANIC, chances, scoreText, lossText, cpOfDrop, esc, fig } from './src/level/annotate.js';
+// the words, in five languages (the site's language, or the one picked on the page)
+import { t, num, getLang, setLang, LANGS, LANG_NAMES } from './src/level/i18n.js';
 // the level by Maia, searched coarse to fine — shared with the games with Maia
 import { MIN, MAX, COARSE, FINE, CHUNK, curveOf, refine, search, verdict, GRID, onGrid } from './src/level/search.js';
 // Maia on several cores: the page's copy and copies in workers of their own (ONNX Runtime's proxy is one worker for all)
@@ -248,11 +248,13 @@ import { makePool, copiesFor } from './src/level/maia-pool.js';
 const CDN = 'https://cdn.jsdelivr.net/npm/maia3-js@0.2.0/';
 const MODELS = [CDN + 'models/maia3_5m.onnx', 'https://huggingface.co/cemoss17/maia3-onnx/resolve/main/maia3_5m.onnx'];
 const $ = s => document.querySelector(s);
-const movesWord = n => ru(n, 'ход', 'хода', 'ходов').split(' ')[1];
 
+/** A phrase to say later, in the language of the moment: L('key', …args) (its args may be phrases too). */
+const L = (...a) => ({ phrase: a });
+const say = x => (x && x.phrase ? t(x.phrase[0], ...x.phrase.slice(1).map(say)) : x);
 function setStep(id, state, text, frac) {
   const el = $(id); el.className = 'step ' + state;
-  if (text != null) el.querySelector('.st').textContent = text;
+  if (text != null) { const st = el.querySelector('.st'); st.textContent = say(text); st.dataset.set = '1'; st._phrase = text.phrase ? text : null; }   // set: no longer the first words
   const bar = el.querySelector('.bar i'); if (bar && frac != null) bar.style.width = Math.round(frac * 100) + '%';
 }
 
@@ -272,30 +274,30 @@ let maia = null, ready = false;
 const MB = x => (x / 1048576).toLocaleString('ru', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 function loadMaia() {
   if (!maia) maia = (async () => {
-    setStep('#stModel', 'run', 'Скачиваю программу модели…', 0); $('#mbar').hidden = false;
+    setStep('#stModel', 'run', L('dlProgram'), 0); $('#mbar').hidden = false;
     const { Maia3 } = await import(CDN + 'dist/web/index.web.js');
     let error;
     for (const url of MODELS) {
       try {
-        setStep('#stModel', 'run', 'Скачиваю модель…', 0);
+        setStep('#stModel', 'run', L('dlModel'), 0);
         // proxy: ONNX Runtime runs the model in its own worker — the page doesn't freeze while it counts
         const m = new Maia3({ variant: '5m', url, topK: 0, proxy: true, onProgress: (a, b) => {
           if (!b) return;
-          setStep('#stModel', 'run', a < b ? `Скачиваю модель: ${MB(a)} из ${MB(b)} МБ (в первый раз; потом — из кеша)` : 'Запускаю модель…', a / b);
+          setStep('#stModel', 'run', a < b ? L('dlModelOf', MB(a), MB(b)) : L('starting'), a / b);
         } });
         await m.load();
-        setStep('#stModel', 'ok', MAIA_N > 1 ? `Готова (копий для счёта: 1 из ${MAIA_N}, остальные загружаются)` : 'Готова', 1); $('#mbar').hidden = true; ready = true;
-        pool = makePool(m, url, MAIA_N, k => { maiaCopies = k; setStep('#stModel', 'ok', `Готова (копий для счёта: ${k} из ${MAIA_N})`, 1); });
+        setStep('#stModel', 'ok', MAIA_N > 1 ? L('readyLoading', MAIA_N) : L('ready'), 1); $('#mbar').hidden = true; ready = true;
+        pool = makePool(m, url, MAIA_N, k => { maiaCopies = k; setStep('#stModel', 'ok', L('readyCopies', k, MAIA_N), 1); });
         return m;
       } catch (e) { error = e; console.warn('maia: the model from', url, 'failed:', e); }
     }
     throw error;
   })().catch(e => {
     maia = null;
-    setStep('#stModel', 'err', `Не загрузилась: ${e && e.message || e}. Проверьте интернет.`); $('#mbar').hidden = true;
+    setStep('#stModel', 'err', L('loadFail', e && e.message || e)); $('#mbar').hidden = true;
     const el = $('#stModel');
     if (!el.querySelector('.retry')) {
-      const b = document.createElement('button'); b.className = 'retry'; b.textContent = 'Попробовать ещё раз';
+      const b = document.createElement('button'); b.className = 'retry'; b.textContent = t('retry');
       b.onclick = () => { b.remove(); loadMaia().catch(() => {}); }; el.append(b);
     }
     throw e;
@@ -402,11 +404,11 @@ function bgDraw() {
     if (!BG.t0) BG.t0 = now;
     el.hidden = false; el.classList.remove('done');
     const left = act.map(a => (a.frac > a.f0 + 0.01 ? (now - a.t0) * (1 - a.frac) / (a.frac - a.f0) : null));
-    const eta = left.every(x => x != null) ? ` · осталось ≈ ${clock(Math.max(...left))}` : '';
-    $('#bgtext').innerHTML = act.map(a => esc(a.text)).join('<br>') + `<br><span class="muted">идёт ${clock(now - BG.t0)}${eta}</span>`;
+    const eta = left.every(x => x != null) ? t('eta', clock(Math.max(...left))) : '';
+    $('#bgtext').innerHTML = act.map(a => esc(a.text)).join('<br>') + `<br><span class="muted">${t('running', clock(now - BG.t0))}${eta}</span>`;
     el.querySelector('.bgbar i').style.width = Math.round(100 * Math.min(...act.map(a => a.frac || 0))) + '%';
   } else if (BG.t0) {
-    $('#bgtext').textContent = `✓ Всё посчитано за ${clock(now - BG.t0)}`;
+    BG.doneMs = now - BG.t0; $('#bgtext').textContent = t('allDone', clock(BG.doneMs));
     BG.t0 = 0; el.classList.add('done');
     setTimeout(() => { if (!BG.t0) el.hidden = true; }, 6000);
   }
@@ -476,9 +478,9 @@ function newSF() {
       }),
     };
     w.onmessage = e => { for (const f of [...listeners]) f(String(e.data)); };
-    w.onerror = e => reject(new Error('stockfish: ' + (e.message || 'не запустился')));
-    const t = setTimeout(() => { w.terminate(); reject(new Error('stockfish: нет ответа')); }, 30000);
-    u.until(/^readyok/).then(() => { clearTimeout(t); resolve(u); });
+    w.onerror = e => reject(new Error('stockfish: ' + (e.message || t('sfNoStart'))));
+    const timer = setTimeout(() => { w.terminate(); reject(new Error('stockfish: ' + t('sfNoAnswer'))); }, 30000);
+    u.until(/^readyok/).then(() => { clearTimeout(timer); resolve(u); });
     u.send('uci'); u.send('isready');
   });
 }
@@ -535,19 +537,19 @@ function sfStep() {
   const pos = [...new Set(g.fens)], posDone = pos.filter(f => sfCache.has(f)).length;
   const kids = new Set(); g.fens.forEach((_, i) => childFens(g, i).forEach(f => { if (!g.fens.includes(f)) kids.add(f); }));
   const kidsDone = [...kids].filter(f => sfCache.has(f)).length, total = pos.length + kids.size, done = posDone + kidsDone;
-  if (done < total) bgSet('sf', `Stockfish${sfBusy.size > 1 ? ` ×${sfBusy.size}` : ''}: позиции ${posDone} из ${pos.length}${g.expect ? `, ожидаемые ходы ${kidsDone} из ${kids.size}` : ''}`, done / total);
+  if (done < total) bgSet('sf', t('bgSF', sfBusy.size > 1 ? ` ×${sfBusy.size}` : '', posDone, pos.length, g.expect ? kidsDone : null, kids.size), done / total);
   else bgSet('sf', null);
   if (posDone < pos.length) {
-    setStep('#stSF', 'run', `Позиции партии: ${posDone} из ${pos.length}${g.expect ? ` · ожидаемые ходы: ${kidsDone} из ${kids.size}` : ''}`,
+    setStep('#stSF', 'run', L('stepSF', posDone, pos.length, g.expect ? kidsDone : null, kids.size),
       posDone / (pos.length + kids.size));
     $('#sfbar').hidden = false; return;
   }
   const kidDone = [...kids].filter(f => sfCache.has(f)).length;
   if (posDone === pos.length && kidDone === kids.size) {
-    setStep('#stSF', 'ok', `Готово: ${ru(pos.length, 'позиция', 'позиции', 'позиций')} партии${kids.size ? ` и ${ru(kids.size, 'ожидаемый ход', 'ожидаемых хода', 'ожидаемых ходов')}` : ''} (глубина ${SF_DEPTH})${g.expect ? '' : '; ожидаемые ходы — когда Майя определит уровень'}`, 1);
+    setStep('#stSF', 'ok', L('sfDone', pos.length, kids.size, SF_DEPTH, !!g.expect), 1);
     $('#sfbar').hidden = true;
   } else {
-    setStep('#stSF', 'run', `Позиции партии: ${posDone} из ${pos.length}${g.expect ? ` · ожидаемые ходы: ${kidDone} из ${kids.size}` : ''}`, (posDone + kidDone) / (pos.length + kids.size));
+    setStep('#stSF', 'run', L('stepSF', posDone, pos.length, g.expect ? kidDone : null, kids.size), (posDone + kidDone) / (pos.length + kids.size));
     $('#sfbar').hidden = false;
   }
 }
@@ -567,7 +569,7 @@ function sfLoop() {
       redraw();
     }, e => {
       console.error(e); sfFailed = true;
-      setStep('#stSF', 'err', `Не получилось: ${e.message || e}`); $('#sfbar').hidden = true; bgSet('sf', null);
+      setStep('#stSF', 'err', L('failed', e.message || e)); $('#sfbar').hidden = true; bgSet('sf', null);
     }).finally(() => { sfBusy.delete(next); sfLoop(); });
   }
   sfStep();
@@ -619,23 +621,23 @@ function showEval() {
   bar.classList.toggle('flip', V.flip);
   const ch = ev ? chances(ev) : 0, white = (1 + ch) / 2;
   bar.querySelector('i').style.height = (V.flip ? 1 - white : white) * 100 + '%';
-  const t = ev ? scoreText(ev) : '';
+  const num1 = ev ? scoreText(ev) : '';
   const lo = bar.querySelector('.lo'), hi = bar.querySelector('.hi');
   // the number sits on the side that is ahead
   const whiteAhead = ch >= 0, onLo = whiteAhead !== V.flip;
-  lo.textContent = onLo ? t : ''; hi.textContent = onLo ? '' : t;
+  lo.textContent = onLo ? num1 : ''; hi.textContent = onLo ? '' : num1;
   lo.style.color = whiteAhead ? '#403D39' : '#fff'; hi.style.color = whiteAhead ? '#403D39' : '#fff';
   const line = $('#sfline');
-  if (!ev) { line.innerHTML = '<span class="muted">Stockfish ещё не дошёл до этой позиции…</span>'; return; }
+  if (!ev) { line.innerHTML = `<span class="muted">${t('sfNotYet')}</span>`; return; }
   let s = `Stockfish: <b>${scoreText(ev)}</b>`;
-  if (ev.best) { let san = ev.best; try { san = new Chess(g.fens[V.ply]).move(ev.best).san; } catch (e) { /* UCI */ } s += ` · лучший ход <b>${esc(fig(san))}</b>`; }
-  s += ` <span class="muted">(глубина ${ev.depth})</span>`;
+  if (ev.best) { let san = ev.best; try { san = new Chess(g.fens[V.ply]).move(ev.best).san; } catch (e) { /* UCI */ } s += t('bestMove', esc(fig(san))); }
+  s += ` <span class="muted">${t('depth', ev.depth)}</span>`;
   const jm = V.ply ? judgeMove(g, V.ply - 1) : null;
   if (jm) {
     const p = g.plies[V.ply - 1], C = CLASSES[jm.k];
-    s += `<div class="jm">Ход ${Math.floor(p.ply / 2) + 1}${p.color === 'w' ? '.' : '…'}${esc(fig(p.san))}${jm.mark ? `<b class="mk" style="color:${markCol(g, V.ply - 1, jm)}">${jm.mark}</b>` : ''} — `
+    s += `<div class="jm">${t('moveW')} ${Math.floor(p.ply / 2) + 1}${p.color === 'w' ? '.' : '…'}${esc(fig(p.san))}${jm.mark ? `<b class="mk" style="color:${markCol(g, V.ply - 1, jm)}">${jm.mark}</b>` : ''} — `
       + `<span class="cls" style="--c:${C.col}">${C.name}</span> <span class="muted">${lossText(jm.loss)}</span>`
-      + (jm.organic ? `<div class="org">Органическая ${jm.k === 3 ? 'неточность' : 'ошибка'} на этом уровне: ни один из ожидаемых ходов не лучше.</div>` : '') + '</div>';
+      + (jm.organic ? `<div class="org">${t('organicNote', jm.k === 3)}</div>` : '') + '</div>';
   }
   line.innerHTML = s;
 }
@@ -653,45 +655,44 @@ $('#note').onclick = e => { const t = e.target.closest('[data-ply]'); if (!t) re
 /** Maia under the board: what the side to move was expected to play at its level, and the move played. */
 function showMaia() {
   const g = games[V.gi], box = $('#maiabox'), base = g.expect && g.expect[V.ply], ex = viewExpect(g, V.ply);
-  const side = c => (c === 'w' ? 'белых' : 'чёрных');
   // the switch: the level found, SHIFT weaker, SHIFT stronger
   const sw = base ? `<div class="lvsw">${[-SHIFT, 0, SHIFT].map(d => {
     const e = shiftedElo(base.elo, d);
-    return `<button type="button" data-shift="${d}" class="${V.shift === d ? 'on' : ''}"${d && e === base.elo ? ' disabled' : ''}>${d ? `${d > 0 ? '+' : '−'}${SHIFT} · ${e}` : `уровень · ${base.elo}`}</button>`;
+    return `<button type="button" data-shift="${d}" class="${V.shift === d ? 'on' : ''}"${d && e === base.elo ? ' disabled' : ''}>${d ? `${d > 0 ? '+' : '−'}${SHIFT} · ${e}` : `${t('levelBtn')} · ${base.elo}`}</button>`;
   }).join('')}</div>` : '';
-  if (base && !ex) { box.innerHTML = sw + `<span class="muted">Майя считает, что здесь играют на уровне ≈ ${shiftedElo(base.elo, V.shift)}…</span>`; ensureView(g, V.ply); return; }
+  if (base && !ex) { box.innerHTML = sw + `<span class="muted">${t('thinking', shiftedElo(base.elo, V.shift))}</span>`; ensureView(g, V.ply); return; }
   if (!ex) {
-    box.innerHTML = V.ply === g.fens.length - 1 && new Chess(g.fens[V.ply]).isGameOver() ? '<span class="muted">Партия окончена.</span>'
-      : '<span class="muted">Майя: ожидаемые ходы появятся, когда определится уровень игроков (шаг 2).</span>';
+    box.innerHTML = V.ply === g.fens.length - 1 && new Chess(g.fens[V.ply]).isGameOver() ? `<span class="muted">${t('gameOver')}</span>`
+      : `<span class="muted">${t('expLater')}</span>`;
     return;
   }
   const san = uci => { try { return fig(new Chess(g.fens[V.ply]).move(uci).san); } catch (e) { return uci; } };
-  const pc = q => `${(100 * q).toLocaleString('ru', { maximumFractionDigits: q < 0.1 ? 1 : 0 })}%`;
+  const pc = q => `${num(100 * q, { maximumFractionDigits: q < 0.1 ? 1 : 0 })}%`;
   const top = ex.list[0] ? ex.list[0].p : 1;
-  let s = sw + `<div class="mh">Чего ждать от ${side(ex.c)} уровня <b>≈ ${ex.elo}</b> <span class="muted">(против ≈ ${ex.oppo}${ex.list.length > 1 ? `; эти ходы — ${pc(ex.cum)} всех` : ''})</span>:</div><div class="exp">`;
+  let s = sw + `<div class="mh">${t('expectHead', ex.c, ex.elo, ex.oppo, ex.list.length > 1 ? pc(ex.cum) : null)}</div><div class="exp">`;
   for (const x of ex.list) {
     const played = ex.played && x.uci === ex.played.uci, cl = expClass(g, V.ply, x);
     s += `<div class="${played ? 'played' : ''}"><span class="xm">${esc(san(x.uci))}</span>`
-      + `<span class="xb" style="width:${Math.max(4, 100 * x.p / top)}%;background:${cl ? CLASSES[cl.k].col : BLUE};opacity:${cl ? 0.85 : 0.5}" title="${cl ? CLASSES[cl.k].name : 'Stockfish ещё считает'}"></span>`
-      + `<span class="xp">${pc(x.p)}</span><span class="xl" title="Потеря в сантипешках (по шансам на победу)">${cl ? lossText(cl.loss) : '…'}</span></div>`;
+      + `<span class="xb" style="width:${Math.max(4, 100 * x.p / top)}%;background:${cl ? CLASSES[cl.k].col : BLUE};opacity:${cl ? 0.85 : 0.5}" title="${cl ? CLASSES[cl.k].name : t('stillCounting')}"></span>`
+      + `<span class="xp">${pc(x.p)}</span><span class="xl" title="${t('lossHint')}">${cl ? lossText(cl.loss) : '…'}</span></div>`;
   }
   s += '</div>';
   const own = ownBest(g, V.ply, ex);
   if (own) s += `<div class="xown"><svg viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="${CLASSES[0].col}" stroke-width="3" stroke-dasharray="4 3"/></svg>`
-    + `Лучший ход Stockfish — <b>${esc(san(own))}</b>: на этом уровне его не ждут (пунктирная стрелка).</div>`;
+    + `${t('sfOwn', esc(san(own)))}</div>`;
   const p = ex.played;
-  if (p && !ex.list.some(x => x.uci === p.uci)) s += `<div class="xout">Сыграно ${esc(fig(p.san))} — так играют ${pc(p.p)}, ${p.rank}-й по частоте из ${p.of}: вне ожиданий этого уровня.</div>`;
+  if (p && !ex.list.some(x => x.uci === p.uci)) s += `<div class="xout">${t('playedOut', esc(fig(p.san)), pc(p.p), p.rank, p.of)}</div>`;
   box.innerHTML = s;
 }
 function drawMoves() {
   const g = games[V.gi], box = $('#moves');
-  let html = `<div class="mstart${V.ply === 0 ? ' on' : ''}" data-ply="0">Начальная позиция</div>`;
+  let html = `<div class="mstart${V.ply === 0 ? ' on' : ''}" data-ply="0">${t('startPos')}</div>`;
   const first = g.plies.length && g.plies[0].color === 'b';
   if (first) html += `<span class="mn">${Math.floor(g.plies[0].ply / 2) + 1}.</span><span class="mv none">…</span>`;
   g.plies.forEach((p, i) => {
     if (p.color === 'w') html += `<span class="mn">${Math.floor(i / 2) + 1}.</span>`;
     const jm = judgeMove(g, i), C = jm && CLASSES[jm.k];
-    const title = jm ? `${C.name}, ${lossText(jm.loss)}${jm.organic ? ` — органическая ${jm.k === 3 ? 'неточность' : 'ошибка'} на этом уровне` : ''}` : '';
+    const title = jm ? `${C.name}, ${lossText(jm.loss)}${jm.organic ? t('organicTitle', jm.k === 3) : ''}` : '';
     html += `<span class="mv${V.ply === i + 1 ? ' on' : ''}${jm ? ' cl' : ''}" data-ply="${i + 1}"${jm ? ` style="--mc:${C.col}" title="${title}"` : ''}>${esc(fig(p.san))}`
       + `${jm && jm.mark ? `<span class="mk${jm.organic ? ' org' : ''}" style="color:${markCol(g, i, jm)}">${jm.mark}</span>` : ''}</span>`;
   });
@@ -719,11 +720,11 @@ function drawMarks() {
   let judged = 0;
   g.plies.forEach((p, i) => { const jm = judgeMove(g, i); if (!jm) return; judged++; if (jm.mark) { n[p.color][jm.mark] = (n[p.color][jm.mark] || 0) + 1; if (jm.organic) org[p.color]++; } });
   if (!judged) { $('#marks').innerHTML = ''; return; }
-  const name = c => esc(g.headers[c === 'w' ? 'White' : 'Black'] || (c === 'w' ? 'Белые' : 'Чёрные'));
+  const name = c => esc(g.headers[c === 'w' ? 'White' : 'Black'] || t('Side', c));
   const COL = { '??': CLASSES[6].col, '?': CLASSES[5].col, '?!': CLASSES[3].col };
   const line = c => `<span><b>${name(c)}</b>: ${['??', '?', '?!'].map(k => `<span class="mk" style="color:${COL[k]}">${k}</span> ${n[c][k] || 0}`).join(' · ')}`
-    + `${org[c] ? ` · <span style="color:${ORGANIC}" title="Ошибки, которых не избежал бы ни один из ожидаемых на этом уровне ходов">органических ${org[c]}</span>` : ''}</span>`;
-  const legend = `<span class="legend">${CLASSES.map(c => `<i style="background:${c.col}" title="${c.name}"></i>${c.cp < Infinity ? `≤ ${c.cp}` : '> 300'}`).join(' ')} <span class="muted">сантипешек потери (по шансам на победу, как на Lichess)</span></span>`;
+    + `${org[c] ? ` · <span style="color:${ORGANIC}" title="${t('orgTitle')}">${t('orgCount', org[c])}</span>` : ''}</span>`;
+  const legend = `<span class="legend">${CLASSES.map(c => `<i style="background:${c.col}" title="${c.name}"></i>${c.cp < Infinity ? `≤ ${c.cp}` : '> 300'}`).join(' ')} <span class="muted">${t('legendLoss')}</span></span>`;
   $('#marks').innerHTML = line('w') + line('b') + legend;
 }
 function go(ply) {
@@ -738,8 +739,8 @@ function lvControl() {
   const g = games[V.gi], lv = g && g.lv;
   if (document.activeElement !== $('#lvw') && document.activeElement !== $('#lvb')) { $('#lvw').value = lv ? lv.w : ''; $('#lvb').value = lv ? lv.b : ''; }
   $('#relevel').disabled = !lv || busy || releveling;
-  $('#lvnote').textContent = !lv ? 'появятся, когда Майя определит уровень (шаг 2)' : releveling ? 'Майя пересчитывает…'
-    : busy ? 'Майя ещё считает партии' : lv.manual ? 'заданы вручную' : 'определены автоматически';
+  $('#lvnote').textContent = !lv ? t('lvLater') : releveling ? t('lvRecounting')
+    : busy ? t('lvBusy') : lv.manual ? t('lvManual') : t('lvAuto');
 }
 $('#relevel').onclick = async () => {
   const g = games[V.gi]; if (!g || !g.lv || busy || releveling) return;
@@ -748,9 +749,9 @@ $('#relevel').onclick = async () => {
   releveling = true; lvControl();
   try {
     const m = await loadMaia();
-    await expectations(m, g, lv, (n, k, N) => bgSet('maia', `Майя${maiaCopies > 1 ? ` ×${maiaCopies}` : ''}: ожидания на уровнях ${lv.w} и ${lv.b} — позиция ${k} из ${N}`, k / N));
+    await expectations(m, g, lv, (n, k, N) => bgSet('maia', t('bgExpect', maiaCopies > 1 ? ` ×${maiaCopies}` : '', lv.w, lv.b, k, N), k / N));
     g.lv = { w: lv.w, b: lv.b, manual: true };
-  } catch (e) { console.error(e); $('#lvnote').textContent = `не получилось: ${e.message || e}`; }
+  } catch (e) { console.error(e); $('#lvnote').textContent = t('lvFail', e.message || e); }
   finally { releveling = false; bgSet('maia', null); lvControl(); redraw(); sfLoop(); }
 };
 function openGame(gi) {
@@ -812,7 +813,7 @@ function chart(run) {
     g += `<polyline points="${pts.map(r => `${x(r.move)},${y(r[c].best)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>`;
     g += pts.map(r => `<circle cx="${x(r.move)}" cy="${y(r[c].best)}" r="2.6" fill="${col}"/>`).join('');
   }
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Оценка уровней по ходу партии">${g}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('chartAria')}">${g}</svg>`;
 }
 /** The likelihood at the levels searched (coarse far from the best, by 100 near it). */
 function curve(s, c) {
@@ -826,32 +827,43 @@ function gameHtml(gi, game, res) {
   const h = game.headers, n = Math.ceil(game.plies.length / 2);
   const name = c => h[c === 'w' ? 'White' : 'Black'] || '?';
   const elo = c => h[c === 'w' ? 'WhiteElo' : 'BlackElo'];
-  let s = `<section class="card"><h2>${gi + 1}. ${esc(name('w'))} — ${esc(name('b'))} <span class="muted">${esc(h.Result || '*')}, ${n} ${movesWord(n)}</span></h2>`;
+  let s = `<section class="card"><h2>${gi + 1}. ${esc(name('w'))} — ${esc(name('b'))} <span class="muted">${esc(h.Result || '*')}, ${t('movesN', n)}</span></h2>`;
   s += '<div class="who">';
   for (const c of ['w', 'b']) {
     const d = res.sides[c];
-    s += `<div class="verdict"><div class="side ${c}">${c === 'w' ? 'белые' : 'чёрные'}</div><div class="name">${esc(name(c))}${elo(c) ? ` <span class="muted">(в PGN: ${esc(elo(c))})</span>` : ''}</div>`;
-    if (!d.n) { s += '<small>мало ходов для оценки</small></div>'; continue; }
-    s += `<div class="lv">≈ ${d.v.best}</div><small>правдоподобно ${d.v.lo}–${d.v.hi}; ходов ${d.n}; как сыграла бы Майя ${d.v.best} — ${Math.round(100 * d.match / d.n)}%</small></div>`;
+    s += `<div class="verdict"><div class="side ${c}">${t('sideL', c)}</div><div class="name">${esc(name(c))}${elo(c) ? ` <span class="muted">${t('inPgn', esc(elo(c)))}</span>` : ''}</div>`;
+    if (!d.n) { s += `<small>${t('fewMoves')}</small></div>`; continue; }
+    s += `<div class="lv">≈ ${d.v.best}</div><small>${t('likely', d.v.lo, d.v.hi, d.n, d.v.best, Math.round(100 * d.match / d.n))}</small></div>`;
   }
   s += '</div>';
-  if (res.run.length > 1) s += `<h3>По ходу партии</h3>${chart(res.run)}<p class="muted" style="font-size:.85rem">Линия — уровень по ходам до этого момента, полоса — правдоподобный разброс; <b style="color:var(--w)">белые</b>, <b style="color:var(--b)">чёрные</b>. Уровень соперника взят по всей партии.</p>`;
+  if (res.run.length > 1) s += `<h3>${t('alongH')}</h3>${chart(res.run)}<p class="muted" style="font-size:.85rem">${t('chartNote')}</p>`;
   for (const c of ['w', 'b']) {
     const d = res.sides[c]; if (!d.n) continue;
-    s += `<details${c === 'w' ? ' open' : ''}><summary>${c === 'w' ? 'Белые' : 'Чёрные'}: правдоподобие по уровням и нетипичные ходы</summary>`;
+    s += `<details${c === 'w' ? ' open' : ''}><summary>${t('curveSum', c)}</summary>`;
     s += curve(d, c);
-    s += `<p class="muted" style="font-size:.85rem">Проверено ${ru(d.levels.length, 'уровень', 'уровня', 'уровней')} из 21: около лучшего — через 100, дальше — реже.</p>`;
+    s += `<p class="muted" style="font-size:.85rem">${t('checked', d.levels.length)}</p>`;
     if (d.odd.length) {
-      s += '<h3>Ходы, меньше всего похожие на этот уровень</h3><ul class="odd">' + d.odd.map(o =>
-        `<li data-gi="${gi}" data-ply="${o.p.ply + 1}" title="Показать на доске"><b>${Math.floor(o.p.ply / 2) + 1}${o.p.color === 'w' ? '.' : '…'}${esc(fig(o.p.san))}</b> — так играют ${(100 * o.share).toLocaleString('ru', { maximumFractionDigits: 1, minimumFractionDigits: 1 })}% игроков ${d.v.best}; чаще всего — ${esc(fig(o.alt))} (${Math.round(100 * o.altShare)}%)</li>`).join('') + '</ul>';
-    } else s += '<p class="muted">Нетипичных ходов нет: каждый ход — самый частый у игроков этого уровня.</p>';
+      s += `<h3>${t('oddH')}</h3><ul class="odd">` + d.odd.map(o =>
+        `<li data-gi="${gi}" data-ply="${o.p.ply + 1}" title="${t('showOnBoard')}"><b>${Math.floor(o.p.ply / 2) + 1}${o.p.color === 'w' ? '.' : '…'}${esc(fig(o.p.san))}</b>${t('oddItem', num(100 * o.share, { maximumFractionDigits: 1, minimumFractionDigits: 1 }), d.v.best, esc(fig(o.alt)), Math.round(100 * o.altShare))}</li>`).join('') + '</ul>';
+    } else s += `<p class="muted">${t('noOdd')}</p>`;
     s += '</details>';
   }
   if (res.run.length) {
-    s += `<details><summary>Таблица по ходам</summary><table><tr><th>ход</th><th>белые</th><th>чёрные</th></tr>` +
+    s += `<details><summary>${t('tableSum')}</summary><table><tr><th>${t('thMove')}</th><th>${t('thW')}</th><th>${t('thB')}</th></tr>` +
       res.run.map(r => `<tr><td>${r.move}.</td><td>${r.w ? `${r.w.best} <span class="muted">(${r.w.lo}–${r.w.hi})</span>` : '—'}</td><td>${r.b ? `${r.b.best} <span class="muted">(${r.b.lo}–${r.b.hi})</span>` : '—'}</td></tr>`).join('') + '</table></details>';
   }
   return s + '</section>';
+}
+
+/* ---------- the results under the viewer: kept, so a change of language draws them again ---------- */
+let outParts = [];   // { err, msg } | { gi, res } | { multi: [[name, totals]] }
+function drawOut() {
+  $('#out').innerHTML = outParts.map(x => (x.err ? `<p class="err">${esc(t('readFail', x.err, x.msg))}</p>`
+    : x.multi ? `<section class="card"><h2>${t('togetherH')}</h2>` + x.multi.map(([name, tot]) => {
+      const v = verdict(GRID, tot.ll);
+      return `<p><b>${esc(name)}</b>: ≈ ${v.best} <span class="muted">${t('together', v.lo, v.hi, tot.games, tot.n)}</span></p>`;
+    }).join('') + '</section>'
+    : gameHtml(x.gi, games[x.gi], x.res))).join('');
 }
 
 /* ---------- the run ---------- */
@@ -860,23 +872,23 @@ async function run(files) {
   if (busy || !files.length) return;
   busy = true;
   const out = $('#out'), prog = $('#progress');
-  out.innerHTML = '';
-  const show = (f, text) => { prog.hidden = false; setStep('#stRun', 'run', text, f); bgSet('maia', `Майя${maiaCopies > 1 ? ` ×${maiaCopies}` : ''}: ` + text, f); };
+  out.innerHTML = ''; outParts = [];
+  const show = (f, text) => { prog.hidden = false; setStep('#stRun', 'run', text, f); bgSet('maia', `${t('maiaW')}${maiaCopies > 1 ? ` ×${maiaCopies}` : ''}: ` + text, f); };
   try {
     const skip = Math.max(0, +$('#skip').value || 0);
     const parsed = [];
     for (const f of files) {
       for (const pgn of splitGames(await f.text())) {
         try { const g = parseGame(pgn); if (g.plies.length) parsed.push(Object.assign(g, { ev: [] })); }
-        catch (e) { out.insertAdjacentHTML('beforeend', `<p class="err">${esc(f.name)}: партию не удалось прочитать (${esc(e.message)})</p>`); }
+        catch (e) { outParts.push({ err: f.name, msg: e.message }); drawOut(); }
       }
     }
-    if (!parsed.length) { setStep('#stRun', 'err', 'В файле нет партий.'); prog.hidden = true; return; }
+    if (!parsed.length) { setStep('#stRun', 'err', L('noGames')); prog.hidden = true; return; }
     games = parsed;
     showViewer();   // the board and Stockfish start at once; Maia — when her model is ready
     const plies = games.reduce((n, g) => n + Math.max(0, g.plies.length - skip), 0);
-    const what = `${games.length > 1 ? ru(games.length, 'партия', 'партии', 'партий') + ', ' : ''}${ru(plies, 'полуход', 'полухода', 'полуходов')}`;
-    if (!ready) { setStep('#stRun', 'wait', `Жду модель (шаг 1), потом сразу начну: ${what}`, 0); prog.hidden = true; bgSet('maia', 'Майя: загружается модель…', 0); }
+    const what = () => t('what', games.length, plies);   // a function: the words of the language at the moment
+    if (!ready) { setStep('#stRun', 'wait', L('waitModel', L('what', games.length, plies)), 0); prog.hidden = true; bgSet('maia', t('bgLoading'), 0); }
     const m = await loadMaia();
     const totals = new Map();
     // how much is done: positions asked; how much there will be is known only roughly (the finer rounds depend on
@@ -887,20 +899,20 @@ async function run(files) {
     const left = f => {
       if (f < 0.05) return '';
       const sec = (performance.now() - t0) / 1000 * (1 - f) / f;
-      return sec < 60 ? ` · осталось ≈ ${Math.max(1, Math.round(sec / 5) * 5)} с` : ` · осталось ≈ ${Math.round(sec / 60)} мин`;
+      return sec < 60 ? t('leftS', Math.max(1, Math.round(sec / 5) * 5)) : t('leftM', Math.round(sec / 60));
     };
     for (let gi = 0; gi < games.length; gi++) {
-      const g = games.length > 1 ? `Партия ${gi + 1} из ${games.length} · ` : '';
-      let stage = 'начинаю';
+      const g = games.length > 1 ? t('gameOf', gi + 1, games.length) : '';
+      let stage = t('beginning');
       show(frac(), `${g}${stage}…`);
       const res = await analyse(m, games[gi], skip, (pass, n, S, round) => {
         if (S) {   // a new round: what it does (the first round — the coarse levels; the levels of this round are not counted yet)
           const near = ['w', 'b'].filter(c => S[c].size).map(c => {
             const M = new Map([...S[c]].filter(([, e]) => e.top.every(Boolean)));
             if (!M.size) return '';
-            const { levels, ll } = curveOf(M); return `${c === 'w' ? 'белые' : 'чёрные'} около ${verdict(levels, ll).best}`;
+            const { levels, ll } = curveOf(M); return t('around', c, verdict(levels, ll).best);
           }).filter(Boolean);
-          stage = `проход ${pass} из 2: ${round === 1 ? 'грубо, через 500' : 'уточняю — ' + near.join(', ')}`;
+          stage = t('pass', pass, round === 1, near.join(', '));
         }
         doneN += n;
         const f = frac();
@@ -914,31 +926,26 @@ async function run(files) {
       games[gi].lv = { w: lv.w, b: lv.b, manual: false };
       await expectations(m, games[gi], lv, (n, k, N) => {
         doneN += n; const f = frac();
-        show(f, `${g}ожидания Майи на уровнях ≈ ${lv.w} и ≈ ${lv.b}: позиция ${k} из ${N} · ${Math.round(100 * f)}%${left(f)}`);
+        show(f, `${g}${t('expectRun', lv.w, lv.b, k, N, Math.round(100 * f))}${left(f)}`);
       });
       redraw(); sfLoop(); lvControl();   // Stockfish judges the expected moves in the background
-      out.insertAdjacentHTML('beforeend', gameHtml(gi, games[gi], res));
+      outParts.push({ gi, res }); drawOut();
       for (const c of ['w', 'b']) {
         const d = res.sides[c]; if (!d.n) continue;
         const name = games[gi].headers[c === 'w' ? 'White' : 'Black'] || '?';
-        const t = totals.get(name) || { ll: new Float64Array(GRID.length), n: 0, games: 0 };
+        const tot = totals.get(name) || { ll: new Float64Array(GRID.length), n: 0, games: 0 };
         const gr = onGrid(d.levels, d.ll);
-        for (let k = 0; k < GRID.length; k++) t.ll[k] += gr[k];
-        t.n += d.n; t.games++; totals.set(name, t);
+        for (let k = 0; k < GRID.length; k++) tot.ll[k] += gr[k];
+        tot.n += d.n; tot.games++; totals.set(name, tot);
       }
     }
     const multi = [...totals].filter(([, t]) => t.games > 1);
-    if (multi.length) {
-      out.insertAdjacentHTML('beforeend', '<section class="card"><h2>По всем партиям игрока вместе</h2>' + multi.map(([name, t]) => {
-        const v = verdict(GRID, t.ll);
-        return `<p><b>${esc(name)}</b>: ≈ ${v.best} <span class="muted">(правдоподобно ${v.lo}–${v.hi}; партий ${t.games}, ходов ${t.n})</span></p>`;
-      }).join('') + '</section>');
-    }
+    if (multi.length) { outParts.push({ multi }); drawOut(); }
     prog.hidden = true;
-    setStep('#stRun', 'ok', `Готово, оценено: ${what}. Результаты — ниже`);
+    setStep('#stRun', 'ok', L('doneWhat', L('what', games.length, plies)));
   } catch (e) {
     console.error(e);
-    prog.hidden = true; setStep('#stRun', 'err', `Не получилось: ${e.message || e}`);
+    prog.hidden = true; setStep('#stRun', 'err', L('failed', e.message || e));
   } finally { busy = false; bgSet('maia', null); if (games.length) lvControl(); }
 }
 // positions asked per counted ply, on the average (2 passes: 5 coarse levels + the finer ones) — for the progress
@@ -952,6 +959,28 @@ drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
 drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); run([...e.dataTransfer.files]); };
 window.MaiaLevel = { pools: () => ({ cores: CORES, MAIA_N, SF_N, maia: maiaCopies, sf: sfMade }), splitGames, parseGame, verdict, run, refine, curveOf, go: ply => go(ply), state: V, games: () => games, judgeMove, expClass, sfCache, CLASSES, ownBest, badShare, viewExpect };   // for the tests
+/* ---------- the language: the site's, or picked here; a change draws everything again (nothing is counted anew) ---------- */
+function applyStatic() {
+  document.documentElement.lang = getLang(); document.title = t('title');
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.dataset.t);
+  for (const e of document.querySelectorAll('[data-th]')) e.innerHTML = t(e.dataset.th);
+  for (const e of document.querySelectorAll('[data-tt]')) e.title = t(e.dataset.tt);
+  for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', t(e.dataset.ta));
+  for (const e of document.querySelectorAll('[data-t0]')) if (!e.dataset.set) e.textContent = t(e.dataset.t0);   // a step's first words, until it moves
+  document.documentElement.style.setProperty('--played', JSON.stringify(' ← ' + t('played')));
+  for (const e of document.querySelectorAll('.step .st')) if (e._phrase) e.textContent = say(e._phrase);   // the steps, in the new language
+  if (BG.t0) bgDraw();
+  else if (BG.doneMs && $('#bg').classList.contains('done')) $('#bgtext').textContent = t('allDone', clock(BG.doneMs));
+}
+const langSel = $('#lang');
+langSel.innerHTML = LANGS.map(l => `<option value="${l}"${l === getLang() ? ' selected' : ''}>${LANG_NAMES[l]}</option>`).join('');
+langSel.onchange = () => {
+  setLang(langSel.value);
+  try { const u = new URL(location.href); u.searchParams.set('lang', getLang()); history.replaceState(null, '', u); } catch (e) { /* file: */ }
+  applyStatic(); drawOut();
+  if (games.length) { redraw(); lvControl(); }
+};
+applyStatic();
 loadMaia().catch(() => {});   // the model starts at once: by the time a PGN is chosen it is (nearly) ready
 </script>
 </body>

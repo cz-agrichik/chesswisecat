@@ -1,5 +1,5 @@
 /* app/history.js — what the player solved and how it went: the totals (solved, the best rating), the rating line
-   (a week / a month / all time, a moving average of 3 / 10 / 30 puzzles), the puzzles by their level (by 100:
+   (a week / a month / all time, a moving average of 5 / 25 / 100 puzzles), the puzzles by their level (by 100:
    ★★ / ★ / 🌱 — green, yellow, red), the same by book (the books by their colour on the shelf, a colour as a whole
    and, opened, its books), then the days, each folded (a tap opens what was done that day).
    The data is player.history (game/progress.js keeps the last Progress.HISTORY_MAX entries — «all time» is those).
@@ -32,7 +32,7 @@
 
   /* ---------- the charts: a week / a month / all time ---------- */
   // a period: how far back, and the moving average of the rating over so many puzzles
-  const PERIODS = [{ id: 'week', days: 7, avg: 3 }, { id: 'month', days: 30, avg: 10 }, { id: 'all', days: Infinity, avg: 30 }];
+  const PERIODS = [{ id: 'week', days: 7, avg: 5 }, { id: 'month', days: 30, avg: 25 }, { id: 'all', days: Infinity, avg: 100 }];
   const period = { rating: 'week', levels: 'week', books: 'week' };   // the choice of each chart, kept while the site is open
 
   /** A card with a period switch on top; draw(H, period) gives the chart (redrawn in place on a switch). */

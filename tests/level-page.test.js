@@ -11,7 +11,7 @@ module.exports = {
   browser: true,
   async run(browser) {
     assert(pkgDir('maia3-js') && pkgDir('onnxruntime-web') && pkgDir('chess.js'), 'npm install first (devDependencies: maia3-js, onnxruntime-web, chess.js)');
-    const p = await openPage(browser, 'maia-level.html', { width: 900, height: 1200 });
+    const p = await openPage(browser, 'maia-level.html?lang=ru', { width: 900, height: 1200 });   // the Russian words (the browser's would be English)
     await p.waitForFunction(() => window.MaiaLevel);
 
     const split = await p.evaluate(() => {
@@ -146,6 +146,23 @@ module.exports = {
     await p.keyboard.press('f');
     assert(await p.evaluate(() => !MaiaLevel.state.flip && document.querySelector('#board .sq img').getAttribute('src') === PIECES_CLASSIC.r), 'F turns it back');
     await shot(p, 'level-page', true);
+    // the languages: the switch draws everything again — the page, the story, the results — in the language picked;
+    // no Russian left in the others, no key shown for a word
+    const KEYS = /\b(sfOwn|stepSF|introLevels|organicNote|expectHead|curveSum|readyCopies|sumH|replyGood|lvAuto|showOnBoard)\b/;   // camelCase keys: never words
+    for (const [l, word] of [['en', 'Game analysis'], ['el', 'Ανάλυση παρτίδας'], ['uz', 'Partiya tahlili'], ['kk', 'Партияны талдау']]) {
+      await p.selectOption('#lang', l); await p.waitForTimeout(150);
+      const page = await p.evaluate(() => ({ h1: document.querySelector('h1').textContent, lang: document.documentElement.lang, text: document.querySelector('main').innerText,
+        story: document.querySelector('#storytext').innerText, url: location.search }));
+      assert(page.h1 === word && page.lang === l && page.url.includes('lang=' + l), `${l}: the page — ` + JSON.stringify([page.h1, page.lang, page.url]));
+      assert(!KEYS.test(page.text), `${l}: a key instead of a word: ` + (page.text.match(KEYS) || [])[0]);
+      if (l !== 'kk') assert(!/[А-Яа-яЁё]{3,}/.test(page.text.replace(/Тёма|Барсик|Русский|Қазақша/g, '')), `${l}: Russian left: ` + (page.text.replace(/Тёма|Барсик|Русский|Қазақша/g, '').match(/.{0,40}[А-Яа-яЁё]{3,}.{0,40}/) || [])[0]);
+      assert(page.story.length > 300, `${l}: the story drawn again`);
+    }
+    await p.selectOption('#lang', 'en');
+    assert(/White — Тёма/.test(await p.textContent('#storytext')) && /Summary/.test(await p.textContent('#storytext')), 'the story in English');
+    await shot(p, 'level-page-en', true);
+    await p.selectOption('#lang', 'ru');
+    assert(/Белые — Тёма/.test(await p.textContent('#storytext')), 'and back in Russian');
     assert(!p.errors.length, p.errors.join('\n'));
     await p.close();
   },

@@ -35,13 +35,13 @@ module.exports = {
     await p.click('details.hday >> nth=0 >> summary');
     assert(await p.$eval('details.hday', d => d.open && d.querySelector('.hrow').getBoundingClientRect().height > 0), 'a tap opens the day');
     await p.$$eval('details.hday', a => a.forEach(d => { d.open = true; }));
-    // the charts: a week / a month / all time; the rating — the average of 3 / 10 / 30 puzzles; the puzzles by level
+    // the charts: a week / a month / all time; the rating — the average of 5 / 25 / 100 puzzles; the puzzles by level
     const seg = await p.$$eval('[data-chart="rating"] .hseg button', a => a.map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')));
     assert(seg.join() === 'Неделя*,Месяц,Всё время', 'the period switch: ' + seg);
     const cap = () => p.$eval('[data-chart="rating"] .hc-lbl b', b => b.textContent);
-    assert(/по 3 задачам/.test(await cap()), 'a week: the average of 3: ' + await cap());
-    await p.click('[data-chart="rating"] [data-p="month"]'); assert(/по 10 задачам/.test(await cap()), 'a month: 10');
-    await p.click('[data-chart="rating"] [data-p="all"]'); assert(/по 30 задачам/.test(await cap()), 'all time: 30');
+    assert(/по 5 задачам/.test(await cap()), 'a week: the average of 5: ' + await cap());
+    await p.click('[data-chart="rating"] [data-p="month"]'); assert(/по 25 задачам/.test(await cap()), 'a month: 25');
+    await p.click('[data-chart="rating"] [data-p="all"]'); assert(/по 100 задачам/.test(await cap()), 'all time: 100');
     // the puzzles by level: a row per 100 (only the levels met), the shares across, the count on the right
     const lv = await p.$$eval('[data-chart="levels"] .hlv-r', a => a.map(c => [c.querySelector('.hlv-x').textContent, c.querySelector('small').textContent, c.querySelectorAll('.hlv-bar i').length]));
     const want = await p.evaluate(() => PuzzleSource.getVolumes()[0].puzzles.slice(0, 3).map(z => Math.floor(z.rating / 100) * 100));

@@ -7,6 +7,7 @@
    level: { elo, list [{ uci, p, after }], played { uci, p, rank } }), headers (PGN), level / lv (the levels).
    The judgements of the positions after the expected moves are in a cache (FEN → judgement): an Annotator reads it. */
 import { Chess } from 'chess.js';
+import { t, num } from './i18n.js';   // the words, in the page's language
 
 /* ---------- words ---------- */
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -15,9 +16,9 @@ export const fig = san => san.replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN]
 export const ru = (n, a, b, c) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? b : c}`;
 export const moveName = (g, i) => `${Math.floor(g.plies[i].ply / 2) + 1}${g.plies[i].color === 'w' ? '.' : '…'}${fig(g.plies[i].san)}`;
 /** A move in the text — a link to the position before it (what the side to move saw, and what was expected there). */
-export const mref = (g, i, mark) => `<a class="mref" data-ply="${i}" href="#" title="Позиция перед этим ходом">${esc(moveName(g, i))}${mark || ''}</a>`;
+export const mref = (g, i, mark) => `<a class="mref" data-ply="${i}" href="#" title="${esc(t('mrefTitle'))}">${esc(moveName(g, i))}${mark || ''}</a>`;
 export const sanAt = (fen, uci) => { try { return fig(new Chess(fen).move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] }).san); } catch (e) { return uci; } };
-export const pcText = q => `${(100 * q).toLocaleString('ru', { maximumFractionDigits: q < 0.1 ? 1 : 0 })}%`;
+export const pcText = q => `${num(100 * q, { maximumFractionDigits: q < 0.1 ? 1 : 0 })}%`;
 
 /* ---------- how good a move is: how much of the mover's winning chances it loses ---------- */
 // As Lichess: Win% = 50 + 50 · (2 / (1 + e^(−0.00368208 · cp)) − 1) (chances() — the same on −1…1; a mate — 100 or 0).
@@ -38,14 +39,14 @@ export const cpOfDrop = d => (d >= 100 ? Infinity : 4 / K * Math.atanh(d / 100))
     expected moves; the marks ?! ? ?? go with them. The bounds — what 15, 30, 60, 100, 150, 300 centipawns lose around
     equality. Healthy — the three greens (k ≤ 2). */
 export const CLASSES = [
-  { cp: 15, col: '#16723A', name: 'точный ход' },
-  { cp: 30, col: '#7CC46A', name: 'хороший ход' },
-  { cp: 60, col: '#B5C934', name: 'сомнительный ход' },
-  { cp: 100, col: '#F2C230', name: 'неточность', mark: '?!' },
-  { cp: 150, col: '#F08A24', name: 'ошибка', mark: '?' },
-  { cp: 300, col: '#D9343B', name: 'серьёзная ошибка', mark: '?' },
-  { cp: Infinity, col: '#7A1428', name: 'зевок', mark: '??' },
-].map(c => Object.assign(c, { max: dropOfCp(c.cp) }));
+  { cp: 15, col: '#16723A' },
+  { cp: 30, col: '#7CC46A' },
+  { cp: 60, col: '#B5C934' },
+  { cp: 100, col: '#F2C230', mark: '?!' },
+  { cp: 150, col: '#F08A24', mark: '?' },
+  { cp: 300, col: '#D9343B', mark: '?' },
+  { cp: Infinity, col: '#7A1428', mark: '??' },
+].map((c, k) => Object.defineProperty(Object.assign(c, { max: dropOfCp(c.cp) }), 'name', { get: () => t('cls')[k], enumerable: true }));   // the name — in the page's language
 export const BLUE = '#2D7FF9', ORGANIC = '#16723A';
 export const classOf = loss => CLASSES.findIndex(c => loss <= c.max);
 /** A loss (Win% points), told in centipawns — those that lose as much around equality. */
@@ -68,15 +69,14 @@ export const MOMENT = { bad: [0.5, 0.75], notTop: 0.6, top: 0.6, alts: 3, yellow
 const material = fen => [...fen.split(' ')[0]].reduce((n, ch) => n + ({ q: 9, r: 5, b: 3, n: 3 }[ch.toLowerCase()] || 0), 0);
 /** How the game ended, in words: the final position first, then the PGN's own words (Termination). */
 function endingText(g) {
-  const H = g.headers, last = new Chess(g.fens[g.fens.length - 1]), r = H.Result || '*', t = String(H.Termination || '');
-  const winner = r === '1-0' ? 'белых' : r === '0-1' ? 'чёрных' : '';
-  if (last.isCheckmate()) return `закончилась матом: ${mref(g, g.plies.length - 1)} — победа ${winner || (last.turn() === 'w' ? 'чёрных' : 'белых')}`;
-  if (last.isStalemate()) return 'закончилась патом — ничья';
-  if (r === '1/2-1/2') return `закончилась ничьей${/repetition/i.test(t) ? ' (повторение позиции)' : /agreement|agreed/i.test(t) ? ' по соглашению' : /insufficient/i.test(t) ? ' (не хватает материала для мата)' : ''}`;
-  if (winner) return `закончилась победой ${winner}${/time/i.test(t) ? ' по времени' : /resign/i.test(t) ? ': соперник сдался' : /abandon/i.test(t) ? ': соперник покинул партию' : ''}`;
-  return 'не закончена (или результат не записан)';
+  const H = g.headers, last = new Chess(g.fens[g.fens.length - 1]), r = H.Result || '*', T = String(H.Termination || '');
+  const winner = r === '1-0' ? 'w' : r === '0-1' ? 'b' : '';
+  if (last.isCheckmate()) return t('endMate', mref(g, g.plies.length - 1), winner || (last.turn() === 'w' ? 'b' : 'w'));
+  if (last.isStalemate()) return t('endStalemate');
+  if (r === '1/2-1/2') return t('endDraw', /repetition/i.test(T) ? 'rep' : /agreement|agreed/i.test(T) ? 'agree' : /insufficient/i.test(T) ? 'mat' : '');
+  if (winner) return t('endWin', winner, /time/i.test(T) ? 'time' : /resign/i.test(T) ? 'resign' : /abandon/i.test(T) ? 'abandon' : '');
+  return t('endNone');
 }
-const side = c => (c === 'w' ? 'белые' : 'чёрные'), Side = c => (c === 'w' ? 'Белые' : 'Чёрные');
 
 /** Judges the moves of a game and tells its story, from Stockfish's judgements: the game's own (g.ev) and those of the
     positions after the expected moves (cache: FEN → judgement, filled as Stockfish goes on). */
@@ -146,28 +146,27 @@ export class Annotator {
       // the alternatives — the most common of the moves expected of the classes asked (at most MOMENT.alts), coloured by
       // their class; the class, the loss and the share — in the hint
       const top3 = test => opts.filter(o => test(o.k.k)).sort((a, b) => b.x.p - a.x.p).slice(0, MOMENT.alts);
-      const fmt = list => list.map(o => `<span class="alt" style="color:${CLASSES[o.k.k].col}" title="${CLASSES[o.k.k].name} ${lossText(o.k.loss)}; так играют ${pcText(o.x.p)}">${esc(sanAt(g.fens[i], o.x.uci))}</span>`).join(', ');
+      const fmt = list => list.map(o => `<span class="alt" style="color:${CLASSES[o.k.k].col}" title="${CLASSES[o.k.k].name} ${lossText(o.k.loss)}; ${t('soPlay', pcText(o.x.p))}">${esc(sanAt(g.fens[i], o.x.uci))}</span>`).join(', ');
       if (j.mark) { notes[i] = this.mistake(g, i, j, J, { ex, ready, weight, opts, fmt, best }); return; }
       if (!ready || j.k > 2) return;   // only the greens (dark, light, yellow-green), once all the moves expected are judged
       const bad = weight(k => k > 2), better = weight(k => k < j.k), notTop = weight(k => k > 0);
-      const worse = test => { const l = top3(test); return l.length ? ` Хуже было бы: ${fmt(l)}.` : ''; };
+      const worse = test => { const l = top3(test); return l.length ? t('worse', fmt(l)) : ''; };
       // the better moves: «simpler and better» — played more often at this level than the move played; «better, though
       // not so simple» — less often
       const betterAlts = () => {
         const l = top3(k => k < j.k), pp = ex.played ? ex.played.p : 0, easy = l.filter(o => o.x.p > pp), hard = l.filter(o => o.x.p <= pp);
-        return (easy.length ? ` Проще и лучше было бы: ${fmt(easy)}.` : '') + (hard.length ? ` Лучше, хотя и не так просто: ${fmt(hard)}.` : '');
+        return (easy.length ? t('easyBetter', fmt(easy)) : '') + (hard.length ? t('hardBetter', fmt(hard)) : '');
       };
       if (bad > MOMENT.bad[0]) {
         // a light green or a yellow-green move with better ones among the expected: those first («even better»), then
         // «avoided anyway»
         const even = j.k > 0 ? fmt(top3(k => k < j.k)) : '';
-        const avoided = `${side(c)}${bad > MOMENT.bad[1] ? ' молодцы,' : ''} избежали ошибки`;
-        notes[i] = { k: 1, html: even ? `${mref(g, i)} — было бы ещё лучше: ${even}, но во всяком случае ${avoided}.${worse(k => k > 2)}`
-          : `${mref(g, i)} — ${avoided}.${worse(k => k > 2)}` };
+        const avoided = t('avoided', c, bad > MOMENT.bad[1]);
+        notes[i] = { k: 1, html: (even ? t('evenBetter', mref(g, i), even, avoided) : t('justAvoided', mref(g, i), avoided)) + worse(k => k > 2) };
       }
-      else if (j.k === 0 && notTop > MOMENT.notTop) notes[i] = { k: 2, html: `${mref(g, i)} — точный ход.${worse(k => k > 0)}` };
-      else if (j.k === 1 && better > MOMENT.top) notes[i] = { k: 2, html: `${mref(g, i)} — неуверенный ход.${betterAlts()}` };
-      else if (j.k === 2 && better > MOMENT.top) notes[i] = { k: 2, html: `${mref(g, i)} — неплотный ход.${betterAlts()}` };
+      else if (j.k === 0 && notTop > MOMENT.notTop) notes[i] = { k: 2, html: t('precise', mref(g, i)) + worse(k => k > 0) };
+      else if (j.k === 1 && better > MOMENT.top) notes[i] = { k: 2, html: t('unsure', mref(g, i)) + betterAlts() };
+      else if (j.k === 2 && better > MOMENT.top) notes[i] = { k: 2, html: t('loose', mref(g, i)) + betterAlts() };
     });
     g.notes = notes;
     return { notes, J };
@@ -196,37 +195,37 @@ export class Annotator {
       // the extras only fill up to MOMENT.alts in all: «или хотя бы» first, then «правильный ход»
       const atLeast = pick(o => o.k.k <= 2 && o.x.p > p0 && !inMain(o)).slice(0, MOMENT.alts - main.length);
       const right = tier === 2 || tier === 3 ? pick(o => o.k.k === 0 && !inMain(o) && !atLeast.includes(o)).slice(0, MOMENT.alts - main.length - atLeast.length) : [];
-      const sf = best(i) ? `<span class="alt" style="color:${CLASSES[0].col}" title="лучший ход Stockfish">${esc(best(i))}</span> (Stockfish)` : '';
-      const out = (main.length ? fmt(main) : sf) + (atLeast.length ? `, или хотя бы ${fmt(atLeast)}` : '')
-        + (right.length ? `; или можно было найти и правильный ход: ${fmt(right)}` : '');
+      const sf = best(i) ? `<span class="alt" style="color:${CLASSES[0].col}" title="${esc(t('sfBest'))}">${esc(best(i))}</span> (Stockfish)` : '';
+      const out = (main.length ? fmt(main) : sf) + (atLeast.length ? t('orAtLeast', fmt(atLeast)) : '')
+        + (right.length ? t('orRight', fmt(right)) : '');
       const inacc = j.k === 3;   // yellow ?! — «неточность», not «ошибка»
       const first = opts.length ? opts.reduce((a, b) => (b.x.p > a.x.p ? b : a)) : null;   // the most common move expected
-      what = bad < Y[0] ? `${inacc ? 'неточность' : 'ошибка'} на ровном месте: лучше было что угодно${out ? `, например ${out}` : ''}`
-        : bad < Y[1] ? `${inacc ? 'неточность' : 'ошибку'} можно было легко избежать${out ? `: ${out}` : ''}`
+      what = bad < Y[0] ? t('outOfNothing', inacc, out)
+        : bad < Y[1] ? t('easyAvoid', inacc, out)
         : bad < Y[2] ? (ex.played && ex.played.rank === 1 && ex.played.p > MOMENT.organicMove
-          ? `${side(c)} сделали органический ход, но ${inacc ? 'он был неточным' : 'поскользнулись'}${out ? `; нужно было действовать тоньше: ${out}` : ''}`   // the level's own move, and slipped
+          ? t('organicSlip', c, inacc, out)   // the level's own move, and slipped
           : first && first.x.uci !== pl.uci && first.k.k === 0
-            ? `очень скользкая позиция: тут было тяжело не перемудрить и просто выбрать самый принципиальный ход — ${fmt([first])}`   // the most common move was the right one
-            : `очень скользкая позиция, и не удержались${out ? `; удержаться можно было: ${out}` : ''}`)
+            ? t('overthink', fmt([first]))   // the most common move was the right one
+            : t('slippery', out))
         : bad <= Y[3] ? (ex.played && ex.played.rank === 1
-          ? `очень тяжёлая позиция: ход органичный, от него было очень тяжело отказаться${out ? `; нужно было найти: ${out}` : ''}`   // the level's most likely move
-          : `очень тяжёлая позиция${out ? `; выход был: ${out}` : ''}`)
-        : `здесь было без шансов выбраться${out ? `; выход был: ${out}` : ''}`;
+          ? t('hardOrganic', out)   // the level's most likely move
+          : t('hard', out))
+        : t('noChance', out);
     }
     // then only how the eval changed: «Было +0.7, стало +1.4»
-    const was = `было ${scoreText(ev[i])}, стало ${scoreText(ev[i + 1])}`;
+    const was = t('was', scoreText(ev[i]), scoreText(ev[i + 1]));
     let s = `${mref(g, i, `<b style="color:${this.markCol(g, i, j)}">${j.mark}</b>`)} — ${what ? `${what}. ${was[0].toUpperCase()}${was.slice(1)}` : was}`;
     const a = ev[i], b = ev[i + 1];
-    if (a.mate && a.win === c && !(b.mate && b.win === c)) s += ` — упущен мат в ${ru(a.mate, 'ход', 'хода', 'ходов')}`;
-    else if (b.mate && b.win !== c && b.mate > 0 && !(a.mate && a.win !== c)) s += ` — теперь мат в ${ru(b.mate, 'ход', 'хода', 'ходов')} соперника`;
+    if (a.mate && a.win === c && !(b.mate && b.win === c)) s += t('missedMate', a.mate);
+    else if (b.mate && b.win !== c && b.mate > 0 && !(a.mate && a.win !== c)) s += t('nowMate', b.mate);
     s += '.';
     const r = J[i + 1];
     if (i + 1 < N && r) {
-      s += r.k >= 4 ? ` В ответ ${mref(g, i + 1, r.mark)} — ${side(g.plies[i + 1].color)} не воспользовались и ошиблись сами.`
-        : r.k === 3 ? ` В ответ ${mref(g, i + 1, r.mark)} — неточность.`
-        : r.k === 2 ? ` В ответ ${mref(g, i + 1)} — не лучший ответ.`
-        : ` ${Side(g.plies[i + 1].color)} ответили точно: ${mref(g, i + 1)}.`;
-    } else if (i + 1 >= N) s += ' Это был последний ход партии.';
+      s += r.k >= 4 ? t('replyBad', mref(g, i + 1, r.mark), g.plies[i + 1].color)
+        : r.k === 3 ? t('replyInacc', mref(g, i + 1, r.mark))
+        : r.k === 2 ? t('replyNotBest', mref(g, i + 1))
+        : t('replyGood', g.plies[i + 1].color, mref(g, i + 1));
+    } else if (i + 1 >= N) s += t('lastMove');
     return { k: j.k >= 5 ? 0 : 1, html: s };   // red and maroon — turning points; yellow and orange — important
   }
 
@@ -235,17 +234,16 @@ export class Annotator {
       pending — Stockfish is still counting. */
   story(g, { pending = false } = {}) {
     const N = g.plies.length, H = g.headers;
-    const nm = c => esc(H[c === 'w' ? 'White' : 'Black'] || (c === 'w' ? 'Белые' : 'Чёрные')), elo = c => H[c === 'w' ? 'WhiteElo' : 'BlackElo'];
+    const nm = c => esc(H[c === 'w' ? 'White' : 'Black'] || t('Side', c)), elo = c => H[c === 'w' ? 'WhiteElo' : 'BlackElo'];
     const out = [];
-    out.push(`<p>Белые — <b>${nm('w')}</b>${elo('w') ? ` (рейтинг ${esc(elo('w'))})` : ''}, чёрные — <b>${nm('b')}</b>${elo('b') ? ` (${esc(elo('b'))})` : ''}. `
-      + `Партия ${endingText(g)}, ${ru(Math.ceil(N / 2), 'ход', 'хода', 'ходов')}.</p>`);
+    out.push(`<p>${t('introPlayers', nm('w'), elo('w') && esc(elo('w')), nm('b'), elo('b') && esc(elo('b')))}${t('introGame', endingText(g), Math.ceil(N / 2))}</p>`);
     if (g.level) {
-      const s = c => { const d = g.level[c]; return d && d.n ? `${c === 'w' ? 'белых' : 'чёрных'} на ≈ ${d.v.best} (правдоподобно ${d.v.lo}–${d.v.hi})` : `${c === 'w' ? 'белых' : 'чёрных'} не оценить (мало ходов)`; };
-      out.push(`<p>По ходам Майя оценивает ${s('w')}, ${s('b')}. <span class="muted">Шкала — блиц Lichess; по одной партии оценка грубая.</span></p>`);
+      const s = c => { const d = g.level[c]; return d && d.n ? t('lvSide', c, d.v.best, d.v.lo, d.v.hi) : t('lvSideNone', c); };
+      out.push(`<p>${t('introLevels', s('w'), s('b'))}</p>`);
     }
-    if (g.lv && g.lv.manual) out.push(`<p>Ожидания Майи и моменты ниже — для уровней, заданных вручную: белые ${g.lv.w}, чёрные ${g.lv.b}.</p>`);
+    if (g.lv && g.lv.manual) out.push(`<p>${t('introManual', g.lv.w, g.lv.b)}</p>`);
     const { notes, J } = this.moments(g), judged = J.filter(Boolean).length;
-    if (!judged) { out.push('<p class="muted">Stockfish ещё не дошёл до ходов партии — рассказ появится, как только он их оценит.</p>'); return out.join(''); }
+    if (!judged) { out.push(`<p class="muted">${t('sfNotReached')}</p>`); return out.join(''); }
 
     // the game in order: a turning point or an important moment — a new paragraph; worth a look — on in the same one
     const endFrom = g.fens.findIndex(f => material(f) <= 26);   // the endgame: little material left on the board
@@ -254,14 +252,14 @@ export class Annotator {
     for (let i = 0; i < N; i++) {
       const n = notes[i];
       if (n && n.k < 2) flush();
-      if (n) para.push(n.k === 0 ? `<b class="turn">Переломный момент.</b> ${n.html}` : n.html);
-      if (endFrom > 0 && i + 1 === endFrom && endFrom < g.fens.length - 1) para.push(`После ${mref(g, i)} начался эндшпиль.`);
+      if (n) para.push(n.k === 0 ? `<b class="turn">${t('turning')}</b> ${n.html}` : n.html);
+      if (endFrom > 0 && i + 1 === endFrom && endFrom < g.fens.length - 1) para.push(t('endgame', mref(g, i)));
     }
     flush();
-    if (!notes.some(Boolean) && judged === N) out.push('<p>Ничего особенного: ни ошибок, ни трудных мест.</p>');
+    if (!notes.some(Boolean) && judged === N) out.push(`<p>${t('nothing')}</p>`);
 
     // each player, in numbers
-    out.push('<h3>Итог</h3>' + ['w', 'b'].map(c => {
+    out.push(`<h3>${t('sumH')}</h3>` + ['w', 'b'].map(c => {
       const mine = J.map((j, i) => (j && g.plies[i].color === c ? { j, i } : null)).filter(Boolean);
       if (!mine.length) return '';
       const n = { '?!': 0, '?': 0, '??': 0 }; let org = 0, exact = 0, loss = 0, inExp = 0, withExp = 0;
@@ -269,12 +267,11 @@ export class Annotator {
         loss += j.loss; if (j.k === 0) exact++; if (j.mark) { n[j.mark]++; if (j.organic) org++; }
         const ex = g.expect && g.expect[i]; if (ex && ex.played) { withExp++; if (ex.list.some(x => x.uci === ex.played.uci)) inExp++; }
       }
-      return `<p><b>${nm(c)}</b> (${side(c)}): в среднем −${ru(Math.round(Math.min(1000, cpOfDrop(loss / mine.length))), 'сантипешка', 'сантипешки', 'сантипешек')} за ход; точных ходов — ${Math.round(100 * exact / mine.length)}%; `
-        + `?? ${n['??']} · ? ${n['?']} · ?! ${n['?!']}${org ? `, из них органических ${org}` : ''}`
-        + `${withExp ? `; ходов из ожидаемых Майей — ${Math.round(100 * inExp / withExp)}%` : ''}.</p>`;
+      return `<p>${t('sum', nm(c), c, Math.round(Math.min(1000, cpOfDrop(loss / mine.length))), Math.round(100 * exact / mine.length),
+        `?? ${n['??']} · ? ${n['?']} · ?! ${n['?!']}`, org, withExp ? Math.round(100 * inExp / withExp) : null)}</p>`;
     }).join(''));
-    if (judged < N || (g.expect && pending)) out.push('<p class="muted">Stockfish ещё считает — рассказ дополнится.</p>');
-    else if (!g.expect) out.push('<p class="muted">Моменты партии и органические ошибки появятся, когда Майя определит уровень (шаг 2).</p>');
+    if (judged < N || (g.expect && pending)) out.push(`<p class="muted">${t('sfStill')}</p>`);
+    else if (!g.expect) out.push(`<p class="muted">${t('momentsLater')}</p>`);
     return out.join('');
   }
 }
