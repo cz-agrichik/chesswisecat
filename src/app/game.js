@@ -17,6 +17,7 @@
   const fig = san => san.replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
   const fullMoves = g => Math.ceil(Progress.gameMoves(g).length / 2);
   const RES_ICON = { win: '🏆', loss: '🙀', draw: '🤝' };
+  const resText = g => `${T.t('gameResult')[g.res]} · ${T.t('gameEnd')[g.why]}`;
 
   /** The child's level for games: the Lichess rapid its puzzle rating means (game/levels.js), on the step. */
   function myLevel(pl) {
@@ -155,6 +156,7 @@
             <div class="gvnav">${['⏮', '◀', '▶', '⏭'].map((x, i) => `<button class="btn ghost small" data-nav="${i}" aria-label="${esc(nav[i])}">${x}</button>`).join('')}</div>
             <div class="gvmoves" role="list"></div>
           </div>
+          <div class="card gvinfo"><p class="gvdesc" hidden></p><button class="linkbtn" data-info></button></div>
           <div class="card gvan">
             <div class="gvan-h"><b></b><button class="btn small" data-analyse></button></div>
             <div class="gvres"></div>
@@ -163,8 +165,16 @@
         </div>
       </div>
     </section>`);
-    el.querySelector('.ptxt b').textContent = `${T.t('gamesVs', rec.e)} · ${T.t(rec.c === 'w' ? 'gamesAsW' : 'gamesAsB')}`;
-    el.querySelector('.ptxt span').textContent = rec.res ? `${T.t('gameResult')[rec.res]} · ${T.t('gameEnd')[rec.why]}` : '';
+    // the top: the game's name (or «Майя 1100 · белыми»), how it ended; its description and ✏️ by the moves
+    const info = () => {
+      const vs = `${T.t('gamesVs', rec.e)} · ${T.t(rec.c === 'w' ? 'gamesAsW' : 'gamesAsB')}`;
+      el.querySelector('.ptxt b').textContent = rec.nm || vs;
+      el.querySelector('.ptxt span').textContent = [rec.nm ? vs : '', rec.res ? resText(rec) : ''].filter(Boolean).join(' · ');
+      const d = el.querySelector('.gvdesc'); d.textContent = rec.ds || ''; d.hidden = !rec.ds;
+    };
+    info();
+    el.querySelector('[data-info]').textContent = `✏️ ${T.t('gInfo')}`;
+    el.querySelector('[data-info]').onclick = () => editInfo(rec, info);
     el.querySelector('.gvan-h b').textContent = T.t('gvAnalysis');
     el.querySelector('[data-analyse]').textContent = `🔍 ${T.t('gvAnalyse')}`;
     el.querySelector('[data-pgn]').textContent = `⬇ ${T.t('gamesPgn')}`;
@@ -245,26 +255,56 @@
       for (const g of list) {
         const side = T.t(g.c === 'w' ? 'gamesAsW' : 'gamesAsB'), n = T.t('gamesMoves', fullMoves(g));
         const row = h(`<div class="grow"><span class="gic" aria-hidden="true"></span><span class="gbody"><b></b><small></small></span></div>`);
+        // a game given a name: the name on top, what it would say there — the first thing under it; its description under that
+        const head = g.res ? resText(g) : T.t('gamesVs', g.e);
+        const rest = g.res ? `${T.t('gamesVs', g.e)} · ${side} · ${n} · ${fmt.format(new Date(g.t))}` : `${side} · ${n} · ${fmt.format(new Date(g.t))}`;
+        row.querySelector('b').textContent = g.nm || head;
+        row.querySelector('small').textContent = g.nm ? `${head} · ${rest}` : rest;
+        if (g.ds) { const d = h('<span class="gdesc"></span>'); d.textContent = g.ds; row.querySelector('.gbody').append(d); }
         if (!g.res) {
           row.querySelector('.gic').textContent = g.c === 'w' ? '♔' : '♚';
-          row.querySelector('b').textContent = T.t('gamesVs', g.e);
-          row.querySelector('small').textContent = `${side} · ${n} · ${fmt.format(new Date(g.t))}`;
           const b = h(`<button class="btn small" data-cont></button>`); b.textContent = T.t('gamesContinue');
           b.onclick = () => { UI.sound.unlock(); App.go('game', g.id); };
-          row.append(b, delBtn(el, g));
+          row.append(b, infoBtn(el, g), delBtn(el, g));
         } else {
           row.classList.add('done');
           row.querySelector('.gic').textContent = RES_ICON[g.res];
-          row.querySelector('b').textContent = `${T.t('gameResult')[g.res]} · ${T.t('gameEnd')[g.why]}`;
-          row.querySelector('small').textContent = `${T.t('gamesVs', g.e)} · ${side} · ${n} · ${fmt.format(new Date(g.t))}`;
           const lvl = levelText(pl, g); if (lvl) row.querySelector('.gbody').append(lvl);
           const look = h(`<button class="btn small" data-view>👁 ${esc(T.t('gvView'))}</button>`);
           look.onclick = () => { UI.sound.unlock(); App.go('gameview', g.id); };
-          row.append(look, delBtn(el, g));
+          row.append(look, infoBtn(el, g), delBtn(el, g));
         }
         box.append(row);
       }
     }
+  }
+
+  /** ✏️ — a game's name and description (then the list again). */
+  function infoBtn(el, g) {
+    const b = h(`<button class="icon-btn small" data-info>✏️</button>`);
+    b.setAttribute('aria-label', T.t('gInfo')); b.title = T.t('gInfo');
+    b.onclick = () => editInfo(g, () => fill(el, Progress.current()));
+    return b;
+  }
+  /** The form: the name (one line; empty — «Майя 1100») and the description (lines). Saved — kept with the game
+      (Progress.setGameInfo: in the account too), in its PGN (Event and a comment before the moves). */
+  function editInfo(g, after) {
+    const el = h(`<form class="ginfo"><h2></h2>
+      <label class="field"><span class="gi-n"></span><input name="nm" maxlength="${Progress.GAME_NAME_MAX}" autocomplete="off"></label>
+      <label class="field"><span class="gi-d"></span><textarea name="ds" rows="5" maxlength="${Progress.GAME_DESC_MAX}"></textarea></label>
+      <div class="row2"><button type="button" class="btn ghost" data-no></button><button type="submit" class="btn" data-yes></button></div>
+    </form>`);
+    el.querySelector('h2').textContent = T.t('gInfo');
+    el.querySelector('.gi-n').textContent = T.t('gName');
+    el.querySelector('.gi-d').textContent = T.t('gDesc');
+    const nm = el.querySelector('[name="nm"]'), ds = el.querySelector('[name="ds"]');
+    nm.value = g.nm || ''; nm.placeholder = T.t('gamesVs', g.e);
+    ds.value = g.ds || ''; ds.placeholder = T.t('gDescPh');
+    el.querySelector('[data-no]').textContent = T.t('cancel');
+    el.querySelector('[data-yes]').textContent = T.t('save');
+    const close = UI.modal(el);
+    el.querySelector('[data-no]').onclick = () => close();
+    el.onsubmit = e => { e.preventDefault(); Progress.setGameInfo(Progress.current(), g.id, { nm: nm.value, ds: ds.value }); close(); after(); };
   }
 
   /** 🗑 — delete a game, finished or not (asked first: it can't be brought back). */
@@ -280,9 +320,10 @@
   }
 
   /** A finished (or any) game as PGN: the headers and the moves in short notation. */
-  /** A game as PGN: the seven tags (Event, Site, Date, Round, White, Black, Result), then who played whom (the child —
-      by name, a human; Maia — a program, her level), when (local and UTC), how it ended, how many plies; the moves in
-      short notation, lines up to 80 characters. Any game: one not finished yet — «*». */
+  /** A game as PGN: the seven tags (Event — the game's name if it has one, Site, Date, Round, White, Black, Result), then
+      who played whom (the child — by name, a human; Maia — a program, her level), when (local and UTC), how it ended,
+      how many plies; its description — a comment before the moves; the moves in short notation, lines up to 80
+      characters. Any game: one not finished yet — «*». */
   function pgnOf(pl, g) {
     let s = ChessCore.parseFEN(GameController.START);
     const sans = [];
@@ -296,7 +337,7 @@
     const tag = (k, v) => `[${k} "${String(v).replace(/["\\]/g, '')}"]`;
     const side = (c, k) => (c === g.c ? k.me : k.maia);
     const head = [
-      tag('Event', `${T.t('appName')}: ${T.t('gamesVs', g.e)}`), tag('Site', 'https://wisecatchess.com'), tag('Date', date(d)), tag('Round', '-'),
+      tag('Event', g.nm || `${T.t('appName')}: ${T.t('gamesVs', g.e)}`), tag('Site', 'https://wisecatchess.com'), tag('Date', date(d)), tag('Round', '-'),
       tag('White', mine ? me : maia), tag('Black', mine ? maia : me), tag('Result', result),
       tag('WhiteElo', side('w', { me: g.me || '', maia: g.e })), tag('BlackElo', side('b', { me: g.me || '', maia: g.e })),
       tag('WhiteType', side('w', { me: 'human', maia: 'program' })), tag('BlackType', side('b', { me: 'human', maia: 'program' })),
@@ -305,19 +346,27 @@
       ...(g.res ? [tag('EndReason', TERM[g.why] || g.why)] : []), tag('PlyCount', sans.length),
       tag('Annotator', 'Maia-3 (CSSLab) · wisecatchess.com'),
     ].filter(x => !/ ""\]$/.test(x));   // a tag with no value — left out (the child's level of an old game)
-    const body = sans.map((x, i) => (i % 2 ? '' : `${i / 2 + 1}. `) + x).join(' ') + ' ' + result;
+    // the description — a comment before the moves (on one line: PGN's comment can't hold «}»)
+    const note = g.ds ? `{${g.ds.replace(/[{}]/g, c => (c === '{' ? '(' : ')')).replace(/\s+/g, ' ').trim()}} ` : '';
+    const body = note + sans.map((x, i) => (i % 2 ? '' : `${i / 2 + 1}. `) + x).join(' ') + ' ' + result;
     // lines of at most 80 characters, as PGN asks
     const lines = []; let line = '';
     for (const w of body.split(' ')) { if (line && (line + ' ' + w).length > 80) { lines.push(line); line = w; } else line = line ? line + ' ' + w : w; }
     if (line) lines.push(line);
-    return head.join('\n') + '\n\n' + lines.join('\n') + '\n';
+    // a line that starts with «%» is an escape in PGN: a description's word there gets a space before it
+    return head.join('\n') + '\n\n' + lines.map(l => (l[0] === '%' ? ' ' + l : l)).join('\n') + '\n';
   }
-  /** The file: «<name> vs Maia 1100 2026-12-20 18-05.pgn» (the child's name as typed, minus what a file name can't hold). */
-  function download(pl, g) {
+  /** The file: «<name> vs Maia 1100 2026-12-20 18-05.pgn» (the child's name as typed, minus what a file name can't hold);
+      a game given a name — that first: «Мой первый мат - Тёма vs Maia 1100 2026-12-20 18-05.pgn». */
+  function fileOf(pl, g) {
     const d = new Date(g.t0), p2 = x => String(x).padStart(2, '0');
-    const who = String(pl.name || 'player').replace(/[\\/:*?"<>|#&'%]+/g, '').trim() || 'player';
+    const safe = x => String(x || '').replace(/[\\/:*?"<>|#&'%]+/g, '').replace(/\s+/g, ' ').trim();
+    const who = safe(pl.name) || 'player';
     const [w, b] = g.c === 'w' ? [who, `Maia ${g.e}`] : [`Maia ${g.e}`, who];
-    const name = `${w} vs ${b} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}-${p2(d.getMinutes())}.pgn`;
+    return `${safe(g.nm) ? safe(g.nm) + ' - ' : ''}${w} vs ${b} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}-${p2(d.getMinutes())}.pgn`;
+  }
+  function download(pl, g) {
+    const name = fileOf(pl, g);
     const url = URL.createObjectURL(new Blob([pgnOf(pl, g)], { type: 'application/x-chess-pgn' }));
     const a = h(`<a download="${esc(name)}" href="${url}" hidden></a>`);
     document.body.append(a); a.click(); a.remove();
@@ -455,5 +504,5 @@
   App.screen('games', gamesScreen);
   App.screen('game', gameScreen, end);
   App.screen('gameview', viewScreen, endView);
-  App.game = { now: () => g, pgn: pgnOf, myLevel, levelsOf, LEVELS_KEY };
+  App.game = { now: () => g, pgn: pgnOf, fileName: fileOf, myLevel, levelsOf, LEVELS_KEY };
 })();

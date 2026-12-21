@@ -883,6 +883,20 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .grow .icon-btn.small { width: 40px; height: 40px; font-size: 18px; }
 /* the level by a game: its line under the row (or the button that counts it); the child's level by all — on top */
 .grow .glv { font-size: .85rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+/* a game's description (✏️ — its name and description): under the line, two lines at most on the list */
+.grow .gdesc { font-size: .88rem; font-weight: 600; color: var(--text); margin-top: 2px; white-space: pre-line; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* a phone: the game's buttons (continue / view, ✏️, 🗑) on their own line under the text, at the right */
+@media (max-width: 520px) {
+  .grow { flex-wrap: wrap; row-gap: 6px; }
+  .grow .gbody { flex: 1 1 calc(100% - 1.6em * 1.6 - 10px); }
+  .grow .btn.small { margin-left: auto; }
+}
+.ginfo h2 { margin-bottom: 12px; }
+.ginfo .field textarea { font-family: inherit; font-size: 1rem; font-weight: 600; min-height: 120px; }
+.gvinfo { padding: 10px 14px; }
+.gvinfo .gvdesc { margin: 0 0 6px; white-space: pre-line; overflow-wrap: anywhere; font-weight: 600; }
+.gvinfo .linkbtn { margin: 0; padding: 2px 0; }
 .grow .glv.muted { color: var(--muted); font-weight: 700; }
 .grow .glv .linkbtn { display: inline; margin: 0; padding: 2px 0; font-size: .9rem; color: var(--sky-ink, #1F5FA8); }
 .grow .glv .linkbtn:disabled { color: var(--muted); text-decoration: none; cursor: default; }

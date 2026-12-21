@@ -22,7 +22,8 @@ object Config {
     const val WINDOW_MAX_STEPS = 2
     /** The think-pause after the k-th mistake: k × pauseSec seconds (the player's setting). */
     const val MISTAKE_PAUSE_SEC = 3
-    const val HISTORY_MAX = 400
+    /** History entries kept per player — the site's Progress.HISTORY_MAX (1500 since v96: puzzles, openings, games). */
+    const val HISTORY_MAX = 1500
     const val RECENT_MAX = 40
 
     /** Going through a whole opening: lives; points for the main line / each other line (while lives are left);

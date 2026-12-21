@@ -19,6 +19,8 @@ data class ContentIndex(
     val langs: List<String> = emptyList(),
     val books: List<BookMeta> = emptyList(),
     val openings: List<OpeningMeta> = emptyList(),
+    /** The grown-up openings' folders, in order (a study each — «Королевский рапид 2000», …); an opening's `group` is one. */
+    val groups: List<OpeningGroup> = emptyList(),
 ) {
     /** Every file the index lists. */
     val files: List<FileRef> get() = books.map { FileRef(it.file, it.hash, it.bytes) } + openings.map { FileRef(it.file, it.hash, it.bytes) }
@@ -50,6 +52,7 @@ data class OpeningMeta(
     val art: String? = null,          // the site's drawn picture (src/ui/opening-art.js); the app shows `icon` for now
     val rating: Int? = null,          // the Lichess rapid the study is made from (1000, 2000) → who it is for: Levels.forStudy
     val round: String? = null,        // "down" | "up": that rapid's level or the next one (null — down)
+    val group: String? = null,        // its folder (ContentIndex.groups; none — in no folder)
     val player: String,               // "w" | "b"
     val name: Map<String, String>,
     val main: Map<String, String>? = null,
@@ -60,6 +63,12 @@ data class OpeningMeta(
 ) {
     fun name(lang: String): String = text(name, lang) ?: id
     fun main(lang: String): String? = main?.let { text(it, lang) }
+}
+
+/** A folder of openings (index.json → groups): its id and name in every language. */
+@Serializable
+data class OpeningGroup(val id: String, val name: Map<String, String> = emptyMap()) {
+    fun name(lang: String): String = text(name, lang) ?: id
 }
 
 /** data/books/<id>.json */

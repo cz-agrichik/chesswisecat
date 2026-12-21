@@ -1,5 +1,14 @@
 package com.wisecatchess.app
 
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -69,42 +78,34 @@ const val LEVEL_MAX = 3000
  * avatar, boy / girl (and "doesn't matter" if the build offers it; otherwise a new player is a boy until changed),
  * the pause after a mistake, the share of opening cards, the puzzle level (🎯: empty — by the rating, a number — puzzles
  * around it; the rating itself never changes by hand). Deleting asks to type the name (a child can't wipe a profile by tapping around).
- * The form speaks the language chosen in it. The look is the site's: a card for every player, the form on a card,
- * its segments and field.
+ * The form speaks the language chosen in it. The look is the site's (v110): a card for every player; the form — a sheet
+ * from the bottom (PlayerSheet: editing saves every change at once, «Done» only closes; a new player — on «Done»).
  */
 @Composable
 fun PlayersScreen(family: Family, onChanged: () -> Unit, onDone: () -> Unit) {
     var editing by remember { mutableStateOf<Player?>(null) }
-    var creating by remember { mutableStateOf(family.players.isEmpty()) }
-    if (creating || editing != null) {
-        PlayerForm(
-            player = editing,
-            canCancel = family.players.isNotEmpty(),
-            onSave = { name, avatar, gender, pause, lang, share, level ->
-                val p = editing
-                if (p == null) {
-                    val now = System.currentTimeMillis()
-                    val np = Player(id = FamilyStore.newId(), name = name, avatar = avatar, gender = gender, pauseSec = pause,
-                        lang = lang, openingShare = share, level = level, createdAt = now, updatedAt = now)
-                    family.players += np; family.currentId = np.id
-                    onChanged(); creating = false; onDone()
-                } else {
-                    p.name = name; p.avatar = avatar; p.gender = gender; p.pauseSec = pause; p.lang = lang; p.openingShare = share; p.level = level; p.updatedAt = System.currentTimeMillis()
-                    onChanged(); editing = null
-                }
-            },
-            onDelete = editing?.let { p -> {
-                family.players.removeAll { it.id == p.id }
-                if (family.currentId == p.id) family.currentId = family.players.firstOrNull()?.id
-                onChanged(); editing = null
-                if (family.players.isEmpty()) creating = true
-            } },
-            onCancel = { editing = null; creating = false },
-            // the first start: the family may already be in the account (the site) — take it instead of typing
-            footer = if (family.players.isEmpty()) ({ AccountCard(family, onLoaded = { onChanged(); creating = false; onDone() }) }) else null,
-        )
-        return
-    }
+    var creating by remember { mutableStateOf(family.players.isEmpty()) }   // the first start: the form at once
+    if (creating || editing != null) PlayerSheet(
+        player = editing,
+        first = family.players.isEmpty(),
+        onCreate = { name, avatar, gender, pause, lang, share, level ->
+            val now = System.currentTimeMillis()
+            val np = Player(id = FamilyStore.newId(), name = name, avatar = avatar, gender = gender, pauseSec = pause,
+                lang = lang, openingShare = share, level = level, createdAt = now, updatedAt = now)
+            family.players += np; family.currentId = np.id
+            onChanged(); creating = false; onDone()
+        },
+        onEdited = onChanged,
+        onDelete = editing?.let { p -> {
+            family.players.removeAll { it.id == p.id }
+            if (family.currentId == p.id) family.currentId = family.players.firstOrNull()?.id
+            onChanged(); editing = null
+            if (family.players.isEmpty()) creating = true
+        } },
+        onClose = { editing = null; creating = false },
+        // the first start: the family may already be in the account (the site) — take it instead of typing
+        footer = if (family.players.isEmpty()) ({ AccountCard(family, onLoaded = { onChanged(); creating = false; onDone() }) }) else null,
+    )
     BackHandler(onBack = onDone)
     val w = LocalWords.current
     val lying = screenShape().lying
@@ -179,13 +180,20 @@ private fun NewPlayerCard(label: String, modifier: Modifier, onClick: () -> Unit
     }
 }
 
+/**
+ * Create (player = null) or edit a player — a sheet that comes up from the bottom (the site's .psheet). Editing saves
+ * every change at once (typing — a moment after the last key; a quiet «✓ Saved» in the head) — «Done» only closes.
+ * Creating keeps a draft until «Done» (closing the sheet drops it). The form speaks the language chosen in it.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlayerForm(
+private fun PlayerSheet(
     player: Player?,
-    canCancel: Boolean,
-    onSave: (name: String, avatar: String, gender: String, pause: Int, lang: String, share: Int, level: Int?) -> Unit,
+    first: Boolean,
+    onCreate: (name: String, avatar: String, gender: String, pause: Int, lang: String, share: Int, level: Int?) -> Unit,
+    onEdited: () -> Unit,
     onDelete: (() -> Unit)?,
-    onCancel: () -> Unit,
+    onClose: () -> Unit,
     footer: (@Composable () -> Unit)? = null,
 ) {
     var name by remember { mutableStateOf(player?.name ?: "") }
@@ -197,31 +205,62 @@ private fun PlayerForm(
     var share by remember { mutableStateOf(player?.openingShare ?: Config.DRILL_DEFAULT_SHARE) }
     var level by remember { mutableStateOf(player?.level?.toString() ?: "") }
     var deleting by remember { mutableStateOf(false) }
-    if (canCancel) BackHandler(onBack = onCancel)
+    var saved by remember { mutableStateOf(0) }       // bumps on every save: «✓ Saved» shows for a moment
+    var showSaved by remember { mutableStateOf(false) }
     val w = Words(lang, gender)      // the form speaks the language chosen in it
     val genders = w.map("genders")
+    val levelOf = { level.trim().toIntOrNull()?.coerceIn(0, LEVEL_MAX) }   // empty — by the rating
 
-    // the site's modal: a card on the sky — upright one under the other, lying side by side: who (language, boy / girl,
-    // name, avatar) and how (the pause, the openings, the level, the buttons)
-    TwoPanePage(left = {
-        SiteCard(Modifier.fillMaxWidth()) {
-            Text(w.t(if (player == null) (if (canCancel) "newPlayer" else "helloName") else "editPlayer"),
-                color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
-            if (Edition.langs.size > 1) {
-                Label(w.t("language"))
-                // more than three languages: three in a row, the flag above the name (as on the site)
-                val many = Edition.langs.size > 3
-                Segments(
-                    Edition.langs.map { it to "${Edition.flags[it] ?: ""}${if (many) "\n" else " "}${Edition.names[it] ?: it}" },
-                    lang, columns = if (many) 3 else Edition.langs.size,
-                ) { lang = it }
+    // editing: the form's values → the player, if anything changed (then the family is saved and goes to the account).
+    // Nothing is written until the form itself is changed: a value the form shows differently from the player's (a
+    // site player's "doesn't matter" shown as a boy, a language this build hasn't) is not written by opening it.
+    val initial = remember { listOf(name, avatar, gender, pause, lang, share, level) }
+    var touched by remember { mutableStateOf(false) }
+    fun saveNow() {
+        val p = player ?: return
+        if (!touched && listOf(name, avatar, gender, pause, lang, share, level) == initial) return
+        touched = true
+        val nm = name.trim().ifEmpty { p.name }
+        val lv = levelOf()
+        if (p.name == nm && p.avatar == avatar && p.gender == gender && p.pauseSec == pause && p.lang == lang && p.openingShare == share && p.level == lv) return
+        p.name = nm; p.avatar = avatar; p.gender = gender; p.pauseSec = pause; p.lang = lang; p.openingShare = share; p.level = lv
+        p.updatedAt = System.currentTimeMillis()
+        onEdited(); saved++
+    }
+    if (player != null) {
+        LaunchedEffect(avatar, gender, pause, lang, share) { saveNow() }          // a tap — at once
+        LaunchedEffect(name, level) { delay(400); saveNow() }                    // typing — a moment after the last key
+    }
+    LaunchedEffect(saved) { if (saved > 0) { showSaved = true; delay(1400); showSaved = false } }
+    val close = { if (player != null) saveNow(); onClose() }
+    val done = { if (player == null) onCreate(name.trim().ifEmpty { w.t("defaultName") }, avatar, gender, pause, lang, share, levelOf()) else close() }
+
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = close,
+        sheetState = state,
+        containerColor = Paper,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp).imePadding(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            // the head: the title, «✓ Saved», «Done»
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(w.t(if (player != null) "editPlayer" else if (first) "helloName" else "newPlayer"),
+                    color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, modifier = Modifier.weight(1f))
+                if (showSaved) Text("✓ ${w.t("saved")}", color = Color(0xFF1F8A4C), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                ChunkyButton(onClick = done, small = true) { Text(w.t("done"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
             }
-            Label(w.t("genderQ"))
-            val genderList = listOf("m" to "👦 ${genders["m"]}", "f" to "👧 ${genders["f"]}") + if (Edition.genderNeutral) listOf("n" to "🙂 ${genders["n"]}") else emptyList()
-            Segments(genderList, gender) { gender = it }
-            Label(w.t("name"))
-            NameField(name, w.t("namePh")) { name = it.take(NAME_MAX) }
-            Label(w.t("whoAreYou"))
+            // who: the avatar big, the name beside it; the avatars under them
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AvatarCircle(avatar, 64.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(w.t("name"), color = Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    NameField(name, w.t("namePh")) { name = it.take(NAME_MAX) }
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 for (a in AVATARS) {
                     val on = a == avatar
@@ -233,35 +272,48 @@ private fun PlayerForm(
                     ) { Text(a, fontSize = 26.sp) }
                 }
             }
-        }
-    }, right = {
-        SiteCard(Modifier.fillMaxWidth()) {
-            Label(w.t("pauseLabel"))
-            Segments(PAUSE_OPTIONS.map { it to (if (it == 0) w.t("none") else w.t("sec", it)) }, pause) { pause = it }
-            // how often a lesson gives an opening card instead of a puzzle (the site's players.js)
-            Label("♞ ${w.t("drillShareLabel")}")
-            val shares = w.map("drillShares")
-            Segments(Config.DRILL_SHARES.mapIndexed { i, x -> x to "${shares[i.toString()] ?: ""}\n$x%" }, share, columns = 3) { share = it }
-            // the puzzle level (the site's form: a number, empty — by the rating)
-            Label("🎯 ${w.t("levelLabel")}")
-            NameField(level, w.t("levelAuto"), number = true) { v -> level = v.filter { it.isDigit() }.take(4) }
-            Text(w.t("levelHint", player?.rating ?: Config.RATING_START), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
-            ChunkyButton(
-                onClick = {
-                    val lv = level.trim().toIntOrNull()?.coerceIn(0, LEVEL_MAX)     // empty — by the rating
-                    onSave(name.trim().ifEmpty { w.t("defaultName") }, avatar, gender, pause, lang, share, lv)
-                },
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-            ) { Text(w.t(if (player == null) "done" else "save"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp) }
-            if (canCancel) ChunkyButton(onClick = onCancel, bg = Paper, small = true, modifier = Modifier.fillMaxWidth()) {
-                Text(w.t("cancel"), color = Ink, fontWeight = FontWeight.Bold)
+            // the language and boy / girl
+            FormGroup {
+                if (Edition.langs.size > 1) {
+                    Label(w.t("language"))
+                    // more than three languages: three in a row, the flag above the name (as on the site)
+                    val many = Edition.langs.size > 3
+                    Segments(
+                        Edition.langs.map { it to "${Edition.flags[it] ?: ""}${if (many) "\n" else " "}${Edition.names[it] ?: it}" },
+                        lang, columns = if (many) 3 else Edition.langs.size,
+                    ) { lang = it }
+                }
+                Label(w.t("genderQ"))
+                val genderList = listOf("m" to "👦 ${genders["m"]}", "f" to "👧 ${genders["f"]}") + if (Edition.genderNeutral) listOf("n" to "🙂 ${genders["n"]}") else emptyList()
+                Segments(genderList, gender) { gender = it }
+            }
+            // the pause, the openings in lessons, the puzzle level
+            FormGroup {
+                Label(w.t("pauseLabel"))
+                Segments(PAUSE_OPTIONS.map { it to (if (it == 0) w.t("none") else w.t("sec", it)) }, pause) { pause = it }
+                // how often a lesson gives an opening card instead of a puzzle: a slider, its word and % beside the label
+                val shares = w.map("drillShares")
+                val si = Config.DRILL_SHARES.indexOf(share).coerceAtLeast(0)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    Text("♞ ${w.t("drillShareLabel")}", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text("${shares[si.toString()] ?: ""} · ${Config.DRILL_SHARES[si]}%", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                }
+                Slider(
+                    value = si.toFloat(), onValueChange = { share = Config.DRILL_SHARES[Math.round(it).coerceIn(0, Config.DRILL_SHARES.size - 1)] },
+                    valueRange = 0f..(Config.DRILL_SHARES.size - 1).toFloat(), steps = Config.DRILL_SHARES.size - 2,
+                    colors = SliderDefaults.colors(thumbColor = Sun, activeTrackColor = Meadow, inactiveTrackColor = Grey, activeTickColor = Ink.copy(alpha = 0.4f), inactiveTickColor = Ink.copy(alpha = 0.3f)),
+                )
+                // the puzzle level (the site's form: a number, empty — by the rating)
+                Label("🎯 ${w.t("levelLabel")}")
+                NameField(level, w.t("levelAuto"), number = true) { v -> level = v.filter { it.isDigit() }.take(4) }
+                Text(w.t("levelHint", player?.rating ?: Config.RATING_START), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
             }
             if (onDelete != null && player != null) {
                 TextButton(onClick = { deleting = true }, modifier = Modifier.fillMaxWidth()) { Text("🗑 ${w.t("delPlayer")}", color = Color(0xFFB3261E), fontWeight = FontWeight.Bold) }
             }
+            footer?.invoke()
         }
-        footer?.invoke()
-    })
+    }
     if (deleting && player != null && onDelete != null) {
         var typed by remember { mutableStateOf("") }
         AlertDialog(
@@ -275,7 +327,7 @@ private fun PlayerForm(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { deleting = false; onDelete() }, enabled = typed.trim() == player.name.trim()) {
+                TextButton(onClick = { deleting = false; onDelete() }, enabled = typed.trim().lowercase() == player.name.trim().lowercase()) {
                     Text(w.t("delYes"), color = Color(0xFFB3261E), fontWeight = FontWeight.Bold)
                 }
             },
@@ -283,6 +335,13 @@ private fun PlayerForm(
             shape = RoundedCornerShape(24.dp),
         )
     }
+}
+
+/** A group of the form's rows on paper-2 (the site's .pf-group). */
+@Composable
+private fun FormGroup(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Paper2.copy(alpha = 0.6f)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
 }
 
 @Composable

@@ -101,7 +101,10 @@ for (const setup of ['empty', 'some', 'most', 'fam']) {
     items: Drill.items(g).map(it => ({ key: it.key, uci: it.move.uci, leaf: it.leaf, before: it.before, colour: Drill.colour(p, g, it.key), level: Drill.levelOf(p, g.id, it.key) })),
     mastery: Drill.mastery(p, g),
   };
-  const cards = Drill.cards(p).map(c => ({ id: c.g.id, key: c.key, level: c.level, weight: c.weight, path: c.path.map(n => n.uci) }));
+  const cs = Drill.cards(p), chances = Drill.chances(cs);
+  // the card, its chance among the cards (the queue «🎲 Ходы в обучении»), the checked openings that have its move
+  const cards = cs.map((c, i) => ({ id: c.g.id, key: c.key, level: c.level, weight: c.weight, path: c.path.map(n => n.uci), chance: chances[i],
+    with: Drill.openingsWith(p, Drill.moveKey(c.key, c.move.uci)).map(g => g.id) }));
   const accepted = {};
   for (const c of cards.slice(0, 12)) accepted[c.key] = [...Drill.accepted(p, Drill.items(OB.get(c.id)).find(it => it.key === c.key).node.state)].sort();
   // recordDrill on a copy, for a few cards and every kind of result

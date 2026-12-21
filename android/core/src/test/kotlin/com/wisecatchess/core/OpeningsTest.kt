@@ -12,7 +12,8 @@ class OpeningsTest {
     @Serializable private data class ItemFx(val key: String, val uci: String, val leaf: Boolean, val before: List<String>, val colour: String, val level: Int)
     @Serializable private data class MasteryFx(val learned: Int, val green: Int, val studying: Int, val red: Int, val yellow: Int, val light: Int, val green6: Int, val dark: Int, val total: Int)
     @Serializable private data class PerFx(val items: List<ItemFx>, val mastery: MasteryFx)
-    @Serializable private data class CardFx(val id: String, val key: String, val level: Int, val weight: Double, val path: List<String>)
+    @Serializable private data class CardFx(val id: String, val key: String, val level: Int, val weight: Double, val path: List<String>,
+        val chance: Double, val with: List<String>)
     @Serializable private data class EntryFx(val v: String, val m: String? = null, val x: String? = null, val r: Int, val s: Int)
     @Serializable private data class RecordFx(val id: String, val key: String, val kind: String, val okKeys: List<String>, val failKey: String?,
         val points: Int, val level: Int, val learned: Boolean, val mv: Map<String, Int>, val entry: EntryFx)
@@ -76,16 +77,46 @@ class OpeningsTest {
             }
             val cards = drill.cards(p, true)
             assertEquals("${c.setup} cards", c.cards.size, cards.size)
-            for ((a, b) in c.cards.zip(cards)) {
+            val chances = Drill.chances(cards)
+            for ((i, ab) in c.cards.zip(cards).withIndex()) {
+                val (a, b) = ab
                 val w = "${c.setup} card ${a.id} ${a.key}"
                 assertEquals(w, a.id, b.g.id); assertEquals(w, a.key, b.key); assertEquals(w, a.level, b.level)
                 assertEquals(w, a.weight, b.weight, 1e-12); assertEquals(w, a.path, b.path.map { it.uci })
+                assertEquals("$w chance", a.chance, chances[i], 1e-12)
+                assertEquals("$w openings with it", a.with, drill.openingsWith(p, true, Drill.moveKey(b.key, b.move.uci!!)).map { it.id })
             }
             for ((key, want) in c.accepted) {
                 val card = cards.first { it.key == key }
                 assertEquals("${c.setup} accepted $key", want, drill.accepted(p, true, card.item.node.state).sorted())
             }
         }
+    }
+
+    @Test fun folders() {
+        // the grown-up openings: every one in a folder, the folders in the catalog's order; the children's: none
+        val a = book.folders("adult")
+        assertTrue(a.folders.isNotEmpty())
+        assertEquals(book.list("adult").map { it.id }.toSet(), a.folders.flatMap { it.second }.map { it.id }.toSet() + a.loose.map { it.id })
+        val order = ContentJson.decodeFromString(ContentIndex.serializer(), Res.read("index.json")!!.decodeToString()).groups.map { it.id }
+        assertEquals(order.filter { id -> a.folders.any { it.first.id == id } }, a.folders.map { it.first.id })
+        for ((gr, games) in a.folders) assertTrue(games.all { it.meta.group == gr.id })
+        assertTrue(a.folders.first().first.name("ru").isNotEmpty())
+        val k = book.folders("kids")
+        assertTrue(k.folders.isEmpty()); assertEquals(book.list("kids").size, k.loose.size)
+    }
+
+    @Test fun queueLine() {
+        val g = book.get("sicilian")!!
+        val it = Drill(book).items(g).last()
+        val line = MovesView.line(it.move, "lv1")
+        assertEquals("from the first move", g.root, line.first().node.parent)
+        assertEquals("1.", line.first().num)                    // 1.e4 — White's
+        assertTrue(line.dropLast(1).all { m -> m.cls == "pre" } && line.last().cls == "lv1" && line.last().node === it.move)
+        assertTrue("Black's moves have no number", line.filter { m -> m.node.parent!!.state.turn == 'b' }.all { m -> m.num.isEmpty() })
+        // a line whose first move is Black's (a study from a position after 1.e4): "1…"
+        val afterE4 = Node(null, "", null, null, g.root.children[0].state, null)
+        assertEquals("1…", MovesView.line(Node("c5", "", "c7c5", null, g.root.children[0].children[0].state, afterE4), "lv1").first().num)
     }
 
     @Test fun recordDrillAsTheSite() {

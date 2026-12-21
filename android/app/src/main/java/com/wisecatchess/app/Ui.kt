@@ -88,32 +88,36 @@ val Cream = Color(0xFFFFF3DD)
 val AdultDark = Color(0xFF312E2B)
 
 /**
- * The site's fonts (index.html loads them from Google Fonts; here they are res/font, the original files — SIL Open
- * Font License, assets/licenses): Andika — made for children who are learning to read (Latin, Cyrillic with the
- * Kazakh letters, Greek, the Uzbek ʻ), Rubik Bubbles — the titles.
+ * The site's fonts (index.html loads them from Google Fonts; here they are res/font — SIL Open Font License,
+ * assets/licenses): M PLUS Rounded 1c — every text, real weights 400 … 900 (the site's since v110; the files cut to the
+ * app's alphabets — Latin with the Uzbek ʻ, Cyrillic with the Kazakh letters — by tools/subset-font.py; another script
+ * falls back to the phone's fonts), Rubik Bubbles — the big bubbly words.
  */
-val Andika = FontFamily(Font(R.font.andika_regular, FontWeight.Normal), Font(R.font.andika_bold, FontWeight.Bold))
+val SiteFont = FontFamily(
+    Font(R.font.mplus_rounded_400, FontWeight.Normal), Font(R.font.mplus_rounded_500, FontWeight.Medium),
+    Font(R.font.mplus_rounded_700, FontWeight.Bold), Font(R.font.mplus_rounded_800, FontWeight.ExtraBold),
+    Font(R.font.mplus_rounded_900, FontWeight.Black),
+)
 val Bubbles = FontFamily(Font(R.font.rubik_bubbles, FontWeight.Normal))
 
-/** Every text: Andika (the grown-up build — the phone's own font), the line height as on the site (CSS line-height —
- *  Andika's own is very tall). */
+/** Every text: the site's font (the grown-up build — the phone's own font), the line height as on the site. */
 private val BaseText = TextStyle(
-    fontFamily = if (GROWN) FontFamily.Default else Andika,
-    lineHeight = 1.3.em,
+    fontFamily = if (GROWN) FontFamily.Default else SiteFont,
+    lineHeight = 1.4.em,   // the site's body line-height
     lineHeightStyle = LineHeightStyle(alignment = LineHeightStyle.Alignment.Center, trim = LineHeightStyle.Trim.None),
 )
 
-/** Material's own texts (dialogs, text fields) in Andika too. */
+/** Material's own texts (dialogs, text fields) in the site's font too. */
 private val AppTypography: Typography = Typography().run {
     Typography(
-        displayLarge = displayLarge.copy(fontFamily = Andika), displayMedium = displayMedium.copy(fontFamily = Andika),
-        displaySmall = displaySmall.copy(fontFamily = Andika), headlineLarge = headlineLarge.copy(fontFamily = Andika),
-        headlineMedium = headlineMedium.copy(fontFamily = Andika), headlineSmall = headlineSmall.copy(fontFamily = Andika),
-        titleLarge = titleLarge.copy(fontFamily = Andika, fontWeight = FontWeight.Bold), titleMedium = titleMedium.copy(fontFamily = Andika),
-        titleSmall = titleSmall.copy(fontFamily = Andika), bodyLarge = bodyLarge.copy(fontFamily = Andika),
-        bodyMedium = bodyMedium.copy(fontFamily = Andika), bodySmall = bodySmall.copy(fontFamily = Andika),
-        labelLarge = labelLarge.copy(fontFamily = Andika, fontWeight = FontWeight.Bold), labelMedium = labelMedium.copy(fontFamily = Andika),
-        labelSmall = labelSmall.copy(fontFamily = Andika),
+        displayLarge = displayLarge.copy(fontFamily = SiteFont), displayMedium = displayMedium.copy(fontFamily = SiteFont),
+        displaySmall = displaySmall.copy(fontFamily = SiteFont), headlineLarge = headlineLarge.copy(fontFamily = SiteFont),
+        headlineMedium = headlineMedium.copy(fontFamily = SiteFont), headlineSmall = headlineSmall.copy(fontFamily = SiteFont),
+        titleLarge = titleLarge.copy(fontFamily = SiteFont, fontWeight = FontWeight.Bold), titleMedium = titleMedium.copy(fontFamily = SiteFont),
+        titleSmall = titleSmall.copy(fontFamily = SiteFont), bodyLarge = bodyLarge.copy(fontFamily = SiteFont),
+        bodyMedium = bodyMedium.copy(fontFamily = SiteFont), bodySmall = bodySmall.copy(fontFamily = SiteFont),
+        labelLarge = labelLarge.copy(fontFamily = SiteFont, fontWeight = FontWeight.Bold), labelMedium = labelMedium.copy(fontFamily = SiteFont),
+        labelSmall = labelSmall.copy(fontFamily = SiteFont),
     )
 }
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- made by tools/export-art.js from the site's src/app/home.js (the tiles) — do not edit -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="72dp"
+    android:viewportWidth="96" android:viewportHeight="72">
+  <path android:pathData="M20,8 h44 a6,6 0 0 1 6,6 v46 a6,6 0 0 1 -6,6 h-44 a6,6 0 0 1 -6,-6 v-46 a6,6 0 0 1 6,-6 Z" android:fillColor="#FFFFFF" android:strokeColor="#23264A" android:strokeWidth="2.6" android:strokeLineJoin="round" android:strokeLineCap="round" />
+  <path android:pathData="M22 20 H46 M22 28 H40 M22 36 H44" android:fillColor="#000000" android:strokeColor="#23264A" android:strokeWidth="2" android:strokeLineJoin="round" android:strokeLineCap="round" android:fillAlpha="0.35" android:strokeAlpha="0.35" />
+  <path android:pathData="M22 56 L34 46 L44 50 L60 30" android:strokeColor="#E89B0C" android:strokeWidth="4" android:strokeLineJoin="round" android:strokeLineCap="round" />
+  <path android:pathData="M56,30 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 Z" android:fillColor="#E89B0C" android:strokeColor="#23264A" android:strokeWidth="2" android:strokeLineJoin="round" android:strokeLineCap="round" />
+  <path android:pathData="M58,46 a12,12 0 1 0 24,0 a12,12 0 1 0 -24,0 Z" android:fillColor="#CFEAFF" android:strokeColor="#23264A" android:strokeWidth="3" android:strokeLineJoin="round" android:strokeLineCap="round" />
+  <path android:pathData="M79 55 L88 64" android:fillColor="#000000" android:strokeColor="#23264A" android:strokeWidth="5" android:strokeLineJoin="round" android:strokeLineCap="round" />
+</vector>

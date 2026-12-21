@@ -1,5 +1,16 @@
 package com.wisecatchess.app
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -56,99 +67,220 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 /**
- * The home screen, as the site's (app/home.js): the player and the history, the Cat, the big "Solve" button,
- * the openings (and the grown-up ones for «Папакот»), the counters, the level card and the bookcase — every book a spine
- * with its title and how much of it is solved; the last slot hints at more to come.
+ * The home screen, as the site's (app/home.js, v110): the player, the sound and ❓ on top; the Cat with a word; the
+ * progress card (rating, points, lessons and the level they mean); the big "Solve" button; the tiles that open the
+ * rest — the openings, the shelf (a screen of its own, BooksScreen), the history, the game analyser (the site's page
+ * maia-level.html, in the browser). The app's name is not shown: the Cat says who we are. Lying (a phone on its side,
+ * a tablet): the Cat and the progress on the left, "Solve" and the tiles on the right.
  */
 @Composable
 fun HomeScreen(
     content: Content, note: String?, player: Player, saved: Int,
-    players: () -> Unit, history: () -> Unit, book: (BookMeta) -> Unit, openings: (String) -> Unit, solve: () -> Unit,
+    players: () -> Unit, history: () -> Unit, shelf: () -> Unit, openings: (String) -> Unit, solve: () -> Unit,
     help: () -> Unit,
 ) {
     val w = LocalWords.current
+    val uri = LocalUriHandler.current
     val books = content.index.books
-    // each book's "solved / all" (reading every book's file takes a moment — off the main thread)
-    val stats by produceState(initialValue = emptyMap<String, Progress.BookStats>(), player.id, saved) {
-        value = withContext(Dispatchers.Default) { books.associate { it.id to Progress.bookStats(player, content.puzzles(it.id)) } }
+    // all the books' "solved / all" for the shelf's tile (reading every book's file takes a moment — off the main thread)
+    val shelfPct by produceState<Int?>(initialValue = null, player.id, saved) {
+        value = withContext(Dispatchers.Default) {
+            var solved = 0; var n = 0
+            for (b in books) { val st = Progress.bookStats(player, content.puzzles(b.id)); solved += st.solved; n += st.n }
+            if (n > 0) (solved * 100.0 / n).roundToInt() else 0
+        }
     }
     val greeting = remember(player.id, w.lang) { if (player.played > 0) w.t("welcomeBack", player.name) else w.t("hello", player.name, Config.LESSON_GOAL) }
-    // the top: the bar, the title, the Cat, the buttons, the counters; low — a phone on its side: the title and the Cat
-    // smaller, so that «Solve» is on the screen
-    val top: @Composable ColumnScope.(Boolean) -> Unit = { low ->
-        // the top bar as on the site: the player (a tap — the players), the history, the sound on / off; ❓ — how it works
+    // today's stars, as the history counts them (puzzles and openings; a game or a hand-set rating — none)
+    val todayStars = remember(player.history.size, player.history.firstOrNull()?.t) {
+        val today = LocalDate.now(); val zone = ZoneId.systemDefault()
+        player.history.filter { Instant.ofEpochMilli(it.t).atZone(zone).toLocalDate() == today && it.k != "r" && it.k != "g" }.sumOf { it.s }
+    }
+    val sc = screenShape()
+
+    // the top bar as on the site: the player (a tap — the players), the sound on / off; ❓ — how it works (the app's)
+    val bar: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PlayerChip(player, onClick = players, modifier = Modifier.weight(1f, fill = false))
-            IconBtn("📈", onClick = history, description = w.t("history"))
+            Box(Modifier.weight(1f)) { PlayerChip(player, onClick = players) }
             IconBtn(if (Fx.muted) "🔇" else "🔊", onClick = Fx::toggleMuted, description = w.t("sound"))
             IconBtn("❓", onClick = help, description = tutorialTitle(w.lang))
         }
-        BubbleText(w.t("appName"), if (low) 26.sp else 36.sp, Modifier.fillMaxWidth(), outline = if (low) 3.dp else 4.dp, shadow = if (low) 4.dp else 5.dp, textAlign = TextAlign.Center)
-        CatSays(greeting, catSize = if (low) 72.dp else 112.dp)
+    }
+    // the Cat and the progress (the site's .hcol-a)
+    val colA: @Composable ColumnScope.() -> Unit = {
+        bar()
+        CatSays(greeting, catSize = if (sc.low) 72.dp else 112.dp)
+        ProgressCard(player, w)
         if (note != null) Text(w.app(note), fontSize = 14.sp, color = Color(0xFFB3261E), fontWeight = FontWeight.Bold)
+    }
+    // "Solve" and the tiles (the site's .hcol-b)
+    val colB: @Composable ColumnScope.() -> Unit = {
+        SolveButton(player, w, solve)
+        val tiles = listOf(
+            TileSpec(if (Edition.adult) R.drawable.tile_adult else R.drawable.tile_openings, if (Edition.adult) TileAdult else TileOpenings,
+                w.t(if (Edition.adult) "adultOpenings" else "openings"), w.t("tileOpeningsSub")) { openings(Edition.openingsKind) },
+            TileSpec(R.drawable.tile_shelf, TileShelf, w.t("shelf"), shelfPct?.let { w.t("shelfSub", books.size, it) } ?: "…", shelf),
+            TileSpec(R.drawable.tile_history, TileHistory, w.t("history"), if (todayStars > 0) "${w.t("today")}: ⭐ $todayStars" else w.t("tileHistoryIdle"), history),
+            TileSpec(R.drawable.tile_level, TileLevel, w.t("levelTile"), w.t("levelTileSub")) {
+                uri.openUri("https://wisecatchess.com/maia-level.html?lang=" + w.lang)
+            },
+        )
+        Tiles(tiles)
+        Spacer(Modifier.height(12.dp))
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (sc.lying) {
+            // lying: two panes, each scrolling by itself, together at most 1000 dp (the site's .home at ≥ 900 px)
+            val pad = if (sc.low) 10.dp else 16.dp
+            Row(Modifier.fillMaxSize().padding(horizontal = pageSide(maxWidth, 1000.dp)), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = pad),
+                    verticalArrangement = Arrangement.spacedBy(if (sc.low) 10.dp else 16.dp), content = colA)
+                Column(Modifier.weight(1.05f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = pad),
+                    verticalArrangement = Arrangement.spacedBy(16.dp), content = colB)
+            }
+        } else Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = pageSide(maxWidth), vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) { colA(); colB() }
+    }
+}
 
-        // the big green button: a lesson from all the books
-        val l = Progress.lessonOf(player)
-        Row(
-            Modifier.fillMaxWidth().chunky(Meadow, radius = 26.dp, shadow = 7.dp, border = 4.dp).clickable(onClick = solve).padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(62.dp).clip(CircleShape).background(Paper).border(OutlineWidth, if (Edition.adult) Hairline else Ink, CircleShape), contentAlignment = Alignment.Center) {
-                Text("▶", fontSize = 30.sp, color = Ink, modifier = Modifier.padding(start = 4.dp))
-            }
-            Column(Modifier.padding(start = 16.dp)) {
-                BubbleText(w.t("solve"), 34.sp, fill = Paper, outline = 3.dp, shadow = 3.dp)
-                Text(w.t("lessonProgress", l.num, l.pts, Config.LESSON_GOAL), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (Edition.adult) Paper else Color(0xFF12301D))
-            }
+/** The big green button: a lesson from all the books. */
+@Composable
+private fun SolveButton(player: Player, w: Words, solve: () -> Unit) {
+    val l = Progress.lessonOf(player)
+    Row(
+        Modifier.fillMaxWidth().chunky(Meadow, radius = 26.dp, shadow = 7.dp, border = 4.dp).clickable(onClick = solve).padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(62.dp).clip(CircleShape).background(Paper).border(OutlineWidth, if (Edition.adult) Hairline else Ink, CircleShape), contentAlignment = Alignment.Center) {
+            Text("▶", fontSize = 30.sp, color = Ink, modifier = Modifier.padding(start = 4.dp))
         }
-        // the openings of this build: the children's, or (the grown-up build) the grown-up ones — not «Папакот» as on the site
-        ChunkyButton(onClick = { openings(Edition.openingsKind) }, modifier = Modifier.fillMaxWidth()) {
-            Text(if (Edition.adult) "♚" else "♞", fontSize = 24.sp, color = Ink)
-            Text(w.t(if (Edition.adult) "adultOpenings" else "openings"), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
+        Column(Modifier.padding(start = 16.dp)) {
+            BubbleText(w.t("solve"), 34.sp, fill = Paper, outline = 3.dp, shadow = 3.dp)
+            Text(w.t("lessonProgress", l.num, l.pts, Config.LESSON_GOAL), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (Edition.adult) Paper else Color(0xFF12301D))
         }
-        // the counters (the site's .meters): the number and what it counts, dashed lines between them
-        Row(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    }
+}
+
+/** The progress card (the site's .progress): the counters — the number and what it counts, dashed lines between
+ *  them — and under a dashed line the level they mean (LevelCard without a card of its own). */
+@Composable
+private fun ProgressCard(player: Player, w: Words) {
+    Column(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp)) {
+        Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 12.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             val meters = listOf(
                 "🏅 ${player.rating}" to w.t("rating"),
                 "⭐ ${player.points}" to w.word("pointsW", player.points),
                 "🎓 ${player.lessonsDone}" to w.word("lessonsW", player.lessonsDone),
             )
             meters.forEachIndexed { i, (big, small) ->
-                if (i > 0) Box(
-                    Modifier.width(2.dp).height(38.dp).drawBehind {
-                        drawLine(Grey, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), strokeWidth = size.width,
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
-                    },
-                )
+                if (i > 0) DashedLine(vertical = true, modifier = Modifier.width(2.dp).height(38.dp))
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(big, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1)
                     Text(small, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
-        // the level by the puzzle rating, and the Lichess rapid it means (the site's LevelCard)
-        LevelCard(player.rating)
+        DashedLine(vertical = false, modifier = Modifier.fillMaxWidth().height(2.dp))
+        LevelCard(player.rating, bare = true)   // the level by the puzzle rating, and the Lichess rapid it means
     }
-    val shelf: @Composable ColumnScope.() -> Unit = {
-        if (Edition.adult) BookList(books, stats, w, book) else Bookcase(books, stats, w, book)
-        Spacer(Modifier.height(12.dp))
-    }
-    val sc = screenShape()
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        if (sc.lying) {
-            // lying (a phone on its side, a tablet): the shelf beside the Cat, not under him (the site's .home at
-            // ≥ 900 px, landscape) — two panes, each scrolling by itself, together at most 1060 dp
-            val pad = if (sc.low) 10.dp else 16.dp
-            Row(Modifier.fillMaxSize().padding(horizontal = pageSide(maxWidth, 1060.dp)), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = pad),
-                    verticalArrangement = Arrangement.spacedBy(if (sc.low) 10.dp else 14.dp)) { top(sc.low) }
-                Column(Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = pad),
-                    verticalArrangement = Arrangement.spacedBy(14.dp), content = shelf)
+}
+
+/** A dashed grey line (the site's 2px dashed var(--grey)). */
+@Composable
+private fun DashedLine(vertical: Boolean, modifier: Modifier) {
+    Box(modifier.drawBehind {
+        val effect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f))
+        if (vertical) drawLine(Grey, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), strokeWidth = size.width, pathEffect = effect)
+        else drawLine(Grey, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), strokeWidth = size.height, pathEffect = effect)
+    })
+}
+
+// the tiles' colours (the site's .t-openings … .t-adult)
+private val TileOpenings = Color(0xFFFFD95C)
+private val TileShelf = Color(0xFFF2C99B)
+private val TileLevel = Color(0xFF9FE3D6)
+private val TileHistory = Color(0xFFFFC2CB)
+private val TileAdult = Color(0xFFE9D7B9)
+
+/** A tile: its picture (res/drawable/tile_*.xml — tools/export-art.js from the site's home.js), the picture's colour,
+ *  the name and one line under it. */
+private class TileSpec(val pic: Int, val colour: Color, val title: String, val sub: String, val onClick: () -> Unit)
+
+/** The tiles two in a row (the site's .tiles); an odd last one — the whole width, the picture on the left. */
+@Composable
+private fun Tiles(tiles: List<TileSpec>) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        for (row in tiles.chunked(2)) {
+            if (row.size == 1) WideTile(row[0])
+            else Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                for (t in row) Tile(t, Modifier.weight(1f).fillMaxHeight())
             }
-        } else Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = pageSide(maxWidth), vertical = 16.dp),
+        }
+    }
+}
+
+@Composable
+private fun TileText(t: TileSpec, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(t.title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 20.sp)
+        Text(t.sub, color = Muted, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, lineHeight = 17.sp)
+    }
+}
+
+@Composable
+private fun Tile(t: TileSpec, modifier: Modifier) {
+    val line = if (Edition.adult) Hairline else Ink
+    val lw = if (Edition.adult) 1.dp else 3.dp
+    Column(modifier.chunky(Paper, radius = 22.dp).clickable(onClick = t.onClick)) {
+        Box(
+            Modifier.fillMaxWidth().height(92.dp).background(t.colour).drawBehind {
+                drawRect(line, topLeft = Offset(0f, size.height - lw.toPx()), size = Size(size.width, lw.toPx()))
+            },
+            contentAlignment = Alignment.Center,
+        ) { Image(painterResource(t.pic), contentDescription = null, modifier = Modifier.height(80.dp).aspectRatio(96f / 72f)) }
+        TileText(t, Modifier.fillMaxWidth().padding(start = 12.dp, top = 9.dp, end = 12.dp, bottom = 11.dp))
+    }
+}
+
+@Composable
+private fun WideTile(t: TileSpec) {
+    val line = if (Edition.adult) Hairline else Ink
+    val lw = if (Edition.adult) 1.dp else 3.dp
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val picW = minOf(maxWidth * 0.42f, 170.dp)
+        Row(Modifier.fillMaxWidth().chunky(Paper, radius = 22.dp).clickable(onClick = t.onClick).height(IntrinsicSize.Min)) {
+            Box(
+                Modifier.width(picW).fillMaxHeight().heightIn(min = 84.dp).background(t.colour).drawBehind {
+                    drawRect(line, topLeft = Offset(size.width - lw.toPx(), 0f), size = Size(lw.toPx(), size.height))
+                },
+                contentAlignment = Alignment.Center,
+            ) { Image(painterResource(t.pic), contentDescription = null, modifier = Modifier.height(70.dp).aspectRatio(96f / 72f)) }
+            TileText(t, Modifier.weight(1f).align(Alignment.CenterVertically).padding(start = 12.dp, top = 9.dp, end = 12.dp, bottom = 11.dp))
+        }
+    }
+}
+
+/** The shelf (the site's 'shelf' screen): the bookcase with all the books — the grown-up build: a quiet list. */
+@Composable
+fun BooksScreen(content: Content, player: Player, saved: Int, book: (BookMeta) -> Unit, onBack: () -> Unit) {
+    BackHandler(onBack = onBack)
+    val w = LocalWords.current
+    val books = content.index.books
+    // each book's "solved / all" (reading every book's file takes a moment — off the main thread)
+    val stats by produceState(initialValue = emptyMap<String, Progress.BookStats>(), player.id, saved) {
+        value = withContext(Dispatchers.Default) { books.associate { it.id to Progress.bookStats(player, content.puzzles(it.id)) } }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = pageSide(maxWidth, 760.dp), vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) { top(false); shelf() }
+        ) {
+            BackButton(w.app("back"), onBack)
+            if (Edition.adult) BookList(books, stats, w, book) else Bookcase(books, stats, w, book)
+            Spacer(Modifier.height(12.dp))
+        }
     }
 }
 
@@ -185,7 +317,7 @@ private fun Bookcase(books: List<BookMeta>, stats: Map<String, Progress.BookStat
         )
         Box(Modifier.fillMaxWidth().height(4.dp).background(Ink))
         BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) {
-            val perShelf = ((maxWidth.value - 12f + 6f) / 56f).toInt().coerceIn(3, 8)
+            val perShelf = ((maxWidth.value - 12f + 6f) / 56f).toInt().coerceIn(3, 12)
             val slots: List<BookMeta?> = books + if (books.size % perShelf != 0) listOf(null) else emptyList()   // null — the "soon" slot
             val shelves = slots.chunked(perShelf)
             Column {

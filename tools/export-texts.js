@@ -30,6 +30,8 @@ const KEYS = [
   // the history's days (their stars, puzzles / openings by result), a run, a game with Maia
   'histDayStars', 'histDayPuzzles', 'histDayOpenings', 'histDayOk', 'histDayFail', 'histDayMet', 'histDayRun', 'histRun',
   'histGame', 'histGameStart', 'gameResult', 'gameEnd', 'gamesAsW', 'gamesAsB',
+  // the history's charts (v110): a week / a month / all time — the rating, by level, by book; the kept history
+  'histPeriods', 'histRatingAvg', 'histKept', 'histFrom', 'histByLevel', 'histByBook', 'histNone',
   // the level by the puzzle rating (app/level-card.js), who an opening study is for
   'lvName', 'lvColor', 'lvShort', 'lvTo', 'lvBegin', 'lvExp', 'lvToNext', 'lvRank', 'lvRankHint', 'lvRankNone',
   'lvRapid', 'lvRapidLow', 'lvRapidNote', 'lvOpLevel',
@@ -42,10 +44,15 @@ const KEYS = [
   'again', 'toOpenings', 'nag', 'opLearnInLessons', 'opView', 'opRun', 'opFamiliar',
   ['opMastery', { '': ['{0}', '{1}', 0, 0], s: ['{0}', '{1}', '{2}', 0], g: ['{0}', '{1}', 0, '{3}'], sg: ['{0}', '{1}', '{2}', '{3}'] }],
   'opLv0', 'opLv1', 'opLv3', 'opLv5', 'opLv7', 'drillShareLabel', 'drillShares',
+  'opQueue', 'opQueueSub', 'opQueueEmpty', 'opQueueOff', 'opQueueMore', 'opQueueWeight', 'opCount',
   'drillIntro', 'drillArrow', 'drillPlay', 'drillWrong', 'drillShown', 'drillGood', 'drillAfterWrong', 'drillLearned', 'drillWay',
   'drillRoute', 'drillReached', 'drillWrongRoute', 'drillRouteFail', 'drillLevel', 'quitConfirm', 'quit',
   // the bookcase
   'soon', 'soonBook', 'bookAria',
+  // the home tiles (app/home.js), the analyser's tile (it opens maia-level.html on the site)
+  'tileOpeningsSub', 'shelfSub', 'tileHistoryIdle', 'levelTile', 'levelTileSub', 'home',
+  // the player's form (a sheet): «✓ Saved» after each change
+  'saved',
   // the end of a lesson (app/results.js), the sheet after a puzzle, leaving a lesson, a promotion, the puzzle level, sound
   'lessonPassed', 'resAllClean', 'resUp', 'resGood', 'noMistakes', 'puzzlesW', 'toShelf', 'nextLesson', 'lessonSummary',
   'nextPuzzle', 'stay', 'promoAsk', 'pieceName', 'levelLabel', 'levelAuto', 'levelHint', 'sound',
@@ -68,7 +75,7 @@ function exportLang(file) {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(file, 'utf8'), ctx);
   const out = {};
-  const KEEP = new Set(['drillShares', 'pointsW', 'lessonsW', 'puzzlesW']);   // lists that are data (labels by index; the plural forms), not "pick one at random"
+  const KEEP = new Set(['drillShares', 'pointsW', 'lessonsW', 'puzzlesW', 'histPeriods']);   // lists that are data (labels by index; the plural forms), not "pick one at random"
   const entry = (v, args, key) => {
     if (typeof v === 'function') v = v(...(args || ['{0}', '{1}', '{2}', '{3}']));
     if (Array.isArray(v) && KEEP.has(key)) return { map: Object.fromEntries(v.map((x, i) => [String(i), x])) };

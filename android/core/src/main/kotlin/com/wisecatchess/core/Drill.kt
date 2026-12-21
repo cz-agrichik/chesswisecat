@@ -21,7 +21,10 @@ class DrillCard(val item: DrillItem, val level: Int, val weight: Double, val pat
 }
 
 class Drill(private val book: OpeningBook) {
-    private class Index(val items: List<DrillItem>, val moves: Map<String, Set<String>>, val byKey: Map<String, DrillItem>)
+    /** trunk — our moves played by themselves before the opening's start (moveKeys); has — every moveKey of ours the
+     *  opening has (its moves and the trunk). */
+    private class Index(val items: List<DrillItem>, val moves: Map<String, Set<String>>, val byKey: Map<String, DrillItem>,
+        val trunk: List<String>, val has: Set<String>)
     private val cache = HashMap<String, Index>()
 
     private fun index(g: Game): Index = synchronized(cache) {
@@ -40,7 +43,14 @@ class Drill(private val book: OpeningBook) {
             // a leaf: no move of ours after it (no item has it as the last move of its way)
             val inner = items.mapNotNull { it.before.lastOrNull() }.toSet()
             for (it in items) it.leaf = it.key !in inner
-            Index(items, moves, byKey)
+            val trunk = ArrayList<String>()
+            var t: Node = g.start
+            while (true) {
+                val par = t.parent ?: break
+                if (par.state.turn == g.player) trunk += moveKey(par.state.key, t.uci!!)
+                t = par
+            }
+            Index(items, moves, byKey, trunk, trunk.toSet() + items.map { moveKey(it.key, it.move.uci!!) })
         }
     }
 
@@ -113,16 +123,9 @@ class Drill(private val book: OpeningBook) {
         val behind = HashMap<String, MutableSet<String>>()
         for (g in games) {
             val ix = index(g)
-            val trunk = ArrayList<String>()   // our moves played by themselves before the opening's start
-            var n: Node = g.start
-            while (true) {
-                val par = n.parent ?: break
-                if (par.state.turn == g.player) trunk += moveKey(par.state.key, n.uci!!)
-                n = par
-            }
             for (x in ix.items) {
                 val mk = moveKey(x.key, x.move.uci!!)
-                for (bm in trunk + x.before.map { k -> moveKey(k, ix.byKey.getValue(k).move.uci!!) }) {
+                for (bm in ix.trunk + x.before.map { k -> moveKey(k, ix.byKey.getValue(k).move.uci!!) }) {
                     if (bm == mk) continue
                     behind.getOrPut(bm) { HashSet() }.add(mk)
                 }
@@ -154,6 +157,9 @@ class Drill(private val book: OpeningBook) {
         }
         return out
     }
+
+    /** The checked openings that have this move (a moveKey) — as a move of theirs or played by itself before their start. */
+    fun openingsWith(p: Player, adult: Boolean, mk: String): List<Game> = checked(p, adult).filter { mk in index(it).has }
 
     private var last: String? = null
     /** A random card by the weights — not the same as the last one when there is another. */
@@ -195,5 +201,16 @@ class Drill(private val book: OpeningBook) {
     companion object {
         /** The knowledge: the position (4 FEN fields) + the move (uci). */
         fun moveKey(key: String, uci: String) = "$key $uci"
+
+        /** How often each card comes in the long run (0…1, in the same order) if nothing changes: pick() never gives the
+         *  same card twice in a row, so a card of weight w out of the total W comes in a share ∝ w·(W − w) (the steady
+         *  state of that chain), not w/W; one card — always. As the site's Drill.chances. */
+        fun chances(cs: List<DrillCard>): List<Double> {
+            if (cs.size < 2) return cs.map { 1.0 }
+            val total = cs.sumOf { it.weight }
+            val raw = cs.map { it.weight * (total - it.weight) }
+            val sum = raw.sum()
+            return raw.map { it / sum }
+        }
     }
 }

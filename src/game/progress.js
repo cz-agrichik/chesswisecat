@@ -15,6 +15,7 @@ const Progress = (function () {
   const HISTORY_MAX = 1500;   // last entries kept per player for the history screen (puzzles, openings, games; 400 before v96)
   const LEVEL_MAX = 3000;   // the puzzle level set by hand: 0 … LEVEL_MAX
   const GAMES_MAX = 100;    // finished games with Maia kept per player (the oldest go); games being played — up to 20
+  const GAME_NAME_MAX = 80, GAME_DESC_MAX = 1000;   // a game's name (one line) and description (lines), as the child typed them
   const GAME_ENDS = ['mate', 'stalemate', 'repetition', 'fifty', 'material', 'resign'];
   const S = { players: [], currentId: null, muted: !CONFIG.soundOnByDefault, lang: 'en', deleted: {} };
   const listeners = new Set();
@@ -324,7 +325,8 @@ const Progress = (function () {
   /* ---------- games with Maia (app/game.js) ---------- */
   /** A stored game: id, t0 begun, t last move (ms), c the child's colour, e Maia's level, me the child's level
       (Maia tells how often players of it make the child's moves), m the moves (UCI, space-separated, from the
-      start position), res how it ended for the child ('win' | 'loss' | 'draw'; none — still being played), why. */
+      start position), res how it ended for the child ('win' | 'loss' | 'draw'; none — still being played), why;
+      nm its name, ds its description (both optional, typed on the games' list — kept with the game, so in the account too). */
   function cleanGame(g) {
     if (!g || typeof g !== 'object' || typeof g.id !== 'string' || !/^g[\w]{1,23}$/.test(g.id)) return null;
     const lv = x => Math.min(2600, Math.max(600, int(x, 600)));
@@ -332,6 +334,11 @@ const Progress = (function () {
     const out = { id: g.id, t0: int(g.t0), t: int(g.t), c: g.c === 'b' ? 'b' : 'w', e: lv(g.e), me: lv(g.me),
       m: /^([a-h][1-8][a-h][1-8][qrbn]?( |$))*$/.test(m) ? m.slice(0, 5000) : '' };
     if (['win', 'loss', 'draw'].includes(g.res)) { out.res = g.res; out.why = GAME_ENDS.includes(g.why) ? g.why : 'resign'; }
+    const nm = typeof g.nm === 'string' ? g.nm.replace(/\s+/g, ' ').trim().slice(0, GAME_NAME_MAX).trim() : '';
+    if (nm) out.nm = nm;
+    // the description: its lines kept (no more than one empty line in a row), the spaces at their ends dropped
+    const ds = typeof g.ds === 'string' ? g.ds.replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, GAME_DESC_MAX).trim() : '';
+    if (ds) out.ds = ds;
     return out;
   }
   const gameMoves = g => (g.m ? g.m.split(' ') : []);
@@ -365,6 +372,15 @@ const Progress = (function () {
     gameEntry(p, g, res);
     touch(p);
   }
+  /** A game's name and description (either empty — none): cleaned as when loaded, saved and sent to the account. */
+  function setGameInfo(p, id, { nm, ds }) {
+    const g = gameOf(p, id); if (!g) return null;
+    const c = cleanGame(Object.assign({}, g, { nm, ds }));
+    if (c.nm) g.nm = c.nm; else delete g.nm;
+    if (c.ds) g.ds = c.ds; else delete g.ds;
+    touch(p);
+    return g;
+  }
   function deleteGame(p, id) {
     if (!gameOf(p, id)) return;
     p.games = p.games.filter(g => g.id !== id);
@@ -386,7 +402,7 @@ const Progress = (function () {
   return {
     AVATARS, NAME_MAX, HISTORY_MAX, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
     record, recordOpening, openingWindow, setDrillOn, setDrillFam, recordDrill, pointsFor, expected, lessonOf, volumeStats,
-    startGame, gameMove, endGame, deleteGame, gameOf, gameMoves, GAMES_MAX,
+    startGame, gameMove, endGame, deleteGame, setGameInfo, gameOf, gameMoves, GAMES_MAX, GAME_NAME_MAX, GAME_DESC_MAX,
     family, normFamily, familyEmpty, applyFamily, canon, hasProgress,
     initCloud: () => Cloud.init(), markBusy: (id, on) => Cloud.markBusy(id, on),
     onChange: fn => listeners.add(fn),

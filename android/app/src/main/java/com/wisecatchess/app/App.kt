@@ -51,7 +51,10 @@ private sealed interface Screen {
     data class Loading(val progress: Float) : Screen
     data class Error(val message: String) : Screen
     sealed interface Ready : Screen { val lib: Lib; val note: String? }
+    /** The home screen (HomeScreen; the name is older than the site's tiles). */
     data class Shelf(override val lib: Lib, override val note: String?) : Ready
+    /** The bookcase (BooksScreen — the site's 'shelf' screen, a tile on the home screen). */
+    data class Books(override val lib: Lib, override val note: String?) : Ready
     /** book — null: all the books together (the "Solve" button). */
     data class Solve(override val lib: Lib, override val note: String?, val book: BookMeta?) : Ready
     data class Players(override val lib: Lib, override val note: String?) : Ready
@@ -132,16 +135,17 @@ fun App(store: ContentStore, players: FamilyStore) {
                     lib.content, note, player, saved,
                     players = { screen = Screen.Players(lib, note) },
                     history = { screen = Screen.History(lib, note) },
-                    book = { b -> screen = Screen.Book(lib, note, b) },
+                    shelf = { screen = Screen.Books(lib, note) },
                     openings = { kind -> screen = Screen.Openings(lib, note, kind) },
                     solve = { screen = Screen.Solve(lib, note, null) },
                     help = { screen = Screen.Tutorial(lib, note) },
                 )
+                is Screen.Books -> BooksScreen(lib.content, player, saved, book = { b -> screen = Screen.Book(lib, note, b) }, onBack = shelf)
                 is Screen.Tutorial -> TutorialScreen(player, onLang = setLang, onDone = { Tutorial.markSeen(player.id); shelf() })
                 is Screen.Book -> BookScreen(
                     s.book, lib.content.index.books.indexOf(s.book), lib.content.puzzles(s.book.id), player,
                     onSolve = { screen = Screen.Solve(lib, note, s.book) },
-                    onBack = shelf,
+                    onBack = { screen = Screen.Books(lib, note) },
                 )
                 is Screen.History -> HistoryScreen(player, lib.content, onBack = shelf)
                 is Screen.Openings -> OpeningsScreen(

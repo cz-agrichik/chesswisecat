@@ -1,5 +1,20 @@
 package com.wisecatchess.app
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
+import com.wisecatchess.core.HistoryStats
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -79,12 +94,13 @@ private fun resColour(points: Int) = when {
 }
 
 /**
- * The site's history (app/history.js): totals, the level card, the rating line, then day by day. A day: its stars
- * (⭐ — every point of the day, puzzles and openings together), then puzzles by result (★★ / ★ / 🌱), openings by
- * result (✓ right / ✗ missed / 🌱 met / ▶ gone through whole) and the rating. Every row is the same: time, icon,
- * what (+ how it went below), the stars it gave, the rating change (a column of its own: puzzles and a hand-set
- * rating; openings and games do not move the rating). A puzzle opens on Lichess, an opening card opens its position
- * on the Lichess analysis board; a game with Maia (k 'g', made on the site) is only shown — the app has no games yet.
+ * The site's history (app/history.js, v110): the totals (solved, the best rating), the charts — the rating, the puzzles
+ * by level, by book — each for a week / a month / all time (HistoryStats in core), then the days, each folded: its head
+ * (a big button) says the day's stars (⭐ — puzzles and openings together), puzzles by result (★★ / ★ / 🌱), openings by
+ * result (✓ right / ✗ missed / 🌱 met / ▶ gone through whole) and the rating; a tap opens what was done. Every row is the
+ * same: time, icon, what (+ how it went below), the stars it gave, the rating change (a column of its own: puzzles and
+ * a hand-set rating). A puzzle opens on Lichess, an opening card opens its position on the Lichess analysis board; a
+ * game with Maia (k 'g', made on the site) is only shown — the app has no games yet.
  */
 @Composable
 fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit) {
@@ -98,17 +114,19 @@ fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit) {
     val time = DateTimeFormatter.ofPattern("HH:mm", locale)
     val dayFmt = DateTimeFormatter.ofPattern("EEE, d MMMM", locale)
     val today = LocalDate.now(zone)
+    val openDays = remember { mutableStateMapOf<LocalDate, Boolean>() }   // a day is folded until tapped
 
-    // the days, newest first: the day's head, then its rows in one card
+    // the days, newest first: the day's head (a big button), and when it is open — its rows in one card
     fun LazyListScope.daysList() {
         for ((day, items) in days) {
+            val open = openDays[day] == true
             item(key = "d$day") {
                 DayHead(
                     when (day) { today -> w.t("today"); today.minusDays(1) -> w.t("yesterday"); else -> day.format(dayFmt) },
-                    items, w,
-                )
+                    items, w, open,
+                ) { openDays[day] = !open }
             }
-            item(key = "l$day") {
+            if (open) item(key = "l$day") {
                 Column(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(horizontal = 10.dp, vertical = 4.dp)) {
                     items.forEachIndexed { i, e ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(2.dp).drawBehind {
@@ -126,9 +144,9 @@ fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit) {
     val lying = screenShape().lying
     BoxWithConstraints(Modifier.fillMaxSize()) {
         if (lying) {
-            // lying: the totals, the level and the rating line on the left, the days on the right
+            // lying: the totals and the charts on the left, the days on the right
             Row(Modifier.fillMaxSize().padding(horizontal = pageSide(maxWidth, 1060.dp)), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) { HistoryHead(player, w, onBack) }
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) { HistoryHead(player, content, w, onBack) }
                 LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     daysList()
                 }
@@ -137,36 +155,204 @@ fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit) {
             // upright: a page in the middle of a tablet, as the site's .page (560 dp)
             Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = pageSide(maxWidth)), verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            item { HistoryHead(player, w, onBack) }
+            item { HistoryHead(player, content, w, onBack) }
             daysList()
         }
     }
 }
 
-/** The top of the history: back, the title, the totals, the level, the rating line (or "nothing yet"). */
+/** The top of the history (the site's v110): back, the title, the totals (solved, the best rating), "only the last N
+ *  are kept" when the history is shorter than «solved», and the charts — the rating, by level, by book — each for a
+ *  week / a month / all time (or "nothing yet"). */
 @Composable
-private fun HistoryHead(player: Player, w: Words, onBack: () -> Unit) {
+private fun HistoryHead(player: Player, content: Content, w: Words, onBack: () -> Unit) {
     val h = player.history
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.padding(top = 8.dp)) { BackButton(w.app("back"), onBack) }
         Text(w.t("histTitle", player.name), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
-        val pct = if (player.played > 0) Math.round(player.clean * 100.0 / player.played).toInt() else 0
         Row(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(vertical = 10.dp)) {
-            for ((big, small) in listOf("✅ ${player.played}" to w.t("histSolved"), "★★ $pct%" to w.t("histCleanPct"), "🏆 ${player.bestRating}" to w.t("histBest"))) {
+            for ((big, small) in listOf("✅ ${player.played}" to w.t("histSolved"), "🏆 ${player.bestRating}" to w.t("histBest"))) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(big, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
                     Text(small, color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
             }
         }
-        LevelCard(player.rating)   // the level by the puzzle rating and the Lichess rapid it means
-        if (h.isEmpty()) Text(w.t("histEmpty"), color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(16.dp))
-        else {
-            RatingChart(h)
-            val n = h.count { it.k == null }
-            if (n > 0) Text(w.t("histLast", n), color = Ink.copy(alpha = 0.7f), fontSize = 13.sp)
+        if (h.isEmpty()) { Text(w.t("histEmpty"), color = Ink, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(16.dp)); return@Column }
+        // «solved» counts every puzzle ever; the history keeps only the last Config.HISTORY_MAX entries — say so when it is short
+        val kept = h.count { it.k == null }
+        if (kept < player.played) Text(w.t("histKept", kept, player.played), color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        val now = remember(h.size, h.firstOrNull()?.t) { System.currentTimeMillis() }
+        PeriodCard("rating", w) { q -> RatingBody(h, q, now, w) }
+        PeriodCard("levels", w) { q -> LevelsBody(h, q, now, w) }
+        PeriodCard("books", w) { q -> BooksBody(h, q, now, content, w) }
+    }
+}
+
+/** Each chart's period, kept while the app runs (the site keeps it while the page is open). */
+private val chosenPeriod = mutableStateMapOf<String, HistoryStats.Period>()
+
+/** A chart's card: the switch «Неделя · Месяц · Всё время» on top, the chart for the chosen period under it. */
+@Composable
+private fun PeriodCard(key: String, w: Words, body: @Composable ColumnScope.(HistoryStats.Period) -> Unit) {
+    val q = chosenPeriod[key] ?: HistoryStats.Period.WEEK
+    val names = w.map("histPeriods")
+    Column(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(CircleShape).background(Paper2).border(2.dp, Grey, CircleShape).padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            HistoryStats.Period.values().forEachIndexed { i, p ->
+                val sel = p == q
+                Box(
+                    Modifier.weight(1f).clip(CircleShape).background(if (sel) Sun else Color.Transparent).clickable { chosenPeriod[key] = p }
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) { Text(names[i.toString()] ?: p.name, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
+        }
+        Box(Modifier.height(10.dp))
+        body(q)
+    }
+}
+
+/** A chart's caption (bold) and, on the right, its value. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Caption(text: String, value: String? = null) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(text, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+        if (value != null) Text(value, color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    }
+}
+
+@Composable
+private fun NoneYet(w: Words) = Text(w.t("histNone"), color = Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+
+/** The rating over the period, a point per puzzle evenly spaced, each the average of the last q.avg; under it the days of
+ *  the first and the last point; "kept since …" when the stored history begins inside the period. A finger on the
+ *  line — that point's value and day. */
+@Composable
+private fun RatingBody(h: List<HistoryEntry>, q: HistoryStats.Period, now: Long, w: Words) {
+    val line = remember(h.size, h.firstOrNull()?.t, q) { HistoryStats.rating(h, q, now) }
+    val pts = line.points
+    val zone = ZoneId.systemDefault()
+    val fmt = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag(w.lang))
+    val dayOf = { t: Long -> Instant.ofEpochMilli(t).atZone(zone).toLocalDate() }
+    var sel by remember(q, pts.size) { mutableStateOf<Int?>(null) }
+    if (pts.isEmpty()) { Caption(w.t("histRatingAvg", q.avg)); NoneYet(w); return }
+    val lo = pts.minOf { it.v }; val hi = pts.maxOf { it.v }; val span = maxOf(20, hi - lo)
+    Caption(w.t("histRatingAvg", q.avg), sel?.let { "🏅 ${pts[it].v} · ${dayOf(pts[it].t).format(fmt)}" } ?: "🏅 ${pts.last().v} · ↑ $hi · ↓ $lo")
+    Canvas(
+        Modifier.fillMaxWidth().height(110.dp).padding(top = 6.dp).pointerInput(pts) {
+            val pad = 8.dp.toPx()
+            fun pick(x: Float) { sel = Math.round((x - pad) / ((size.width - 2 * pad) / maxOf(1, pts.size - 1))).coerceIn(0, pts.size - 1) }
+            awaitEachGesture {
+                pick(awaitFirstDown(requireUnconsumed = false).position.x)
+                while (true) {
+                    val ev = awaitPointerEvent()
+                    val c = ev.changes.firstOrNull() ?: break
+                    if (!c.pressed) break
+                    pick(c.position.x)
+                }
+                sel = null
+            }
+        },
+    ) {
+        val pad = 8.dp.toPx()
+        fun x(i: Int) = pad + i * (size.width - 2 * pad) / maxOf(1, pts.size - 1)
+        fun y(v: Int) = size.height - pad - (v - lo) * (size.height - 2 * pad) / span
+        val path = Path().apply { pts.forEachIndexed { i, p -> if (i == 0) moveTo(x(i), y(p.v)) else lineTo(x(i), y(p.v)) } }
+        val fill = Path().apply { addPath(path); lineTo(x(pts.size - 1), size.height); lineTo(x(0), size.height); close() }
+        drawPath(fill, Meadow.copy(alpha = 0.18f))
+        drawPath(path, Meadow, style = Stroke(width = 2.5.dp.toPx(), join = StrokeJoin.Round))
+        sel?.let { i -> drawLine(Muted, Offset(x(i), 0f), Offset(x(i), size.height), strokeWidth = 1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))) }
+    }
+    val today = LocalDate.now(zone)
+    val dayText = { t: Long -> dayOf(t).let { if (it == today) w.t("today") else it.format(fmt) } }
+    Row(Modifier.fillMaxWidth().padding(top = 2.dp)) {
+        Text(dayText(pts.first().t), color = Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.weight(1f))
+        Text(dayText(pts.last().t), color = Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+    }
+    if (line.short) Text(w.t("histFrom", dayOf(line.first).format(fmt)), color = Muted, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, modifier = Modifier.padding(top = 4.dp))
+}
+
+// the shares of a set of puzzles: ★★ green, ★ yellow, 🌱 red — the whole bar is 100% (the site's --meadow, --sun, --berry)
+private val ShareColours get() = listOf(Meadow, Sun, Berry)
+private val Marks = listOf("★★", "★", "🌱")
+
+/** A row: its label, the shares of n = [★★, ★, 🌱] across (the percent on a share of 15% and more), the count on the right. */
+@Composable
+private fun ShareRow(n: IntArray, labelWidth: Dp, modifier: Modifier = Modifier, barHeight: Dp = 20.dp, labelEnd: Boolean = true, label: @Composable () -> Unit) {
+    val tot = n.sum()
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.width(labelWidth), contentAlignment = if (labelEnd) Alignment.CenterEnd else Alignment.CenterStart) { label() }
+        Row(Modifier.weight(1f).height(barHeight), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            for (k in 0..2) if (n[k] > 0) {
+                val pc = Math.round(100.0 * n[k] / tot).toInt()
+                Box(Modifier.weight(n[k].toFloat()).fillMaxHeight().clip(RoundedCornerShape(4.dp)).background(ShareColours[k]), contentAlignment = Alignment.Center) {
+                    if (pc >= 15) Text("$pc%", color = Color(0xFF23264A), fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, maxLines = 1, softWrap = false)
+                }
+            }
+        }
+        Text("$tot", color = Muted, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp, textAlign = TextAlign.End, modifier = Modifier.width(34.dp))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Legend(w: Words) {
+    FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        listOf("resClean", "resMistakes", "resGuided").forEachIndexed { k, key ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(ShareColours[k]))
+                Text(" ${Marks[k]} ${w.t(key)}", color = Muted, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+            }
         }
     }
+}
+
+/** The period's puzzles by their level (by 100, the easy ones on top): what share went ★★ / ★ / 🌱. */
+@Composable
+private fun LevelsBody(h: List<HistoryEntry>, q: HistoryStats.Period, now: Long, w: Words) {
+    val rows = remember(h.size, h.firstOrNull()?.t, q) { HistoryStats.byLevel(h, q, now) }
+    Caption(w.t("histByLevel"))
+    if (rows.isEmpty()) { NoneYet(w); return }
+    Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        for ((b, n) in rows) ShareRow(n, 40.dp) { Text("$b", color = Muted, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp) }
+    }
+    Legend(w)
+}
+
+/** The period's puzzles by book, the books by their shelf colour: a row per colour (all its books together); a tap
+ *  opens its books, a row each. */
+@Composable
+private fun BooksBody(h: List<HistoryEntry>, q: HistoryStats.Period, now: Long, content: Content, w: Words) {
+    val counts = remember(h.size, h.firstOrNull()?.t, q) { HistoryStats.byBook(h, q, now) }
+    val groups = remember(counts) { HistoryStats.bookGroups(content.index.books, counts) }
+    val open = remember { mutableStateMapOf<String, Boolean>() }
+    Caption(w.t("histByBook"))
+    if (groups.isEmpty()) { NoneYet(w); return }
+    val names = w.map("lvShort")
+    Column(Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for ((c, books) in groups) {
+            val on = open[c.id] == true
+            val sum = IntArray(3) { k -> books.sumOf { counts.getValue(it.id)[k] } }
+            ShareRow(sum, 118.dp, Modifier.clip(RoundedCornerShape(10.dp)).clickable { open[c.id] = !on }.padding(vertical = 3.dp), labelEnd = false) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.size(14.dp).clip(RoundedCornerShape(4.dp)).background(Color(c.colour!!)).border(2.dp, Ink, RoundedCornerShape(4.dp)))
+                    Text(names[c.id] ?: c.id, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text(if (on) "▾" else "▸", color = Muted, fontSize = 13.sp)
+                }
+            }
+            if (on) Column(Modifier.padding(start = 18.dp, top = 2.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                for (b in books) ShareRow(counts.getValue(b.id), 100.dp, barHeight = 16.dp, labelEnd = false) {
+                    Text(b.spine(w.lang), color = Ink, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+    Legend(w)
 }
 
 /** A day's totals: all its stars; puzzles by result (c2 ★★ / c1 ★ / c0 🌱) and their stars; openings (cards: ok /
@@ -193,12 +379,29 @@ private class DayStats(items: List<HistoryEntry>) {
  *  kind only when the day has both) and the rating from the day's start to its end. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DayHead(name: String, items: List<HistoryEntry>, w: Words) {
+private fun DayHead(name: String, items: List<HistoryEntry>, w: Words, open: Boolean, onToggle: () -> Unit) {
     val s = remember(items) { DayStats(items) }
     val first = items.last(); val last = items.first()
     val r0 = first.ratingAfter - first.d; val r1 = last.ratingAfter
     val both = s.pz > 0 && s.op > 0
-    Column(Modifier.fillMaxWidth().padding(start = 2.dp, end = 2.dp, top = 10.dp)) {
+    // a day folds (the site's details.hday): its head is a big button — a round ▸ on the left that turns when open,
+    // the head lit up then
+    val turn by animateFloatAsState(if (open) 90f else 0f, label = "day")
+    Row(
+        Modifier.fillMaxWidth().padding(top = 6.dp).chunky(if (open) SunSoft else Paper, radius = 18.dp, shadow = 4.dp, border = 2.5.dp)
+            .clickable(onClick = onToggle).padding(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(30.dp).graphicsLayer { rotationZ = turn }.clip(CircleShape).background(Sun).border(2.dp, if (Edition.adult) Hairline else Ink, CircleShape)
+                .drawBehind {
+                    val u = size.width / 30f   // the site's chevron: M7 4 l6 6 -6 6 in 20, drawn 18 wide in the middle
+                    val k = 18f / 20f * u; val o = (size.width - 20f * k) / 2
+                    drawPath(Path().apply { moveTo(o + 7 * k, o + 4 * k); lineTo(o + 13 * k, o + 10 * k); lineTo(o + 7 * k, o + 16 * k) },
+                        Ink, style = Stroke(width = 3 * k, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                },
+        )
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(name, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.weight(1f))
             Text("⭐ ${s.stars}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, maxLines = 1, softWrap = false)
@@ -229,6 +432,7 @@ private fun DayHead(name: String, items: List<HistoryEntry>, w: Words) {
                 textAlign = TextAlign.End, maxLines = 1, softWrap = false, modifier = small.weight(1f),
             )
         }
+        }
     }
 }
 
@@ -244,7 +448,7 @@ private fun EntryRow(e: HistoryEntry, content: Content, w: Words, time: String, 
         }
         else -> null
     }
-    val openingIcon: @Composable () -> Unit = { Text(opening?.icon ?: "♞", fontSize = 16.sp, textAlign = TextAlign.Center) }
+    val openingIcon: @Composable () -> Unit = { OpeningIcon(opening, 20.dp, 16.sp) }
     // an opening no longer in the catalog (regrouped, removed): "Openings", not its id
     val openingName = opening?.name(w.lang) ?: w.t("openings")
     val plain = Muted   // how it went, when it is neither good nor bad
@@ -319,29 +523,6 @@ private fun HRow(
             Box(Modifier.width(60.dp), contentAlignment = Alignment.CenterEnd) {
                 if (deltaText != null) Text(deltaText, color = deltaColour, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1, softWrap = false, modifier = deltaMod)
             }
-        }
-    }
-}
-
-/** The rating line over the stored history (oldest → newest), as on the site. */
-@Composable
-private fun RatingChart(h: List<HistoryEntry>) {
-    val pts = remember(h.size, h.firstOrNull()?.t) { listOf(h.last().ratingAfter - h.last().d) + h.reversed().map { it.ratingAfter } }
-    val lo = pts.min(); val hi = pts.max(); val span = maxOf(20, hi - lo)
-    Column(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(12.dp)) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text("🏅 ${pts.last()}", color = Ink, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
-            Text("↑ $hi · ↓ $lo", color = Ink.copy(alpha = 0.7f), fontSize = 13.sp)
-        }
-        Canvas(Modifier.fillMaxWidth().height(90.dp).padding(top = 6.dp)) {
-            val pad = 6f
-            fun x(i: Int) = pad + i * (size.width - 2 * pad) / maxOf(1, pts.size - 1)
-            fun y(v: Int) = size.height - pad - (v - lo) * (size.height - 2 * pad) / span
-            val line = Path().apply { pts.forEachIndexed { i, v -> if (i == 0) moveTo(x(i), y(v)) else lineTo(x(i), y(v)) } }
-            val fill = Path().apply { addPath(line); lineTo(x(pts.size - 1), size.height); lineTo(x(0), size.height); close() }
-            drawPath(fill, Meadow.copy(alpha = 0.18f))
-            drawPath(line, Meadow, style = Stroke(width = 2.5.dp.toPx()))
-            drawCircle(Meadow, 4.dp.toPx(), Offset(x(pts.size - 1), y(pts.last())))
         }
     }
 }

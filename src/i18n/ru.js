@@ -196,6 +196,8 @@ Texts.add('ru', { name: "Русский", locale: 'ru-RU',
   gamesNow: 'Текущие', gamesDone: 'Прошедшие', gamesNoneNow: 'Сейчас партий нет — начни новую!', gamesNoneDone: 'Пока ни одной.',
   gamesVs: n => `Майя ${n}`, gamesMoves: n => `${n} ${plural(n, ['ход', 'хода', 'ходов'])}`, gamesContinue: 'Продолжить',
   gamesPgn: 'Скачать PGN', gamesDelete: 'Удалить', gamesDeleteAsk: 'Удалить партию? Вернуть её будет нельзя.',
+  // a game's name and description (the games' list ✏️, the view): kept with the game, in the PGN too
+  gInfo: 'Название и описание', gName: 'Название', gDesc: 'Описание', gDescPh: 'Что было в партии, что запомнить…',
   gameResult: { win: 'Победа', loss: 'Поражение', draw: 'Ничья' },
   gameEnd: { mate: 'мат', stalemate: 'пат', repetition: 'повторение', fifty: '50 ходов', material: 'мало фигур', resign: 'сдача' },
   gameLoading: p => `Майя собирается… ${p}% (в первый раз — около 40 МБ)`,

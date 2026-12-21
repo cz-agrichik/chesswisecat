@@ -3,8 +3,13 @@
        node tools/export-art.js
    → android/app/src/main/res/drawable/pc_{w,b}{p,n,b,r,q,k}.xml, cat.xml
    Shapes: path, rect (rx), circle, ellipse, g (translate / scale); styles: fill, stroke, stroke-width, opacity,
-   linecap / linejoin; the pieces' colours as in styles.css (.w / .b: --fill, --line, --detail). */
-const fs = require('fs'), path = require('path');
+   linecap / linejoin; the pieces' colours as in styles.css (.w / .b: --fill, --line, --detail).
+   And the openings' pictures (src/ui/opening-art.js, the catalog's `art`) → res/drawable/op_<name>.xml and
+   app/…/OpeningArtRes.kt (the name → the drawable): SVG attributes inherited from the groups as in SVG, nested
+   transforms (translate, scale, rotate about a point — also on a shape), opacity on fill and stroke.
+   And the home tiles' pictures (src/app/home.js → PICS) → res/drawable/tile_<name>.xml: the pieces on them from
+   visuals.js; a dashed line becomes its dashes (vector drawables can't dash). */
+const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 const src = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'visuals.js'), 'utf8');
 const OUT = path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'drawable');
@@ -87,4 +92,138 @@ for (const c of ['w', 'b']) for (const p of 'pnbrqk') {
   fs.writeFileSync(path.join(OUT, `pc_${c}${p}.xml`), vector(s.w, s.h, convert(s.body, base, pal), 48)); count++;
 }
 { const s = symbol('cat'); fs.writeFileSync(path.join(OUT, 'cat.xml'), vector(s.w, s.h, convert(s.body, {}, COLORS.w), 120)); count++; }
-console.log(`${path.relative(ROOT, OUT)}: ${count} drawables`);
+
+/* ---------- the openings' pictures ---------- */
+/** An SVG fragment (elements with attributes, as opening-art.js writes them) → vector XML lines. */
+function svgLines(body) {
+  const INHERIT = ['fill', 'stroke', 'stroke-width', 'stroke-linejoin', 'stroke-linecap'];
+  const lines = [], stack = [{ fill: '#000000', stroke: 'none' }];   // SVG's defaults: black fill, no stroke
+  let depth = 1;
+  const pad = () => '  '.repeat(depth);
+  /** transform="…" → the groups to open, outermost first (SVG applies the list right to left). */
+  const groups = tr => [...(tr || '').matchAll(/(\w+)\(([^)]*)\)/g)].map(([, f, a]) => {
+    const v = a.trim().split(/[\s,]+/).map(Number);
+    if (f === 'translate') return `android:translateX="${n(v[0])}" android:translateY="${n(v[1] || 0)}"`;
+    if (f === 'scale') return `android:scaleX="${n(v[0])}" android:scaleY="${n(v.length > 1 ? v[1] : v[0])}"`;
+    if (f === 'rotate') return `android:rotation="${n(v[0])}" android:pivotX="${n(v[1] || 0)}" android:pivotY="${n(v[2] || 0)}"`;
+    throw new Error('transform ' + f);
+  });
+  const open = gs => { for (const g of gs) { lines.push(`${pad()}<group ${g}>`); depth++; } };
+  const close = k => { for (let i = 0; i < k; i++) { depth--; lines.push(`${pad()}</group>`); } };
+  const re = /<(\/?)(\w+)((?:\s+[\w-]+="[^"]*")*)\s*(\/?)>/g;
+  let m;
+  const opened = [];   // per open <g>: how many groups it opened
+  while ((m = re.exec(body))) {
+    const [, end, tag, at, self] = m, a = attrs(at);
+    if (tag === 'g') {
+      if (end) { close(opened.pop()); stack.pop(); continue; }
+      const gs = groups(a.transform); open(gs); opened.push(gs.length);
+      stack.push(Object.assign({}, stack[stack.length - 1], Object.fromEntries(INHERIT.filter(k => a[k] != null).map(k => [k, a[k]]))));
+      if (self) { close(opened.pop()); stack.pop(); }
+      continue;
+    }
+    if (end) continue;
+    if (tag === 'piece') {   // a piece of ui/visuals.js (the tiles' pictures): its symbol, at (x, y), size × size
+      const sym = symbol('pc-' + a.p), k = +a.size / sym.w;
+      open([`android:translateX="${n(a.x)}" android:translateY="${n(a.y)}"`, `android:scaleX="${n(k)}" android:scaleY="${n(k)}"`]);
+      for (const l of convert(sym.body, PIECE_BASE, COLORS[a.side])) lines.push('  '.repeat(depth - 1) + l);
+      close(2);
+      continue;
+    }
+    let d;
+    if (tag === 'path') d = a.d;
+    else if (tag === 'rect') d = rectPath(+a.x || 0, +a.y || 0, +a.width, +a.height, +(a.rx || 0));
+    else if (tag === 'circle') d = ellPath(+a.cx, +a.cy, +a.r, +a.r);
+    else if (tag === 'ellipse') d = ellPath(+a.cx, +a.cy, +a.rx, +a.ry);
+    else throw new Error('shape ' + tag);
+    const st = Object.assign({}, stack[stack.length - 1], Object.fromEntries(INHERIT.filter(k => a[k] != null).map(k => [k, a[k]])));
+    const gs = groups(a.transform); open(gs);
+    // a dashed stroke (vector drawables have none): each dash its own short line with the same caps
+    if (a['stroke-dasharray'] && color(st.stroke, {})) {
+      const [on, off] = a['stroke-dasharray'].split(/[\s,]+/).map(Number);
+      for (const [p0, p1] of dashes(d, on, off)) {
+        lines.push(`${pad()}<path android:pathData="M${n(p0[0])},${n(p0[1])} L${n(p1[0])},${n(p1[1])}" android:strokeColor="${color(st.stroke, {})}" android:strokeWidth="${n(st['stroke-width'] || 1)}" android:strokeLineCap="${st['stroke-linecap'] || 'butt'}" />`);
+      }
+      close(gs.length);
+      continue;
+    }
+    const out = [`android:pathData="${d.replace(/\s+/g, ' ').trim()}"`];
+    const fill = color(st.fill, {}), stroke = color(st.stroke, {});
+    if (fill) out.push(`android:fillColor="${fill}"`);
+    if (stroke) {
+      out.push(`android:strokeColor="${stroke}"`, `android:strokeWidth="${n(st['stroke-width'] || 1)}"`);
+      if (st['stroke-linejoin']) out.push(`android:strokeLineJoin="${st['stroke-linejoin']}"`);
+      if (st['stroke-linecap']) out.push(`android:strokeLineCap="${st['stroke-linecap']}"`);
+    }
+    if (a.opacity != null) { if (fill) out.push(`android:fillAlpha="${n(a.opacity)}"`); if (stroke) out.push(`android:strokeAlpha="${n(a.opacity)}"`); }
+    lines.push(`${pad()}<path ${out.join(' ')} />`);
+    close(gs.length);
+  }
+  return lines;
+}
+
+/** The pieces' look (.piece-svg): fill var(--fill), stroke var(--line), width 5, round joins and caps. */
+const PIECE_BASE = { fill: 'var(--fill)', stroke: 'var(--line)', 'stroke-width': '5', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
+/** A path of absolute M / L / Q / C → its dashes [[from, to]…] for the pattern on, off (as the browser lays them). */
+function dashes(d, on, off) {
+  const pts = [];
+  const toks = d.match(/[MLQC]|-?[\d.]+/g);
+  let i = 0, cur = null, cmd = null;
+  const num = () => +toks[i++];
+  while (i < toks.length) {
+    if (/[MLQC]/.test(toks[i])) cmd = toks[i++];
+    if (cmd === 'M') { cur = [num(), num()]; pts.push(cur); cmd = 'L'; continue; }
+    const seg = cmd === 'L' ? [cur, [num(), num()]] : cmd === 'Q' ? [cur, [num(), num()], [num(), num()]] : [cur, [num(), num()], [num(), num()], [num(), num()]];
+    for (let k = 1; k <= 200; k++) {   // the curve, finely
+      const t = k / 200, u = 1 - t;
+      const P = seg.length === 2 ? [u * seg[0][0] + t * seg[1][0], u * seg[0][1] + t * seg[1][1]]
+        : seg.length === 3 ? [0, 1].map(j => u * u * seg[0][j] + 2 * u * t * seg[1][j] + t * t * seg[2][j])
+        : [0, 1].map(j => u * u * u * seg[0][j] + 3 * u * u * t * seg[1][j] + 3 * u * t * t * seg[2][j] + t * t * t * seg[3][j]);
+      pts.push(P);
+    }
+    cur = seg[seg.length - 1];
+  }
+  const at = s => { let acc = 0; for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (acc + l >= s) { const f = l ? (s - acc) / l : 0; return [a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])]; } acc += l; } return pts[pts.length - 1]; };
+  let total = 0; for (let k = 1; k < pts.length; k++) total += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+  const out = [];
+  for (let s0 = 0; s0 < total; s0 += on + off) out.push([at(s0), at(Math.min(total, s0 + on))]);
+  return out;
+}
+
+const artCtx = { console };
+vm.createContext(artCtx);
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'src', 'ui', 'opening-art.js'), 'utf8').replace(/^const (\w+) =/gm, 'var $1 ='), artCtx);
+const OA = artCtx.OpeningArt, arts = [];
+for (const name of OA.names) {
+  const svg = OA.html({ art: name }), vb = /viewBox="0 0 (\d+) (\d+)"/.exec(svg), body = svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  const file = 'op_' + name.toLowerCase().replace(/[^a-z0-9]/g, '_');
+  fs.writeFileSync(path.join(OUT, file + '.xml'), vector(+vb[1], +vb[2], svgLines(body), 56).replace('src/ui/visuals.js', 'src/ui/opening-art.js'));
+  arts.push([name, file]); count++;
+}
+/* ---------- the home tiles' pictures (src/app/home.js → PICS) → res/drawable/tile_<name>.xml ---------- */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src', 'app', 'home.js'), 'utf8');
+  let block = src.slice(src.indexOf('const INK ='), src.indexOf('/** A tile:'));
+  // a piece is drawn there by its symbol (<use href="#pc-n">) — here a marker that svgLines turns into the piece
+  block = block.replace(/const pieceAt = [^\n]*\n/, 'const pieceAt = (p, x, y, size, side) => `<piece p="${p}" x="${x}" y="${y}" size="${size}" side="${side}"/>`;\n');
+  const tctx = {}; vm.createContext(tctx);
+  const PICS = vm.runInContext(`(function () { ${block}; return PICS; })()`, tctx);
+  for (const [name, fn] of Object.entries(PICS)) {
+    const svg = fn().trim(), vb = /viewBox="0 0 (\d+) (\d+)"/.exec(svg), body = svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+    fs.writeFileSync(path.join(OUT, `tile_${name}.xml`), vector(+vb[1], +vb[2], svgLines(body), +vb[2]).replace('src/ui/visuals.js', 'src/app/home.js (the tiles)').replace(`android:width="${vb[2]}dp"`, `android:width="${vb[1]}dp"`));
+    count++;
+  }
+}
+
+const KT = path.join(ROOT, 'android', 'app', 'src', 'main', 'java', 'com', 'wisecatchess', 'app', 'OpeningArtRes.kt');
+fs.writeFileSync(KT, `// made by tools/export-art.js from the site's src/ui/opening-art.js — do not edit
+package com.wisecatchess.app
+
+/** An opening's picture (the catalog's \`art\`) → its drawable (res/drawable/op_*.xml); null — none, or a name this
+ *  build doesn't know yet (the emoji \`icon\` then). */
+fun openingArtRes(art: String?): Int? = when (art) {
+${arts.map(([name, file]) => `    "${name}" -> R.drawable.${file}`).join('\n')}
+    else -> null
+}
+`);
+console.log(`${path.relative(ROOT, OUT)}: ${count} drawables (${arts.length} opening pictures); ${path.relative(ROOT, KT)}`);

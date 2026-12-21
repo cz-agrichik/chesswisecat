@@ -60,6 +60,21 @@ object MovesView {
         return paras.filter { it.t.isNotEmpty() }
     }
 
+    /** Our move's level class ("lv0" … "lv7") for Drill.colour. */
+    fun lvOf(colour: String): String = LV[colour] ?: "lv0"
+
+    /** The whole line from the study's first move to `target` (the queue «🎲 Ходы в обучении»): the target in `cls`, the
+     *  moves before it "pre"; a number before White's moves, "N…" before the first one if it is Black's. As the site's lineHtml. */
+    fun line(target: Node, cls: String): List<Mv> {
+        val ns = ArrayList<Node>()
+        var n: Node? = target
+        while (n?.parent != null) { ns.add(0, n); n = n.parent }
+        return ns.mapIndexed { i, x ->
+            val s = x.parent!!.state
+            Mv(if (s.turn == 'w') "${s.full}." else if (i == 0) "${s.full}…" else "", x, if (x === target) cls else "pre")
+        }
+    }
+
     private val FIG = mapOf('K' to "♔", 'Q' to "♕", 'R' to "♖", 'B' to "♗", 'N' to "♘")
     /** The move as written: figurines (♘) or letters (N), with its mark (!, !?). */
     fun san(n: Node, figurine: Boolean): String {

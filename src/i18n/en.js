@@ -194,6 +194,8 @@ Texts.add('en', { name: "English", locale: 'en-GB',
   gamesNow: 'Being played', gamesDone: 'Finished', gamesNoneNow: 'No games right now — start a new one!', gamesNoneDone: 'None yet.',
   gamesVs: n => `Maia ${n}`, gamesMoves: n => `${n} ${plural(n, ['move', 'moves'])}`, gamesContinue: 'Continue',
   gamesPgn: 'Download PGN', gamesDelete: 'Delete', gamesDeleteAsk: 'Delete the game? It can\'t be brought back.',
+  // a game's name and description (the games' list ✏️, the view): kept with the game, in the PGN too
+  gInfo: 'Name and description', gName: 'Name', gDesc: 'Description', gDescPh: 'What happened in the game, what to remember…',
   gameResult: { win: 'Won', loss: 'Lost', draw: 'Draw' },
   gameEnd: { mate: 'mate', stalemate: 'stalemate', repetition: 'repetition', fifty: '50 moves', material: 'too few pieces', resign: 'resigned' },
   gameLoading: p => `Maia is getting ready… ${p}% (about 40 MB the first time)`,

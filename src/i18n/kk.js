@@ -199,6 +199,8 @@ Texts.add('kk', { name: "Қазақша", locale: 'kk-KZ',
   gamesNow: 'Жүріп жатқан', gamesDone: 'Аяқталған', gamesNoneNow: 'Қазір партия жоқ — жаңасын баста!', gamesNoneDone: 'Әзірге біреуі де жоқ.',
   gamesVs: n => `Майя ${n}`, gamesMoves: n => `${n} жүріс`, gamesContinue: 'Жалғастыру',
   gamesPgn: 'PGN жүктеп алу', gamesDelete: 'Жою', gamesDeleteAsk: 'Партияны жою керек пе? Оны қайтару мүмкін болмайды.',
+  // a game's name and description (the games' list ✏️, the view): kept with the game, in the PGN too
+  gInfo: 'Атауы мен сипаттамасы', gName: 'Атауы', gDesc: 'Сипаттамасы', gDescPh: 'Партияда не болды, нені есте сақтау керек…',
   gameResult: { win: 'Жеңіс', loss: 'Жеңіліс', draw: 'Тең ойын' },
   gameEnd: { mate: 'мат', stalemate: 'пат', repetition: 'қайталау', fifty: '50 жүріс', material: 'фигура аз', resign: 'берілу' },
   gameLoading: p => `Майя дайындалып жатыр… ${p}% (алғаш рет — шамамен 40 МБ)`,

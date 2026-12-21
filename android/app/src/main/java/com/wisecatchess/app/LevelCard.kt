@@ -132,15 +132,16 @@ fun LevelBadge(l: Levels.Level, mini: Boolean = false) {
     }
 }
 
-/** The card for a player's rating (home, history): the badge, the level and how far the next one is, the rapid. */
+/** The card for a player's rating (home, history): the badge, the level and how far the next one is, the rapid.
+ *  bare — no card of its own (inside the home's progress card, under the counters). */
 @Composable
-fun LevelCard(rating: Int, modifier: Modifier = Modifier) {
+fun LevelCard(rating: Int, modifier: Modifier = Modifier, bare: Boolean = false) {
     val w = LocalWords.current
     val o = remember(rating) { Levels.of(rating) }
     val (title, sub) = remember(rating, w.lang) { levelWords(w, rating) }
     val rapid = remember(rating) { Levels.rapidOf(rating) }
     var hint by remember { mutableStateOf(false) }
-    Column(modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).clickable { hint = !hint }.padding(horizontal = 14.dp, vertical = 12.dp)) {
+    Column(modifier.fillMaxWidth().let { if (bare) it else it.chunky(Paper, radius = 24.dp) }.clickable { hint = !hint }.padding(horizontal = 14.dp, vertical = 12.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val rapidMax = maxWidth * 0.4f
             Row(verticalAlignment = Alignment.CenterVertically) {

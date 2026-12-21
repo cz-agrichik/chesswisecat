@@ -99,7 +99,7 @@ for (const f of files) {
     o = { id, kind: KIND, icon: '♞', name: { en: title(id) }, main: null, source: `openings/${id}.pgn` };
     const last = cat.openings.map(x => x.kind).lastIndexOf(KIND);
     cat.openings.splice(last + 1, 0, o);
-    todo.push(`${id}: names in ru, el, uz, kk (and en: "${title(id)}"), "main" if wanted, "icon" (emoji for the app), "art", and "round": "up" if the plate should show the next level — content/catalog.json`);
+    todo.push(`${id}: names in ru, el, uz, kk (and en: "${title(id)}"), "main" if wanted, "icon" (emoji: shown where the picture is unknown), "art" (a new picture: then node tools/export-art.js for the app), and "round": "up" if the plate should show the next level — content/catalog.json`);
   } else if (o.chapter) { console.error(`${f}: ${id} is chapter ${o.chapter} of ${o.source} — import the whole study file`); process.exit(1); }
   writes.push([f, o.source]);
   const rating = ratingOf(f, g);

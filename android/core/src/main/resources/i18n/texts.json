@@ -325,6 +325,31 @@
     "gamesAsB": {
      "t": "με τα μαύρα"
     },
+    "histPeriods": {
+     "map": {
+      "0": "Εβδομάδα",
+      "1": "Μήνας",
+      "2": "Όλα"
+     }
+    },
+    "histRatingAvg": {
+     "t": "Βαθμολογία — μέσος όρος {0} γρίφων"
+    },
+    "histKept": {
+     "t": "Αναλυτικά κρατιούνται οι τελευταίοι {0} από {1} γρίφους — σε αυτούς αφορούν τα γραφήματα και οι μέρες"
+    },
+    "histFrom": {
+     "t": "Το ιστορικό ξεκινά στις {0}"
+    },
+    "histByLevel": {
+     "t": "Γρίφοι ανά επίπεδο"
+    },
+    "histByBook": {
+     "t": "Γρίφοι ανά βιβλίο"
+    },
+    "histNone": {
+     "t": "Κανένας γρίφος σε αυτό το διάστημα"
+    },
     "lvName": {
      "map": {
       "p": "Πιόνι",
@@ -462,7 +487,7 @@
      "t": "Ανοίγματα για μεγάλους"
     },
     "adultOpeningsSub": {
-     "t": "Για τον Παπακότ: ανοίγματα με τα λευκά, rapid γύρω στο 2000. Οι ίδιοι κανόνες με των παιδιών."
+     "t": "Για τον Παπακότ: ανοίγματα σε φακέλους, με τα λευκά και με τα μαύρα. Οι ίδιοι κανόνες με των παιδιών."
     },
     "forWhite": {
      "t": "με τα λευκά"
@@ -638,6 +663,27 @@
       "5": "Μόνο ανοίγματα"
      }
     },
+    "opQueue": {
+     "t": "Κινήσεις που μαθαίνουμε"
+    },
+    "opQueueSub": {
+     "t": "Από το πιο συχνό στο πιο σπάνιο. Η πιθανότητα είναι το μερίδιο ανάμεσα στις κάρτες ανοιγμάτων: μια κίνηση δεν έρχεται δύο φορές στη σειρά, αυτό λογαριάζεται. Μια κόκκινη κίνηση ζυγίζει 1 + τις δικές μας κινήσεις μετά από αυτήν."
+    },
+    "opQueueEmpty": {
+     "t": "Τίποτα ακόμα: τσέκαρε «Στα μαθήματα» σε ένα άνοιγμα."
+    },
+    "opQueueOff": {
+     "t": "Τα ανοίγματα δεν έρχονται τώρα στα μαθήματα: στις ρυθμίσεις του παίκτη «Ανοίγματα στα μαθήματα» είναι «Όχι»."
+    },
+    "opQueueMore": {
+     "t": "και σε {0} ακόμα {P0:άνοιγμα|ανοίγματα}"
+    },
+    "opQueueWeight": {
+     "t": "βάρος {0}"
+    },
+    "opCount": {
+     "t": "{0} {P0:άνοιγμα|ανοίγματα}"
+    },
     "drillIntro": {
      "t": "{0}. Δες την κίνηση του αντιπάλου…"
     },
@@ -691,6 +737,27 @@
     },
     "bookAria": {
      "t": "{0}: λύθηκαν {1} από {2}"
+    },
+    "tileOpeningsSub": {
+     "t": "Κίνηση-κίνηση"
+    },
+    "shelfSub": {
+     "t": "{0} {P0:βιβλίο|βιβλία} · {1}% λυμένα"
+    },
+    "tileHistoryIdle": {
+     "t": "Όλα, μέρα με τη μέρα"
+    },
+    "levelTile": {
+     "t": "Ανάλυση παρτίδας"
+    },
+    "levelTileSub": {
+     "t": "Για μεγάλους: PGN"
+    },
+    "home": {
+     "t": "Αρχική"
+    },
+    "saved": {
+     "t": "Αποθηκεύτηκε"
     },
     "lessonPassed": {
      "t": "Το μάθημα {0} ολοκληρώθηκε!"
@@ -1366,6 +1433,31 @@
     "gamesAsB": {
      "t": "as Black"
     },
+    "histPeriods": {
+     "map": {
+      "0": "Week",
+      "1": "Month",
+      "2": "All time"
+     }
+    },
+    "histRatingAvg": {
+     "t": "Rating — average of {0} puzzles"
+    },
+    "histKept": {
+     "t": "Kept in detail: the last {0} of {1} puzzles — the charts and days below are about them"
+    },
+    "histFrom": {
+     "t": "History kept since {0}"
+    },
+    "histByLevel": {
+     "t": "Puzzles by level"
+    },
+    "histByBook": {
+     "t": "Puzzles by book"
+    },
+    "histNone": {
+     "t": "No puzzles in this period"
+    },
     "lvName": {
      "map": {
       "p": "Pawn",
@@ -1503,7 +1595,7 @@
      "t": "Grown-up openings"
     },
     "adultOpeningsSub": {
-     "t": "For Papakot: openings for White, rapid around 2000. The same rules as the children's ones."
+     "t": "For Papakot: openings in folders, for White and for Black. The same rules as the children's ones."
     },
     "forWhite": {
      "t": "for White"
@@ -1679,6 +1771,27 @@
       "5": "Only openings"
      }
     },
+    "opQueue": {
+     "t": "Moves being learned"
+    },
+    "opQueueSub": {
+     "t": "Most likely first. The chance is the share among the opening cards: a move never comes twice in a row, that is counted in. A red move weighs 1 + our moves behind it."
+    },
+    "opQueueEmpty": {
+     "t": "Nothing yet: tick «Learn in lessons» for an opening."
+    },
+    "opQueueOff": {
+     "t": "Openings do not come in lessons now: in the player settings «Learn openings in lessons» is «Don't»."
+    },
+    "opQueueMore": {
+     "t": "and in {0} more {P0:opening|openings}"
+    },
+    "opQueueWeight": {
+     "t": "weight {0}"
+    },
+    "opCount": {
+     "t": "{0} {P0:opening|openings}"
+    },
     "drillIntro": {
      "t": "The {0}. Look at the opponent's move…"
     },
@@ -1732,6 +1845,27 @@
     },
     "bookAria": {
      "t": "{0}: {1} of {2} solved"
+    },
+    "tileOpeningsSub": {
+     "t": "Move by move"
+    },
+    "shelfSub": {
+     "t": "{0} {P0:book|books} · {1}% solved"
+    },
+    "tileHistoryIdle": {
+     "t": "Everything, day by day"
+    },
+    "levelTile": {
+     "t": "Game analysis"
+    },
+    "levelTileSub": {
+     "t": "For grown-ups: a PGN"
+    },
+    "home": {
+     "t": "Home"
+    },
+    "saved": {
+     "t": "Saved"
     },
     "lessonPassed": {
      "t": "Lesson {0} complete!"
@@ -2377,6 +2511,31 @@
     "gamesAsB": {
      "t": "қаралармен"
     },
+    "histPeriods": {
+     "map": {
+      "0": "Апта",
+      "1": "Ай",
+      "2": "Барлық уақыт"
+     }
+    },
+    "histRatingAvg": {
+     "t": "Рейтинг — {0} есеп бойынша орташа"
+    },
+    "histKept": {
+     "t": "Толық тек соңғы {0} есеп сақталады ({1} есептің) — төмендегі графиктер мен күндер солар бойынша"
+    },
+    "histFrom": {
+     "t": "Жазбалар {0} бастап сақталады"
+    },
+    "histByLevel": {
+     "t": "Әр деңгейдегі есептер"
+    },
+    "histByBook": {
+     "t": "Кітаптар бойынша есептер"
+    },
+    "histNone": {
+     "t": "Бұл кезеңде есеп болмады"
+    },
     "lvName": {
      "map": {
       "p": "Пешка",
@@ -2514,7 +2673,7 @@
      "t": "Ересектер дебюттері"
     },
     "adultOpeningsSub": {
-     "t": "Папакот үшін: ақтар үшін дебюттер, рапид 2000 шамасында. Ережелері балалардікімен бірдей."
+     "t": "Папакот үшін: дебюттер папкалар бойынша — ақтар мен қаралар үшін. Ережелері балалардікімен бірдей."
     },
     "forWhite": {
      "t": "ақтар үшін"
@@ -2690,6 +2849,27 @@
       "5": "Тек дебюттер"
      }
     },
+    "opQueue": {
+     "t": "Үйреніп жатқан жүрістер"
+    },
+    "opQueueSub": {
+     "t": "Жиісінен сиретіне қарай. Мүмкіндік — дебют карточкалары ішіндегі үлесі: бір жүріс қатарынан екі рет түспейді, бұл ескерілген. Қызыл жүрістің салмағы — 1 + одан кейінгі біздің жүрістер."
+    },
+    "opQueueEmpty": {
+     "t": "Әзірге бос: дебютке «Сабақтарда үйрену» белгісін қойыңыз."
+    },
+    "opQueueOff": {
+     "t": "Қазір дебюттер сабаққа түспейді: ойыншы баптауларында «Сабақтарда дебют үйрену» — «Үйренбеу»."
+    },
+    "opQueueMore": {
+     "t": "және тағы {0} дебютте"
+    },
+    "opQueueWeight": {
+     "t": "салмағы {0}"
+    },
+    "opCount": {
+     "t": "{0} дебют"
+    },
     "drillIntro": {
      "t": "«{0}» дебюті. Қарсылас қалай жүргеніне қара…"
     },
@@ -2743,6 +2923,27 @@
     },
     "bookAria": {
      "t": "{0}: {2} есептен {1} шешілді"
+    },
+    "tileOpeningsSub": {
+     "t": "Жүрістен жүріске"
+    },
+    "shelfSub": {
+     "t": "{0} кітап · {1}% шешілді"
+    },
+    "tileHistoryIdle": {
+     "t": "Бәрі күн бойынша"
+    },
+    "levelTile": {
+     "t": "Партияны талдау"
+    },
+    "levelTileSub": {
+     "t": "Үлкендерге: PGN"
+    },
+    "home": {
+     "t": "Басты бет"
+    },
+    "saved": {
+     "t": "Сақталды"
     },
     "lessonPassed": {
      "t": "{0}-сабақ аяқталды!"
@@ -3390,6 +3591,31 @@
     "gamesAsB": {
      "t": "чёрными"
     },
+    "histPeriods": {
+     "map": {
+      "0": "Неделя",
+      "1": "Месяц",
+      "2": "Всё время"
+     }
+    },
+    "histRatingAvg": {
+     "t": "Рейтинг — в среднем по {0} {P0:задаче|задачам|задачам}"
+    },
+    "histKept": {
+     "t": "Подробно сохранены последние задачи: {0} из {1} — по ним графики и дни ниже"
+    },
+    "histFrom": {
+     "t": "Записи хранятся с {0}"
+    },
+    "histByLevel": {
+     "t": "Задачи разного уровня"
+    },
+    "histByBook": {
+     "t": "Задачи по книгам"
+    },
+    "histNone": {
+     "t": "За это время задач не было"
+    },
     "lvName": {
      "map": {
       "p": "Пешка",
@@ -3527,7 +3753,7 @@
      "t": "Взрослые дебюты"
     },
     "adultOpeningsSub": {
-     "t": "Для Папакота: дебюты за белых, рапид около 2000. Те же правила, что у детских."
+     "t": "Для Папакота: дебюты по папкам — за белых и за чёрных. Те же правила, что у детских."
     },
     "forWhite": {
      "t": "за белых"
@@ -3703,6 +3929,27 @@
       "5": "Только дебюты"
      }
     },
+    "opQueue": {
+     "t": "Ходы в обучении"
+    },
+    "opQueueSub": {
+     "t": "От частого к редкому. Шанс — доля среди карточек дебютов: один ход не выпадает два раза подряд, это учтено. Вес красного хода — 1 + наши ходы за ним."
+    },
+    "opQueueEmpty": {
+     "t": "Пока пусто: отметьте у дебюта «Учить в уроках»."
+    },
+    "opQueueOff": {
+     "t": "Сейчас дебюты в уроки не попадают: в настройках игрока «Учить дебюты в уроках» — «Не учить»."
+    },
+    "opQueueMore": {
+     "t": "и ещё в {0} {P0:дебюте|дебютах|дебютах}"
+    },
+    "opQueueWeight": {
+     "t": "вес {0}"
+    },
+    "opCount": {
+     "t": "{0} {P0:дебют|дебюта|дебютов}"
+    },
     "drillIntro": {
      "t": "Дебют «{0}». Смотри, как пошёл соперник…"
     },
@@ -3756,6 +4003,27 @@
     },
     "bookAria": {
      "t": "{0}: решено {1} из {2}"
+    },
+    "tileOpeningsSub": {
+     "t": "Ход за ходом"
+    },
+    "shelfSub": {
+     "t": "{0} {P0:книга|книги|книг} · решено {1}%"
+    },
+    "tileHistoryIdle": {
+     "t": "Всё по дням"
+    },
+    "levelTile": {
+     "t": "Анализ партии"
+    },
+    "levelTileSub": {
+     "t": "Для взрослых: PGN"
+    },
+    "home": {
+     "t": "На главную"
+    },
+    "saved": {
+     "t": "Сохранено"
     },
     "lessonPassed": {
      "t": "Урок {0} пройден!"
@@ -4447,6 +4715,31 @@
     "gamesAsB": {
      "t": "qoralar bilan"
     },
+    "histPeriods": {
+     "map": {
+      "0": "Hafta",
+      "1": "Oy",
+      "2": "Butun vaqt"
+     }
+    },
+    "histRatingAvg": {
+     "t": "Reyting — {0} ta masala boʻyicha oʻrtacha"
+    },
+    "histKept": {
+     "t": "Batafsil oxirgi {0} ta masala saqlanadi ({1} tadan) — quyidagi grafiklar va kunlar shular boʻyicha"
+    },
+    "histFrom": {
+     "t": "Yozuvlar {0} dan saqlanadi"
+    },
+    "histByLevel": {
+     "t": "Har xil darajadagi masalalar"
+    },
+    "histByBook": {
+     "t": "Kitoblar boʻyicha masalalar"
+    },
+    "histNone": {
+     "t": "Bu davrda masala boʻlmadi"
+    },
     "lvName": {
      "map": {
       "p": "Piyoda",
@@ -4584,7 +4877,7 @@
      "t": "Kattalar debyutlari"
     },
     "adultOpeningsSub": {
-     "t": "Papakot uchun: oqlar uchun debyutlar, rapid 2000 atrofida. Qoidalar bolalarnikidek."
+     "t": "Papakot uchun: debyutlar papkalar boʻyicha — oqlar va qoralar uchun. Qoidalar bolalarnikidek."
     },
     "forWhite": {
      "t": "oqlar uchun"
@@ -4760,6 +5053,27 @@
       "5": "Faqat debyutlar"
      }
     },
+    "opQueue": {
+     "t": "Oʻrganilayotgan yurishlar"
+    },
+    "opQueueSub": {
+     "t": "Koʻp tushadiganidan kamiga qarab. Ehtimol — debyut kartochkalari orasidagi ulushi: bitta yurish ketma-ket ikki marta tushmaydi, bu hisobga olingan. Qizil yurishning vazni — 1 + undan keyingi bizning yurishlarimiz."
+    },
+    "opQueueEmpty": {
+     "t": "Hozircha boʻsh: debyutga «Darslarda oʻrganish» belgisini qoʻying."
+    },
+    "opQueueOff": {
+     "t": "Hozir debyutlar darsga tushmaydi: oʻyinchi sozlamalarida «Darslarda debyut oʻrganish» — «Oʻrganmaslik»."
+    },
+    "opQueueMore": {
+     "t": "va yana {0} ta debyutda"
+    },
+    "opQueueWeight": {
+     "t": "vazni {0}"
+    },
+    "opCount": {
+     "t": "{0} ta debyut"
+    },
     "drillIntro": {
      "t": "«{0}» debyuti. Raqib qanday yurganiga qara…"
     },
@@ -4813,6 +5127,27 @@
     },
     "bookAria": {
      "t": "{0}: {2} tadan {1} tasi yechildi"
+    },
+    "tileOpeningsSub": {
+     "t": "Yurishma-yurish"
+    },
+    "shelfSub": {
+     "t": "{0} ta kitob · {1}% yechilgan"
+    },
+    "tileHistoryIdle": {
+     "t": "Hammasi kunma-kun"
+    },
+    "levelTile": {
+     "t": "Partiya tahlili"
+    },
+    "levelTileSub": {
+     "t": "Kattalar uchun: PGN"
+    },
+    "home": {
+     "t": "Bosh sahifa"
+    },
+    "saved": {
+     "t": "Saqlandi"
     },
     "lessonPassed": {
      "t": "{0}-dars tugadi!"

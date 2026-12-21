@@ -198,7 +198,10 @@ fun OpeningRunScreen(game: Game, player: Player, onRecorded: () -> Unit, onLesso
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 IconBtn("✕", onClick = { if (g.phase == RunPhase.DONE) onBack() else quitting = true })
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("${game.icon} ${game.meta.name(w.lang)}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OpeningIcon(game.meta, 24.dp, 16.sp)
+                        Text(game.meta.name(w.lang), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    }
                     val total = g.run.total
                     Text(w.t("opMoveOf", minOf(g.done + 1, total), total), color = Muted, fontSize = 13.sp)
                     ChunkyBar(if (g.phase == RunPhase.DONE) 1f else g.done.toFloat() / maxOf(1, total), Modifier.fillMaxWidth(), color = Meadow, height = 12.dp)

@@ -41,6 +41,8 @@ object Levels {
         Level("red", Double.NEGATIVE_INFINITY, 0xFFE53935), Level("orange", 640.0, 0xFFF57C00), Level("yellow", 790.0, 0xFFFFD60A),
         Level("green", 890.0, 0xFF43A047), Level("lblue", 980.0, 0xFF29B6F6), Level("blue", 1060.0, 0xFF283593), Level("violet", 1160.0, 0xFF7B3FA6),
     )
+    /** The colour levels, red … violet (the shelf's colours: the history groups the books by them). */
+    val colours: List<Level> get() = COLOURS
     val LEVELS: List<Level> = COLOURS + listOf(
         Level("p", max(COLOURS.last().at + 60, AT.getValue("n") - PAWN), piece = 'p', num = "IV", metal = "bronze"),
         Level("n", AT.getValue("n"), piece = 'n', num = "III", metal = "silver"),

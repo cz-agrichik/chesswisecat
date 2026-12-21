@@ -198,6 +198,8 @@ Texts.add('uz', { name: "Oʻzbekcha", locale: 'uz-UZ',
   gamesNow: 'Davom etayotgan', gamesDone: 'Tugagan', gamesNoneNow: 'Hozir partiya yoʻq — yangisini boshla!', gamesNoneDone: 'Hali birorta ham yoʻq.',
   gamesVs: n => `Maia ${n}`, gamesMoves: n => `${n} yurish`, gamesContinue: 'Davom ettirish',
   gamesPgn: 'PGN yuklab olish', gamesDelete: 'Oʻchirish', gamesDeleteAsk: 'Partiya oʻchirilsinmi? Uni qaytarib boʻlmaydi.',
+  // a game's name and description (the games' list ✏️, the view): kept with the game, in the PGN too
+  gInfo: 'Nomi va tavsifi', gName: 'Nomi', gDesc: 'Tavsifi', gDescPh: 'Partiyada nima boʻldi, nimani eslab qolish kerak…',
   gameResult: { win: 'Gʻalaba', loss: 'Magʻlubiyat', draw: 'Durang' },
   gameEnd: { mate: 'mat', stalemate: 'pat', repetition: 'takrorlash', fifty: '50 yurish', material: 'donalar kam', resign: 'taslim' },
   gameLoading: p => `Maia tayyorlanmoqda… ${p}% (birinchi marta — taxminan 40 MB)`,

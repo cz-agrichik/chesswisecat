@@ -196,6 +196,8 @@ Texts.add('el', { name: "Ελληνικά", locale: 'el-GR',
   gamesNow: 'Σε εξέλιξη', gamesDone: 'Τελειωμένες', gamesNoneNow: 'Καμία παρτίδα τώρα — ξεκίνα μια καινούργια!', gamesNoneDone: 'Καμία ακόμη.',
   gamesVs: n => `Μάια ${n}`, gamesMoves: n => `${n} ${plural(n, ['κίνηση', 'κινήσεις'])}`, gamesContinue: 'Συνέχεια',
   gamesPgn: 'Λήψη PGN', gamesDelete: 'Διαγραφή', gamesDeleteAsk: 'Να διαγραφεί η παρτίδα; Δεν θα μπορεί να επανέλθει.',
+  // a game's name and description (the games' list ✏️, the view): kept with the game, in the PGN too
+  gInfo: 'Όνομα και περιγραφή', gName: 'Όνομα', gDesc: 'Περιγραφή', gDescPh: 'Τι έγινε στην παρτίδα, τι να θυμάσαι…',
   gameResult: { win: 'Νίκη', loss: 'Ήττα', draw: 'Ισοπαλία' },
   gameEnd: { mate: 'ματ', stalemate: 'πατ', repetition: 'επανάληψη', fifty: '50 κινήσεις', material: 'λίγα κομμάτια', resign: 'εγκατάλειψη' },
   gameLoading: p => `Η Μάια ετοιμάζεται… ${p}% (την πρώτη φορά περίπου 40 MB)`,

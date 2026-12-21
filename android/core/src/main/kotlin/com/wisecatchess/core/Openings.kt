@@ -26,6 +26,15 @@ class OpeningBook(private val content: Content) {
     /** The openings of one kind ("kids" / "adult"), in their order. */
     fun list(kind: String): List<Game> = content.index.openings.filter { it.kind == kind }.mapNotNull { get(it.id) }
 
+    /** The openings of a kind by folder (the site's list: the folders in the catalog's order, each with its openings;
+     *  then the openings in no folder). The children's have no folders. */
+    class Folders(val folders: List<Pair<OpeningGroup, List<Game>>>, val loose: List<Game>)
+    fun folders(kind: String): Folders {
+        val games = list(kind)
+        val groups = content.index.groups.filter { gr -> games.any { it.meta.group == gr.id } }
+        return Folders(groups.map { gr -> gr to games.filter { it.meta.group == gr.id } }, games.filter { g -> groups.none { it.id == g.meta.group } })
+    }
+
     /** What a player sees: the children's openings; the grown-up ones too for «Папакот». */
     fun visible(adult: Boolean): List<Game> = list("kids") + if (adult) list("adult") else emptyList()
 

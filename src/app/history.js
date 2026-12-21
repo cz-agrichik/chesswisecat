@@ -259,13 +259,15 @@
       sub: `🏅 ${e.r} → ${e.R}`, stars: false, delta: true });
   }
 
-  /** A game with Maia: begun (and the colour) or how it ended and why. A tap opens the games (to continue one). */
+  /** A game with Maia: begun (and the colour) or how it ended and why; a game given a name — by its name (Maia's level
+      after it). A tap opens the games (to continue one). */
   function gameRow(e, fmtTime) {
+    const g = Progress.gameOf(Progress.current(), e.id), nm = g && g.nm;
     const res = { win: 'c2', loss: 'c0', draw: 'c1' }[e.v];
     const sub = e.v === 'start' ? `${esc(T.t('histGameStart'))} · ${esc(T.t(e.m === 'b' ? 'gamesAsB' : 'gamesAsW'))}`
       : `<span class="res ${res}">${esc(T.t('gameResult')[e.v])}</span>${e.x ? ' · ' + esc(T.t('gameEnd')[e.x]) : ''}`;
     const r = row(e, fmtTime, { cls: 'gm', icon: `<i class="hicon" aria-hidden="true">${e.v === 'start' ? (e.m === 'b' ? '♚' : '♔') : { win: '🏆', loss: '🙀', draw: '🤝' }[e.v]}</i>`,
-      title: T.t('histGame', e.r), sub, stars: false });
+      title: nm || T.t('histGame', e.r), extra: nm ? ` <span class="hpr">(${esc(T.t('gamesVs', e.r))})</span>` : '', sub, stars: false });
     if (App.gameAvailable()) { r.setAttribute('role', 'button'); r.tabIndex = 0; r.onclick = () => App.openGame(); }
     return r;
   }
