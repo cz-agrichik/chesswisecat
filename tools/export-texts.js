@@ -32,6 +32,18 @@ const KEYS = [
   'histGame', 'histGameStart', 'gameResult', 'gameEnd', 'gamesAsW', 'gamesAsB',
   // the history's charts (v110): a week / a month / all time — the rating, by level, by book; the kept history
   'histPeriods', 'histRatingAvg', 'histKept', 'histFrom', 'histByLevel', 'histByBook', 'histNone',
+  // games with Maia (app/game.js): the list, a game, the view; a game's name and description
+  'gamesBtn', 'tileGamesSub', 'gamesTitle', 'gamesNew', 'gameAbout', 'gamesLevel', 'gamesMine', 'gamesMineLow', 'gameWhite', 'gameBlack',
+  'gamesNow', 'gamesDone', 'gamesNoneNow', 'gamesNoneDone', 'gamesVs', 'gamesMoves', 'gamesContinue', 'gamesPgn', 'gamesDelete', 'gamesDeleteAsk',
+  'gvView', 'gvNav', 'gInfo', 'gName', 'gDesc', 'gDescPh',
+  'gameLoading', 'gameLoadFail', 'gameStartW', 'gameStartB', 'gameResume', 'gameYourTurn', 'gameMaiaThinks', 'gameCheck', 'gameYou', 'gameMaia',
+  'gameResign', 'gameResignAsk', 'gameToList', 'gameAgain', 'gameWon', 'gameLost', 'gameDrawn', 'gameReasons', 'gameSayWon', 'gameSayLost',
+  'gameSayDraw', 'gameCredits', 'save', 'cancel', 'stay',
+  // the account card's privacy link (privacy.html)
+  'accPrivacy',
+  // the level by a game (the view's «Анализировать») and by all the games (the games' list)
+  'gvAnalysis', 'gvAnalyse', 'gvRange', 'gLvLoading', 'gLvCounting', 'gLvFail', 'gLvFew', ['gLvGame', { w: ['{0}', '{1}', 'w'], b: ['{0}', '{1}', 'b'] }],
+  'gLvAll', 'gLvAllSub',
   // the level by the puzzle rating (app/level-card.js), who an opening study is for
   'lvName', 'lvColor', 'lvShort', 'lvTo', 'lvBegin', 'lvExp', 'lvToNext', 'lvRank', 'lvRankHint', 'lvRankNone',
   'lvRapid', 'lvRapidLow', 'lvRapidNote', 'lvOpLevel',
@@ -75,7 +87,7 @@ function exportLang(file) {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(file, 'utf8'), ctx);
   const out = {};
-  const KEEP = new Set(['drillShares', 'pointsW', 'lessonsW', 'puzzlesW', 'histPeriods']);   // lists that are data (labels by index; the plural forms), not "pick one at random"
+  const KEEP = new Set(['drillShares', 'pointsW', 'lessonsW', 'puzzlesW', 'histPeriods', 'gvNav']);   // lists that are data (labels by index; the plural forms), not "pick one at random"
   const entry = (v, args, key) => {
     if (typeof v === 'function') v = v(...(args || ['{0}', '{1}', '{2}', '{3}']));
     if (Array.isArray(v) && KEEP.has(key)) return { map: Object.fromEntries(v.map((x, i) => [String(i), x])) };

@@ -439,17 +439,17 @@
     const moves = Progress.gameMoves(rec);
     say(T.t(moves.length ? 'gameResume' : rec.c === 'w' ? 'gameStartW' : 'gameStartB'));
     const box = $('.gload');
+    // the bar — only while the model really downloads (the first time): from the cache it starts in a moment, with
+    // no «собирается… (в первый раз — около 40 МБ)» that would look like a new download every time
     const show = p => { if (!box || g !== mine) return; box.hidden = false; box.querySelector('i').style.width = Math.round(p * 100) + '%'; box.querySelector('small').textContent = T.t('gameLoading', Math.round(p * 100)); };
-    const slow = setTimeout(() => show(0), 400);
     try { await Engines.load(show); await Engines.newGame(); }
     catch (e) {
-      clearTimeout(slow); console.warn('game engines:', e);
+      console.warn('game engines:', e);
       if (g !== mine) return;
       box.hidden = false; box.querySelector('i').style.width = '0'; box.querySelector('small').textContent = T.t('gameLoadFail');
       say(T.t('gameLoadFail'));
       return;
     }
-    clearTimeout(slow);
     if (g !== mine) return;
     box.hidden = true;
     Progress.markBusy(Progress.current().id, true);

@@ -65,6 +65,10 @@ private sealed interface Screen {
     data class OpeningRun(override val lib: Lib, override val note: String?, val id: String, val kind: String) : Ready
     /** «How it works» (Tutorial.kt), from ❓ on the shelf. */
     data class Tutorial(override val lib: Lib, override val note: String?) : Ready
+    /** «Игры с Майей» (GamesScreen.kt): the list, a game against Maia, a game looked through. */
+    data class Games(override val lib: Lib, override val note: String?) : Ready
+    data class Game(override val lib: Lib, override val note: String?, val id: String) : Ready
+    data class GameView(override val lib: Lib, override val note: String?, val id: String) : Ready
     /** The end of a lesson (the site's results screen); book — where "Next lesson" goes (null — all the books). */
     data class Results(override val lib: Lib, override val note: String?, val lesson: Lesson, val book: BookMeta?) : Ready
 }
@@ -126,6 +130,7 @@ fun App(store: ContentStore, players: FamilyStore) {
             val player = family.current
             if (player == null) { LaunchedEffect(Unit) { screen = Screen.Players(lib, note) }; return@Box }
             val shelf = { screen = Screen.Shelf(lib, note) }
+            val toPlayers = { screen = Screen.Players(lib, note) }   // the player on a page's top bar (PageBar)
             // the language chosen on the walkthrough's first page — the player's, as in the form
             val setLang: (String) -> Unit = { l -> player.lang = l; player.updatedAt = System.currentTimeMillis(); save() }
             when (s) {
@@ -139,20 +144,30 @@ fun App(store: ContentStore, players: FamilyStore) {
                     openings = { kind -> screen = Screen.Openings(lib, note, kind) },
                     solve = { screen = Screen.Solve(lib, note, null) },
                     help = { screen = Screen.Tutorial(lib, note) },
+                    games = { screen = Screen.Games(lib, note) },
                 )
-                is Screen.Books -> BooksScreen(lib.content, player, saved, book = { b -> screen = Screen.Book(lib, note, b) }, onBack = shelf)
+                is Screen.Books -> BooksScreen(lib.content, player, saved, book = { b -> screen = Screen.Book(lib, note, b) }, onBack = shelf, onPlayers = toPlayers)
                 is Screen.Tutorial -> TutorialScreen(player, onLang = setLang, onDone = { Tutorial.markSeen(player.id); shelf() })
                 is Screen.Book -> BookScreen(
                     s.book, lib.content.index.books.indexOf(s.book), lib.content.puzzles(s.book.id), player,
                     onSolve = { screen = Screen.Solve(lib, note, s.book) },
                     onBack = { screen = Screen.Books(lib, note) },
+                    onHome = shelf, onPlayers = toPlayers,
                 )
-                is Screen.History -> HistoryScreen(player, lib.content, onBack = shelf)
+                is Screen.History -> HistoryScreen(player, lib.content, onBack = shelf, onPlayers = toPlayers, onGames = { screen = Screen.Games(lib, note) })
+                is Screen.Games -> GamesScreen(player, saved, onChanged = save,
+                    onPlay = { id -> screen = Screen.Game(lib, note, id) },
+                    onView = { id -> screen = Screen.GameView(lib, note, id) },
+                    onBack = shelf, onPlayers = toPlayers)
+                is Screen.Game -> GameScreen(player, s.id, onChanged = save,
+                    onList = { screen = Screen.Games(lib, note) },
+                    onAgain = { id -> screen = Screen.Game(lib, note, id) })
+                is Screen.GameView -> GameViewScreen(player, s.id, onChanged = save, onBack = { screen = Screen.Games(lib, note) })
                 is Screen.Openings -> OpeningsScreen(
                     lib, player, Edition.openingsKind, saved,
                     onChanged = save,
                     onRun = { id -> screen = Screen.OpeningRun(lib, note, id, s.kind) },
-                    onBack = shelf,
+                    onBack = shelf, onPlayers = toPlayers,
                 )
                 is Screen.OpeningRun -> {
                     val g = remember(s.id) { lib.book.get(s.id) }

@@ -105,7 +105,7 @@ private val CheckGreen = Color(0xFF23874A)
  * kind — "kids" or "adult" (the build's: Edition.openingsKind).
  */
 @Composable
-fun OpeningsScreen(lib: Lib, player: Player, kind: String, saved: Int, onChanged: () -> Unit, onRun: (String) -> Unit, onBack: () -> Unit) {
+fun OpeningsScreen(lib: Lib, player: Player, kind: String, saved: Int, onChanged: () -> Unit, onRun: (String) -> Unit, onBack: () -> Unit, onPlayers: () -> Unit) {
     BackHandler(onBack = onBack)
     val w = LocalWords.current
     val adult = kind == "adult"
@@ -127,8 +127,8 @@ fun OpeningsScreen(lib: Lib, player: Player, kind: String, saved: Int, onChanged
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                BackButton(w.app("back"), onBack)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                PageBar(player, onPlayers, onHome = onBack)
                 Text(w.t(if (adult) "adultOpenings" else "openings"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
                 Text(w.t(if (adult) "adultOpeningsSub" else "openingsSub"), color = Muted, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp))
                 // every move that can be an opening card now, the most likely first (the site's .opqbtn)

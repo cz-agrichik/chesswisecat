@@ -223,6 +223,18 @@ fun PlayerChip(player: Player, onClick: () -> Unit, modifier: Modifier = Modifie
     }
 }
 
+/** The site's top bar on a page (app/app.js topbar): the player (a tap — the players), 🏠 — the home screen, the sound.
+ *  On every page but the home screen, a lesson, an opening gone through and a game (those have ✕). */
+@Composable
+fun PageBar(player: Player, onPlayers: () -> Unit, onHome: () -> Unit) {
+    val w = LocalWords.current
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.weight(1f)) { PlayerChip(player, onClick = onPlayers) }
+        IconBtn("🏠", onClick = onHome, description = w.t("home"))
+        IconBtn(if (Fx.muted) "🔇" else "🔊", onClick = Fx::toggleMuted, description = w.t("sound"))
+    }
+}
+
 /** A progress bar as on the site (.bar, .boot-bar): paper, an ink outline, filled with the sun. */
 @Composable
 fun ChunkyBar(progress: Float, modifier: Modifier = Modifier, color: Color = Sun, height: Dp = 14.dp) {

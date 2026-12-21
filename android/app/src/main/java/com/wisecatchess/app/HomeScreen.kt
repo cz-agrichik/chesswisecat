@@ -77,7 +77,7 @@ import kotlin.math.roundToInt
 fun HomeScreen(
     content: Content, note: String?, player: Player, saved: Int,
     players: () -> Unit, history: () -> Unit, shelf: () -> Unit, openings: (String) -> Unit, solve: () -> Unit,
-    help: () -> Unit,
+    help: () -> Unit, games: () -> Unit,
 ) {
     val w = LocalWords.current
     val uri = LocalUriHandler.current
@@ -119,6 +119,8 @@ fun HomeScreen(
         val tiles = listOf(
             TileSpec(if (Edition.adult) R.drawable.tile_adult else R.drawable.tile_openings, if (Edition.adult) TileAdult else TileOpenings,
                 w.t(if (Edition.adult) "adultOpenings" else "openings"), w.t("tileOpeningsSub")) { openings(Edition.openingsKind) },
+            // games with Maia (GamesScreen.kt; Maia comes the first time a game starts)
+            TileSpec(R.drawable.tile_games, TileGames, w.t("gamesBtn"), w.t("tileGamesSub"), games),
             TileSpec(R.drawable.tile_shelf, TileShelf, w.t("shelf"), shelfPct?.let { w.t("shelfSub", books.size, it) } ?: "…", shelf),
             TileSpec(R.drawable.tile_history, TileHistory, w.t("history"), if (todayStars > 0) "${w.t("today")}: ⭐ $todayStars" else w.t("tileHistoryIdle"), history),
             TileSpec(R.drawable.tile_level, TileLevel, w.t("levelTile"), w.t("levelTileSub")) {
@@ -203,6 +205,7 @@ private val TileShelf = Color(0xFFF2C99B)
 private val TileLevel = Color(0xFF9FE3D6)
 private val TileHistory = Color(0xFFFFC2CB)
 private val TileAdult = Color(0xFFE9D7B9)
+private val TileGames = Color(0xFFC9BCFF)
 
 /** A tile: its picture (res/drawable/tile_*.xml — tools/export-art.js from the site's home.js), the picture's colour,
  *  the name and one line under it. */
@@ -264,7 +267,7 @@ private fun WideTile(t: TileSpec) {
 
 /** The shelf (the site's 'shelf' screen): the bookcase with all the books — the grown-up build: a quiet list. */
 @Composable
-fun BooksScreen(content: Content, player: Player, saved: Int, book: (BookMeta) -> Unit, onBack: () -> Unit) {
+fun BooksScreen(content: Content, player: Player, saved: Int, book: (BookMeta) -> Unit, onBack: () -> Unit, onPlayers: () -> Unit) {
     BackHandler(onBack = onBack)
     val w = LocalWords.current
     val books = content.index.books
@@ -277,7 +280,7 @@ fun BooksScreen(content: Content, player: Player, saved: Int, book: (BookMeta) -
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = pageSide(maxWidth, 760.dp), vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            BackButton(w.app("back"), onBack)
+            PageBar(player, onPlayers, onHome = onBack)
             if (Edition.adult) BookList(books, stats, w, book) else Bookcase(books, stats, w, book)
             Spacer(Modifier.height(12.dp))
         }

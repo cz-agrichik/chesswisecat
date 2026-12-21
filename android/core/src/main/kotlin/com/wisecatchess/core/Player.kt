@@ -69,6 +69,8 @@ data class Player(
     /** % of a lesson's cards that are opening cards. */
     var openingShare: Int = Config.DRILL_DEFAULT_SHARE,
     var drill: DrillState = DrillState(),
+    /** Games with Maia, newest first (Games.kt; none — no field, as on the site). */
+    var games: MutableList<GameRecord>? = null,
     var createdAt: Long = 0,
     var updatedAt: Long = 0,
 ) {

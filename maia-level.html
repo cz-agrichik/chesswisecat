@@ -274,12 +274,13 @@ let maia = null, ready = false;
 const MB = x => (x / 1048576).toLocaleString('ru', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 function loadMaia() {
   if (!maia) maia = (async () => {
-    setStep('#stModel', 'run', L('dlProgram'), 0); $('#mbar').hidden = false;
+    // «Запускаю модель…» until bytes really come: from the cache (every time but the first) nothing is downloaded,
+    // and «Скачиваю…» would say otherwise; the download itself shows «Скачиваю модель: N из M МБ»
+    setStep('#stModel', 'run', L('starting'), 0); $('#mbar').hidden = false;
     const { Maia3 } = await import(CDN + 'dist/web/index.web.js');
     let error;
     for (const url of MODELS) {
       try {
-        setStep('#stModel', 'run', L('dlModel'), 0);
         // proxy: ONNX Runtime runs the model in its own worker — the page doesn't freeze while it counts
         const m = new Maia3({ variant: '5m', url, topK: 0, proxy: true, onProgress: (a, b) => {
           if (!b) return;

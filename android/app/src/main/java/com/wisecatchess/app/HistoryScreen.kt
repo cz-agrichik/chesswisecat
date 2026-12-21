@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wisecatchess.core.Config
 import com.wisecatchess.core.Content
+import com.wisecatchess.core.Games
 import com.wisecatchess.core.HistoryEntry
 import com.wisecatchess.core.Player
 import java.net.URLEncoder
@@ -83,6 +84,9 @@ private val Mid = Color(0xFFB7791F)
 private val Bad = Color(0xFFD23B55)
 
 private val FIG = mapOf('K' to '♔', 'Q' to '♕', 'R' to '♖', 'B' to '♗', 'N' to '♘')
+/** The games with Maia — a history row's "address" (the row opens the games' screen, not a page). */
+private const val GAMES = "app:games"
+
 private fun figurine(m: String) = m.replace(Regex("(^|[.…])([KQRBN])")) { it.groupValues[1] + FIG[it.groupValues[2][0]] }
     .replace(Regex("=([QRBN])")) { "=" + FIG[it.groupValues[1][0]] }
 
@@ -100,10 +104,10 @@ private fun resColour(points: Int) = when {
  * result (✓ right / ✗ missed / 🌱 met / ▶ gone through whole) and the rating; a tap opens what was done. Every row is the
  * same: time, icon, what (+ how it went below), the stars it gave, the rating change (a column of its own: puzzles and
  * a hand-set rating). A puzzle opens on Lichess, an opening card opens its position on the Lichess analysis board; a
- * game with Maia (k 'g', made on the site) is only shown — the app has no games yet.
+ * game with Maia (k 'g') — by its name if it has one (Maia's level after it), a tap opens the games (onGames).
  */
 @Composable
-fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit) {
+fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit, onPlayers: () -> Unit, onGames: () -> Unit = {}) {
     BackHandler(onBack = onBack)
     val w = LocalWords.current
     val uri = LocalUriHandler.current
@@ -133,7 +137,9 @@ fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit) {
                             drawLine(Grey, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), strokeWidth = size.height,
                                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
                         })
-                        EntryRow(e, content, w, time.format(Instant.ofEpochMilli(e.t).atZone(zone))) { url -> uri.openUri(url) }
+                        EntryRow(e, content, w, time.format(Instant.ofEpochMilli(e.t).atZone(zone)), gameName = { id -> Games.of(player, id)?.nm }) { url ->
+                            if (url == GAMES) onGames() else uri.openUri(url)
+                        }
                     }
                 }
             }
@@ -146,7 +152,7 @@ fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit) {
         if (lying) {
             // lying: the totals and the charts on the left, the days on the right
             Row(Modifier.fillMaxSize().padding(horizontal = pageSide(maxWidth, 1060.dp)), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) { HistoryHead(player, content, w, onBack) }
+                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) { HistoryHead(player, content, w, onBack, onPlayers) }
                 LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     daysList()
                 }
@@ -155,7 +161,7 @@ fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit) {
             // upright: a page in the middle of a tablet, as the site's .page (560 dp)
             Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = pageSide(maxWidth)), verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            item { HistoryHead(player, content, w, onBack) }
+            item { HistoryHead(player, content, w, onBack, onPlayers) }
             daysList()
         }
     }
@@ -165,10 +171,10 @@ fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit) {
  *  are kept" when the history is shorter than «solved», and the charts — the rating, by level, by book — each for a
  *  week / a month / all time (or "nothing yet"). */
 @Composable
-private fun HistoryHead(player: Player, content: Content, w: Words, onBack: () -> Unit) {
+private fun HistoryHead(player: Player, content: Content, w: Words, onBack: () -> Unit, onPlayers: () -> Unit) {
     val h = player.history
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.padding(top = 8.dp)) { BackButton(w.app("back"), onBack) }
+        PageBar(player, onPlayers, onHome = onBack)
         Text(w.t("histTitle", player.name), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
         Row(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(vertical = 10.dp)) {
             for ((big, small) in listOf("✅ ${player.played}" to w.t("histSolved"), "🏆 ${player.bestRating}" to w.t("histBest"))) {
@@ -438,7 +444,7 @@ private fun DayHead(name: String, items: List<HistoryEntry>, w: Words, open: Boo
 
 /** One row, the same for every kind: time, icon, what (and how it went below), the stars, the rating change. */
 @Composable
-private fun EntryRow(e: HistoryEntry, content: Content, w: Words, time: String, open: (String) -> Unit) {
+private fun EntryRow(e: HistoryEntry, content: Content, w: Words, time: String, gameName: (String) -> String?, open: (String) -> Unit) {
     val book = content.index.books.firstOrNull { it.id == e.v }
     val opening = content.index.openings.firstOrNull { it.id == e.id }
     val url: String? = when (e.k) {
@@ -446,6 +452,7 @@ private fun EntryRow(e: HistoryEntry, content: Content, w: Words, time: String, 
         "d" -> e.v.takeIf { it.split(' ').size >= 4 }?.let { fen ->
             "https://lichess.org/analysis/standard/" + fen.replace(' ', '_') + "?color=" + (if (fen.split(' ')[1] == "b") "black" else "white")
         }
+        "g" -> GAMES
         else -> null
     }
     val openingIcon: @Composable () -> Unit = { OpeningIcon(opening, 20.dp, 16.sp) }
@@ -476,8 +483,12 @@ private fun EntryRow(e: HistoryEntry, content: Content, w: Words, time: String, 
             val text = if (e.v == "start") w.t("histGameStart") + " · " + w.t(if (e.m == "b") "gamesAsB" else "gamesAsW")
             else (w.map("gameResult")[e.v] ?: e.v) + (e.x?.let { x -> w.map("gameEnd")[x]?.let { " · $it" } } ?: "")
             val icon = if (e.v == "start") (if (e.m == "b") "♚" else "♔") else when (e.v) { "win" -> "🏆"; "loss" -> "🙀"; else -> "🤝" }
+            val nm = gameName(e.id)
             HRow(time, url, open, icon = { Text(icon, fontSize = 16.sp, color = Ink, textAlign = TextAlign.Center) },
-                title = buildAnnotatedString { append(w.t("histGame", e.r)) }, sub = text, subColour = res, stars = null)
+                title = buildAnnotatedString {
+                    if (nm == null) append(w.t("histGame", e.r))
+                    else { append(nm); withStyle(SpanStyle(color = Muted, fontWeight = FontWeight.Bold)) { append("\u00A0(${w.t("gamesVs", e.r)})") } }
+                }, sub = text, subColour = res, stars = null)
         }
         else -> HRow(   // 'r': the rating set by hand (old histories)
             time, url, open, icon = { Text("✏️", fontSize = 15.sp, textAlign = TextAlign.Center) },

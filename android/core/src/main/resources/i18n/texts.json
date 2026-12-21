@@ -350,6 +350,205 @@
     "histNone": {
      "t": "Κανένας γρίφος σε αυτό το διάστημα"
     },
+    "gamesBtn": {
+     "t": "Παρτίδες με τη Μάια"
+    },
+    "tileGamesSub": {
+     "t": "Μια αληθινή παρτίδα"
+    },
+    "gamesTitle": {
+     "t": "Παρτίδες με τη Μάια"
+    },
+    "gamesNew": {
+     "t": "Νέα παρτίδα"
+    },
+    "gameAbout": {
+     "t": "Η Μάια είναι αντίπαλος-υπολογιστής. Παίζει σαν αληθινός παίκτης του επιπέδου που διαλέγεις: πότε δυνατά, πότε κάνει λάθη."
+    },
+    "gamesLevel": {
+     "t": "Επίπεδο της Μάιας:"
+    },
+    "gamesMine": {
+     "t": "το επίπεδό σου στους γρίφους ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "το επίπεδό σου στους γρίφους είναι ακόμη κάτω από {0}"
+    },
+    "gameWhite": {
+     "t": "Με τα λευκά"
+    },
+    "gameBlack": {
+     "t": "Με τα μαύρα"
+    },
+    "gamesNow": {
+     "t": "Σε εξέλιξη"
+    },
+    "gamesDone": {
+     "t": "Τελειωμένες"
+    },
+    "gamesNoneNow": {
+     "t": "Καμία παρτίδα τώρα — ξεκίνα μια καινούργια!"
+    },
+    "gamesNoneDone": {
+     "t": "Καμία ακόμη."
+    },
+    "gamesVs": {
+     "t": "Μάια {0}"
+    },
+    "gamesMoves": {
+     "t": "{0} {P0:κίνηση|κινήσεις}"
+    },
+    "gamesContinue": {
+     "t": "Συνέχεια"
+    },
+    "gamesPgn": {
+     "t": "Λήψη PGN"
+    },
+    "gamesDelete": {
+     "t": "Διαγραφή"
+    },
+    "gamesDeleteAsk": {
+     "t": "Να διαγραφεί η παρτίδα; Δεν θα μπορεί να επανέλθει."
+    },
+    "gvView": {
+     "t": "Προβολή"
+    },
+    "gvNav": {
+     "map": {
+      "0": "Στην αρχή",
+      "1": "Πίσω",
+      "2": "Μπροστά",
+      "3": "Στο τέλος"
+     }
+    },
+    "gInfo": {
+     "t": "Όνομα και περιγραφή"
+    },
+    "gName": {
+     "t": "Όνομα"
+    },
+    "gDesc": {
+     "t": "Περιγραφή"
+    },
+    "gDescPh": {
+     "t": "Τι έγινε στην παρτίδα, τι να θυμάσαι…"
+    },
+    "gameLoading": {
+     "t": "Η Μάια ετοιμάζεται… {0}% (την πρώτη φορά περίπου 40 MB)"
+    },
+    "gameLoadFail": {
+     "t": "Η Μάια δεν φόρτωσε. Έλεγξε το ίντερνετ και δοκίμασε ξανά."
+    },
+    "gameStartW": {
+     "t": "Παίζεις με τα λευκά. Εσύ ξεκινάς!"
+    },
+    "gameStartB": {
+     "t": "Παίζεις με τα μαύρα. Η Μάια ξεκινά."
+    },
+    "gameResume": {
+     "t": "Συνεχίζουμε την παρτίδα!"
+    },
+    "gameYourTurn": {
+     "t": "Σειρά σου"
+    },
+    "gameMaiaThinks": {
+     "t": "Η Μάια σκέφτεται…"
+    },
+    "gameCheck": {
+     "t": "Σαχ! Προστάτεψε τον βασιλιά σου."
+    },
+    "gameYou": {
+     "t": "Εσύ:"
+    },
+    "gameMaia": {
+     "t": "Μάια:"
+    },
+    "gameResign": {
+     "t": "Εγκατάλειψη"
+    },
+    "gameResignAsk": {
+     "t": "Να εγκαταλείψεις; Η παρτίδα θα τελειώσει."
+    },
+    "gameToList": {
+     "t": "Στις παρτίδες"
+    },
+    "gameAgain": {
+     "t": "Άλλη μία παρτίδα"
+    },
+    "gameWon": {
+     "t": "Νίκη!"
+    },
+    "gameLost": {
+     "t": "Κέρδισε η Μάια"
+    },
+    "gameDrawn": {
+     "t": "Ισοπαλία"
+    },
+    "gameReasons": {
+     "map": {
+      "mate": "Ματ.",
+      "stalemate": "Πατ: δεν υπάρχουν κινήσεις, αλλά ούτε σαχ.",
+      "repetition": "Η ίδια θέση τρεις φορές.",
+      "fifty": "50 κινήσεις χωρίς αιχμαλωσίες και κινήσεις πιονιών.",
+      "material": "Δεν φτάνουν τα κομμάτια για ματ.",
+      "resign": "Η παρτίδα εγκαταλείφθηκε."
+     }
+    },
+    "gameSayWon": {
+     "t": "Ζήτω, νίκη επί της Μάιας!"
+    },
+    "gameSayLost": {
+     "t": "Δεν πειράζει, την επόμενη φορά θα τα καταφέρεις!"
+    },
+    "gameSayDraw": {
+     "t": "Και η ισοπαλία είναι καλή!"
+    },
+    "gameCredits": {
+     "t": "Η Μάια είναι το μοντέλο Maia-3 (Πανεπιστήμιο του Τορόντο)· την εκτίμηση δίνει ο Stockfish 19."
+    },
+    "stay": {
+     "t": "Μένω"
+    },
+    "accPrivacy": {
+     "t": "Τι φυλάγεται και πού"
+    },
+    "gvAnalysis": {
+     "t": "Ανάλυση"
+    },
+    "gvAnalyse": {
+     "t": "Ανάλυσε"
+    },
+    "gvRange": {
+     "t": "πιθανώς {0}–{1} · από {2} κινήσεις"
+    },
+    "gLvLoading": {
+     "t": "Φορτώνω τη Μάγια… {0}%"
+    },
+    "gLvCounting": {
+     "t": "Υπολογίζω το επίπεδο… {0}%"
+    },
+    "gLvFail": {
+     "t": "Δεν έγινε ο υπολογισμός"
+    },
+    "gLvFew": {
+     "t": "Πολύ σύντομη για να φανεί το επίπεδο"
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Επίπεδο: λευκά {0} (εσύ) · μαύρα {1}"
+      },
+      "b": {
+       "t": "Επίπεδο: λευκά {0} · μαύρα {1} (εσύ)"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Το επίπεδό σου από τις παρτίδες ≈ {0}"
+    },
+    "gLvAllSub": {
+     "t": "πιθανώς {0}–{1} · παρτίδες: {2}, κινήσεις: {3} · υπολογίζεται και μένει μόνο σε αυτή τη συσκευή"
+    },
     "lvName": {
      "map": {
       "p": "Πιόνι",
@@ -791,9 +990,6 @@
     },
     "nextPuzzle": {
      "t": "Επόμενος γρίφος"
-    },
-    "stay": {
-     "t": "Μένω"
     },
     "promoAsk": {
      "t": "Σε τι θα γίνει το πιόνι;"
@@ -1458,6 +1654,205 @@
     "histNone": {
      "t": "No puzzles in this period"
     },
+    "gamesBtn": {
+     "t": "Games with Maia"
+    },
+    "tileGamesSub": {
+     "t": "A real game"
+    },
+    "gamesTitle": {
+     "t": "Games with Maia"
+    },
+    "gamesNew": {
+     "t": "New game"
+    },
+    "gameAbout": {
+     "t": "Maia is a computer opponent. She plays like a real player of the chosen level: sometimes strong, sometimes making mistakes."
+    },
+    "gamesLevel": {
+     "t": "Maia's level:"
+    },
+    "gamesMine": {
+     "t": "your level by puzzles ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "your level by puzzles is still under {0}"
+    },
+    "gameWhite": {
+     "t": "White"
+    },
+    "gameBlack": {
+     "t": "Black"
+    },
+    "gamesNow": {
+     "t": "Being played"
+    },
+    "gamesDone": {
+     "t": "Finished"
+    },
+    "gamesNoneNow": {
+     "t": "No games right now — start a new one!"
+    },
+    "gamesNoneDone": {
+     "t": "None yet."
+    },
+    "gamesVs": {
+     "t": "Maia {0}"
+    },
+    "gamesMoves": {
+     "t": "{0} {P0:move|moves}"
+    },
+    "gamesContinue": {
+     "t": "Continue"
+    },
+    "gamesPgn": {
+     "t": "Download PGN"
+    },
+    "gamesDelete": {
+     "t": "Delete"
+    },
+    "gamesDeleteAsk": {
+     "t": "Delete the game? It can't be brought back."
+    },
+    "gvView": {
+     "t": "View"
+    },
+    "gvNav": {
+     "map": {
+      "0": "To the start",
+      "1": "Back",
+      "2": "Forward",
+      "3": "To the end"
+     }
+    },
+    "gInfo": {
+     "t": "Name and description"
+    },
+    "gName": {
+     "t": "Name"
+    },
+    "gDesc": {
+     "t": "Description"
+    },
+    "gDescPh": {
+     "t": "What happened in the game, what to remember…"
+    },
+    "gameLoading": {
+     "t": "Maia is getting ready… {0}% (about 40 MB the first time)"
+    },
+    "gameLoadFail": {
+     "t": "Maia didn't load. Check the internet and try again."
+    },
+    "gameStartW": {
+     "t": "You play White. You move first!"
+    },
+    "gameStartB": {
+     "t": "You play Black. Maia moves first."
+    },
+    "gameResume": {
+     "t": "Let's go on with the game!"
+    },
+    "gameYourTurn": {
+     "t": "Your move"
+    },
+    "gameMaiaThinks": {
+     "t": "Maia is thinking…"
+    },
+    "gameCheck": {
+     "t": "Check! Protect your king."
+    },
+    "gameYou": {
+     "t": "You:"
+    },
+    "gameMaia": {
+     "t": "Maia:"
+    },
+    "gameResign": {
+     "t": "Resign"
+    },
+    "gameResignAsk": {
+     "t": "Resign? The game will end."
+    },
+    "gameToList": {
+     "t": "To the games"
+    },
+    "gameAgain": {
+     "t": "Play again"
+    },
+    "gameWon": {
+     "t": "You won!"
+    },
+    "gameLost": {
+     "t": "Maia won"
+    },
+    "gameDrawn": {
+     "t": "Draw"
+    },
+    "gameReasons": {
+     "map": {
+      "mate": "Checkmate.",
+      "stalemate": "Stalemate: no moves, but no check.",
+      "repetition": "The same position three times.",
+      "fifty": "50 moves without captures or pawn moves.",
+      "material": "Not enough pieces to checkmate.",
+      "resign": "The game was resigned."
+     }
+    },
+    "gameSayWon": {
+     "t": "Hooray, you beat Maia!"
+    },
+    "gameSayLost": {
+     "t": "Never mind, next time you'll do it!"
+    },
+    "gameSayDraw": {
+     "t": "A draw is not bad at all!"
+    },
+    "gameCredits": {
+     "t": "Maia is the Maia-3 model (University of Toronto); the balance is by Stockfish 19."
+    },
+    "stay": {
+     "t": "Stay"
+    },
+    "accPrivacy": {
+     "t": "What is stored and where"
+    },
+    "gvAnalysis": {
+     "t": "Analysis"
+    },
+    "gvAnalyse": {
+     "t": "Analyse"
+    },
+    "gvRange": {
+     "t": "likely {0}–{1} · by {2} moves"
+    },
+    "gLvLoading": {
+     "t": "Loading Maia… {0}%"
+    },
+    "gLvCounting": {
+     "t": "Counting the level… {0}%"
+    },
+    "gLvFail": {
+     "t": "Could not count it"
+    },
+    "gLvFew": {
+     "t": "Too short to tell the level"
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Level: White {0} (you) · Black {1}"
+      },
+      "b": {
+       "t": "Level: White {0} · Black {1} (you)"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Your level by your games ≈ {0}"
+    },
+    "gLvAllSub": {
+     "t": "likely {0}–{1} · games: {2}, moves: {3} · counted and kept on this device only"
+    },
     "lvName": {
      "map": {
       "p": "Pawn",
@@ -1899,9 +2294,6 @@
     },
     "nextPuzzle": {
      "t": "Next puzzle"
-    },
-    "stay": {
-     "t": "Stay"
     },
     "promoAsk": {
      "t": "What should the pawn become?"
@@ -2536,6 +2928,205 @@
     "histNone": {
      "t": "Бұл кезеңде есеп болмады"
     },
+    "gamesBtn": {
+     "t": "Майямен ойындар"
+    },
+    "tileGamesSub": {
+     "t": "Нағыз партия"
+    },
+    "gamesTitle": {
+     "t": "Майямен ойындар"
+    },
+    "gamesNew": {
+     "t": "Жаңа партия"
+    },
+    "gameAbout": {
+     "t": "Майя — компьютер қарсылас. Ол таңдалған деңгейдегі нағыз шахматшы сияқты ойнайды: бірде күшті, бірде қателеседі."
+    },
+    "gamesLevel": {
+     "t": "Майяның деңгейі:"
+    },
+    "gamesMine": {
+     "t": "есептер бойынша деңгейің ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "есептер бойынша деңгейің әзірге {0}-ден төмен"
+    },
+    "gameWhite": {
+     "t": "Ақтармен"
+    },
+    "gameBlack": {
+     "t": "Қаралармен"
+    },
+    "gamesNow": {
+     "t": "Жүріп жатқан"
+    },
+    "gamesDone": {
+     "t": "Аяқталған"
+    },
+    "gamesNoneNow": {
+     "t": "Қазір партия жоқ — жаңасын баста!"
+    },
+    "gamesNoneDone": {
+     "t": "Әзірге біреуі де жоқ."
+    },
+    "gamesVs": {
+     "t": "Майя {0}"
+    },
+    "gamesMoves": {
+     "t": "{0} жүріс"
+    },
+    "gamesContinue": {
+     "t": "Жалғастыру"
+    },
+    "gamesPgn": {
+     "t": "PGN жүктеп алу"
+    },
+    "gamesDelete": {
+     "t": "Жою"
+    },
+    "gamesDeleteAsk": {
+     "t": "Партияны жою керек пе? Оны қайтару мүмкін болмайды."
+    },
+    "gvView": {
+     "t": "Қарау"
+    },
+    "gvNav": {
+     "map": {
+      "0": "Басына",
+      "1": "Артқа",
+      "2": "Алға",
+      "3": "Соңына"
+     }
+    },
+    "gInfo": {
+     "t": "Атауы мен сипаттамасы"
+    },
+    "gName": {
+     "t": "Атауы"
+    },
+    "gDesc": {
+     "t": "Сипаттамасы"
+    },
+    "gDescPh": {
+     "t": "Партияда не болды, нені есте сақтау керек…"
+    },
+    "gameLoading": {
+     "t": "Майя дайындалып жатыр… {0}% (алғаш рет — шамамен 40 МБ)"
+    },
+    "gameLoadFail": {
+     "t": "Майя жүктелмеді. Интернетті тексеріп, қайта көр."
+    },
+    "gameStartW": {
+     "t": "Сен ақтармен ойнайсың. Бірінші жүріс сенікі!"
+    },
+    "gameStartB": {
+     "t": "Сен қаралармен ойнайсың. Майя бірінші жүреді."
+    },
+    "gameResume": {
+     "t": "Партияны жалғастырамыз!"
+    },
+    "gameYourTurn": {
+     "t": "Сенің жүрісің"
+    },
+    "gameMaiaThinks": {
+     "t": "Майя ойланып жатыр…"
+    },
+    "gameCheck": {
+     "t": "Шах! Патшаңды қорға."
+    },
+    "gameYou": {
+     "t": "Сен:"
+    },
+    "gameMaia": {
+     "t": "Майя:"
+    },
+    "gameResign": {
+     "t": "Берілу"
+    },
+    "gameResignAsk": {
+     "t": "Берілесің бе? Партия аяқталады."
+    },
+    "gameToList": {
+     "t": "Ойындарға"
+    },
+    "gameAgain": {
+     "t": "Тағы бір партия"
+    },
+    "gameWon": {
+     "t": "Жеңіс!"
+    },
+    "gameLost": {
+     "t": "Майя жеңді"
+    },
+    "gameDrawn": {
+     "t": "Тең ойын"
+    },
+    "gameReasons": {
+     "map": {
+      "mate": "Мат.",
+      "stalemate": "Пат: жүріс жоқ, бірақ шах та жоқ.",
+      "repetition": "Бір позиция үш рет қайталанды.",
+      "fifty": "Алусыз және пешка жүрісінсіз 50 жүріс.",
+      "material": "Мат қоюға фигуралар жетпейді.",
+      "resign": "Партия берілді."
+     }
+    },
+    "gameSayWon": {
+     "t": "Ура, Майяны жеңдің!"
+    },
+    "gameSayLost": {
+     "t": "Ештеңе етпейді, келесі жолы шығады!"
+    },
+    "gameSayDraw": {
+     "t": "Тең ойын да жаман емес!"
+    },
+    "gameCredits": {
+     "t": "Майя — Maia-3 моделі (Торонто университеті), бағаны Stockfish 19 береді."
+    },
+    "stay": {
+     "t": "Қалу"
+    },
+    "accPrivacy": {
+     "t": "Не және қайда сақталады"
+    },
+    "gvAnalysis": {
+     "t": "Талдау"
+    },
+    "gvAnalyse": {
+     "t": "Талдау жасау"
+    },
+    "gvRange": {
+     "t": "шамамен {0}–{1} · {2} жүріс бойынша"
+    },
+    "gLvLoading": {
+     "t": "Майя жүктелуде… {0}%"
+    },
+    "gLvCounting": {
+     "t": "Деңгей есептелуде… {0}%"
+    },
+    "gLvFail": {
+     "t": "Есептеу мүмкін болмады"
+    },
+    "gLvFew": {
+     "t": "Деңгейді бағалау үшін тым қысқа"
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Деңгей: ақтар {0} (сен) · қаралар {1}"
+      },
+      "b": {
+       "t": "Деңгей: ақтар {0} · қаралар {1} (сен)"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Партиялар бойынша деңгейің ≈ {0}"
+    },
+    "gLvAllSub": {
+     "t": "шамамен {0}–{1} · партиялар: {2}, жүрістер: {3} · тек осы құрылғыда есептеледі және сақталады"
+    },
     "lvName": {
      "map": {
       "p": "Пешка",
@@ -2977,9 +3568,6 @@
     },
     "nextPuzzle": {
      "t": "Келесі есеп"
-    },
-    "stay": {
-     "t": "Қалу"
     },
     "promoAsk": {
      "t": "Пешка неге айналсын?"
@@ -3616,6 +4204,205 @@
     "histNone": {
      "t": "За это время задач не было"
     },
+    "gamesBtn": {
+     "t": "Игры с Майей"
+    },
+    "tileGamesSub": {
+     "t": "Настоящая партия"
+    },
+    "gamesTitle": {
+     "t": "Игры с Майей"
+    },
+    "gamesNew": {
+     "t": "Новая партия"
+    },
+    "gameAbout": {
+     "t": "Майя — компьютерная соперница. Она играет как живой шахматист выбранного уровня: то сильно, то ошибается."
+    },
+    "gamesLevel": {
+     "t": "Уровень Майи:"
+    },
+    "gamesMine": {
+     "t": "твой уровень по задачам ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "твой уровень по задачам пока ниже {0}"
+    },
+    "gameWhite": {
+     "t": "Белыми"
+    },
+    "gameBlack": {
+     "t": "Чёрными"
+    },
+    "gamesNow": {
+     "t": "Текущие"
+    },
+    "gamesDone": {
+     "t": "Прошедшие"
+    },
+    "gamesNoneNow": {
+     "t": "Сейчас партий нет — начни новую!"
+    },
+    "gamesNoneDone": {
+     "t": "Пока ни одной."
+    },
+    "gamesVs": {
+     "t": "Майя {0}"
+    },
+    "gamesMoves": {
+     "t": "{0} {P0:ход|хода|ходов}"
+    },
+    "gamesContinue": {
+     "t": "Продолжить"
+    },
+    "gamesPgn": {
+     "t": "Скачать PGN"
+    },
+    "gamesDelete": {
+     "t": "Удалить"
+    },
+    "gamesDeleteAsk": {
+     "t": "Удалить партию? Вернуть её будет нельзя."
+    },
+    "gvView": {
+     "t": "Просмотр"
+    },
+    "gvNav": {
+     "map": {
+      "0": "В начало",
+      "1": "Назад",
+      "2": "Вперёд",
+      "3": "В конец"
+     }
+    },
+    "gInfo": {
+     "t": "Название и описание"
+    },
+    "gName": {
+     "t": "Название"
+    },
+    "gDesc": {
+     "t": "Описание"
+    },
+    "gDescPh": {
+     "t": "Что было в партии, что запомнить…"
+    },
+    "gameLoading": {
+     "t": "Майя собирается… {0}% (в первый раз — около 40 МБ)"
+    },
+    "gameLoadFail": {
+     "t": "Майя не загрузилась. Проверь интернет и попробуй ещё раз."
+    },
+    "gameStartW": {
+     "t": "Ты играешь белыми. Твой ход первый!"
+    },
+    "gameStartB": {
+     "t": "Ты играешь чёрными. Майя ходит первой."
+    },
+    "gameResume": {
+     "t": "Продолжаем партию!"
+    },
+    "gameYourTurn": {
+     "t": "Твой ход"
+    },
+    "gameMaiaThinks": {
+     "t": "Майя думает…"
+    },
+    "gameCheck": {
+     "t": "Шах! Защищай короля."
+    },
+    "gameYou": {
+     "t": "Ты:"
+    },
+    "gameMaia": {
+     "t": "Майя:"
+    },
+    "gameResign": {
+     "t": "Сдаться"
+    },
+    "gameResignAsk": {
+     "t": "Сдаться? Партия закончится."
+    },
+    "gameToList": {
+     "t": "К играм"
+    },
+    "gameAgain": {
+     "t": "Ещё партию"
+    },
+    "gameWon": {
+     "t": "Победа!"
+    },
+    "gameLost": {
+     "t": "Майя победила"
+    },
+    "gameDrawn": {
+     "t": "Ничья"
+    },
+    "gameReasons": {
+     "map": {
+      "mate": "Мат.",
+      "stalemate": "Пат: ходить некуда, а шаха нет.",
+      "repetition": "Позиция повторилась три раза.",
+      "fifty": "50 ходов без взятий и ходов пешками.",
+      "material": "Фигур не хватает, чтобы поставить мат.",
+      "resign": "Партия сдана."
+     }
+    },
+    "gameSayWon": {
+     "t": "Ура, победа над Майей!"
+    },
+    "gameSayLost": {
+     "t": "Ничего, в следующий раз получится!"
+    },
+    "gameSayDraw": {
+     "t": "Ничья — тоже неплохо!"
+    },
+    "gameCredits": {
+     "t": "Майя — модель Maia-3 (Университет Торонто), оценка — Stockfish 19."
+    },
+    "stay": {
+     "t": "Остаться"
+    },
+    "accPrivacy": {
+     "t": "Что и где хранится"
+    },
+    "gvAnalysis": {
+     "t": "Анализ"
+    },
+    "gvAnalyse": {
+     "t": "Анализировать"
+    },
+    "gvRange": {
+     "t": "правдоподобно {0}–{1} · по {2} {P2:ходу|ходам|ходам}"
+    },
+    "gLvLoading": {
+     "t": "Загружаю Майю… {0}%"
+    },
+    "gLvCounting": {
+     "t": "Считаю уровень… {0}%"
+    },
+    "gLvFail": {
+     "t": "Не получилось посчитать"
+    },
+    "gLvFew": {
+     "t": "Слишком короткая, чтобы оценить уровень"
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Уровень: белые {0} (ты) · чёрные {1}"
+      },
+      "b": {
+       "t": "Уровень: белые {0} · чёрные {1} (ты)"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Твой уровень по партиям ≈ {0}"
+    },
+    "gLvAllSub": {
+     "t": "правдоподобно {0}–{1} · партий: {2}, ходов: {3} · считается и хранится только на этом устройстве"
+    },
     "lvName": {
      "map": {
       "p": "Пешка",
@@ -4058,9 +4845,6 @@
     },
     "nextPuzzle": {
      "t": "Следующая задача"
-    },
-    "stay": {
-     "t": "Остаться"
     },
     "promoAsk": {
      "t": "Во что превратится пешка?"
@@ -4740,6 +5524,205 @@
     "histNone": {
      "t": "Bu davrda masala boʻlmadi"
     },
+    "gamesBtn": {
+     "t": "Maia bilan oʻyinlar"
+    },
+    "tileGamesSub": {
+     "t": "Haqiqiy oʻyin"
+    },
+    "gamesTitle": {
+     "t": "Maia bilan oʻyinlar"
+    },
+    "gamesNew": {
+     "t": "Yangi partiya"
+    },
+    "gameAbout": {
+     "t": "Maia — kompyuter raqib. U tanlangan darajadagi haqiqiy shaxmatchidek oʻynaydi: goh kuchli, goh xato qiladi."
+    },
+    "gamesLevel": {
+     "t": "Maia darajasi:"
+    },
+    "gamesMine": {
+     "t": "masalalar boʻyicha darajang ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "masalalar boʻyicha darajang hozircha {0} dan past"
+    },
+    "gameWhite": {
+     "t": "Oqlar bilan"
+    },
+    "gameBlack": {
+     "t": "Qoralar bilan"
+    },
+    "gamesNow": {
+     "t": "Davom etayotgan"
+    },
+    "gamesDone": {
+     "t": "Tugagan"
+    },
+    "gamesNoneNow": {
+     "t": "Hozir partiya yoʻq — yangisini boshla!"
+    },
+    "gamesNoneDone": {
+     "t": "Hali birorta ham yoʻq."
+    },
+    "gamesVs": {
+     "t": "Maia {0}"
+    },
+    "gamesMoves": {
+     "t": "{0} yurish"
+    },
+    "gamesContinue": {
+     "t": "Davom ettirish"
+    },
+    "gamesPgn": {
+     "t": "PGN yuklab olish"
+    },
+    "gamesDelete": {
+     "t": "Oʻchirish"
+    },
+    "gamesDeleteAsk": {
+     "t": "Partiya oʻchirilsinmi? Uni qaytarib boʻlmaydi."
+    },
+    "gvView": {
+     "t": "Koʻrish"
+    },
+    "gvNav": {
+     "map": {
+      "0": "Boshiga",
+      "1": "Orqaga",
+      "2": "Oldinga",
+      "3": "Oxiriga"
+     }
+    },
+    "gInfo": {
+     "t": "Nomi va tavsifi"
+    },
+    "gName": {
+     "t": "Nomi"
+    },
+    "gDesc": {
+     "t": "Tavsifi"
+    },
+    "gDescPh": {
+     "t": "Partiyada nima boʻldi, nimani eslab qolish kerak…"
+    },
+    "gameLoading": {
+     "t": "Maia tayyorlanmoqda… {0}% (birinchi marta — taxminan 40 MB)"
+    },
+    "gameLoadFail": {
+     "t": "Maia yuklanmadi. Internetni tekshirib, qayta urinib koʻr."
+    },
+    "gameStartW": {
+     "t": "Sen oqlar bilan oʻynaysan. Birinchi yurish seniki!"
+    },
+    "gameStartB": {
+     "t": "Sen qoralar bilan oʻynaysan. Maia birinchi yuradi."
+    },
+    "gameResume": {
+     "t": "Partiyani davom ettiramiz!"
+    },
+    "gameYourTurn": {
+     "t": "Sening yurishing"
+    },
+    "gameMaiaThinks": {
+     "t": "Maia oʻylayapti…"
+    },
+    "gameCheck": {
+     "t": "Senga shoh berildi! Shohingni himoya qil."
+    },
+    "gameYou": {
+     "t": "Sen:"
+    },
+    "gameMaia": {
+     "t": "Maia:"
+    },
+    "gameResign": {
+     "t": "Taslim boʻlish"
+    },
+    "gameResignAsk": {
+     "t": "Taslim boʻlasanmi? Partiya tugaydi."
+    },
+    "gameToList": {
+     "t": "Oʻyinlarga"
+    },
+    "gameAgain": {
+     "t": "Yana bir partiya"
+    },
+    "gameWon": {
+     "t": "Gʻalaba!"
+    },
+    "gameLost": {
+     "t": "Maia yutdi"
+    },
+    "gameDrawn": {
+     "t": "Durang"
+    },
+    "gameReasons": {
+     "map": {
+      "mate": "Mat.",
+      "stalemate": "Pat: yurish yoʻq, lekin shoh ham berilmagan.",
+      "repetition": "Bir pozitsiya uch marta takrorlandi.",
+      "fifty": "Olishsiz va piyoda yurishisiz 50 yurish.",
+      "material": "Mat qilish uchun donalar yetmaydi.",
+      "resign": "Partiya topshirildi."
+     }
+    },
+    "gameSayWon": {
+     "t": "Hurra, Maia ustidan gʻalaba!"
+    },
+    "gameSayLost": {
+     "t": "Hechqisi yoʻq, keyingi safar albatta chiqadi!"
+    },
+    "gameSayDraw": {
+     "t": "Durang ham yomon emas!"
+    },
+    "gameCredits": {
+     "t": "Maia — Maia-3 modeli (Toronto universiteti), baho — Stockfish 19."
+    },
+    "stay": {
+     "t": "Qolish"
+    },
+    "accPrivacy": {
+     "t": "Nima va qayerda saqlanadi"
+    },
+    "gvAnalysis": {
+     "t": "Tahlil"
+    },
+    "gvAnalyse": {
+     "t": "Tahlil qilish"
+    },
+    "gvRange": {
+     "t": "ehtimol {0}–{1} · {2} ta yurish boʻyicha"
+    },
+    "gLvLoading": {
+     "t": "Mayya yuklanmoqda… {0}%"
+    },
+    "gLvCounting": {
+     "t": "Daraja hisoblanmoqda… {0}%"
+    },
+    "gLvFail": {
+     "t": "Hisoblab boʻlmadi"
+    },
+    "gLvFew": {
+     "t": "Darajani aniqlash uchun juda qisqa"
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Daraja: oqlar {0} (sen) · qoralar {1}"
+      },
+      "b": {
+       "t": "Daraja: oqlar {0} · qoralar {1} (sen)"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Partiyalar boʻyicha darajang ≈ {0}"
+    },
+    "gLvAllSub": {
+     "t": "ehtimol {0}–{1} · partiyalar: {2}, yurishlar: {3} · faqat shu qurilmada hisoblanadi va saqlanadi"
+    },
     "lvName": {
      "map": {
       "p": "Piyoda",
@@ -5181,9 +6164,6 @@
     },
     "nextPuzzle": {
      "t": "Keyingi masala"
-    },
-    "stay": {
-     "t": "Qolish"
     },
     "promoAsk": {
      "t": "Piyoda nimaga aylansin?"

@@ -70,4 +70,6 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.googleid)
     implementation(libs.kotlinx.coroutines.play.services)
+    // games with Maia: ONNX Runtime runs Maia-3 (the model — ≈ 22 MB — comes from the net the first time: MaiaEngine.kt)
+    implementation(libs.onnxruntime.android)
 }

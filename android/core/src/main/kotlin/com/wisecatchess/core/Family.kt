@@ -16,8 +16,9 @@ data class Family(val players: MutableList<Player> = mutableListOf(), var curren
 }
 
 /** The family as the account keeps it (Firestore users/<id>/data/family, the gzip-ed JSON { players: [...] } —
- *  docs/DATA.md). Fields this app doesn't know are skipped here — and kept by familyToAccount (from the raw JSON). */
-fun familyFromAccount(json: String): Family = ContentJson.decodeFromString(Family.serializer(), json)
+ *  docs/DATA.md). Fields this app doesn't know are skipped here — and kept by familyToAccount (from the raw JSON).
+ *  The games are cleaned as the site cleans them on load (Games.clean). */
+fun familyFromAccount(json: String): Family = ContentJson.decodeFromString(Family.serializer(), json).also { f -> f.players.forEach(Games::cleanAll) }
 
 /** Writing for the account: EVERY field, the defaults too. The site's sanitize (game/progress.js) takes a missing field
  *  as "none": a player without v = 2 would lose all the progress, without lang — become English, without rating — drop
@@ -52,7 +53,7 @@ fun familyToAccount(f: Family, raw: String?): String {
 /** Kept in a file on the device (Storage: "family.json"). */
 class FamilyStore(private val storage: Storage) {
     fun load(): Family = storage.read(FILE)?.let {
-        try { ContentJson.decodeFromString(Family.serializer(), it.decodeToString()) } catch (e: Exception) { null }
+        try { ContentJson.decodeFromString(Family.serializer(), it.decodeToString()).also { f -> f.players.forEach(Games::cleanAll) } } catch (e: Exception) { null }
     } ?: Family()
 
     fun save(f: Family) = storage.write(FILE, ContentJson.encodeToString(Family.serializer(), f).encodeToByteArray())

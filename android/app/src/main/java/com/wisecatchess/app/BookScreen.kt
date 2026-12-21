@@ -56,7 +56,8 @@ fun bookColor(b: BookMeta?): Color = b?.color?.let { hexColor(it) } ?: Grey
 @OptIn(ExperimentalLayoutApi::class)
 /** One book's page, as on the site (app/volume.js): the cover, "solved s of n, clean c", the solve button and every puzzle as a square. */
 @Composable
-fun BookScreen(book: BookMeta, index: Int, puzzles: List<Puzzle>, player: Player, onSolve: () -> Unit, onBack: () -> Unit) {
+fun BookScreen(book: BookMeta, index: Int, puzzles: List<Puzzle>, player: Player, onSolve: () -> Unit, onBack: () -> Unit,
+               onHome: () -> Unit, onPlayers: () -> Unit) {
     BackHandler(onBack = onBack)
     val w = LocalWords.current
     val st = Progress.bookStats(player, puzzles)
@@ -66,7 +67,7 @@ fun BookScreen(book: BookMeta, index: Int, puzzles: List<Puzzle>, player: Player
             // lying: the cover, the numbers and the button on the left; every puzzle as a square on the right
             Row(Modifier.fillMaxSize().padding(horizontal = pageSide(maxWidth, 1060.dp)), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
-                    BookHead(book, index, st, w, onBack, onSolve)
+                    BookHead(book, index, st, w, onBack, onSolve) { PageBar(player, onPlayers, onHome) }
                     BookLegend(w)
                 }
                 LazyVerticalGrid(
@@ -95,7 +96,7 @@ fun BookScreen(book: BookMeta, index: Int, puzzles: List<Puzzle>, player: Player
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            item(span = { GridItemSpan(maxLineSpan) }) { BookHead(book, index, st, w, onBack, onSolve) }
+            item(span = { GridItemSpan(maxLineSpan) }) { BookHead(book, index, st, w, onBack, onSolve) { PageBar(player, onPlayers, onHome) } }
             itemsIndexed(puzzles, key = { _, z -> z.id }) { _, z ->
                 val b = player.best[z.id]
                 val m = b?.let { markOf(it) }
@@ -112,9 +113,11 @@ fun BookScreen(book: BookMeta, index: Int, puzzles: List<Puzzle>, player: Player
 
 /** The top of a book's page: back, the cover (the site's .cover), its title and numbers, the solve button. */
 @Composable
-private fun BookHead(book: BookMeta, index: Int, st: Progress.BookStats, w: Words, onBack: () -> Unit, onSolve: () -> Unit) {
+private fun BookHead(book: BookMeta, index: Int, st: Progress.BookStats, w: Words, onBack: () -> Unit, onSolve: () -> Unit, bar: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 10.dp)) {
-        Box(Modifier.padding(top = 8.dp)) { BackButton(w.app("back"), onBack) }
+        // the site's top bar, then «← Полка» back to the bookcase (app/volume.js .backlink)
+        bar()
+        BackButton(w.app("back"), onBack)
         Row(verticalAlignment = Alignment.CenterVertically) {
             // the cover (the site's .cover): the book's colour, its number in bubble letters, the spine's shade
             val cover = RoundedCornerShape(10.dp, 10.dp, 6.dp, 6.dp)
