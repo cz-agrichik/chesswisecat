@@ -57,7 +57,7 @@ import kotlin.math.roundToInt
 
 /**
  * The home screen, as the site's (app/home.js): the player and the history, the Cat, the big "Solve" button,
- * the openings (and the grown-up ones for «Папакот»), the counters and the bookcase — every book a spine
+ * the openings (and the grown-up ones for «Папакот»), the counters, the level card and the bookcase — every book a spine
  * with its title and how much of it is solved; the last slot hints at more to come.
  */
 @Composable
@@ -126,6 +126,8 @@ fun HomeScreen(
                 }
             }
         }
+        // the level by the puzzle rating, and the Lichess rapid it means (the site's LevelCard)
+        LevelCard(player.rating)
     }
     val shelf: @Composable ColumnScope.() -> Unit = {
         if (Edition.adult) BookList(books, stats, w, book) else Bookcase(books, stats, w, book)

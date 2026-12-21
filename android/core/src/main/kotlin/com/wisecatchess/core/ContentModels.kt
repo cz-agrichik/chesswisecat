@@ -47,6 +47,9 @@ data class OpeningMeta(
     val id: String,
     val kind: String,                 // "kids" | "adult" (the «Папакот» Easter egg)
     val icon: String = "♞",
+    val art: String? = null,          // the site's drawn picture (src/ui/opening-art.js); the app shows `icon` for now
+    val rating: Int? = null,          // the Lichess rapid the study is made from (1000, 2000) → who it is for: Levels.forStudy
+    val round: String? = null,        // "down" | "up": that rapid's level or the next one (null — down)
     val player: String,               // "w" | "b"
     val name: Map<String, String>,
     val main: Map<String, String>? = null,

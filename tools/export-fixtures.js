@@ -4,7 +4,9 @@
    → android/core/src/test/resources/fixtures/chess.json:
      positions: a sample of real positions (puzzles along their solutions, the openings' trees, special cases)
        with the legal moves (UCI, sorted), the status, and a hash of the FEN after every legal move;
-     perft: move-tree sizes of standard test positions. */
+     perft: move-tree sizes of standard test positions;
+     rating, weights, lines, drill: Elo and points, puzzle picking, the openings' lines and cards;
+     levels: the levels by the puzzle rating (game/levels.js) — of, rapidOf, forStudy. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { loadCore, ROOT } = require('./load-core');
 const ctx = loadCore(), C = ctx.ChessCore, Content = ctx.Content;
@@ -118,6 +120,16 @@ for (const setup of ['empty', 'some', 'most', 'fam']) {
   drillCases.push({ setup, drill: JSON.parse(JSON.stringify(p.drill)), per, cards, accepted, records });
 }
 
+// the level by the puzzle rating (game/levels.js): the levels, of / rapidOf every 5 points, forStudy for rapids
+vm2.runInContext(fs.readFileSync(path.join(ROOT, 'src', 'game', 'levels.js'), 'utf8').replace(/^const (\w+) =/gm, 'var $1 ='), ctx);
+const Lv = ctx.Levels;
+const levels = {
+  list: Lv.LEVELS.map(l => ({ id: l.id, at: Number.isFinite(l.at) ? l.at : null, colour: l.colour || null, piece: l.piece || null, num: l.num || null, metal: l.metal || null })),
+  of: [], study: [],
+};
+for (let r = -100; r <= 3200; r += 5) { const o = Lv.of(r); levels.of.push({ r, id: o.level.id, next: o.next ? o.next.id : null, phase: o.phase, toNext: o.toNext, rapid: Lv.rapidOf(r) }); }
+for (let rapid = 400; rapid <= 2700; rapid += 25) for (const round of ['down', 'up']) levels.study.push({ rapid, round, id: Lv.forStudy(rapid, round).id });
+
 // the openings' data for the app's tests (they have no network): data/index.json and data/openings/*.json
 {
   const dst = path.join(ROOT, 'android', 'core', 'src', 'test', 'resources', 'fixtures', 'data');
@@ -129,5 +141,5 @@ for (const setup of ['empty', 'some', 'most', 'fam']) {
 
 const out = path.join(ROOT, 'android', 'core', 'src', 'test', 'resources', 'fixtures', 'chess.json');
 fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, JSON.stringify({ about: 'made by tools/export-fixtures.js from the site\'s code — do not edit', positions, perft: perfts, rating, weights, lines, drill: drillCases }) + '\n');
+fs.writeFileSync(out, JSON.stringify({ about: 'made by tools/export-fixtures.js from the site\'s code — do not edit', positions, perft: perfts, rating, weights, lines, drill: drillCases, levels }) + '\n');
 console.log(`${path.relative(ROOT, out)}: ${positions.length} positions, perft ${perfts.map(p => p.nodes).join(' / ')}, ${(fs.statSync(out).size / 1024).toFixed(0)} KB`);

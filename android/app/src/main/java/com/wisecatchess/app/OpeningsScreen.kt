@@ -40,6 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
@@ -54,6 +57,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.wisecatchess.core.Drill
 import com.wisecatchess.core.Game
+import com.wisecatchess.core.Levels
 import com.wisecatchess.core.Lines
 import com.wisecatchess.core.MovesView
 import com.wisecatchess.core.Player
@@ -79,8 +83,9 @@ private val CheckGreen = Color(0xFF23874A)
 
 /**
  * The openings (the site's app/openings.js): a card per opening — "learn in lessons" (the opening cards),
- * "all familiar", how much is learned (the bar), the moves viewer, "go through" (OpeningRunScreen).
- * kind — "kids", or "adult" (only for «Папакот»).
+ * "all familiar", how much is learned (the bar), the moves viewer, "go through" (OpeningRunScreen). The card's header
+ * is coloured by the side, under the name — the pupils' level the study is for (LevelPill; the site's phone layout).
+ * kind — "kids" or "adult" (the build's: Edition.openingsKind).
  */
 @Composable
 fun OpeningsScreen(lib: Lib, player: Player, kind: String, saved: Int, onChanged: () -> Unit, onRun: (String) -> Unit, onBack: () -> Unit) {
@@ -133,39 +138,58 @@ private fun OpeningCard(
     val on = drill.isOn(p, g.id)
     val moves = remember(g.id) { Lines.movesToLearn(g) }
     val max = remember(g.id) { Lines.maxPoints(g) }
-    SiteCard(bg = if (on) SunSoft else Paper, modifier = Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(g.icon, fontSize = 30.sp, modifier = Modifier.padding(end = 10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(g.meta.name(w.lang), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                Text("${w.t(if (g.player == 'w') "forWhite" else "forBlack")} · ${w.t("opMoves", moves)}", color = Muted, fontSize = 13.sp)
-                g.meta.main(w.lang)?.let { Text(it, color = Muted, fontSize = 13.sp) }
+    // the header's colour is the side (white / the black pieces' blue, the site's .opsec.side-w / side-b); the card's
+    // yellow — "learn in lessons"; under the name — who the study is for (its rapid's level, rounded as the catalog says)
+    val black = g.player == 'b'
+    val headBg = if (black) (if (Edition.adult) AdultDark else Color(0xFF363A72)) else Color.White
+    val headInk = if (black) Color.White else Color(0xFF23264A)
+    val headSub = if (black) Color(0xFFC3C7F0) else Color(0xFF5A5F95)
+    val kingBg = if (black) Color(0xFF4A4F8E) else if (Edition.adult) Color(0xFFEBECD0) else Color(0xFFEEF7FD)
+    val level = remember(g.id) { g.meta.rating?.let { Levels.forStudy(it, g.meta.round) } }
+    Column(Modifier.fillMaxWidth().chunky(if (on) SunSoft else Paper, radius = 24.dp)) {
+        Row(
+            Modifier.fillMaxWidth().background(headBg).drawBehind {
+                val b = (if (Edition.adult) 1.dp else 3.dp).toPx()
+                drawRect(if (Edition.adult) Hairline else Ink, topLeft = Offset(0f, size.height - b), size = Size(size.width, b))
+            }.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(g.icon, fontSize = 30.sp, modifier = Modifier.padding(end = 12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(g.meta.name(w.lang), color = headInk, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                Text("${w.t(if (g.player == 'w') "forWhite" else "forBlack")} · ${w.t("opMoves", moves)}", color = headSub, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                g.meta.main(w.lang)?.let { Text(it, color = headSub, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+                level?.let { LevelPill(it, Modifier.padding(top = 6.dp)) }
             }
-            Image(painterResource(pieceRes(if (g.player == 'w') 'K' else 'k')), contentDescription = null, modifier = Modifier.size(36.dp))
+            Box(Modifier.padding(start = 12.dp).size(40.dp).clip(RoundedCornerShape(10.dp)).background(kingBg), contentAlignment = Alignment.Center) {
+                Image(painterResource(pieceRes(if (g.player == 'w') 'K' else 'k')), contentDescription = null, modifier = Modifier.size(34.dp))
+            }
         }
-        CheckRow(on, w.t("opLearnInLessons"), onToggle)
-        CheckRow(drill.isFam(p, g.id), w.t("opFamiliar"), onFam)
-        val m = drill.mastery(p, g)
-        MasteryBar(m)
-        Text(masteryText(w, m), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ChunkyButton(onClick = onView, bg = Paper, small = true, modifier = Modifier.weight(1f)) {
-                Text("📖 ${w.t("opView")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            CheckRow(on, w.t("opLearnInLessons"), onToggle)
+            CheckRow(drill.isFam(p, g.id), w.t("opFamiliar"), onFam)
+            val m = drill.mastery(p, g)
+            MasteryBar(m)
+            Text(masteryText(w, m), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ChunkyButton(onClick = onView, bg = Paper, small = true, modifier = Modifier.weight(1f)) {
+                    Text("📖 ${w.t("opView")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                }
+                ChunkyButton(onClick = onRun, small = true, modifier = Modifier.weight(1f)) {
+                    Text("▶ ${w.t("opRun")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                }
             }
-            ChunkyButton(onClick = onRun, small = true, modifier = Modifier.weight(1f)) {
-                Text("▶ ${w.t("opRun")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-            }
+            val win = Progress.openingWindow(p, g.id)
+            val st = p.openings[g.id]
+            Text(
+                when {
+                    win != null && win.got > 0 -> w.t("opWindow", minOf(win.got, max), max, maxOf(1, ceil((win.ends - System.currentTimeMillis()) / 3_600_000.0).toInt()))
+                    st != null && st.n > 0 -> w.t("opBest", minOf(st.best, max), max)   // a record over today's maximum (the study got shorter): the maximum
+                    else -> w.t("opNotYet")
+                },
+                color = Muted, fontSize = 13.sp,
+            )
         }
-        val win = Progress.openingWindow(p, g.id)
-        val st = p.openings[g.id]
-        Text(
-            when {
-                win != null && win.got > 0 -> w.t("opWindow", win.got, max, maxOf(1, ceil((win.ends - System.currentTimeMillis()) / 3_600_000.0).toInt()))
-                st != null && st.n > 0 -> w.t("opBest", st.best, max)
-                else -> w.t("opNotYet")
-            },
-            color = Muted, fontSize = 13.sp,
-        )
     }
 }
 

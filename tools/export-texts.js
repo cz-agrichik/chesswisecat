@@ -27,6 +27,12 @@ const KEYS = [
   'accIn', 'accUnsent', 'accStaleTitle', 'accStaleText', 'accAdopt', 'accAdopting', 'accAdoptFailed', 'accStaleWho', 'accStaleHere',
   'history', 'histTitle', 'histEmpty', 'histSolved', 'histCleanPct', 'histBest', 'histLast', 'today', 'yesterday', 'histDay',
   'histDrill', 'histDrillShown', 'histDrillOk', 'histDrillFail', 'histRatingSet',
+  // the history's days (their stars, puzzles / openings by result), a run, a game with Maia
+  'histDayStars', 'histDayPuzzles', 'histDayOpenings', 'histDayOk', 'histDayFail', 'histDayMet', 'histDayRun', 'histRun',
+  'histGame', 'histGameStart', 'gameResult', 'gameEnd', 'gamesAsW', 'gamesAsB',
+  // the level by the puzzle rating (app/level-card.js), who an opening study is for
+  'lvName', 'lvColor', 'lvShort', 'lvTo', 'lvBegin', 'lvExp', 'lvToNext', 'lvRank', 'lvRankHint', 'lvRankNone',
+  'lvRapid', 'lvRapidLow', 'lvRapidNote', 'lvOpLevel',
   'volStats', 'solveBook', 'legClean', 'legMistakes', 'legGuided', 'legNone', 'resClean', 'resMistakes', 'resGuided',
   // openings: the list, the viewer, going through a whole opening, the cards in lessons
   'openingsSub', 'adultOpenings', 'adultOpeningsSub', 'forWhite', 'forBlack', 'opMoves', 'opBest', 'opNotYet', 'opWindow',

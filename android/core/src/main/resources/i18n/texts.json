@@ -272,6 +272,162 @@
     "histRatingSet": {
      "t": "Με το χέρι"
     },
+    "histDayStars": {
+     "t": "αστέρια της ημέρας"
+    },
+    "histDayPuzzles": {
+     "t": "Γρίφοι"
+    },
+    "histDayOpenings": {
+     "t": "Ανοίγματα"
+    },
+    "histDayOk": {
+     "t": "σωστά"
+    },
+    "histDayFail": {
+     "t": "λάθος"
+    },
+    "histDayMet": {
+     "t": "γνωριμία"
+    },
+    "histDayRun": {
+     "t": "όλο μαζί"
+    },
+    "histRun": {
+     "t": "Όλο μαζί, αποτέλεσμα {0}"
+    },
+    "histGame": {
+     "t": "Παρτίδα με τη Μάια {0}"
+    },
+    "histGameStart": {
+     "t": "ξεκίνησε"
+    },
+    "gameResult": {
+     "map": {
+      "win": "Νίκη",
+      "loss": "Ήττα",
+      "draw": "Ισοπαλία"
+     }
+    },
+    "gameEnd": {
+     "map": {
+      "mate": "ματ",
+      "stalemate": "πατ",
+      "repetition": "επανάληψη",
+      "fifty": "50 κινήσεις",
+      "material": "λίγα κομμάτια",
+      "resign": "εγκατάλειψη"
+     }
+    },
+    "gamesAsW": {
+     "t": "με τα λευκά"
+    },
+    "gamesAsB": {
+     "t": "με τα μαύρα"
+    },
+    "lvName": {
+     "map": {
+      "p": "Πιόνι",
+      "n": "Άλογο",
+      "b": "Αξιωματικός",
+      "r": "Πύργος",
+      "q": "Βασίλισσα",
+      "k": "Βασιλιάς",
+      "c": "Πρωταθλητής"
+     }
+    },
+    "lvColor": {
+     "map": {
+      "red": "Κόκκινο επίπεδο",
+      "orange": "Πορτοκαλί επίπεδο",
+      "yellow": "Κίτρινο επίπεδο",
+      "green": "Πράσινο επίπεδο",
+      "lblue": "Γαλάζιο επίπεδο",
+      "blue": "Μπλε επίπεδο",
+      "violet": "Μωβ επίπεδο"
+     }
+    },
+    "lvShort": {
+     "map": {
+      "red": "Κόκκινο",
+      "orange": "Πορτοκαλί",
+      "yellow": "Κίτρινο",
+      "green": "Πράσινο",
+      "lblue": "Γαλάζιο",
+      "blue": "Μπλε",
+      "violet": "Μωβ"
+     }
+    },
+    "lvTo": {
+     "map": {
+      "orange": "το πορτοκαλί επίπεδο",
+      "yellow": "το κίτρινο επίπεδο",
+      "green": "το πράσινο επίπεδο",
+      "lblue": "το γαλάζιο επίπεδο",
+      "blue": "το μπλε επίπεδο",
+      "violet": "το μωβ επίπεδο",
+      "p": "το Πιόνι",
+      "n": "το Άλογο",
+      "b": "τον Αξιωματικό",
+      "r": "τον Πύργο",
+      "q": "τη Βασίλισσα",
+      "k": "τον Βασιλιά",
+      "c": "τον Πρωταθλητή"
+     }
+    },
+    "lvBegin": {
+     "map": {
+      "p": "Αρχάριο",
+      "n": "Αρχάριο",
+      "b": "Αρχάριος",
+      "r": "Αρχάριος",
+      "q": "Αρχάρια",
+      "k": "Αρχάριος",
+      "c": "Αρχάριος"
+     }
+    },
+    "lvExp": {
+     "map": {
+      "p": "Έμπειρο",
+      "n": "Έμπειρο",
+      "b": "Έμπειρος",
+      "r": "Έμπειρος",
+      "q": "Έμπειρη",
+      "k": "Έμπειρος",
+      "c": "Έμπειρος"
+     }
+    },
+    "lvToNext": {
+     "t": "ως {0} ακόμα 🏅 {1}"
+    },
+    "lvRank": {
+     "map": {
+      "n": "η 3η κατηγορία νέων",
+      "b": "η 2η κατηγορία νέων",
+      "r": "η 1η κατηγορία νέων",
+      "q": "η 3η κατηγορία",
+      "k": "η 2η κατηγορία",
+      "c": "η 1η κατηγορία"
+     }
+    },
+    "lvRankHint": {
+     "t": "Από τη βαθμολογία γρίφων — περίπου {0} (ρωσικές κατηγορίες)"
+    },
+    "lvRankNone": {
+     "t": "Από τη βαθμολογία γρίφων — ακόμα πριν από τις κατηγορίες"
+    },
+    "lvRapid": {
+     "t": "Lichess rapid"
+    },
+    "lvRapidLow": {
+     "t": "κάτω από 600"
+    },
+    "lvRapidNote": {
+     "t": "συνήθως ±100, καμιά φορά ±200"
+    },
+    "lvOpLevel": {
+     "t": "Για μαθητές περίπου αυτού του επιπέδου: το άνοιγμα είναι από παρτίδες rapid του Lichess από {0}"
+    },
     "volStats": {
      "t": "Λύθηκαν {0} από {1}, {2} χωρίς λάθη"
     },
@@ -1157,6 +1313,162 @@
     "histRatingSet": {
      "t": "Set by hand"
     },
+    "histDayStars": {
+     "t": "stars this day"
+    },
+    "histDayPuzzles": {
+     "t": "Puzzles"
+    },
+    "histDayOpenings": {
+     "t": "Openings"
+    },
+    "histDayOk": {
+     "t": "right"
+    },
+    "histDayFail": {
+     "t": "missed"
+    },
+    "histDayMet": {
+     "t": "met"
+    },
+    "histDayRun": {
+     "t": "gone through whole"
+    },
+    "histRun": {
+     "t": "Gone through whole, result {0}"
+    },
+    "histGame": {
+     "t": "Game with Maia {0}"
+    },
+    "histGameStart": {
+     "t": "started"
+    },
+    "gameResult": {
+     "map": {
+      "win": "Won",
+      "loss": "Lost",
+      "draw": "Draw"
+     }
+    },
+    "gameEnd": {
+     "map": {
+      "mate": "mate",
+      "stalemate": "stalemate",
+      "repetition": "repetition",
+      "fifty": "50 moves",
+      "material": "too few pieces",
+      "resign": "resigned"
+     }
+    },
+    "gamesAsW": {
+     "t": "as White"
+    },
+    "gamesAsB": {
+     "t": "as Black"
+    },
+    "lvName": {
+     "map": {
+      "p": "Pawn",
+      "n": "Knight",
+      "b": "Bishop",
+      "r": "Rook",
+      "q": "Queen",
+      "k": "King",
+      "c": "Champion"
+     }
+    },
+    "lvColor": {
+     "map": {
+      "red": "Red level",
+      "orange": "Orange level",
+      "yellow": "Yellow level",
+      "green": "Green level",
+      "lblue": "Light blue level",
+      "blue": "Blue level",
+      "violet": "Violet level"
+     }
+    },
+    "lvShort": {
+     "map": {
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "green": "Green",
+      "lblue": "Light blue",
+      "blue": "Blue",
+      "violet": "Violet"
+     }
+    },
+    "lvTo": {
+     "map": {
+      "orange": "the orange level",
+      "yellow": "the yellow level",
+      "green": "the green level",
+      "lblue": "the light blue level",
+      "blue": "the blue level",
+      "violet": "the violet level",
+      "p": "Pawn",
+      "n": "Knight",
+      "b": "Bishop",
+      "r": "Rook",
+      "q": "Queen",
+      "k": "King",
+      "c": "Champion"
+     }
+    },
+    "lvBegin": {
+     "map": {
+      "p": "Beginner",
+      "n": "Beginner",
+      "b": "Beginner",
+      "r": "Beginner",
+      "q": "Beginner",
+      "k": "Beginner",
+      "c": "Beginner"
+     }
+    },
+    "lvExp": {
+     "map": {
+      "p": "Experienced",
+      "n": "Experienced",
+      "b": "Experienced",
+      "r": "Experienced",
+      "q": "Experienced",
+      "k": "Experienced",
+      "c": "Experienced"
+     }
+    },
+    "lvToNext": {
+     "t": "🏅 {1} more to {0}"
+    },
+    "lvRank": {
+     "map": {
+      "n": "the 3rd junior rank",
+      "b": "the 2nd junior rank",
+      "r": "the 1st junior rank",
+      "q": "the 3rd rank",
+      "k": "the 2nd rank",
+      "c": "the 1st rank"
+     }
+    },
+    "lvRankHint": {
+     "t": "By the puzzle rating — about {0} (Russian chess ranks)"
+    },
+    "lvRankNone": {
+     "t": "By the puzzle rating — not yet at the ranks"
+    },
+    "lvRapid": {
+     "t": "Lichess rapid"
+    },
+    "lvRapidLow": {
+     "t": "under 600"
+    },
+    "lvRapidNote": {
+     "t": "usually ±100, sometimes ±200"
+    },
+    "lvOpLevel": {
+     "t": "For pupils of about this level: the study is made of Lichess rapid games from {0}"
+    },
     "volStats": {
      "t": "Solved {0} of {1}, {2} without mistakes"
     },
@@ -2011,6 +2323,162 @@
     },
     "histRatingSet": {
      "t": "Қолмен"
+    },
+    "histDayStars": {
+     "t": "күндегі жұлдыздар"
+    },
+    "histDayPuzzles": {
+     "t": "Есептер"
+    },
+    "histDayOpenings": {
+     "t": "Дебюттер"
+    },
+    "histDayOk": {
+     "t": "дұрыс"
+    },
+    "histDayFail": {
+     "t": "қате"
+    },
+    "histDayMet": {
+     "t": "танысу"
+    },
+    "histDayRun": {
+     "t": "толық өтілді"
+    },
+    "histRun": {
+     "t": "Толық өтілді, нәтиже {0}"
+    },
+    "histGame": {
+     "t": "Майямен ойын, {0}"
+    },
+    "histGameStart": {
+     "t": "басталды"
+    },
+    "gameResult": {
+     "map": {
+      "win": "Жеңіс",
+      "loss": "Жеңіліс",
+      "draw": "Тең ойын"
+     }
+    },
+    "gameEnd": {
+     "map": {
+      "mate": "мат",
+      "stalemate": "пат",
+      "repetition": "қайталау",
+      "fifty": "50 жүріс",
+      "material": "фигура аз",
+      "resign": "берілу"
+     }
+    },
+    "gamesAsW": {
+     "t": "ақтармен"
+    },
+    "gamesAsB": {
+     "t": "қаралармен"
+    },
+    "lvName": {
+     "map": {
+      "p": "Пешка",
+      "n": "Ат",
+      "b": "Піл",
+      "r": "Тура",
+      "q": "Уәзір",
+      "k": "Патша",
+      "c": "Чемпион"
+     }
+    },
+    "lvColor": {
+     "map": {
+      "red": "Қызыл деңгей",
+      "orange": "Қызғылт сары деңгей",
+      "yellow": "Сары деңгей",
+      "green": "Жасыл деңгей",
+      "lblue": "Көгілдір деңгей",
+      "blue": "Көк деңгей",
+      "violet": "Күлгін деңгей"
+     }
+    },
+    "lvShort": {
+     "map": {
+      "red": "Қызыл",
+      "orange": "Қызғылт сары",
+      "yellow": "Сары",
+      "green": "Жасыл",
+      "lblue": "Көгілдір",
+      "blue": "Көк",
+      "violet": "Күлгін"
+     }
+    },
+    "lvTo": {
+     "map": {
+      "orange": "Қызғылт сары",
+      "yellow": "Сары",
+      "green": "Жасыл",
+      "lblue": "Көгілдір",
+      "blue": "Көк",
+      "violet": "Күлгін",
+      "p": "Пешка",
+      "n": "Ат",
+      "b": "Піл",
+      "r": "Тура",
+      "q": "Уәзір",
+      "k": "Патша",
+      "c": "Чемпион"
+     }
+    },
+    "lvBegin": {
+     "map": {
+      "p": "Бастаушы",
+      "n": "Бастаушы",
+      "b": "Бастаушы",
+      "r": "Бастаушы",
+      "q": "Бастаушы",
+      "k": "Бастаушы",
+      "c": "Бастаушы"
+     }
+    },
+    "lvExp": {
+     "map": {
+      "p": "Тәжірибелі",
+      "n": "Тәжірибелі",
+      "b": "Тәжірибелі",
+      "r": "Тәжірибелі",
+      "q": "Тәжірибелі",
+      "k": "Тәжірибелі",
+      "c": "Тәжірибелі"
+     }
+    },
+    "lvToNext": {
+     "t": "{0} деңгейіне дейін тағы 🏅 {1}"
+    },
+    "lvRank": {
+     "map": {
+      "n": "III жасөспірімдер разряды",
+      "b": "II жасөспірімдер разряды",
+      "r": "I жасөспірімдер разряды",
+      "q": "III разряд",
+      "k": "II разряд",
+      "c": "I разряд"
+     }
+    },
+    "lvRankHint": {
+     "t": "Есептер рейтингі бойынша — шамамен {0}"
+    },
+    "lvRankNone": {
+     "t": "Есептер рейтингі бойынша — әзірге разрядқа дейін"
+    },
+    "lvRapid": {
+     "t": "Lichess рапид"
+    },
+    "lvRapidLow": {
+     "t": "600-ден төмен"
+    },
+    "lvRapidNote": {
+     "t": "әдетте ±100, кейде ±200"
+    },
+    "lvOpLevel": {
+     "t": "Шамамен осы деңгейдегі оқушыларға: Lichess рапид ойындарынан ({0}-ден бастап)"
     },
     "volStats": {
      "t": "{1} есептен {0} шешілді, қатесіз — {2}"
@@ -2868,6 +3336,162 @@
     },
     "histRatingSet": {
      "t": "Вручную"
+    },
+    "histDayStars": {
+     "t": "звёзд за день"
+    },
+    "histDayPuzzles": {
+     "t": "Задачи"
+    },
+    "histDayOpenings": {
+     "t": "Дебюты"
+    },
+    "histDayOk": {
+     "t": "успешно"
+    },
+    "histDayFail": {
+     "t": "неуспешно"
+    },
+    "histDayMet": {
+     "t": "знакомство"
+    },
+    "histDayRun": {
+     "t": "пройден целиком"
+    },
+    "histRun": {
+     "t": "Пройден целиком, результат {0}"
+    },
+    "histGame": {
+     "t": "Игра с Майей {0}"
+    },
+    "histGameStart": {
+     "t": "началась"
+    },
+    "gameResult": {
+     "map": {
+      "win": "Победа",
+      "loss": "Поражение",
+      "draw": "Ничья"
+     }
+    },
+    "gameEnd": {
+     "map": {
+      "mate": "мат",
+      "stalemate": "пат",
+      "repetition": "повторение",
+      "fifty": "50 ходов",
+      "material": "мало фигур",
+      "resign": "сдача"
+     }
+    },
+    "gamesAsW": {
+     "t": "белыми"
+    },
+    "gamesAsB": {
+     "t": "чёрными"
+    },
+    "lvName": {
+     "map": {
+      "p": "Пешка",
+      "n": "Конь",
+      "b": "Слон",
+      "r": "Ладья",
+      "q": "Ферзь",
+      "k": "Король",
+      "c": "Чемпион"
+     }
+    },
+    "lvColor": {
+     "map": {
+      "red": "Красный уровень",
+      "orange": "Оранжевый уровень",
+      "yellow": "Жёлтый уровень",
+      "green": "Зелёный уровень",
+      "lblue": "Голубой уровень",
+      "blue": "Синий уровень",
+      "violet": "Фиолетовый уровень"
+     }
+    },
+    "lvShort": {
+     "map": {
+      "red": "Красный",
+      "orange": "Оранжевый",
+      "yellow": "Жёлтый",
+      "green": "Зелёный",
+      "lblue": "Голубой",
+      "blue": "Синий",
+      "violet": "Фиолетовый"
+     }
+    },
+    "lvTo": {
+     "map": {
+      "orange": "оранжевого уровня",
+      "yellow": "жёлтого уровня",
+      "green": "зелёного уровня",
+      "lblue": "голубого уровня",
+      "blue": "синего уровня",
+      "violet": "фиолетового уровня",
+      "p": "Пешки",
+      "n": "Коня",
+      "b": "Слона",
+      "r": "Ладьи",
+      "q": "Ферзя",
+      "k": "Короля",
+      "c": "Чемпиона"
+     }
+    },
+    "lvBegin": {
+     "map": {
+      "p": "Начинающая",
+      "n": "Начинающий",
+      "b": "Начинающий",
+      "r": "Начинающая",
+      "q": "Начинающий",
+      "k": "Начинающий",
+      "c": "Начинающий"
+     }
+    },
+    "lvExp": {
+     "map": {
+      "p": "Опытная",
+      "n": "Опытный",
+      "b": "Опытный",
+      "r": "Опытная",
+      "q": "Опытный",
+      "k": "Опытный",
+      "c": "Опытный"
+     }
+    },
+    "lvToNext": {
+     "t": "до {0} ещё 🏅 {1}"
+    },
+    "lvRank": {
+     "map": {
+      "n": "III юношеский разряд",
+      "b": "II юношеский разряд",
+      "r": "I юношеский разряд",
+      "q": "III разряд",
+      "k": "II разряд",
+      "c": "I разряд"
+     }
+    },
+    "lvRankHint": {
+     "t": "По рейтингу задач — примерно {0}"
+    },
+    "lvRankNone": {
+     "t": "По рейтингу задач — пока до разрядов"
+    },
+    "lvRapid": {
+     "t": "рапид Lichess"
+    },
+    "lvRapidLow": {
+     "t": "меньше 600"
+    },
+    "lvRapidNote": {
+     "t": "обычно ±100, бывает и ±200"
+    },
+    "lvOpLevel": {
+     "t": "Для учеников примерно этого уровня: студия по партиям рапида Lichess от {0}"
     },
     "volStats": {
      "t": "Решено {0} из {1}, без ошибок {2}"
@@ -3769,6 +4393,162 @@
     },
     "histRatingSet": {
      "t": "Qoʻlda"
+    },
+    "histDayStars": {
+     "t": "kunlik yulduzlar"
+    },
+    "histDayPuzzles": {
+     "t": "Masalalar"
+    },
+    "histDayOpenings": {
+     "t": "Debyutlar"
+    },
+    "histDayOk": {
+     "t": "toʻgʻri"
+    },
+    "histDayFail": {
+     "t": "xato"
+    },
+    "histDayMet": {
+     "t": "tanishuv"
+    },
+    "histDayRun": {
+     "t": "toʻliq oʻtildi"
+    },
+    "histRun": {
+     "t": "Toʻliq oʻtildi, natija {0}"
+    },
+    "histGame": {
+     "t": "Maia {0} bilan oʻyin"
+    },
+    "histGameStart": {
+     "t": "boshlandi"
+    },
+    "gameResult": {
+     "map": {
+      "win": "Gʻalaba",
+      "loss": "Magʻlubiyat",
+      "draw": "Durang"
+     }
+    },
+    "gameEnd": {
+     "map": {
+      "mate": "mat",
+      "stalemate": "pat",
+      "repetition": "takrorlash",
+      "fifty": "50 yurish",
+      "material": "donalar kam",
+      "resign": "taslim"
+     }
+    },
+    "gamesAsW": {
+     "t": "oqlar bilan"
+    },
+    "gamesAsB": {
+     "t": "qoralar bilan"
+    },
+    "lvName": {
+     "map": {
+      "p": "Piyoda",
+      "n": "Ot",
+      "b": "Fil",
+      "r": "Ruh",
+      "q": "Farzin",
+      "k": "Shoh",
+      "c": "Chempion"
+     }
+    },
+    "lvColor": {
+     "map": {
+      "red": "Qizil daraja",
+      "orange": "Toʻq sariq daraja",
+      "yellow": "Sariq daraja",
+      "green": "Yashil daraja",
+      "lblue": "Havorang daraja",
+      "blue": "Koʻk daraja",
+      "violet": "Binafsha daraja"
+     }
+    },
+    "lvShort": {
+     "map": {
+      "red": "Qizil",
+      "orange": "Toʻq sariq",
+      "yellow": "Sariq",
+      "green": "Yashil",
+      "lblue": "Havorang",
+      "blue": "Koʻk",
+      "violet": "Binafsha"
+     }
+    },
+    "lvTo": {
+     "map": {
+      "orange": "Toʻq sariq",
+      "yellow": "Sariq",
+      "green": "Yashil",
+      "lblue": "Havorang",
+      "blue": "Koʻk",
+      "violet": "Binafsha",
+      "p": "Piyoda",
+      "n": "Ot",
+      "b": "Fil",
+      "r": "Ruh",
+      "q": "Farzin",
+      "k": "Shoh",
+      "c": "Chempion"
+     }
+    },
+    "lvBegin": {
+     "map": {
+      "p": "Boshlovchi",
+      "n": "Boshlovchi",
+      "b": "Boshlovchi",
+      "r": "Boshlovchi",
+      "q": "Boshlovchi",
+      "k": "Boshlovchi",
+      "c": "Boshlovchi"
+     }
+    },
+    "lvExp": {
+     "map": {
+      "p": "Tajribali",
+      "n": "Tajribali",
+      "b": "Tajribali",
+      "r": "Tajribali",
+      "q": "Tajribali",
+      "k": "Tajribali",
+      "c": "Tajribali"
+     }
+    },
+    "lvToNext": {
+     "t": "{0} darajasigacha yana 🏅 {1}"
+    },
+    "lvRank": {
+     "map": {
+      "n": "III oʻsmirlar razryadi",
+      "b": "II oʻsmirlar razryadi",
+      "r": "I oʻsmirlar razryadi",
+      "q": "III razryad",
+      "k": "II razryad",
+      "c": "I razryad"
+     }
+    },
+    "lvRankHint": {
+     "t": "Masalalar reytingi boʻyicha — taxminan {0}"
+    },
+    "lvRankNone": {
+     "t": "Masalalar reytingi boʻyicha — hozircha razryadgacha"
+    },
+    "lvRapid": {
+     "t": "Lichess rapid"
+    },
+    "lvRapidLow": {
+     "t": "600 dan past"
+    },
+    "lvRapidNote": {
+     "t": "odatda ±100, baʼzan ±200"
+    },
+    "lvOpLevel": {
+     "t": "Taxminan shu darajadagi oʻquvchilar uchun: Lichess rapid oʻyinlaridan ({0} dan)"
     },
     "volStats": {
      "t": "{1} tadan {0} tasi yechildi, xatosiz — {2}"
