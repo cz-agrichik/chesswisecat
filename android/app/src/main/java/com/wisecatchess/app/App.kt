@@ -123,6 +123,7 @@ fun App(store: ContentStore, players: FamilyStore) {
             // written from here, the fresh progress is there — over every screen: load it, then home (the screens
             // hold the old players)
             if (Sync.stale != null) StaleDialog(family) { save(); screen = homeFor(family, lib, note) }
+            if (Sync.goneNotice) GoneDialog()   // the account was deleted on another device: signed out here
             if (s is Screen.Players) {
                 PlayersScreen(family, onChanged = save, onDone = { screen = homeFor(family, lib, note) })
                 return@Box

@@ -60,7 +60,7 @@ import kotlinx.coroutines.delay
  *  the grown-up build only — the players and the account (where to tap);
  *  let's go.
  * The openings are not here (the owner's decision, 11.12.2026). The children's build — the Cat-teacher on «ты», the
- * grown-up one — quiet, on «вы»; ru, kk, uz. Upright — one column (the picture under the words); lying — the
+ * grown-up one — quiet, on «вы»; ru, kk, uz (the children's also en, el — the build with all the languages). Upright — one column (the picture under the words); lying — the
  * picture on the left, the words and the buttons on the right.
  * Shown by itself once to each player on this phone (before the first shelf), and again from ❓ on the shelf.
  * What was seen — this phone's own (prefs settings/tutorialSeen: the players' ids), not the account's.
@@ -149,6 +149,39 @@ private val KIDS = mapOf(
         rows = listOf("Xatosiz", "Bitta xato", "Ikkita xato", "Strelkalar boʻyicha"),
         next = "Keyingisi", back = "Orqaga", skip = "Oʻtkazib yuborish", start = "Boshlash!",
     ),
+    // en, el — for the build with all the site's languages (editions.json → play)
+    "en" to TutWords(
+        title = "How it works",
+        hello = "Hi, {name}! I'm the Wise Chess Cat. I'll teach you chess with puzzles. Let me show you how everything works here.",
+        move = "First — how to move. Tap the knight 🐴, then the square it goes to. You can also just drag it with your finger. Move the knight — and on we go!",
+        mate = "In a puzzle the opponent always moves first — watch! Now it's your move: checkmate in one.",
+        tries = "Each puzzle gives you three hearts ❤️❤️❤️. A mistake costs a heart, and the board turns grey for a moment: think ⏳. Out of hearts — a green arrow appears: move along it. Watch how it goes:",
+        stars = "And these are the stars for a puzzle:",
+        account = null,
+        done = "That's all! Shall we start?",
+        moveOk = "Great! That's how all the pieces move. Tap “Next”.", moveWrong = "That's the king. We need the knight 🐴",
+        mateOk = "Checkmate! That's how puzzles are solved 🎉 Tap “Next”.", mateWrong = "Not that one. Try again!",
+        mateHint = "Hint: follow the arrow ⬆️",
+        film = listOf("Three hearts — three tries", "A mistake costs a heart. Think ⏳", "Out of hearts — here's the arrow", "A move along the arrow — solved!"),
+        rows = listOf("No mistakes", "One mistake", "Two mistakes", "By the arrows"),
+        next = "Next", back = "Back", skip = "Skip", start = "Start!",
+    ),
+    "el" to TutWords(
+        title = "Πώς μαθαίνουμε",
+        hello = "Γεια σου, {name}! Είμαι ο Σοφός Γάτος του Σκακιού. Θα σου μάθω σκάκι με γρίφους. Τώρα θα σου δείξω πώς λειτουργούν όλα εδώ.",
+        move = "Πρώτα — πώς παίζουμε μια κίνηση. Πάτα τον ίππο 🐴 και μετά το τετράγωνο όπου θα πάει. Μπορείς και να τον σύρεις με το δάχτυλο. Παίξε με τον ίππο — και συνεχίζουμε!",
+        mate = "Στον γρίφο ο αντίπαλος παίζει πάντα πρώτος — κοίτα! Τώρα είναι η σειρά σου: κάνε ματ σε μία κίνηση.",
+        tries = "Για κάθε γρίφο έχεις τρεις καρδούλες ❤️❤️❤️. Ένα λάθος — μία καρδούλα λιγότερη, και η σκακιέρα γίνεται για λίγο γκρι: σκέψου ⏳. Αν τελειώσουν οι καρδούλες, εμφανίζεται ένα πράσινο βέλος: παίξε όπως δείχνει. Κοίτα πώς γίνεται:",
+        stars = "Κι αυτά είναι τα αστεράκια για έναν γρίφο:",
+        account = null,
+        done = "Αυτά ήταν! Ξεκινάμε;",
+        moveOk = "Τέλεια! Έτσι κινούνται όλα τα κομμάτια. Πάτα «Επόμενο».", moveWrong = "Αυτός είναι ο βασιλιάς. Θέλουμε τον ίππο 🐴",
+        mateOk = "Ματ! Έτσι λύνονται οι γρίφοι 🎉 Πάτα «Επόμενο».", mateWrong = "Όχι αυτή. Δοκίμασε ξανά!",
+        mateHint = "Βοήθεια: ακολούθησε το βέλος ⬆️",
+        film = listOf("Τρεις καρδούλες — τρεις προσπάθειες", "Λάθος — μία καρδούλα λιγότερη. Σκέψου ⏳", "Τελείωσαν οι καρδούλες — να το βέλος", "Κίνηση με το βέλος — ο γρίφος λύθηκε!"),
+        rows = listOf("Χωρίς λάθη", "Ένα λάθος", "Δύο λάθη", "Με τα βέλη"),
+        next = "Επόμενο", back = "Πίσω", skip = "Παράλειψη", start = "Ξεκινάμε!",
+    ),
 )
 
 private val GROWN_UP = mapOf(
@@ -202,10 +235,10 @@ private val GROWN_UP = mapOf(
     ),
 )
 
-/** The walkthrough's words for this build and language (Russian where a language has none). */
+/** The walkthrough's words for this build and language (English where a language has none, then Russian). */
 private fun tutWords(lang: String): TutWords {
     val m = if (Edition.adult) GROWN_UP else KIDS
-    return m[lang] ?: m.getValue("ru")
+    return m[lang] ?: m["en"] ?: m.getValue("ru")
 }
 
 /** The walkthrough's name in this build and language (❓ on the shelf). */
@@ -328,8 +361,11 @@ fun TutorialScreen(player: Player, onLang: (String) -> Unit, onDone: () -> Unit)
                 )
             }
             // the first page: the language first (the player's — the whole app follows it)
+            // more than three languages: three in a row, the flag above the name (as in the player's form)
+            val many = Edition.langs.size > 3
             if (page == Page.HELLO && Edition.langs.size > 1) Segments(
-                Edition.langs.map { it to "${Edition.flags[it] ?: ""} ${Edition.names[it] ?: it}" }, w.lang,
+                Edition.langs.map { it to "${Edition.flags[it] ?: ""}${if (many) "\n" else " "}${Edition.names[it] ?: it}" }, w.lang,
+                columns = if (many) 3 else Edition.langs.size,
             ) { if (it != w.lang) onLang(it) }
         }
         // the Cat's words: beside the big Cat (or lying) — a card; by a board — the Cat with his bubble

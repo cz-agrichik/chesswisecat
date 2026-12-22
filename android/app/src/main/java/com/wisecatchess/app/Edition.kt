@@ -8,7 +8,7 @@ import java.util.Locale
 /**
  * What differs between the builds of the app (app/build.gradle.kts → productFlavors; Android Studio → Build
  * Variants): the languages, the default one, and whether "doesn't matter" is offered next to boy / girl (without it a
- * new player is a boy until changed).
+ * new player is a boy until changed; with it — as on the site, «doesn't matter» by default: the build `play`).
  */
 object Edition {
     /** The grown-up build (audience "adult"): the grown-up openings, a light classic look, grown-up lines;

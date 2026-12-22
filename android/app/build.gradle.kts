@@ -15,7 +15,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.wisecatchess.app"
+        applicationId = "angr.wisecatchess.rustore"   // each build sets its own (editions.json)
         minSdk = 26          // Android 8.0
         targetSdk = 36
         versionCode = 1
@@ -29,7 +29,7 @@ android {
             if (name == defaultEdition) isDefault = true
             else versionNameSuffix = "-$name"
             // the app's id on the phone and in Google Play: each build its own (editions.json → applicationId)
-            applicationId = e["applicationId"] as String? ?: "com.wisecatchess.app.$name"
+            applicationId = e["applicationId"] as String? ?: "angr.wisecatchess.$name"
             buildConfigField("String", "LANGS", "\"${(e["langs"] as List<*>).joinToString(",")}\"")   // the languages to choose from
             buildConfigField("String", "AUDIENCE", "\"${e["audience"] ?: "kids"}\"")                 // kids | adult: the openings, the look, the lines
             buildConfigField("String", "DEFAULT_LANG", "\"${e["defaultLang"] ?: ""}\"")              // "" — the phone's language

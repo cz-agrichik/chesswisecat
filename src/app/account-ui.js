@@ -15,6 +15,7 @@ const AccountUI = (function () {
     if (!Account.supported()) return;
     Account.load();
     Account.onStale = showStale;
+    Account.onGone = () => { closeSticky(); UI.toast(T.t('accGone')); App.render(); };
     Account.onBusy = on => { if (on) showSyncing(); };
     Account.onChange = () => { const c = $('.acccard'); if (c) c.replaceWith(card()); };
     if (Account.signedIn()) startSync = Account.sync().then(r => synced(r));
@@ -56,7 +57,10 @@ const AccountUI = (function () {
       body.append(who, h(`<p>${esc(T.t('accIn'))}</p>`));
       const out = h(`<button class="btn ghost small">${esc(T.t('accOut'))}</button>`);
       out.onclick = signOut;
-      body.append(out);
+      // deleting the account for good (Google Play's rule): quiet, under "Sign out", behind a confirmation
+      const del = h(`<button class="accdel" type="button">${esc(T.t('accDelete'))}</button>`);
+      del.onclick = showDelete;
+      body.append(out, del);
     } else {
       body.append(h(`<p>${esc(T.t('accGuest'))}</p>`));
       // the ones set up first; one not set up yet is pale, "soon"
@@ -97,6 +101,39 @@ const AccountUI = (function () {
   async function signOut() {
     await Account.signOut();
     UI.toast(T.t('accToastOut'));
+    App.render();
+  }
+  /* ---------- deleting the account ---------- */
+  // as "Replace for sure?": what goes, what stays; "Delete for good" comes alive after 3 seconds
+  function showDelete() {
+    if (busy || !Account.signedIn()) return;
+    const prov = NAMES[Account.state.provider];
+    const el = sticky(`<h2>${esc(T.t('accDelTitle'))}</h2><p>${esc(T.t('accDelText', prov))}</p>
+      <p><b>${esc(T.t('accDelUndo'))}</b></p>
+      <div class="row2"><button class="btn" data-back>${esc(T.t('accBack'))}</button><button class="btn danger" data-yes disabled>${esc(T.t('accDelYes'))}</button></div>`);
+    el.querySelector('[data-back]').onclick = closeSticky;
+    const yes = el.querySelector('[data-yes]');
+    yes.onclick = () => deleteAccount(yes);
+    arm(yes, T.t('accDelYes'));
+  }
+  /** A dangerous button comes alive after 3 seconds — not to press it with a double tap or by habit. */
+  function arm(btn, label) {
+    let left = 3;
+    const tick = () => { if (left <= 0) { clearInterval(armTimer); btn.disabled = false; btn.textContent = label; return; } btn.disabled = true; btn.textContent = `${label} (${left})`; left--; };
+    tick(); armTimer = setInterval(tick, 1000);
+  }
+  async function deleteAccount(yes) {
+    if (busy || yes.disabled) return;
+    busy = true; yes.disabled = true; yes.textContent = T.t('accDeleting');
+    const r = await Account.deleteAccount();
+    busy = false;
+    closeSticky();
+    if (!r.ok) {
+      const n = NAMES[Account.state.provider] || '';
+      if (r.error !== 'cancelled') UI.toast(r.error === 'mismatch' ? T.t('accDelMismatch', n) : r.error === 'failed' ? T.t('accDelFailed') : errorText(r.error));
+      App.render(); return;
+    }
+    UI.toast(T.t('accToastDeleted'));
     App.render();
   }
   function errorText(code, p) { return T.t('accErr', code, NAMES[p || Account.state.provider] || ''); }
@@ -165,9 +202,7 @@ const AccountUI = (function () {
     const yes = el.querySelector('[data-yes]');
     yes.onclick = () => confirmPick(which, yes);
     // "Yes, replace" comes alive after 3 seconds — not to skip it with a double tap or by habit
-    let left = 3;
-    const tick = () => { if (left <= 0) { clearInterval(armTimer); yes.disabled = false; yes.textContent = T.t('accYes'); return; } yes.disabled = true; yes.textContent = `${T.t('accYes')} (${left})`; left--; };
-    tick(); armTimer = setInterval(tick, 1000);
+    arm(yes, T.t('accYes'));
   }
   async function confirmPick(which, yes) {
     if (busy || yes.disabled) return;

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the play build's name under the icon, in the phone's language (editions.json → play → label "@string/app_name") -->
+<resources>
+    <string name="app_name">Учёный Кот</string>
+</resources>

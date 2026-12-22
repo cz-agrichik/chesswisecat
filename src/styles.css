@@ -709,6 +709,10 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .accloss { padding: 10px 12px; border: 2.5px solid #C62F4B; border-radius: 14px; margin-bottom: 10px; }
 .accmodal .row2 { margin-top: 12px; }
 .acccard .btn.small + .accprivacy { margin-left: 14px; }
+/* «Удалить аккаунт»: quiet, red, under the signed-in account (account-ui.js showDelete) */
+.accdel { display: inline-block; margin: 12px 0 0 14px; padding: 0; background: none; border: 0; color: #C62F4B; font: inherit;
+  font-weight: 700; font-size: .85rem; text-decoration: underline; cursor: pointer; }
+.acccard .accdel + .accprivacy { margin-left: 14px; }
 .accmodal .row2 .btn { white-space: normal; }
 
 /* ---------- the grown-up board (App.isPapakot → <html class="adult">): classic pieces and colours ---------- */

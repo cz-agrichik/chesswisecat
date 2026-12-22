@@ -43,6 +43,8 @@ object Sync {
         private set
     /** The last exchange failed (no network): the changes wait. */
     var failing by mutableStateOf(false)
+    /** The account was deleted on another device and the phone signed out (gone): App says so once. */
+    var goneNotice by mutableStateOf(false)
 
     private lateinit var prefs: SharedPreferences
     private lateinit var rawFile: File
@@ -72,7 +74,7 @@ object Sync {
         if (!linked(u)) return
         val me = Cloud.deviceId(ctx)
         watcher = runCatching {
-            Cloud.watch(ctx, u) { id, device, at ->
+            Cloud.watch(ctx, u, onGone = { if (linkedTo == u.accountId) gone(ctx) }) { id, device, at ->
                 // the row says who is the main device now: another one — stale; this phone (it took over again) — not
                 if (linkedTo == u.accountId) stale = if (id != null && id != me) Cloud.Write.Stale(device, at) else null
             }
@@ -117,6 +119,7 @@ object Sync {
                 Cloud.Write.Ok -> { lastSent = json; keepRaw(json); failing = false; if (r == rev) markPending(false) }
                 is Cloud.Write.Stale -> stale = w
                 Cloud.Write.Changed -> {}
+                Cloud.Write.Gone -> gone(ctx)
             }
         } catch (e: Exception) {
             failing = true
@@ -129,7 +132,8 @@ object Sync {
         if (!linked(u)) return
         try {
             val r = withContext(Dispatchers.IO) { Cloud.read(ctx, u) }
-            if (r.exists && r.browserId != Cloud.deviceId(ctx)) { stale = Cloud.Write.Stale(r.device, r.updatedAt); return }
+            if (!r.exists) { gone(ctx); return }   // linked, and the row is no more: the account was deleted
+            if (r.browserId != Cloud.deviceId(ctx)) { stale = Cloud.Write.Stale(r.device, r.updatedAt); return }
             failing = false
         } catch (e: Exception) { failing = true; return }
         push(ctx, family)
@@ -162,6 +166,7 @@ object Sync {
     suspend fun adopt(ctx: Context, family: Family): Result {
         val u = runCatching { Cloud.user(ctx) }.getOrNull() ?: return Result.OFFLINE
         val r = try { withContext(Dispatchers.IO) { Cloud.read(ctx, u) } } catch (e: Exception) { return Result.OFFLINE }
+        if (!r.exists) { gone(ctx); return Result.DONE }   // deleted meanwhile: nothing to take — signed out
         if (r.familyJson == null) return give(ctx, family, r)
         return take(ctx, family, r)
     }
@@ -181,6 +186,15 @@ object Sync {
 
     /** Signed out: the phone keeps its players and writes nowhere. */
     fun unlink() { link(null); stale = null; failing = false }
+
+    /** The account was deleted (on another device, or by its owner): sign out here — NOT make it again; the players
+     *  stay (the site's Account.gone). */
+    fun gone(ctx: Context) {
+        if (linkedTo == null) return
+        runCatching { Cloud.signOut(ctx) }
+        unlink()
+        goneNotice = true
+    }
 
     /** The phone's players that the account's version would drop or change (for the question before taking). */
     fun phoneHasOwn(family: Family, remote: Cloud.Remote): Boolean {

@@ -41,6 +41,9 @@ const KEYS = [
   'gameSayDraw', 'gameCredits', 'save', 'cancel', 'stay',
   // the account card's privacy link (privacy.html)
   'accPrivacy',
+  // deleting the account (the card's «Удалить аккаунт»; the account deleted on another device)
+  'accDelete', 'accDelTitle', ['accDelText', { g: ['Google'] }], 'accDelUndo', 'accDelYes', 'accDeleting', 'accToastDeleted', 'accGone',
+  'accDelMismatch', 'accDelFailed', 'accBack',
   // the level by a game (the view's «Анализировать») and by all the games (the games' list)
   'gvAnalysis', 'gvAnalyse', 'gvRange', 'gLvLoading', 'gLvCounting', 'gLvFail', 'gLvFew', ['gLvGame', { w: ['{0}', '{1}', 'w'], b: ['{0}', '{1}', 'b'] }],
   'gLvAll', 'gLvAllSub',

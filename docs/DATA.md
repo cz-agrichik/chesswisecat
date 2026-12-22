@@ -112,6 +112,11 @@ white2000 — 17 глав → 14, ходы те же).
   со своим `browserId` («a-…») и `device` («Android app · <модель>»); пишет в аккаунт с декабря 2026
   (android/…/Sync.kt): семью целиком, каждого игрока со ВСЕМИ полями (и с теми, которых не знает, — из прочитанного).
 - Прогресс: `users/<accountId>/data/family` = `{ gz: Bytes (gzip JSON) | json: string, size, browserId, updatedAt }`.
+- Удаление (v113, «Удалить аккаунт» — сайт и приложение): владелец удаляет `data/family` и строку одной транзакцией
+  (firestore.rules: `allow delete: if mine()`), Google — ещё и пользователя Firebase Authentication. Устройство, которое
+  было главным (linked) и не находит строку, считает аккаунт удалённым: выходит, а не создаёт его заново — так
+  делают и сайт (account.js gone), и приложение (Sync.gone). ⚠️ Старые версии (сайт до v113, приложение до этого
+  изменения) такого не знают: главное устройство на старой версии при следующей записи создаст аккаунт заново.
   JSON: `{ "players": [player…] }`.
 - Игрок (`v: 2`): `id, v, name, avatar, rating, bestRating, points, played, clean, lessonsDone, lesson,
   best { puzzleId: 0|1|2 }, recent [puzzleId], pauseSec, lang, gender ('n'|'m'|'f'), level (null | число),

@@ -10,12 +10,15 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
+import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.SetOptions
@@ -66,6 +69,13 @@ object Cloud {
 
     /** Google sign-in (the account chooser). Null — the user closed it. ctx must be the Activity. */
     suspend fun signIn(ctx: Context): User? {
+        val token = googleToken(ctx) ?: return null
+        auth(ctx).signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
+        return user(ctx)
+    }
+
+    /** The account chooser → a Google ID token (null — closed). ctx must be the Activity. */
+    private suspend fun googleToken(ctx: Context): String? {
         val request = GetCredentialRequest.Builder().addCredentialOption(GetSignInWithGoogleOption.Builder(WEB_CLIENT).build()).build()
         val cred = try {
             CredentialManager.create(ctx).getCredential(ctx, request).credential
@@ -73,9 +83,39 @@ object Cloud {
             return null
         }
         if (cred !is CustomCredential || cred.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) error("not a Google credential: ${cred.type}")
-        val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
-        auth(ctx).signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
-        return user(ctx)
+        return GoogleIdTokenCredential.createFrom(cred.data).idToken
+    }
+
+    /** How deleting the account went (the site's deleteAccount). */
+    enum class Deleted { DONE, CANCELLED, MISMATCH, OFFLINE, FAILED }
+
+    /**
+     * Delete the account for good («Удалить аккаунт» — Google Play's rule; the same as the site's game/account.js
+     * deleteAccount): a fresh sign-in with the same Google account first (Firebase deletes a user only after one), then
+     * the family and the row in one batch, then the Google user in Firebase Authentication; signed out. The phone keeps
+     * its players. Other devices of the account sign out by themselves when they find the row gone (Sync.gone).
+     * ctx must be the Activity (the account chooser).
+     */
+    suspend fun deleteAccount(ctx: Context, u: User): Deleted {
+        val me = auth(ctx).currentUser ?: return Deleted.FAILED
+        try {
+            val token = googleToken(ctx) ?: return Deleted.CANCELLED
+            me.reauthenticate(GoogleAuthProvider.getCredential(token, null)).await()
+        } catch (e: FirebaseAuthException) {
+            return if (e.errorCode == "ERROR_USER_MISMATCH") Deleted.MISMATCH else Deleted.FAILED
+        } catch (e: FirebaseNetworkException) {
+            return Deleted.OFFLINE
+        } catch (e: Exception) {
+            return Deleted.FAILED
+        }
+        try {
+            withTimeout(20_000) { db(ctx).runBatch { b -> b.delete(partRef(ctx, u)); b.delete(ref(ctx, u)) }.await() }
+        } catch (e: Exception) {
+            return if (e is FirebaseFirestoreException && e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) Deleted.FAILED else Deleted.OFFLINE
+        }
+        try { withTimeout(20_000) { me.delete().await() } } catch (e: Exception) { android.util.Log.w("WiseCat", "delete user: $e") }
+        signOut(ctx)
+        return Deleted.DONE
     }
 
     fun signOut(ctx: Context) = auth(ctx).signOut()
@@ -124,10 +164,11 @@ object Cloud {
      *  once and on every change — only what the server says (a snapshot from the phone's cache may be old and would
      *  call the phone stale for nothing; MetadataChanges.INCLUDE — so that the server's word comes even when it only
      *  confirms the cache). */
-    fun watch(ctx: Context, u: User, onRow: (String?, String?, Long?) -> Unit): ListenerRegistration =
+    fun watch(ctx: Context, u: User, onGone: () -> Unit = {}, onRow: (String?, String?, Long?) -> Unit): ListenerRegistration =
         ref(ctx, u).addSnapshotListener(MetadataChanges.INCLUDE) { snap, err ->
-            if (err == null && snap != null && snap.exists() && !snap.metadata.isFromCache) {
-                onRow(snap.getString("browserId"), snap.getString("device"), millis(snap, "updatedAt"))
+            if (err == null && snap != null && !snap.metadata.isFromCache) {
+                if (snap.exists()) onRow(snap.getString("browserId"), snap.getString("device"), millis(snap, "updatedAt"))
+                else onGone()   // the row is no more: the account was deleted (on another device)
             }
         }
 
@@ -137,6 +178,8 @@ object Cloud {
         data object Ok : Write
         data class Stale(val device: String?, val at: Long?) : Write
         data object Changed : Write
+        /** The row is no more — the account was deleted: nothing written (not made anew). */
+        data object Gone : Write
     }
 
     /** The family document: gzip JSON (Firestore Bytes), as the site writes it (fields — as firestore.rules). */
@@ -185,7 +228,8 @@ object Cloud {
         return withTimeout(30_000) {
             db(ctx).runTransaction(Transaction.Function<Write> { t ->
                 val r = t.get(row)
-                if (r.exists() && r.getString("browserId") != me) return@Function Write.Stale(r.getString("device"), millis(r, "updatedAt"))
+                if (!r.exists()) return@Function Write.Gone   // the main device's row is gone: deleted — not to make it again
+                if (r.getString("browserId") != me) return@Function Write.Stale(r.getString("device"), millis(r, "updatedAt"))
                 t.set(row, rowData(u, me, r.exists(), login = false), SetOptions.merge())
                 t.set(part, doc)
                 Write.Ok

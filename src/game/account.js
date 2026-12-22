@@ -33,6 +33,11 @@
    they shout to the console (alarm) and throw 'unconfirmedOverwrite'. Nothing is remembered
    until the choice is made (held — in memory only): saying "don't sign in" loses nothing.
 
+   Deleting the account (deleteAccount — Google Play's rule for apps with accounts; the Android app does the same):
+   the family and the row go, and the Google user from Firebase Authentication; this browser keeps its players. A
+   linked browser that finds its row gone (at start, at a write, while watching) signs out by itself (gone) — it does
+   NOT write the account anew.
+
    Every exchange with the account is a Firestore transaction: without the network it fails
    instead of waiting in a queue, and the changes wait (profilePending).
    The Firebase libraries are loaded only to sign in and for those signed in.
@@ -49,6 +54,8 @@ const Account = {
   held: null,
   stale: false,
   onStale: null,
+  /** The account was deleted elsewhere and this browser signed out (gone): tell the grown-up. */
+  onGone: null,
   unwatch: null,
   /** The family from the account has been put into this browser: the page is to be reloaded. */
   reloadNeeded: false,
@@ -170,6 +177,57 @@ const Account = {
     try { if (was === 'google' && window.firebase && firebase.apps.length) await firebase.auth().signOut(); } catch (e) { /* out anyway */ }
   },
 
+  /** Delete the account for good (the card's «Удалить аккаунт»; Google Play asks every app with accounts for it): the
+   *  family and the row in Firestore, then — Google — the Firebase user too (Firebase deletes one only after a fresh
+   *  sign-in: the Google window once more, the same account). Every device of the account signs out by itself (gone).
+   *  This browser keeps its players and is a guest again. { ok: true } | { ok: false, error: 'cancelled' |
+   *  'popupBlocked' | 'mismatch' | 'offline' | 'failed' }. */
+  async deleteAccount() {
+    const s = this.state;
+    if (!this.signedIn() || !s.accountId) return { ok: false, error: 'failed' };
+    if (location.protocol === 'file:') return { ok: false, error: 'fileProtocol' };
+    if (navigator.onLine === false) return { ok: false, error: 'offline' };
+    try {
+      const auth = await this.fbAuth();
+      if (s.provider === 'google') await this.freshGoogle(auth);
+      else await this.session(s);
+      const db = await this.fbDb();
+      this.unwatchRow();   // our own deletion is not "deleted elsewhere"
+      await this.within(db.runTransaction(async t => {
+        t.delete(this.partRef(db, s.accountId, 'family'));
+        t.delete(this.userRef(db, s.accountId));
+      }), 20000);
+      // Google: the sign-in itself (name, e-mail) — out of Firebase Authentication too
+      if (s.provider === 'google' && auth.currentUser) { try { await this.within(auth.currentUser.delete(), 20000); } catch (e) { this.warn(e); } }
+    } catch (e) {
+      this.warn(e);
+      return { ok: false, error: typeof e === 'string' ? (e === 'sessionLost' ? 'failed' : e) : /permission/.test((e && e.code) || '') ? 'failed' : 'offline' };
+    }
+    await this.signOut();
+    return { ok: true };
+  },
+  /** Google: a fresh sign-in, with the account this browser is in (Firebase wants one before deleting the user). */
+  async freshGoogle(auth) {
+    const s = this.state, provider = new firebase.auth.GoogleAuthProvider();
+    try {
+      const u = auth.currentUser;
+      const res = u && u.uid === s.fbUid && u.reauthenticateWithPopup ? await u.reauthenticateWithPopup(provider) : await auth.signInWithPopup(provider);
+      if (!res || !res.user || res.user.uid !== s.fbUid) throw 'mismatch';
+    } catch (e) {
+      if (e === 'mismatch') { try { if (auth.currentUser && auth.currentUser.uid !== s.fbUid) await auth.signOut(); } catch (x) { /* out anyway */ } throw e; }
+      const code = (e && e.code) || '';
+      throw /user-mismatch/.test(code) ? 'mismatch' : /popup-closed|cancelled-popup/.test(code) ? 'cancelled' : /popup-blocked/.test(code) ? 'popupBlocked'
+        : /network/.test(code) ? 'offline' : 'failed';
+    }
+  },
+  /** The account was deleted — on another device, or by its owner in the console: sign out here; the players stay. */
+  async gone() {
+    if (!this.signedIn()) return 'gone';
+    await this.signOut();
+    if (this.onGone) try { this.onGone(); } catch (e) { /* UI */ }
+    return 'gone';
+  },
+
   // ---------- browser and account (Firestore) ----------
   /** Compare at sign-in. acc — a new sign-in (remembered only after the choice); none — signed in before but not compared yet. */
   async link(acc = null) {
@@ -229,7 +287,8 @@ const Account = {
     if (!this.linked()) return this.link();
     try {
       const remote = await this.readRow(s);
-      if (remote && remote.browserId !== s.id) return { result: this.goStale(remote) };
+      if (!remote) return { result: await this.gone() };   // linked, and the row is no more: the account was deleted
+      if (remote.browserId !== s.id) return { result: this.goStale(remote) };
       if (!remote || s.profilePending || !this.sameAll(this.snapshot(), this.fromRow(remote))) await this.push();
       this.watch();
       return { result: 'ok' };
@@ -240,14 +299,15 @@ const Account = {
   async saveToAccount() {
     if (this.stale) return { result: 'stale' };
     if (!this.linked()) return this.link();
-    try { await this.push(); return { result: 'push' }; } catch (e) { return { result: e === 'stale' ? 'stale' : this.failed(e) }; }
+    try { await this.push(); return { result: 'push' }; } catch (e) { return { result: e === 'stale' || e === 'gone' ? e : this.failed(e) }; }
   },
   /** This browser is stale: take the account's version (the account wins, no questions) and be the main one again.
    *  The account's version was just taken whole, so writing it back is confirmed (claim … true). */
   async adopt() {
     try {
       const remote = await this.readRow(this.state);
-      if (remote) this.takeRemote(remote, true);
+      if (!remote) { await this.gone(); return { ok: true, gone: true }; }   // deleted meanwhile: nothing to adopt — signed out
+      this.takeRemote(remote, true);
       await this.claim(remote, false, true);
       return { ok: true };
     } catch (e) { this.warn(e); return { ok: false, error: e === 'tooBig' ? 'tooBig' : 'offline', detail: String((e && (e.code || e.message)) || e) }; }
@@ -420,17 +480,19 @@ const Account = {
     const rev = this.rev, db = await this.fbDb(), ref = this.userRef(db, s.accountId);
     const sent = this.sent || {};
     const p = await this.plan(sent);
-    let other = false, rowKey = sent.row;
+    let other = false, missing = false, rowKey = sent.row;
     await this.within(db.runTransaction(async t => {
       const snap = await t.get(ref), row = snap.exists ? snap.data() : null;
       other = row && row.browserId !== s.id ? row : null;
-      if (other) return;
+      missing = !row && this.linked();   // the main browser's row is no more: the account was deleted — not to make it again
+      if (other || missing) return;
       const data = this.rowData(row, false);
       rowKey = this.rowKey(data);
       if (!row || rowKey !== this.rowKey(row) || p.family) t.set(ref, data, { merge: true });
       this.writePlan(t, db, s.accountId, p);
     }), 30000);
     if (other) { this.goStale(other); throw 'stale'; }
+    if (missing) { await this.gone(); throw 'gone'; }
     this.sent = this.sentAfter(sent, p, rowKey);
     this.failing = false;
     if (rev === this.rev) delete s.profilePending; else { s.profilePending = true; this.later(); }
@@ -444,6 +506,7 @@ const Account = {
       this.unwatch = firebase.firestore().collection('users').doc(this.state.accountId).onSnapshot(snap => {
         const row = snap.exists ? snap.data() : null;
         if (row && row.browserId && row.browserId !== this.state.id) this.goStale(row);
+        else if (!row && !(snap.metadata && snap.metadata.fromCache) && this.linked()) this.gone();   // deleted on another device
       }, e => this.warn(e));
     } catch (e) { this.warn(e); }
   },

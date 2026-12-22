@@ -5,7 +5,8 @@
 // Telegram: the browser has an anonymous Firebase user, not tied to the number — any signed-in user passes
 // for telegram:* rows (accepted risk, as in «Λόγος»; see src/game/account.js).
 // The progress: users/<accountId>/data/family — all players of the family, gzip in gz or JSON as a string in json.
-// Deleting rows, writing anything else and extra fields are not allowed.
+// Deleting: only the whole account by its owner (the row and the family — «Удалить аккаунт», Google Play's rule;
+// src/game/account.js deleteAccount, the Android app's Cloud.deleteAccount). Writing anything else and extra fields are not allowed.
 // The project owner sees everything in the console — the rules don't apply there.
 rules_version = '2';
 service cloud.firestore {
@@ -32,7 +33,7 @@ service cloud.firestore {
       allow read: if mine();
       allow create: if mine() && valid();
       allow update: if mine() && valid() && request.resource.data.createdAt == resource.data.createdAt;   // the sign-up date can't be rewritten
-      allow delete: if false;
+      allow delete: if mine();   // «Удалить аккаунт»
 
       // the family's progress: one document
       match /data/{part} {
@@ -48,7 +49,7 @@ service cloud.firestore {
         }
         allow read: if mine();
         allow create, update: if mine() && validPart();
-        allow delete: if false;
+        allow delete: if mine();   // with the row, «Удалить аккаунт»
       }
     }
     // everything else is closed

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delete your account · The Wise Chess Cat</title>
+  <meta name="theme-color" content="#A9E4F7">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- How to delete the account and its data: Google Play's Data safety form links here ("Delete account URL"), and so
+       do privacy.html and the Android app. The same as the game does: src/game/account.js deleteAccount, the Android
+       app's Cloud.deleteAccount. When that changes — update this page. -->
+  <style>
+    :root { --sky: #A9E4F7; --paper: #fff; --ink: #23264A; --muted: #555A8A; --sun: #FFE59A; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--sky); color: var(--ink); font-family: "M PLUS Rounded 1c", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.55; }
+    header { padding: 12px 16px; }
+    header .in { max-width: 760px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    header a { color: var(--ink); font-weight: 800; text-decoration: none; padding: 6px 14px; border-radius: 999px; background: var(--paper); border: 3px solid var(--ink); }
+    main { max-width: 760px; margin: 0 auto 40px; padding: 20px 18px 32px; background: var(--paper); border: 3px solid var(--ink); border-radius: 24px; }
+    @media (max-width: 800px) { main { margin: 0 16px 40px; } }
+    h1 { font-size: 26px; margin: 4px 0; line-height: 1.25; }
+    h2 { font-size: 18px; margin: 26px 0 6px; }
+    .dim { color: var(--muted); font-size: 14px; }
+    .short { background: var(--sun); border-radius: 14px; padding: 10px 14px; margin: 16px 0; }
+    ol, ul { padding-left: 22px; } li { margin: 4px 0; }
+    a { color: #1A3A8F; }
+    .ru { margin-top: 40px; padding-top: 8px; border-top: 2px dashed var(--muted); }
+  </style>
+</head>
+<body>
+  <header><div class="in"><b>🐱 The Wise Chess Cat</b><a href="./">← To the game</a></div></header>
+  <main>
+    <h1>Delete your account</h1>
+    <div class="dim">The Wise Chess Cat (Учёный Кот-Шахматист) — the website wisecatchess.com and the Android app · developer: Andrey Grichik</div>
+    <div class="short"><b>In short.</b> Signing in is optional. If you signed in, you can delete the account yourself, in the game, at any time:
+      the account and the family's progress in it are deleted at once, on every device.</div>
+
+    <h2>In the Android app</h2>
+    <ol>
+      <li>Open the players screen (tap the player at the top of the screen).</li>
+      <li>In the card "Progress in the account", tap <b>"Delete the account"</b>.</li>
+      <li>Confirm with <b>"Delete for good"</b> and choose the same Google account once more when Google asks.</li>
+    </ol>
+
+    <h2>On the website</h2>
+    <ol>
+      <li>Open <a href="https://wisecatchess.com/">wisecatchess.com</a> and the players screen (the player at the top).</li>
+      <li>In the card "Progress in the account", tap <b>"Delete the account"</b>.</li>
+      <li>Confirm with <b>"Delete for good"</b> (with Google — choose the same account once more).</li>
+    </ol>
+
+    <h2>By e-mail</h2>
+    <p>If you can't open the game, write to <a href="mailto:grichikandrey@gmail.com?subject=Delete%20my%20account">grichikandrey@gmail.com</a>
+      from the e-mail of the Google account (or tell your Telegram username) and ask to delete the account. We delete it within 30 days and reply.</p>
+
+    <h2>What is deleted</h2>
+    <ul>
+      <li>the account row: the sign-in method, the name, e-mail or Telegram ID and username, the photo link, the device name, the dates;</li>
+      <li>the family's progress in the account: the players' names and avatars, their settings, ratings, points, lessons, results, history, openings and games with Maia;</li>
+      <li>with Google — the sign-in record in Firebase Authentication too.</li>
+    </ul>
+    <p>Nothing is kept on our side after that: no copies and no backups.</p>
+
+    <h2>What stays</h2>
+    <p>The players on the device where you play stay there (in the app's files or in the browser), not in the account. To remove them too, delete
+      the players in the game (✏️ → Delete), or clear the app's data in the phone's settings or the site's data in the browser, or remove the app.
+      More — in the <a href="privacy.html">privacy policy</a>.</p>
+
+    <div class="ru">
+      <h2>По-русски</h2>
+      <p>Аккаунт можно удалить самому, в игре: экран игроков → карточка «Прогресс в аккаунте» → <b>«Удалить аккаунт»</b> → <b>«Удалить навсегда»</b>
+        (Google попросит выбрать тот же аккаунт ещё раз). Так же — в приложении для Android и на сайте wisecatchess.com. Удаляются сразу и на всех
+        устройствах: строка аккаунта (способ входа, имя, почта или Telegram, фото, имя устройства, даты), прогресс семьи в аккаунте и запись входа
+        Google в Firebase. Игроки на самом устройстве остаются — их можно удалить в игре (✏️ → Удалить) или очистив данные приложения или сайта.
+        Нет доступа к игре — напишите на <a href="mailto:grichikandrey@gmail.com?subject=Delete%20my%20account">grichikandrey@gmail.com</a>
+        с почты аккаунта Google (или назовите имя в Telegram): удалим в течение 30 дней и ответим.</p>
+    </div>
+  </main>
+</body>
+</html>

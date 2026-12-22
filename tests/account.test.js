@@ -5,7 +5,9 @@
    different progress gets "What to keep?" and nothing changes without "Replace for sure?";
    the device that took over is the main one and the first one goes stale at once; adopt;
    an empty device takes the account silently; no network → pending, then written; the trap
-   against replacing without confirmation. */
+   against replacing without confirmation; deleting the account (another Google account refused; the family and the
+   row go, the Google user too, the players stay; a device still linked to it signs out at its next start and does not
+   write the account anew). */
 const http = require('http'), fs = require('fs'), path = require('path');
 const { ROOT, assert, shot } = require('./helpers');
 
@@ -43,7 +45,15 @@ function store() {
 /* ---------- the fake Firebase (page side) ---------- */
 const FAKE = () => {
   const auth = {
-    get currentUser() { try { return JSON.parse(localStorage.getItem('__fakeAuth') || 'null'); } catch (e) { return null; } },
+    get currentUser() {
+      let u; try { u = JSON.parse(localStorage.getItem('__fakeAuth') || 'null'); } catch (e) { u = null; }
+      if (!u) return null;
+      // a fresh sign-in before deleting (the same account only), and deleting the user
+      return Object.assign(u, {
+        async reauthenticateWithPopup() { const n = window.__fakeUser; if (!n) throw { code: 'auth/popup-closed-by-user' }; if (n.uid !== u.uid) throw { code: 'auth/user-mismatch' }; return { user: n }; },
+        async delete() { localStorage.setItem('__fakeDeleted', u.uid); localStorage.removeItem('__fakeAuth'); },
+      });
+    },
     onAuthStateChanged(cb) { setTimeout(() => cb(this.currentUser), 0); return () => {}; },
     async signInWithPopup() {
       const u = window.__fakeUser; if (!u) throw { code: 'auth/popup-closed-by-user' };
@@ -217,6 +227,28 @@ module.exports = {
       // signing out keeps the progress here
       await C.click('.acccard .btn.ghost'); await C.waitForTimeout(200);
       assert(!(await C.evaluate(() => Account.signedIn())) && names(await C.evaluate(() => Progress.family())) === 'Маша', 'signed out, progress stays');
+
+      // deleting the account: C signs in again (the same family — no question) and deletes it
+      await C.click('.acc-google'); await C.waitForTimeout(500);
+      assert(await C.evaluate(() => Account.signedIn() && Account.linked()), 'C is in again');
+      // another Google account in the fresh sign-in → refused, nothing deleted
+      await C.evaluate(() => { window.__fakeUser = { uid: 'u2', displayName: 'Someone', email: 's@example.com', photoURL: '' }; });
+      await C.click('.acccard .accdel'); await C.waitForTimeout(200);
+      assert(await C.isDisabled('.accmodal [data-yes]'), '"Delete for good" is disabled at first');
+      await shot(C, 'account-delete');
+      await C.waitForTimeout(3200); await C.click('.accmodal [data-yes]'); await C.waitForTimeout(400);
+      assert(fsd.get(ROW) && fsd.get(FAM) && await C.evaluate(() => Account.signedIn()), 'another Google account deletes nothing');
+      // the same account → the family and the row go, the Google user too; the players stay; signed out
+      await C.evaluate(u => { window.__fakeUser = u; }, USER);
+      await C.click('.acccard .accdel'); await C.waitForTimeout(3300); await C.click('.accmodal [data-yes]'); await C.waitForTimeout(500);
+      assert(!fsd.get(ROW) && !fsd.get(FAM), 'the account is deleted: ' + JSON.stringify(fsd.get(ROW)));
+      assert(await C.evaluate(() => localStorage.getItem('__fakeDeleted') === 'u1' && !Account.signedIn()), 'the Google user is deleted, C is signed out');
+      assert(names(await C.evaluate(() => Progress.family())) === 'Маша', 'the players stay on C');
+      assert(await C.isVisible('.acccard .acc-google'), 'the card offers signing in again');
+      // A is still linked to it (stale): at its next start it signs out by itself and doesn't make the account again
+      await A.reload(); await reloadWait(A); await A.waitForTimeout(400);
+      assert(!(await A.evaluate(() => Account.signedIn())) && !fsd.get(ROW), 'A signed out, the account is not made anew');
+      assert(names(await A.evaluate(() => Progress.family())) === 'Маша', 'the players stay on A');
       // D: Telegram — the account is telegram:<number>, the database session is anonymous
       const D = await device({ players: [player('pl', 'Лёва', 4)], currentId: 'pl' });
       await D.evaluate(() => { window.__tgUser = { id: 555, name: 'Папа Лёвы', preferred_username: 'leva_dad' }; });

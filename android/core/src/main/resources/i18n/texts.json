@@ -512,6 +512,43 @@
     "accPrivacy": {
      "t": "Τι φυλάγεται και πού"
     },
+    "accDelete": {
+     "t": "Διαγραφή λογαριασμού"
+    },
+    "accDelTitle": {
+     "t": "⚠️ Οριστική διαγραφή του λογαριασμού;"
+    },
+    "accDelText": {
+     "v": {
+      "g": {
+       "t": "Θα διαγραφούν ο λογαριασμός Google στο παιχνίδι και η πρόοδος της οικογένειας σε αυτόν — σε όλες τις συσκευές· όπου έχει γίνει σύνδεση με αυτόν, θα γίνει αποσύνδεση. Οι παίκτες σε αυτή τη συσκευή μένουν. Η Google θα ζητήσει να συνδεθείτε ξανά — με τον ίδιο λογαριασμό."
+      }
+     }
+    },
+    "accDelUndo": {
+     "t": "Αυτό δεν αναιρείται."
+    },
+    "accDelYes": {
+     "t": "Οριστική διαγραφή"
+    },
+    "accDeleting": {
+     "t": "Διαγραφή…"
+    },
+    "accToastDeleted": {
+     "t": "Ο λογαριασμός διαγράφηκε. Οι παίκτες έμειναν σε αυτή τη συσκευή."
+    },
+    "accGone": {
+     "t": "Ο λογαριασμός διαγράφηκε σε άλλη συσκευή — εδώ έγινε αποσύνδεση. Οι παίκτες έμειναν σε αυτή τη συσκευή."
+    },
+    "accDelMismatch": {
+     "t": "Αυτός είναι άλλος λογαριασμός {0}. Για διαγραφή, συνδεθείτε με τον ίδιο που είναι εδώ."
+    },
+    "accDelFailed": {
+     "t": "Η διαγραφή του λογαριασμού δεν πέτυχε. Δοκιμάστε ξανά λίγο αργότερα."
+    },
+    "accBack": {
+     "t": "← Πίσω"
+    },
     "gvAnalysis": {
      "t": "Ανάλυση"
     },
@@ -1816,6 +1853,43 @@
     "accPrivacy": {
      "t": "What is stored and where"
     },
+    "accDelete": {
+     "t": "Delete the account"
+    },
+    "accDelTitle": {
+     "t": "⚠️ Delete the account for good?"
+    },
+    "accDelText": {
+     "v": {
+      "g": {
+       "t": "The game's Google account and the family's progress in it will be deleted — on every device; devices signed in with it will be signed out. The players on this device stay. Google will ask you to sign in once more — with the same account."
+      }
+     }
+    },
+    "accDelUndo": {
+     "t": "This cannot be undone."
+    },
+    "accDelYes": {
+     "t": "Delete for good"
+    },
+    "accDeleting": {
+     "t": "Deleting…"
+    },
+    "accToastDeleted": {
+     "t": "The account is deleted. The players stayed on this device."
+    },
+    "accGone": {
+     "t": "The account was deleted on another device — signed out here. The players stayed on this device."
+    },
+    "accDelMismatch": {
+     "t": "That is another {0} account. To delete, sign in with the same one as here."
+    },
+    "accDelFailed": {
+     "t": "Could not delete the account. Try again a bit later."
+    },
+    "accBack": {
+     "t": "← Back"
+    },
     "gvAnalysis": {
      "t": "Analysis"
     },
@@ -3089,6 +3163,43 @@
     },
     "accPrivacy": {
      "t": "Не және қайда сақталады"
+    },
+    "accDelete": {
+     "t": "Аккаунтты жою"
+    },
+    "accDelTitle": {
+     "t": "⚠️ Аккаунтты біржола жою керек пе?"
+    },
+    "accDelText": {
+     "v": {
+      "g": {
+       "t": "Ойындағы Google аккаунты және ондағы отбасының прогресі барлық құрылғыда жойылады; ол арқылы кірген құрылғылардан шығу орындалады. Осы құрылғыдағы ойыншылар қалады. Google қайта кіруді сұрайды — сол аккаунтпен."
+      }
+     }
+    },
+    "accDelUndo": {
+     "t": "Мұны қайтару мүмкін болмайды."
+    },
+    "accDelYes": {
+     "t": "Біржола жою"
+    },
+    "accDeleting": {
+     "t": "Жойылуда…"
+    },
+    "accToastDeleted": {
+     "t": "Аккаунт жойылды. Ойыншылар осы құрылғыда қалды."
+    },
+    "accGone": {
+     "t": "Аккаунт басқа құрылғыда жойылды — мұнда шығу орындалды. Ойыншылар осы құрылғыда қалды."
+    },
+    "accDelMismatch": {
+     "t": "Бұл басқа {0} аккаунты. Жою үшін осындағы аккаунтпен кіріңіз."
+    },
+    "accDelFailed": {
+     "t": "Аккаунтты жою мүмкін болмады. Сәл кейінірек қайталап көріңіз."
+    },
+    "accBack": {
+     "t": "← Артқа"
     },
     "gvAnalysis": {
      "t": "Талдау"
@@ -4365,6 +4476,43 @@
     },
     "accPrivacy": {
      "t": "Что и где хранится"
+    },
+    "accDelete": {
+     "t": "Удалить аккаунт"
+    },
+    "accDelTitle": {
+     "t": "⚠️ Удалить аккаунт навсегда?"
+    },
+    "accDelText": {
+     "v": {
+      "g": {
+       "t": "Удалятся аккаунт Google в игре и прогресс семьи в нём — на всех устройствах; там, где под ним вошли, произойдёт выход. Игроки на этом устройстве останутся. Google попросит войти ещё раз — тем же аккаунтом."
+      }
+     }
+    },
+    "accDelUndo": {
+     "t": "Отменить это будет нельзя."
+    },
+    "accDelYes": {
+     "t": "Удалить навсегда"
+    },
+    "accDeleting": {
+     "t": "Удаляем…"
+    },
+    "accToastDeleted": {
+     "t": "Аккаунт удалён. Игроки остались на этом устройстве."
+    },
+    "accGone": {
+     "t": "Аккаунт удалили на другом устройстве — здесь выполнен выход. Игроки остались на этом устройстве."
+    },
+    "accDelMismatch": {
+     "t": "Это другой аккаунт {0}. Чтобы удалить, войдите тем же, что здесь."
+    },
+    "accDelFailed": {
+     "t": "Не получилось удалить аккаунт. Попробуйте ещё раз чуть позже."
+    },
+    "accBack": {
+     "t": "← Назад"
     },
     "gvAnalysis": {
      "t": "Анализ"
@@ -5685,6 +5833,43 @@
     },
     "accPrivacy": {
      "t": "Nima va qayerda saqlanadi"
+    },
+    "accDelete": {
+     "t": "Akkauntni oʻchirish"
+    },
+    "accDelTitle": {
+     "t": "⚠️ Akkaunt butunlay oʻchirilsinmi?"
+    },
+    "accDelText": {
+     "v": {
+      "g": {
+       "t": "Oʻyindagi Google akkaunti va undagi oila progressi barcha qurilmalarda oʻchiriladi; u orqali kirilgan qurilmalardan chiqiladi. Bu qurilmadagi oʻyinchilar qoladi. Google yana bir bor kirishni soʻraydi — xuddi shu akkaunt bilan."
+      }
+     }
+    },
+    "accDelUndo": {
+     "t": "Buni bekor qilib boʻlmaydi."
+    },
+    "accDelYes": {
+     "t": "Butunlay oʻchirish"
+    },
+    "accDeleting": {
+     "t": "Oʻchirilmoqda…"
+    },
+    "accToastDeleted": {
+     "t": "Akkaunt oʻchirildi. Oʻyinchilar bu qurilmada qoldi."
+    },
+    "accGone": {
+     "t": "Akkaunt boshqa qurilmada oʻchirildi — bu yerda chiqildi. Oʻyinchilar bu qurilmada qoldi."
+    },
+    "accDelMismatch": {
+     "t": "Bu boshqa {0} akkaunti. Oʻchirish uchun shu yerdagi akkaunt bilan kiring."
+    },
+    "accDelFailed": {
+     "t": "Akkauntni oʻchirib boʻlmadi. Birozdan keyin qayta urinib koʻring."
+    },
+    "accBack": {
+     "t": "← Orqaga"
     },
     "gvAnalysis": {
      "t": "Tahlil"
