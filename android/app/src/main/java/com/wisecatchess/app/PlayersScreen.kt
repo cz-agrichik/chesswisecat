@@ -41,6 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -80,9 +81,11 @@ const val LEVEL_MAX = 3000
  * around it; the rating itself never changes by hand). Deleting asks to type the name (a child can't wipe a profile by tapping around).
  * The form speaks the language chosen in it. The look is the site's (v110): a card for every player; the form — a sheet
  * from the bottom (PlayerSheet: editing saves every change at once, «Done» only closes; a new player — on «Done»).
+ * rev — App's «saved» counter: a player is changed in place (the same object), so Compose can't see it by itself;
+ * the cards are drawn anew when it moves (a name changed in the form shows on its card at once).
  */
 @Composable
-fun PlayersScreen(family: Family, onChanged: () -> Unit, onDone: () -> Unit) {
+fun PlayersScreen(family: Family, rev: Int, onChanged: () -> Unit, onDone: () -> Unit) {
     var editing by remember { mutableStateOf<Player?>(null) }
     var creating by remember { mutableStateOf(family.players.isEmpty()) }   // the first start: the form at once
     if (creating || editing != null) PlayerSheet(
@@ -121,7 +124,7 @@ fun PlayersScreen(family: Family, onChanged: () -> Unit, onDone: () -> Unit) {
             val cards: List<Player?> = family.players + listOf(null)
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val cols = if (lying) maxOf(2, ((maxWidth + 14.dp) / 174.dp).toInt()) else 2
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                key(rev) { Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     for (row in cards.chunked(cols)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
                             for (p in row) {
@@ -132,7 +135,7 @@ fun PlayersScreen(family: Family, onChanged: () -> Unit, onDone: () -> Unit) {
                             repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
-                }
+                } }
             }
         },
         right = { AccountCard(family, onLoaded = onChanged) },

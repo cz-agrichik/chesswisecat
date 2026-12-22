@@ -48,6 +48,18 @@ private val ErrorRed = Color(0xFFB3261E)
  * played: load the fresh progress), or not linked yet: see the account's family and put it on this phone (after a
  * question if the phone has players of its own), or — the account being empty — save the phone's family there.
  */
+/** What a failed Google sign-in says (Cloud.SignInFailed): the reason in words, then Google's own words in brackets —
+    the person can send them to us. */
+private fun signInError(w: Words, e: Cloud.SignInFailed): String {
+    val why = when (e.kind) {
+        Cloud.SignInFailed.Kind.SETUP -> w.app("accSetupFail")
+        Cloud.SignInFailed.Kind.NO_ACCOUNT -> w.app("accNoAccount")
+        Cloud.SignInFailed.Kind.NO_NET -> w.app("accNoNet")
+        Cloud.SignInFailed.Kind.OTHER -> w.app("accSignInFail")
+    }
+    return if (e.detail.isBlank()) why else "$why\n(${e.detail.take(200)})"
+}
+
 @Composable
 fun AccountCard(family: Family, onLoaded: () -> Unit) {
     val ctx = LocalContext.current
@@ -90,7 +102,9 @@ fun AccountCard(family: Family, onLoaded: () -> Unit) {
                     onClick = {
                         scope.launch {
                             busy = true; error = null; info = null
-                            try { Cloud.signIn(ctx)?.let { user = it; read(it) } } catch (e: Exception) { error = e.message ?: e.toString() }
+                            try { Cloud.signIn(ctx)?.let { user = it; read(it) } }
+                            catch (e: Cloud.SignInFailed) { error = signInError(w, e) }
+                            catch (e: Exception) { error = w.app("accSignInFail") + "\n(" + (e.message ?: e.toString()) + ")" }
                             busy = false
                         }
                     },

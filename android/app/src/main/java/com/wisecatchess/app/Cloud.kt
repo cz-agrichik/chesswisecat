@@ -6,6 +6,8 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
@@ -67,20 +69,49 @@ object Cloud {
     /** Who is signed in on this phone (Firebase keeps it between starts), or null. */
     fun user(ctx: Context): User? = auth(ctx).currentUser?.let { User(it.uid, it.displayName ?: "", it.email ?: "", it.photoUrl?.toString()) }
 
-    /** Google sign-in (the account chooser). Null — the user closed it. ctx must be the Activity. */
+    /**
+     * Signing in with Google didn't work (signIn): SETUP — Google refused this build of the app: the SHA-1 of the key it
+     * is signed with is not in Firebase (docs/ANDROID.md); the person can't fix it, only we can. Google says it as
+     * «[16] Account reauth failed» — and that comes as a CANCELLATION, so without this check the app said nothing —
+     * or «[28444] Developer console is not set up correctly». NO_ACCOUNT — no Google account on the phone; NO_NET — no
+     * connection; OTHER — anything else. detail — Google's (or Firebase's) own words: the card shows them small.
+     */
+    class SignInFailed(val kind: Kind, val detail: String) : Exception(detail) {
+        enum class Kind { SETUP, NO_ACCOUNT, NO_NET, OTHER }
+    }
+    /** Google's words that mean the app is not set up for signing in (not the person's doing). */
+    private fun isSetup(msg: String) =
+        listOf("[16]", "reauth", "28444", "[10]", "developer console", "DEVELOPER_ERROR").any { msg.contains(it, ignoreCase = true) }
+    private fun words(e: GetCredentialException) = e.errorMessage?.toString() ?: e.message ?: e.type
+
+    /** Google sign-in (the account chooser). Null — the user closed it; SignInFailed — it didn't work. ctx must be the Activity. */
     suspend fun signIn(ctx: Context): User? {
         val token = googleToken(ctx) ?: return null
-        auth(ctx).signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
+        try {
+            auth(ctx).signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
+        } catch (e: FirebaseNetworkException) {
+            throw SignInFailed(SignInFailed.Kind.NO_NET, e.message ?: "")
+        } catch (e: FirebaseAuthException) {
+            throw SignInFailed(SignInFailed.Kind.OTHER, "${e.errorCode}: ${e.message ?: ""}")
+        }
         return user(ctx)
     }
 
-    /** The account chooser → a Google ID token (null — closed). ctx must be the Activity. */
+    /** The account chooser → a Google ID token (null — closed; SignInFailed — Google refused). ctx must be the Activity. */
     private suspend fun googleToken(ctx: Context): String? {
         val request = GetCredentialRequest.Builder().addCredentialOption(GetSignInWithGoogleOption.Builder(WEB_CLIENT).build()).build()
         val cred = try {
             CredentialManager.create(ctx).getCredential(ctx, request).credential
         } catch (e: GetCredentialCancellationException) {
-            return null
+            val m = words(e)
+            if (isSetup(m)) throw SignInFailed(SignInFailed.Kind.SETUP, m)   // Google's refusal, dressed as «cancelled»
+            return null   // the person closed the chooser
+        } catch (e: NoCredentialException) {
+            val m = words(e)
+            throw SignInFailed(if (isSetup(m)) SignInFailed.Kind.SETUP else SignInFailed.Kind.NO_ACCOUNT, m)
+        } catch (e: GetCredentialException) {
+            val m = words(e)
+            throw SignInFailed(if (isSetup(m)) SignInFailed.Kind.SETUP else SignInFailed.Kind.OTHER, "${e.type}: $m")
         }
         if (cred !is CustomCredential || cred.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) error("not a Google credential: ${cred.type}")
         return GoogleIdTokenCredential.createFrom(cred.data).idToken

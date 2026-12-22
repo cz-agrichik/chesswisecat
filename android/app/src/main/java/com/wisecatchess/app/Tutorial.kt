@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -52,8 +53,8 @@ import kotlinx.coroutines.delay
  *  how to move — a real board: move the knight (taps or a drag); «Next» waits for the move;
  *  a puzzle — the opponent moves first, then a mate in one; «Next» waits for the mate (a wrong move is shaken off;
  *    after two, or after a while without a move, the arrow shows it);
- *  the hearts — a little film on a real board, round and round: three hearts; a mistake — a heart less, the board
- *    grey with the hourglass; the hearts spent — the green arrow, the move along it; each step with its caption;
+ *  the hearts — a little film on a real board, once (then «↻ Once more»): three hearts; a mistake — a heart less, the
+ *    board grey with the hourglass; the hearts spent — the green arrow, the move along it; each step with its caption;
  *  the stars — a table: no mistakes ⭐⭐, one or two mistakes ⭐, by the arrows none (the children's build — the
  *    stars only: the rating and the lessons are the grown-ups' business; the grown-up build — the points, the lesson,
  *    the rating);
@@ -98,6 +99,8 @@ private class TutWords(
     val mateOk: String, val mateWrong: String, val mateHint: String,
     val film: List<String>, val rows: List<String>,
     val next: String, val back: String, val skip: String, val start: String,
+    /** The hearts film once more (it plays once and stops on «solved»). */
+    val again: String,
 )
 
 private val KIDS = mapOf(
@@ -115,7 +118,7 @@ private val KIDS = mapOf(
         mateHint = "Подсказка: иди по стрелке ⬆️",
         film = listOf("Три сердечка — три попытки", "Ошибка — минус сердечко. Подумай ⏳", "Сердечки кончились — вот стрелка", "Ход по стрелке — задача решена!"),
         rows = listOf("Без ошибок", "Одна ошибка", "Две ошибки", "По стрелкам"),
-        next = "Дальше", back = "Назад", skip = "Пропустить", start = "Начать!",
+        next = "Дальше", back = "Назад", skip = "Пропустить", start = "Начать!", again = "Ещё раз",
     ),
     "kk" to TutWords(
         title = "Қалай оқимыз",
@@ -131,7 +134,7 @@ private val KIDS = mapOf(
         mateHint = "Кеңес: жебенің бойымен жүр ⬆️",
         film = listOf("Үш жүрекше — үш мүмкіндік", "Қате — бір жүрекше кетеді. Ойлан ⏳", "Жүрекшелер таусылды — міне, жебе", "Жебе бойынша жүріс — есеп шешілді!"),
         rows = listOf("Қатесіз", "Бір қате", "Екі қате", "Жебелер бойынша"),
-        next = "Әрі қарай", back = "Артқа", skip = "Өткізу", start = "Бастау!",
+        next = "Әрі қарай", back = "Артқа", skip = "Өткізу", start = "Бастау!", again = "Тағы бір рет",
     ),
     "uz" to TutWords(
         title = "Qanday shugʻullanamiz",
@@ -147,7 +150,7 @@ private val KIDS = mapOf(
         mateHint = "Maslahat: strelka boʻyicha yur ⬆️",
         film = listOf("Uchta yurakcha — uchta urinish", "Xato — bitta yurakcha ketdi. Oʻylab koʻr ⏳", "Yurakchalar tugadi — mana strelka", "Strelka boʻyicha yurish — masala yechildi!"),
         rows = listOf("Xatosiz", "Bitta xato", "Ikkita xato", "Strelkalar boʻyicha"),
-        next = "Keyingisi", back = "Orqaga", skip = "Oʻtkazib yuborish", start = "Boshlash!",
+        next = "Keyingisi", back = "Orqaga", skip = "Oʻtkazib yuborish", start = "Boshlash!", again = "Yana bir marta",
     ),
     // en, el — for the build with all the site's languages (editions.json → play)
     "en" to TutWords(
@@ -164,7 +167,7 @@ private val KIDS = mapOf(
         mateHint = "Hint: follow the arrow ⬆️",
         film = listOf("Three hearts — three tries", "A mistake costs a heart. Think ⏳", "Out of hearts — here's the arrow", "A move along the arrow — solved!"),
         rows = listOf("No mistakes", "One mistake", "Two mistakes", "By the arrows"),
-        next = "Next", back = "Back", skip = "Skip", start = "Start!",
+        next = "Next", back = "Back", skip = "Skip", start = "Start!", again = "Once more",
     ),
     "el" to TutWords(
         title = "Πώς μαθαίνουμε",
@@ -180,7 +183,7 @@ private val KIDS = mapOf(
         mateHint = "Βοήθεια: ακολούθησε το βέλος ⬆️",
         film = listOf("Τρεις καρδούλες — τρεις προσπάθειες", "Λάθος — μία καρδούλα λιγότερη. Σκέψου ⏳", "Τελείωσαν οι καρδούλες — να το βέλος", "Κίνηση με το βέλος — ο γρίφος λύθηκε!"),
         rows = listOf("Χωρίς λάθη", "Ένα λάθος", "Δύο λάθη", "Με τα βέλη"),
-        next = "Επόμενο", back = "Πίσω", skip = "Παράλειψη", start = "Ξεκινάμε!",
+        next = "Επόμενο", back = "Πίσω", skip = "Παράλειψη", start = "Ξεκινάμε!", again = "Ξανά",
     ),
 )
 
@@ -199,7 +202,7 @@ private val GROWN_UP = mapOf(
         mateHint = "Подсказка — стрелка.",
         film = listOf("Три попытки", "Ошибка — минус попытка и пауза", "Попытки кончились — стрелка", "Ход по стрелке — решено"),
         rows = listOf("Без ошибок · 2 очка", "Одна ошибка · 1 очко", "Две ошибки · 1 очко", "По стрелкам · 0"),
-        next = "Дальше", back = "Назад", skip = "Пропустить", start = "Начать",
+        next = "Дальше", back = "Назад", skip = "Пропустить", start = "Начать", again = "Повторить",
     ),
     "kk" to TutWords(
         title = "Мұнда қалай оқу керек",
@@ -215,7 +218,7 @@ private val GROWN_UP = mapOf(
         mateHint = "Кеңес — жебе.",
         film = listOf("Үш мүмкіндік", "Қате — бір мүмкіндік кетеді, үзіліс", "Мүмкіндіктер бітті — жебе", "Жебе бойынша жүріс — шешілді"),
         rows = listOf("Қатесіз · 2 ұпай", "Бір қате · 1 ұпай", "Екі қате · 1 ұпай", "Жебелер бойынша · 0"),
-        next = "Әрі қарай", back = "Артқа", skip = "Өткізу", start = "Бастау",
+        next = "Әрі қарай", back = "Артқа", skip = "Өткізу", start = "Бастау", again = "Қайталау",
     ),
     "uz" to TutWords(
         title = "Bu yerda qanday shugʻullanish",
@@ -231,7 +234,7 @@ private val GROWN_UP = mapOf(
         mateHint = "Maslahat — strelka.",
         film = listOf("Uchta urinish", "Xato — bitta urinish ketdi, tanaffus", "Urinishlar tugadi — strelka", "Strelka boʻyicha yurish — yechildi"),
         rows = listOf("Xatosiz · 2 ball", "Bitta xato · 1 ball", "Ikkita xato · 1 ball", "Strelkalar boʻyicha · 0"),
-        next = "Keyingisi", back = "Orqaga", skip = "Oʻtkazib yuborish", start = "Boshlash",
+        next = "Keyingisi", back = "Orqaga", skip = "Oʻtkazib yuborish", start = "Boshlash", again = "Takrorlash",
     ),
 )
 
@@ -419,7 +422,7 @@ fun TutorialScreen(player: Player, onLang: (String) -> Unit, onDone: () -> Unit)
         if (lying) {
             // lying: the picture on the left (as big as the height allows), the words and the buttons on the right
             val pad = if (maxHeight < 520.dp) 10.dp else 16.dp
-            val pic = minOf(maxHeight - pad * 2 - (if (page == Page.TRIES) 120.dp else 0.dp), (maxWidth - 32.dp) * 0.5f)
+            val pic = minOf(maxHeight - pad * 2 - (if (page == Page.TRIES) 160.dp else 0.dp), (maxWidth - 32.dp) * 0.5f)
             Row(Modifier.fillMaxSize().padding(horizontal = pageSide(maxWidth, 1060.dp), vertical = pad), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { picture(pic) }
@@ -445,9 +448,10 @@ fun TutorialScreen(player: Player, onLang: (String) -> Unit, onDone: () -> Unit)
 }
 
 /**
- * The hearts, as a little film on a real board (round and round): three hearts; a wrong move (the piece shakes, the
- * square flashes red) — a heart less, the board grey with the hourglass; again; the last heart — the green arrow, and
- * the move along it: solved. Each step with its caption under the board. Silent; nothing to tap.
+ * The hearts, as a little film on a real board: three hearts; a wrong move (the piece shakes, the square flashes red) —
+ * a heart less, the board grey with the hourglass; again; the last heart — the green arrow, and the move along it:
+ * solved. Each step with its caption under the board. Silent. It plays ONCE and stops on «solved» (round and round
+ * it looked stuck — the owner, 22.12.2026); then «↻ Once more» under it (its place is kept while it plays — nothing jumps).
  */
 @Composable
 private fun TriesFilm(t: TutWords, size: Dp) {
@@ -459,26 +463,28 @@ private fun TriesFilm(t: TutWords, size: Dp) {
     var rejected by remember { mutableStateOf<Rejected?>(null) }
     var pause by remember { mutableStateOf<Pause?>(null) }
     var arrow by remember { mutableStateOf<Move?>(null) }
-    LaunchedEffect(Unit) {
+    var round by remember { mutableStateOf(0) }          // «↻ Once more» — the film again
+    var playing by remember { mutableStateOf(true) }
+    LaunchedEffect(round) {
         val wrongs = listOf("a1a5", "g2g3", "a1c1").mapNotNull { Chess.findMove(start, it) }
         val right = Chess.findMove(start, "a1a8")
-        while (true) {
-            position = start; last = null; hearts = 3; caption = 0; arrow = null; pause = null
-            delay(1800)
-            for ((i, m) in wrongs.withIndex()) {
-                rejected = Rejected(m); hearts = 2 - i
-                if (i < 2) {
-                    caption = 1; delay(500)
-                    pause = Pause(2000); delay(2000); pause = null; delay(500)
-                } else {
-                    caption = 2; delay(600); arrow = right; delay(1800)
-                }
+        playing = true
+        position = start; last = null; hearts = 3; caption = 0; arrow = null; pause = null; rejected = null
+        delay(1800)
+        for ((i, m) in wrongs.withIndex()) {
+            rejected = Rejected(m); hearts = 2 - i
+            if (i < 2) {
+                caption = 1; delay(500)
+                pause = Pause(2000); delay(2000); pause = null; delay(500)
+            } else {
+                caption = 2; delay(600); arrow = right; delay(1800)
             }
-            arrow = null
-            if (right != null) { position = Chess.make(start, right); last = right }
-            caption = 3
-            delay(2600)
         }
+        arrow = null
+        if (right != null) { position = Chess.make(start, right); last = right }
+        caption = 3
+        delay(800)
+        playing = false
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // the hearts, as in the lesson's bar
@@ -493,6 +499,10 @@ private fun TriesFilm(t: TutWords, size: Dp) {
         Text(t.film[caption.coerceIn(0, t.film.size - 1)], color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, textAlign = TextAlign.Center,
             modifier = Modifier.width(size).chunky(if (caption == 3) Meadow.copy(alpha = 0.35f) else SunSoft, radius = 16.dp, shadow = 3.dp)
                 .padding(horizontal = 12.dp, vertical = 10.dp))
+        // the film once more: its place is there all along (invisible while it plays), so nothing below moves
+        Text("↻ ${t.again}", color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+            modifier = Modifier.alpha(if (playing) 0f else 1f).clip(CircleShape)
+                .clickable(enabled = !playing) { round++ }.padding(horizontal = 12.dp, vertical = 6.dp))
     }
 }
 

@@ -125,7 +125,7 @@ fun App(store: ContentStore, players: FamilyStore) {
             if (Sync.stale != null) StaleDialog(family) { save(); screen = homeFor(family, lib, note) }
             if (Sync.goneNotice) GoneDialog()   // the account was deleted on another device: signed out here
             if (s is Screen.Players) {
-                PlayersScreen(family, onChanged = save, onDone = { screen = homeFor(family, lib, note) })
+                PlayersScreen(family, saved, onChanged = save, onDone = { screen = homeFor(family, lib, note) })
                 return@Box
             }
             val player = family.current
