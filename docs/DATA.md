@@ -121,7 +121,13 @@ white2000 — 17 глав → 14, ходы те же).
 - Игрок (`v: 2`): `id, v, name, avatar, rating, bestRating, points, played, clean, lessonsDone, lesson,
   best { puzzleId: 0|1|2 }, recent [puzzleId], pauseSec, lang, gender ('n'|'m'|'f'), level (null | число),
   history [entry], openings { id: { n, best, t0, got } }, openingShare, drill { on {id: true},
-  fam? {id: true}, mv { moveKey: level }, lv? }, games? [game], createdAt, updatedAt`.
+  fam? {id: true}, mv { moveKey: level }, lv? }, books { bookId: 'p'|'off' }, bookFlow, games? [game], createdAt, updatedAt`.
+  `books` (с v114) — как книга идёт в обычные уроки (главное «Решать»): `'p'` — чаще, `'off'` — никогда; книги нет —
+  как обычно (CONFIG.bookPick; читает PuzzleSource.pickLesson). Пусто — `{}`. Приложение этого поля пока не знает:
+  при записи оставляет его как было (familyToAccount — неизвестные поля игрока не теряются), но в своих уроках не
+  учитывает — там все книги как обычно. Догнать приложение — когда владелец попросит.
+  `bookFlow` (с v115) — вес обычных задач в уроке рядом с книгами `'p'` (у каждой вес 1): целое 0…10, по умолчанию 4
+  (CONFIG.bookPick); что-то другое при загрузке становится 4. Приложение его тоже пока не знает и так же оставляет как было.
   `games` (с v90; поля нет, пока не было ни одной партии) — партии с Майей, новые сверху: `{ id: 'g…', t0, t, c: 'w'|'b'
   (цвет ребёнка), e (уровень Майи, 600…2600), me (уровень ребёнка, по которому Майя говорит «так ходят N%»),
   m: 'e2e4 e7e5 …' (ходы UCI через пробел от начальной позиции), res?: 'win'|'loss'|'draw' (нет — партия идёт),

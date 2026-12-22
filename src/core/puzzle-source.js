@@ -1,7 +1,7 @@
 /* core/puzzle-source.js — turns raw puzzle data into volumes (books on the shelf)
    and decides which puzzle comes next. This is the single place to swap in a
    smarter selection algorithm later: the rest of the app only calls
-   PuzzleSource.getVolumes() / getVolume(id) / getMixed() / pickNext(volume, player). */
+   PuzzleSource.getVolumes() / getVolume(id) / getMixed() / pickNext(volume, player) / pickLesson(player). */
 const PuzzleSource = (function () {
   function splitCSV(line) {
     if (line.indexOf('"') < 0) return line.split(',');
@@ -55,6 +55,7 @@ const PuzzleSource = (function () {
   }
 
   let cache = null, mixed = null;
+  const mixes = new Map();   // books together (the ids joined) → their puzzles, each once
   /** Books on the shelf, in order. */
   function getVolumes() {
     if (cache) return cache;
@@ -66,12 +67,20 @@ const PuzzleSource = (function () {
     return cache;
   }
   const getVolume = id => getVolumes().find(v => v.id === id) || null;
-  /** All books together: what the main Solve button draws from. */
+  /** Some books together: their puzzles, each once. */
+  function mixOf(vols) {
+    const key = vols.map(v => v.id).join(' ');
+    if (!mixes.has(key)) {
+      const seen = new Set(), puzzles = [];
+      for (const v of vols) for (const z of v.puzzles) if (!seen.has(z.id)) { seen.add(z.id); puzzles.push(z); }
+      mixes.set(key, { id: 'mix', index: -1, puzzles, mixed: true });
+    }
+    return mixes.get(key);
+  }
+  /** All books together: what the main Solve button starts (its puzzles — pickLesson). */
   function getMixed() {
     if (mixed) return mixed;
-    const seen = new Set(), puzzles = [];
-    for (const v of getVolumes()) for (const z of v.puzzles) if (!seen.has(z.id)) { seen.add(z.id); puzzles.push(z); }
-    mixed = { id: 'all', index: -1, puzzles, mixed: true };
+    mixed = Object.assign({}, mixOf(getVolumes()), { id: 'all' });
     return mixed;
   }
 
@@ -122,5 +131,47 @@ const PuzzleSource = (function () {
     return near[Math.floor(Math.random() * near.length)];
   }
 
-  return { getVolumes, getVolume, getMixed, pickNext, ratingWeight, parseCSV, isValid, parseBook };
+  /** A puzzle from the volume at random (the last CONFIG.avoidRecent skipped while there is a choice). */
+  function pickRandom(vol, player) {
+    const all = vol.puzzles; if (!all.length) return null;
+    const recent = new Set(((player && player.recent) || []).slice(0, Math.min(CONFIG.avoidRecent, all.length - 1)));
+    const pool = all.filter(z => !recent.has(z.id));
+    const src = pool.length ? pool : all;
+    return src[Math.floor(Math.random() * src.length)];
+  }
+
+  /** The books of a lesson for this player (player.books, Progress.bookMode): the normal flow — the books not switched
+      off (all of them when every book is off) — and the books marked «more often». */
+  function lessonBooks(player) {
+    const marks = (player && player.books) || {}, vols = getVolumes();
+    const on = vols.filter(v => marks[v.id] !== 'off');
+    return { flow: on.length ? on : vols, more: on.filter(v => marks[v.id] === 'p') };
+  }
+  /** The weight of the normal flow for this player: their own (✏️ → player.bookFlow, 0…max) or CONFIG.bookPick.main. */
+  function flowWeight(player) {
+    const W = CONFIG.bookPick, x = player && player.bookFlow;
+    return Number.isInteger(x) && x >= 0 && x <= W.max ? x : W.main;
+  }
+  /** The chance of a puzzle of a lesson coming from a book marked «more often» (each one), 0…1. */
+  function moreShare(player) {
+    const W = CONFIG.bookPick, n = lessonBooks(player).more.length;
+    return n ? W.priority / (flowWeight(player) + n * W.priority) : 0;
+  }
+  /** The chance of a puzzle of a lesson coming from the normal flow, 0…1 (no book marked — 1). */
+  function flowShare(player) {
+    const n = lessonBooks(player).more.length;
+    return n ? 1 - n * moreShare(player) : 1;
+  }
+
+  /** The next puzzle of a lesson (the main Solve): the normal flow (pickNext over the books not switched off)
+      with the player's weight (flowWeight), or one of the books marked «more often» (weight CONFIG.bookPick.priority
+      each) — a puzzle from it at random. The weight 0 and no book marked — the normal flow all the same. */
+  function pickLesson(player) {
+    const W = CONFIG.bookPick, B = lessonBooks(player), flow = mixOf(B.flow);
+    const ways = [{ w: flowWeight(player), vol: flow }].concat(B.more.map(v => ({ w: W.priority, vol: v })));
+    const way = weightedPick(ways, x => x.w) || ways[0];
+    return (way.vol === flow ? pickNext(flow, player) : pickRandom(way.vol, player)) || pickNext(flow, player);
+  }
+
+  return { getVolumes, getVolume, getMixed, pickNext, pickRandom, pickLesson, lessonBooks, moreShare, flowShare, flowWeight, ratingWeight, parseCSV, isValid, parseBook };
 })();

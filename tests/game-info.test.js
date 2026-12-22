@@ -31,7 +31,7 @@ module.exports = {
     await p.click('[data-list="done"] [data-info]'); await p.waitForSelector('.ginfo'); await p.waitForTimeout(120);   // the form focuses its first field a moment after it opens
     const form = await p.evaluate(() => [document.querySelector('.ginfo h2').textContent, document.querySelector('.ginfo [name="nm"]').placeholder,
       document.querySelector('.ginfo [data-yes]').textContent, document.querySelector('.ginfo [data-no]').textContent]);
-    assert(form.join('|') === 'Название и описание|Майя 900|Сохранить|Отмена', 'the form: ' + form);
+    assert(form.join('|') === 'Название и описание|Тёма — Майя 900|Сохранить|Отмена', 'the form (the name\'s hint — who played whom): ' + form);
     await p.fill('.ginfo [name="nm"]', '  Мой   первый {мат}  ');
     await p.fill('.ginfo [name="ds"]', 'Строка 1   \n\n\n\nСтрока 2\n%процент');
     await shot(p, 'game-info-form');
@@ -67,19 +67,30 @@ module.exports = {
       return ['nm' in g, 'ds' in g, r.querySelector('b').textContent, !!r.querySelector('.gdesc')]; });
     assert(plain.join() === 'false,false,Ничья · повторение,false', 'emptied — none: ' + plain);
 
+    // a game without a name: the form shows who played whom (White first) — saved as it is, still no name of its own
+    await p.click('[data-list="now"] [data-info]'); await p.waitForSelector('.ginfo'); await p.waitForTimeout(120);
+    assert(await p.$eval('.ginfo [name="nm"]', i => i.value) === 'Майя 1000 — Тёма', 'the name field: who played whom');
+    await p.click('.ginfo [data-yes]'); await p.waitForTimeout(150);
+    assert(await p.evaluate(() => !('nm' in Progress.current().games.find(x => x.id === 'gaaa2'))), 'left as it was — no name of its own');
+
     // a name again → after a reload (sanitize) it stays; the view shows it; the history shows it
     await p.evaluate(() => Progress.setGameInfo(Progress.current(), 'gaaa1', { nm: 'Ничья с Майей', ds: 'Повторили ходы.' }));
     await p.reload(); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)'));
     await p.evaluate(() => App.loadGame()); await p.evaluate(() => App.go('gameview', 'gaaa1')); await p.waitForSelector('.gview');
     const view = await p.evaluate(() => [document.querySelector('.ptxt b').textContent, document.querySelector('.ptxt span').textContent,
-      document.querySelector('.gvdesc').textContent, document.querySelector('.gvdesc').hidden, document.querySelector('.gvinfo [data-info]').textContent]);
-    assert(view[0] === 'Ничья с Майей' && view[1] === 'Майя 900 · белыми · Ничья · повторение' && view[2] === 'Повторили ходы.' && !view[3] && view[4] === '✏️ Название и описание',
+      document.querySelector('.gvdesc').textContent, document.querySelector('.gvdesc').classList.contains('none'), document.querySelector('.gvinfo [data-info]').textContent,
+      document.querySelector('.gvi-vs').hidden ? '' : document.querySelector('.gvi-vs').textContent]);
+    assert(view[0] === 'Ничья с Майей' && view[1] === 'Ничья · повторение' && view[2] === 'Повторили ходы.' && !view[3] && view[4] === '✏️ Изменить' && view[5] === 'Тёма — Майя 900',
       'the view: ' + view);
     await shot(p, 'game-info-view');
     // the view's ✏️: saved — the top changes at once
     await p.click('.gvinfo [data-info]'); await p.waitForSelector('.ginfo'); await p.waitForTimeout(120);   // the form focuses its first field a moment after it opens
-    await p.fill('.ginfo [name="nm"]', 'Новое имя'); await p.click('.ginfo [data-yes]'); await p.waitForTimeout(100);
-    assert(await p.$eval('.ptxt b', b => b.textContent) === 'Новое имя', 'the view: renamed at once');
+    const pre = await p.evaluate(() => [document.querySelector('.ginfo [name="nm"]').value, document.querySelector('.ginfo [name="ds"]').value]);
+    assert(pre.join('|') === 'Ничья с Майей|Повторили ходы.', 'the form holds the name and the description as they are: ' + pre);
+    await p.fill('.ginfo [name="nm"]', 'Новое имя'); await p.fill('.ginfo [name="ds"]', ''); await p.click('.ginfo [data-yes]'); await p.waitForTimeout(100);
+    const after = await p.evaluate(() => [document.querySelector('.ptxt b').textContent, document.querySelector('.gvdesc').textContent, document.querySelector('.gvdesc').classList.contains('none')]);
+    assert(after.join('|') === 'Новое имя|Описания пока нет|true', 'the view: renamed at once, no description — said so: ' + after);
+    await shot(p, 'game-info-view-nodesc');
     // the history: the game's rows by its name — here a game stored by hand has no rows; one begun here has
     await p.evaluate(() => { const pl = Progress.current(), g = Progress.startGame(pl, { color: 'w', elo: 800, me: 850 }); Progress.setGameInfo(pl, g.id, { nm: 'Утренняя', ds: '' }); App.go('home'); });
     await p.click('[data-history]'); await p.waitForTimeout(200); await p.$$eval('details.hday', a => a.forEach(d => { d.open = true; }));

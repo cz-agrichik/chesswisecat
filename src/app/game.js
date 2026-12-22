@@ -18,6 +18,8 @@
   const fullMoves = g => Math.ceil(Progress.gameMoves(g).length / 2);
   const RES_ICON = { win: '🏆', loss: '🙀', draw: '🤝' };
   const resText = g => `${T.t('gameResult')[g.res]} · ${T.t('gameEnd')[g.why]}`;
+  /** Who played whom, White first: «Тёма — Майя 900» — a game's name until it is given its own. */
+  const vsTitle = (pl, g) => (g.c === 'b' ? [T.t('gamesVs', g.e), pl.name] : [pl.name, T.t('gamesVs', g.e)]).join(' — ');
 
   /** The child's level for games: the Lichess rapid its puzzle rating means (game/levels.js), on the step. */
   function myLevel(pl) {
@@ -129,10 +131,12 @@
   }
 
   /* ================= a finished game: look through it, analyse it ================= */
-  // The board and the moves: a move clicked, ◀ ▶ (and the arrow keys, Home, End) — its position. «Анализировать» —
+  // The board and the moves: a move clicked, ◀ ▶ (and the arrow keys, Home, End) — its position; no ⏮ ⏭ buttons
+  // (pressed by chance too easily; gvNav keeps their names: the app takes the list by index). «Анализировать» —
   // for now the level of White and Black by the moves (countLevel; kept on this device only). PGN — from here too.
   let view = null;   // { board, k, states, moves, key }
-  function viewScreen(id) {
+  function viewScreen(arg) {   // the game's id, or { id, back } (App.viewGame: ✕ goes back there, e.g. the history)
+    const id = arg && typeof arg === 'object' ? arg.id : arg, back = (arg && arg.back) || 'games';
     endView();
     const pl = Progress.current(), rec = Progress.gameOf(pl, id);
     if (!rec) { setTimeout(() => App.show('games'), 0); return h('<section></section>'); }
@@ -153,10 +157,10 @@
         <div id="board"></div>
         <div class="side">
           <div class="card gvcard">
-            <div class="gvnav">${['⏮', '◀', '▶', '⏭'].map((x, i) => `<button class="btn ghost small" data-nav="${i}" aria-label="${esc(nav[i])}">${x}</button>`).join('')}</div>
+            <div class="gvnav">${[[1, '◀'], [2, '▶']].map(([i, x]) => `<button class="btn ghost small" data-nav="${i}" aria-label="${esc(nav[i])}">${x}</button>`).join('')}</div>
             <div class="gvmoves" role="list"></div>
           </div>
-          <div class="card gvinfo"><p class="gvdesc" hidden></p><button class="linkbtn" data-info></button></div>
+          <div class="card gvinfo"><small class="gvi-vs" hidden></small><p class="gvdesc"></p><button class="linkbtn" data-info></button></div>
           <div class="card gvan">
             <div class="gvan-h"><b></b><button class="btn small" data-analyse></button></div>
             <div class="gvres"></div>
@@ -165,21 +169,24 @@
         </div>
       </div>
     </section>`);
-    // the top: the game's name (or «Майя 1100 · белыми»), how it ended; its description and ✏️ by the moves
+    // the top: the game's name (its own, else who played whom — «Тёма — Майя 1100») and how it ended; by the moves —
+    // who played whom (when the game has its own name), the description (or «none yet») and ✏️ to change both
     const info = () => {
-      const vs = `${T.t('gamesVs', rec.e)} · ${T.t(rec.c === 'w' ? 'gamesAsW' : 'gamesAsB')}`;
+      const vs = vsTitle(pl, rec);
       el.querySelector('.ptxt b').textContent = rec.nm || vs;
-      el.querySelector('.ptxt span').textContent = [rec.nm ? vs : '', rec.res ? resText(rec) : ''].filter(Boolean).join(' · ');
-      const d = el.querySelector('.gvdesc'); d.textContent = rec.ds || ''; d.hidden = !rec.ds;
+      el.querySelector('.ptxt span').textContent = rec.res ? resText(rec) : '';
+      const w = el.querySelector('.gvi-vs'); w.textContent = vs; w.hidden = !rec.nm;
+      const d = el.querySelector('.gvdesc'); d.textContent = rec.ds || T.t('gNoDesc'); d.classList.toggle('none', !rec.ds);
     };
     info();
-    el.querySelector('[data-info]').textContent = `✏️ ${T.t('gInfo')}`;
+    el.querySelector('[data-info]').textContent = `✏️ ${T.t('gEdit')}`;
+    el.querySelector('[data-info]').setAttribute('aria-label', T.t('gInfo'));
     el.querySelector('[data-info]').onclick = () => editInfo(rec, info);
     el.querySelector('.gvan-h b').textContent = T.t('gvAnalysis');
     el.querySelector('[data-analyse]').textContent = `🔍 ${T.t('gvAnalyse')}`;
     el.querySelector('[data-pgn]').textContent = `⬇ ${T.t('gamesPgn')}`;
     el.querySelector('[data-pgn]').onclick = () => download(Progress.current(), rec);
-    el.querySelector('[data-quit]').onclick = () => App.go('games');
+    el.querySelector('[data-quit]').onclick = () => App.go(back);
 
     // the moves: «1. e4 e5», each a button (its position); the start — before them
     const list = el.querySelector('.gvmoves');
@@ -198,11 +205,11 @@
       if (k) board.setLastMove(moves[k - 1]);
       list.querySelectorAll('.gvm').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
       const on = list.querySelector('.gvm.on'); if (on) on.scrollIntoView({ block: 'nearest' });
-      el.querySelector('[data-nav="0"]').disabled = el.querySelector('[data-nav="1"]').disabled = k === 0;
-      el.querySelector('[data-nav="2"]').disabled = el.querySelector('[data-nav="3"]').disabled = k === states.length - 1;
+      el.querySelector('[data-nav="1"]').disabled = k === 0;
+      el.querySelector('[data-nav="2"]').disabled = k === states.length - 1;
     };
     list.onclick = e => { const b = e.target.closest('.gvm'); if (b) show(+b.dataset.k); };
-    el.querySelector('.gvnav').onclick = e => { const b = e.target.closest('[data-nav]'); if (!b) return; const i = +b.dataset.nav; show(i === 0 ? 0 : i === 1 ? view.k - 1 : i === 2 ? view.k + 1 : states.length - 1); };
+    el.querySelector('.gvnav').onclick = e => { const b = e.target.closest('[data-nav]'); if (!b) return; show(+b.dataset.nav === 1 ? view.k - 1 : view.k + 1); };
     view.key = e => {
       if (e.target.closest('input, textarea')) return;
       const k = { ArrowLeft: view.k - 1, ArrowRight: view.k + 1, Home: 0, End: states.length - 1 }[e.key];
@@ -297,14 +304,19 @@
     el.querySelector('h2').textContent = T.t('gInfo');
     el.querySelector('.gi-n').textContent = T.t('gName');
     el.querySelector('.gi-d').textContent = T.t('gDesc');
-    const nm = el.querySelector('[name="nm"]'), ds = el.querySelector('[name="ds"]');
-    nm.value = g.nm || ''; nm.placeholder = T.t('gamesVs', g.e);
+    // the name as it is shown: its own, else who played whom; left so (or emptied) — the game has no name of its own
+    const nm = el.querySelector('[name="nm"]'), ds = el.querySelector('[name="ds"]'), vs = vsTitle(Progress.current(), g);
+    nm.value = g.nm || vs; nm.placeholder = vs;
     ds.value = g.ds || ''; ds.placeholder = T.t('gDescPh');
     el.querySelector('[data-no]').textContent = T.t('cancel');
     el.querySelector('[data-yes]').textContent = T.t('save');
     const close = UI.modal(el);
     el.querySelector('[data-no]').onclick = () => close();
-    el.onsubmit = e => { e.preventDefault(); Progress.setGameInfo(Progress.current(), g.id, { nm: nm.value, ds: ds.value }); close(); after(); };
+    el.onsubmit = e => {
+      e.preventDefault();
+      const name = nm.value.replace(/\s+/g, ' ').trim();
+      Progress.setGameInfo(Progress.current(), g.id, { nm: name === vs ? '' : name, ds: ds.value }); close(); after();
+    };
   }
 
   /** 🗑 — delete a game, finished or not (asked first: it can't be brought back). */

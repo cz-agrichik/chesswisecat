@@ -23,6 +23,12 @@ const CONFIG = {
   // more than maxSteps steps out → not picked at all.
   // Now: target x-200..x; x-400..x-200 and x..x+200 → ½; x-600..x-400 and x+200..x+400 → ¼.
   ratingWindow: { low: -200, high: 100, step: 150, maxSteps: 2 },
+  // The main Solve (all books, core/puzzle-source.js → pickLesson): the normal flow — puzzles by the level from
+  // every book that is not switched off — has the weight `main` (each player may set their own, 0…max: ✏️ →
+  // player.bookFlow); each book marked «more often» on its page — the weight `priority` (a puzzle from it at random).
+  // 4 books marked: the normal flow ½, each book ⅛. The weight 0 — only the marked books (none marked — the normal
+  // flow all the same). A book switched off is never in a lesson (it is still solved from its page).
+  bookPick: { main: 4, priority: 1, max: 10 },
 
   // Pause after a wrong move: the board greys out and an hourglass counts down,
   // so the child thinks instead of clicking again. k-th mistake → k × pauseSec seconds.

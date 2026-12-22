@@ -16,7 +16,7 @@ module.exports = {
           pl.history = Array.from({ length: 30 }, (_, i) => { const v = vols[i % vols.length], z = v.puzzles[i], s = [2, 2, 1, 0][i % 4], d = s === 2 ? 9 : -5; R += d; return { t: now - (30 - i) * 5400e3, id: z.id, v: v.id, r: z.rating, s, d, R }; }).reverse();
           pl.played = 30; pl.clean = 15; pl.rating = R; pl.bestRating = R; Progress.save();
         });
-        await p.reload(); await p.waitForTimeout(300);
+        await p.reload(); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)'));   // the start is over (else the click may land on the boot screen)
         const tag = `${lang}-${w}`;
         await shot(p, `home-${tag}`, true);
         const wide = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);

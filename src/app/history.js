@@ -8,7 +8,9 @@
    A day: its stars (⭐ — every point of the day, puzzles and openings together), then puzzles by
    result (★★ / ★ / 🌱), openings by result (✓ right / ✗ missed / 🌱 met / ▶ gone through whole)
    and the rating. Every row is the same: time, icon, what + how it went, the stars it gave, the rating
-   change (a column of its own: puzzles and a hand-set rating; openings do not move the rating). */
+   change (a column of its own: puzzles and a hand-set rating; openings do not move the rating).
+   A game with Maia: a day says it began, or — begun and finished that day — only how it ended; a finished game
+   has «Просмотр» (the game view, ✕ back to the history). Book names wrap, never cut. */
 (function () {
   const { h, esc } = UI;
   const T = Texts;
@@ -182,7 +184,9 @@
     stats.push(`<em class="${r1 > r0 ? 'up' : r1 < r0 ? 'down' : ''}">🏅 ${r1 === r0 ? r1 : `${r0} → ${r1}`}</em>`);
     head.querySelector('.hday-s').innerHTML = stats.join('');
     const list = h('<div class="card hlist"></div>');
-    for (const e of g.items) list.append(e.k === 'o' ? openingRow(e, fmtTime) : e.k === 'd' ? drillRow(e, fmtTime) : e.k === 'r' ? ratingRow(e, fmtTime)
+    // a game begun and finished this day: only its end (how it went, «Просмотр»)
+    const ended = new Set(g.items.filter(e => e.k === 'g' && e.v !== 'start').map(e => e.id));
+    for (const e of g.items.filter(x => !(x.k === 'g' && x.v === 'start' && ended.has(x.id)))) list.append(e.k === 'o' ? openingRow(e, fmtTime) : e.k === 'd' ? drillRow(e, fmtTime) : e.k === 'r' ? ratingRow(e, fmtTime)
       : e.k === 'g' ? gameRow(e, fmtTime) : puzzleRow(e, fmtTime));
     day.append(list);
     return [day];
@@ -260,15 +264,24 @@
   }
 
   /** A game with Maia: begun (and the colour) or how it ended and why; a game given a name — by its name (Maia's level
-      after it). A tap opens the games (to continue one). */
+      after it). The end of a game (still kept): «Просмотр»; a tap on a finished game's row — the game view, on one being
+      played — the games (to continue it). */
   function gameRow(e, fmtTime) {
-    const g = Progress.gameOf(Progress.current(), e.id), nm = g && g.nm;
+    const g = Progress.gameOf(Progress.current(), e.id), nm = g && g.nm, done = !!(g && g.res);
     const res = { win: 'c2', loss: 'c0', draw: 'c1' }[e.v];
     const sub = e.v === 'start' ? `${esc(T.t('histGameStart'))} · ${esc(T.t(e.m === 'b' ? 'gamesAsB' : 'gamesAsW'))}`
       : `<span class="res ${res}">${esc(T.t('gameResult')[e.v])}</span>${e.x ? ' · ' + esc(T.t('gameEnd')[e.x]) : ''}`;
     const r = row(e, fmtTime, { cls: 'gm', icon: `<i class="hicon" aria-hidden="true">${e.v === 'start' ? (e.m === 'b' ? '♚' : '♔') : { win: '🏆', loss: '🙀', draw: '🤝' }[e.v]}</i>`,
       title: nm || T.t('histGame', e.r), extra: nm ? ` <span class="hpr">(${esc(T.t('gamesVs', e.r))})</span>` : '', sub, stars: false });
-    if (App.gameAvailable()) { r.setAttribute('role', 'button'); r.tabIndex = 0; r.onclick = () => App.openGame(); }
+    if (!App.gameAvailable()) return r;
+    r.setAttribute('role', 'button'); r.tabIndex = 0;
+    r.onclick = () => (done ? App.viewGame(e.id, 'history') : App.openGame());
+    if (done && e.v !== 'start') {   // the end of a game: «Просмотр» in place of the stars and the rating change (a game moves neither)
+      r.querySelectorAll('.hpts, .hdelta').forEach(x => x.remove());
+      const b = h(`<button type="button" class="btn ghost small hview">👁 ${esc(T.t('gvView'))}</button>`);
+      b.onclick = ev => { ev.stopPropagation(); UI.sound.unlock(); App.viewGame(e.id, 'history'); };
+      r.append(b);
+    }
     return r;
   }
 

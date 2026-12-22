@@ -419,6 +419,15 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
   font-weight: 700; font-size: .7rem; line-height: 1.22; letter-spacing: .015em; color: var(--sp, #23264A); text-align: center; }
 .book.tome[style*="--sp:#fff"] .book-spine { text-shadow: 0 1px 1px rgba(0, 0, 0, .35); }
 .vcard { margin-top: 16px; padding: 14px; }
+/* a book in lessons (app/volume.js): as usual / more often / off; on the shelf — its mark (app/home.js) */
+.bmode { margin-top: 16px; padding: 14px; }
+.bmode .seg { margin: 10px 0 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bmode .segb { white-space: normal; line-height: 1.15; padding: 8px 3px; font-size: clamp(.72rem, 3.4vw, .95rem); hyphens: auto; -webkit-hyphens: auto; }
+.bmode .bm-hint { margin: 0; font-weight: 700; font-size: .9rem; }
+.book-mark { position: absolute; top: -12px; right: -10px; font-size: 22px; line-height: 1; z-index: 2; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .35)); }
+.book.tome.bm-off { background: color-mix(in srgb, var(--c) 35%, #d9d9d9); box-shadow: none; }
+.book.tome.bm-off > :not(.book-mark) { opacity: .55; }
+.shelfmarks { margin: 12px 4px 0; font-weight: 800; color: var(--muted); text-align: center; }
 .vgrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
 .vc { display: inline-grid; place-items: center; aspect-ratio: 1; min-width: 0; border-radius: 6px; font-size: .62rem; font-style: normal; font-weight: 800; letter-spacing: -1px;
   background: var(--paper-2); border: 2px solid var(--grey); color: #23264A; }
@@ -528,8 +537,8 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .hchart { position: relative; padding: 10px 12px 10px; margin-bottom: 12px; }
 /* a week / a month / all time */
 .hseg { display: flex; gap: 4px; padding: 3px; margin: 0 0 10px; border-radius: 999px; background: var(--paper-2); border: 2px solid var(--grey); }
-.hseg button { flex: 1; min-width: 0; padding: 6px 8px; border: 0; border-radius: 999px; background: transparent; color: var(--text);
-  font: inherit; font-weight: 800; font-size: .85rem; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hseg button { flex: 1; min-width: 0; padding: 6px 4px; border: 0; border-radius: 999px; background: transparent; color: var(--text);
+  font: inherit; font-weight: 800; font-size: clamp(.76rem, 3.6vw, .85rem); line-height: 1.15; cursor: pointer; white-space: normal; }   /* a long word wraps, never «…» */
 .hseg button[aria-pressed="true"] { background: var(--sun); color: #23264A; box-shadow: 0 2px 0 #23264A; }
 .hc-plot { position: relative; margin-top: 6px; touch-action: pan-y; }
 .hc-plot svg { display: block; width: 100%; height: 110px; }
@@ -549,7 +558,7 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .hbk { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 .hbk .hlv-r { grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) 2.2em; }
 @media (min-width: 600px) { .hbk .hlv-r { grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 2.2em; } }
-.hbk .hlv-x { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbk .hlv-x { text-align: left; white-space: normal; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; line-height: 1.15; }   /* a long name wraps, never cut */
 .hbk-g > summary { list-style: none; cursor: pointer; border-radius: 10px; padding: 3px 0; }
 .hbk-g > summary::-webkit-details-marker { display: none; }
 .hbk-g > summary:hover { background: var(--paper-2); }
@@ -597,6 +606,7 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 @media (max-width: 440px) { .hrow { gap: 6px; grid-template-columns: auto 18px minmax(0, 1fr) 3em 3.5em; } .hlist { padding: 4px 8px; } }
 .hrow .hdelta { font-weight: 800; white-space: nowrap; justify-self: end; }   /* a wide change (a hand-set rating) goes left, into the empty stars */
 .hrow .hdelta.zero { opacity: .4; }
+.hrow .hview { grid-column: 4 / 6; justify-self: end; white-space: nowrap; padding: 6px 10px; }   /* a finished game: «Просмотр» across the stars and the change */
 .hbody { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .hbody .hbook { font-weight: 800; }
 .hsit .res.c2 { color: #1F8A4C; } .hsit .res.c1 { color: #B7791F; } .hsit .res.c0 { color: #D23B55; }
@@ -900,6 +910,8 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .ginfo .field textarea { font-family: inherit; font-size: 1rem; font-weight: 600; min-height: 120px; }
 .gvinfo { padding: 10px 14px; }
 .gvinfo .gvdesc { margin: 0 0 6px; white-space: pre-line; overflow-wrap: anywhere; font-weight: 600; }
+.gvinfo .gvdesc.none { color: var(--muted); font-style: italic; }
+.gvinfo .gvi-vs { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 800; }
 .gvinfo .linkbtn { margin: 0; padding: 2px 0; }
 .grow .glv.muted { color: var(--muted); font-weight: 700; }
 .grow .glv .linkbtn { display: inline; margin: 0; padding: 2px 0; font-size: .9rem; color: var(--sky-ink, #1F5FA8); }
@@ -908,7 +920,7 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .grow .glv-bar { display: block; height: 8px; margin-top: 4px; max-width: 220px; }
 /* a finished game, looked through: ⏮ ◀ ▶ ⏭, the moves (each a button, the current one lit), the analysis */
 .gvcard { padding: 10px 12px; }
-.gvnav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.gvnav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 8px; }
 .gvnav .btn { min-height: 44px; font-size: 1.1rem; padding: 4px 0; }
 .gvnav .btn:disabled { opacity: .4; }
 .gvmoves { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; }

@@ -138,14 +138,22 @@ module.exports = {
       && V.EndReason === 'Resignation' && V.PlyCount === '2' && /^Учёный Кот-Шахматист: Майя 800$/.test(V.Event) && /^\d{4}\.\d\d\.\d\d$/.test(V.Date)
       && /\n\n1\. e4 \S+ 0-1\n$/.test(done.pgn), 'the PGN: ' + done.pgn);
     assert(done.hist.join() === 'g:loss:resign:800:w,g:start::800:w', 'the history: begun and ended: ' + done.hist);
-    // the history after a reload (the stored player goes through sanitize): the two game rows
+    // the history after a reload (the stored player goes through sanitize): begun and finished today — one row, how it
+    // ended, «Просмотр» → the game view, ✕ → back to the history
     await p.reload(); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)'));
     await p.evaluate(() => App.go('home')); await p.click('[data-history]'); await p.waitForTimeout(200); await p.$$eval('details.hday', a => a.forEach(d => { d.open = true; }));   // the days are folded
     const rows = await p.$$eval('.hrow.gm', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ')));
-    assert(rows.length === 2 && /Игра с Майей 800 Поражение · сдача/.test(rows[0]) && /Игра с Майей 800 началась · белыми/.test(rows[1]), 'game rows in the history: ' + rows);
+    assert(rows.length === 1 && /Игра с Майей 800 Поражение · сдача 👁 Просмотр$/.test(rows[0]), 'one game row in the history (begun and ended today): ' + rows);
     await shot(p, 'history-games');
+    await p.click('.hrow.gm .hview'); await p.waitForSelector('.gview');
+    await p.click('.gview [data-quit]'); await p.waitForSelector('.history');
+    // begun yesterday, finished today: today — how it ended; yesterday — that it began
+    await p.evaluate(() => { const H = Progress.current().history; H[1].t -= 864e5; App.go('history'); }); await p.waitForTimeout(150);
+    await p.$$eval('details.hday', a => a.forEach(d => { d.open = true; }));
+    const two = await p.$$eval('.hrow.gm', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ')));
+    assert(two.length === 2 && /Поражение · сдача/.test(two[0]) && /началась · белыми$/.test(two[1]) && !/Просмотр/.test(two[1]), 'two days — two rows: ' + two);
     // delete the finished game
-    await p.click('.hrow.gm'); await p.waitForSelector('.games');
+    await p.evaluate(() => App.openGame()); await p.waitForSelector('.games');
     await p.click('[data-list="done"] [data-del]'); await p.waitForTimeout(150); await p.click('[data-yes]'); await p.waitForTimeout(150);
     assert(await p.evaluate(() => !Progress.current().games && !document.querySelector('[data-list="done"] .grow')), 'the game deleted');
     // an unfinished game can be deleted too
@@ -171,7 +179,7 @@ module.exports = {
     await p.click('[data-nav="2"]'); at = await pos(); assert(at[0] === 'e5', '▶: ' + at);
     await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); at = await pos(); assert(at[0] === '♘c6', '→ →: ' + at);
     await p.keyboard.press('Home'); at = await pos();
-    assert(at[0] === '' && await p.$eval('[data-nav="0"]', b => b.disabled) && await p.$eval('[data-nav="1"]', b => b.disabled), 'Home — the start, ⏮ ◀ off: ' + at);
+    assert(at[0] === '' && await p.$eval('[data-nav="1"]', b => b.disabled) && !(await p.$('[data-nav="0"], [data-nav="3"]')), 'Home — the start, ◀ off; no ⏮ ⏭: ' + at);
     await shot(p, 'game-view');
     // «Анализировать»: the levels, with a bar, the page alive (Maia in a worker)
     await p.evaluate(() => { window.__fr = { n: 0, t0: performance.now(), bar: 0 }; const tick = () => { __fr.n++; const i = document.querySelector('.glv-bar i'); if (i) __fr.bar = Math.max(__fr.bar, parseFloat(i.style.width) || 0); if (!__fr.stop) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });

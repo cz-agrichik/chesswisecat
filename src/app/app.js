@@ -150,9 +150,13 @@ const App = (function () {
   function openGame(id) {
     return loadGame().then(() => (id ? go('game', id) : go('games')), e => { console.warn('game:', e); UI.toast(T.t('gameLoadFail')); });
   }
+  /** A finished game to look through (app/game.js → 'gameview'); ✕ there goes back to `back` (the games by default). */
+  function viewGame(id, back) {
+    return loadGame().then(() => go('gameview', { id, back }), e => { console.warn('game:', e); UI.toast(T.t('gameLoadFail')); });
+  }
 
   return {
-    screen: register, go, show, render, refresh, applyLang, boot, isPapakot, gameAvailable, loadGame, openGame,
+    screen: register, go, show, render, refresh, applyLang, boot, isPapakot, gameAvailable, loadGame, openGame, viewGame,
     current: () => screen,
     GOAL, bookColor, spineInk, lessonView, allBooks, pauseSecOf, resultMark, showPause, hidePause,
     debug: () => ({ screen, session: App.play && App.play.session() }),

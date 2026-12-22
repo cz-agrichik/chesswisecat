@@ -27,6 +27,15 @@ Texts.add('uz', { name: "Oʻzbekcha", locale: 'uz-UZ',
   legClean: 'xatosiz', legMistakes: 'xatolar bilan', legGuided: 'strelkalar bilan', legNone: 'hali yoʻq',
   volStats: (s, n, c) => `${n} tadan ${s} tasi yechildi, xatosiz — ${c}`,
   puzzleN: i => `${i}-masala`, solveBook: 'Shu kitobdan masala yechish',
+  bookModeQ: 'Darslarda', bookModes: ['Odatdagidek', '⭐ Koʻproq', '🚫 Oʻchirish'],
+  bookModeHint: (m, pct) => (m === 'p' ? `Dars masalalarining taxminan ${pct}% i shu kitobdan — aralash va har xil qiyinlikda. Ulushi oʻyinchi sozlamalarida oʻzgaradi: ✏️ → «Oddiy masalalar vazni».`
+    : m === 'off' ? 'Darslarda bu kitobdan masala berilmaydi. Uni shu yerda, yuqoridagi tugma bilan yechish mumkin.'
+      : 'Bu kitob masalalari darslarda boshqalari bilan birga uchraydi.'),
+  bookMarks: { p: 'darslarda koʻproq', off: 'darslarda oʻchirilgan' },
+  bookFlowLabel: 'Oddiy masalalar vazni',
+  bookFlowHint: (w, n, flow, more) => (!n ? '⭐ kitoblarga nisbatan (har birining vazni 1). Hozir ⭐ kitob yoʻq — darsning hamma masalalari oddiy, darajaga qarab.'
+    : !w ? `0 — faqat ⭐ kitoblar: har biri dars masalalarining ${more}% ini beradi.`
+      : `Oddiy masalalar (darajaga qarab) — darsning ${flow}% i, har bir ⭐ kitob — ${more}% (vazni 1).`),
   quit: 'Chiqish', tries: 'Urinishlar', stay: 'Qolish',
   quitConfirm: 'Chiqilsinmi? Dars ballari saqlanadi.',
   lessonN: n => `${n}-dars`, ofGoal: (p, g) => `⭐ ${p} / ${g}`,
@@ -208,6 +217,7 @@ Texts.add('uz', { name: "Oʻzbekcha", locale: 'uz-UZ',
   gamesPgn: 'PGN yuklab olish', gamesDelete: 'Oʻchirish', gamesDeleteAsk: 'Partiya oʻchirilsinmi? Uni qaytarib boʻlmaydi.',
   // a game's name and description (the games' list ✏️, the view): kept with the game, in the PGN too
   gInfo: 'Nomi va tavsifi', gName: 'Nomi', gDesc: 'Tavsifi', gDescPh: 'Partiyada nima boʻldi, nimani eslab qolish kerak…',
+  gEdit: 'Oʻzgartirish', gNoDesc: 'Hali tavsif yoʻq',
   gameResult: { win: 'Gʻalaba', loss: 'Magʻlubiyat', draw: 'Durang' },
   gameEnd: { mate: 'mat', stalemate: 'pat', repetition: 'takrorlash', fifty: '50 yurish', material: 'donalar kam', resign: 'taslim' },
   gameLoading: p => `Maia tayyorlanmoqda… ${p}% (birinchi marta — taxminan 40 MB)`,

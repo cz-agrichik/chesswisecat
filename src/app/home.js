@@ -3,7 +3,8 @@
    matters most), the big Solve button, and the tiles that open the rest — the openings, games with Maia, the
    puzzle shelf, the history, the level by a game (maia-level.html). The app's name is not shown (only for screen readers):
    the cat says who we are.
-   Shelf ('shelf'): the bookcase with all the books — a tile on the home screen opens it. */
+   Shelf ('shelf'): the bookcase with all the books — a tile on the home screen opens it. A book marked on its page
+   (app/volume.js) has a mark: ⭐ more often in lessons, 🚫 off (dimmed); a line under the bookcase says what they mean. */
 (function () {
   const { h, esc } = UI;
   const T = Texts;
@@ -141,16 +142,25 @@
     }
     const last = body.lastElementChild;
     if (last && last.children.length < perShelf) last.append(h('<span class="deco" aria-hidden="true">🪴</span>'));
+    // the marks in use: what ⭐ and 🚫 mean
+    const marks = T.t('bookMarks'), used = new Set(vols.map(v => Progress.bookMode(pl, v.id)).filter(Boolean));
+    if (used.size) {
+      const lg = h('<p class="shelfmarks"></p>');
+      lg.textContent = ['p', 'off'].filter(m => used.has(m)).map(m => `${MARK[m]} ${marks[m]}`).join(' · ');
+      el.append(lg);
+    }
     return el;
   }
 
+  const MARK = { p: '⭐', off: '🚫' };   // a book in lessons: more often / off (Progress.bookMode)
   function bookEl(vol, pl) {
-    const st = Progress.volumeStats(pl, vol), c = App.bookColor(vol);
-    const b = h(`<button class="book tome" style="--c:${c};--sp:${App.spineInk(c)}">
+    const st = Progress.volumeStats(pl, vol), c = App.bookColor(vol), m = Progress.bookMode(pl, vol.id);
+    const b = h(`<button class="book tome${m ? ' bm-' + m : ''}" style="--c:${c};--sp:${App.spineInk(c)}">
       <span class="book-band"></span><span class="book-spine"></span><span class="book-cap">${Math.round(st.solved / st.n * 100)}%</span><span class="book-band low"></span>
+      ${m ? `<span class="book-mark" aria-hidden="true">${MARK[m]}</span>` : ''}
     </button>`);
     b.querySelector('.book-spine').textContent = T.bookShort(vol);
-    b.setAttribute('aria-label', T.t('bookAria', T.bookTitle(vol), st.solved, st.n));
+    b.setAttribute('aria-label', T.t('bookAria', T.bookTitle(vol), st.solved, st.n) + (m ? ` · ${T.t('bookMarks')[m]}` : ''));
     b.onclick = () => App.go('volume', vol.id);
     return b;
   }

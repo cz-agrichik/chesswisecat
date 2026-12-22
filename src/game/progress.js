@@ -17,6 +17,8 @@ const Progress = (function () {
   const GAMES_MAX = 100;    // finished games with Maia kept per player (the oldest go); games being played — up to 20
   const GAME_NAME_MAX = 80, GAME_DESC_MAX = 1000;   // a game's name (one line) and description (lines), as the child typed them
   const GAME_ENDS = ['mate', 'stalemate', 'repetition', 'fifty', 'material', 'resign'];
+  const BOOK_MODES = ['p', 'off'];   // a book in lessons: more often / switched off (player.books)
+  const validFlow = x => Number.isInteger(x) && x >= 0 && x <= CONFIG.bookPick.max;   // player.bookFlow
   const S = { players: [], currentId: null, muted: !CONFIG.soundOnByDefault, lang: 'en', deleted: {} };
   const listeners = new Set();
   const changed = () => listeners.forEach(fn => fn());
@@ -38,6 +40,8 @@ const Progress = (function () {
       level: null,   // the puzzle level set by a grown-up (null — by the rating); the rating itself is never edited
       openingShare: CONFIG.drill.defaultShare,   // % of a lesson's cards that are opening cards (game/drill.js)
       drill: { on: {}, mv: {} },   // openings studied in lessons (on[id]) and the level of each learned move (mv['<position> <uci>'])
+      books: {},   // a book in lessons (the main Solve): 'p' — more often, 'off' — never; not there — as usual (CONFIG.bookPick)
+      bookFlow: CONFIG.bookPick.main,   // the weight of the normal flow beside the books marked «more often» (0…CONFIG.bookPick.max)
       createdAt: now, updatedAt: now,
     };
   }
@@ -52,6 +56,10 @@ const Progress = (function () {
     if (Texts.isGender(v.gender)) p.gender = v.gender;
     p.level = cleanLevel(v.level);
     if (CONFIG.drill.shares.includes(+v.openingShare)) p.openingShare = +v.openingShare;
+    if (validFlow(v.bookFlow)) p.bookFlow = v.bookFlow;
+    if (v.books && typeof v.books === 'object') {
+      for (const k of Object.keys(v.books).slice(0, 200)) if (BOOK_MODES.includes(v.books[k])) p.books[String(k).slice(0, 40)] = v.books[k];
+    }
     if (v.v !== SCHEMA) return p;
     if (v.drill && typeof v.drill === 'object') {
       for (const id of Object.keys(v.drill.on || {}).slice(0, 200)) if (v.drill.on[id]) p.drill.on[String(id).slice(0, 40)] = true;
@@ -157,7 +165,7 @@ const Progress = (function () {
   function ensureCurrent() { if (!S.players.find(p => p.id === S.currentId)) S.currentId = S.players[0] ? S.players[0].id : null; }
   const current = () => S.players.find(p => p.id === S.currentId) || null;
   function setCurrent(id) { S.currentId = id; const p = current(); if (p) S.lang = p.lang; save(); }
-  function addPlayer(name, avatarIdx, pauseSec, lang, gender, level, openingShare) {
+  function addPlayer(name, avatarIdx, pauseSec, lang, gender, level, openingShare, bookFlow) {
     const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const p = fresh(id, cleanName(name) || Texts.avName(avatarIdx), AVATARS[avatarIdx]);
     if (pauseSec !== undefined) p.pauseSec = Math.min(30, int(pauseSec));
@@ -165,13 +173,14 @@ const Progress = (function () {
     if (Texts.isGender(gender)) p.gender = gender;
     if (level !== undefined) p.level = cleanLevel(level);
     if (CONFIG.drill.shares.includes(+openingShare)) p.openingShare = +openingShare;
+    if (validFlow(bookFlow)) p.bookFlow = bookFlow;
     p.synced = false;
     S.players.push(p); S.currentId = p.id; save(); Cloud.push(p, 50);
     return p;
   }
   /** Rename / change avatar / settings. Progress stays attached to the id. */
   /** level: a number — puzzles of that level; null — by the rating; undefined — leave as is. */
-  function updatePlayer(id, { name, avatarIdx, pauseSec, lang, gender, level, openingShare }) {
+  function updatePlayer(id, { name, avatarIdx, pauseSec, lang, gender, level, openingShare, bookFlow }) {
     const p = S.players.find(x => x.id === id); if (!p) return null;
     if (name !== undefined) p.name = cleanName(name) || p.name;
     if (avatarIdx !== undefined && AVATARS[avatarIdx]) p.avatar = AVATARS[avatarIdx];
@@ -180,6 +189,7 @@ const Progress = (function () {
     if (Texts.isGender(gender)) p.gender = gender;
     if (level !== undefined) p.level = cleanLevel(level);
     if (openingShare !== undefined && CONFIG.drill.shares.includes(+openingShare)) p.openingShare = +openingShare;
+    if (validFlow(bookFlow)) p.bookFlow = bookFlow;
     touch(p);
     return p;
   }
@@ -265,6 +275,15 @@ const Progress = (function () {
     const lessonDone = closeLesson(p, L);
     touch(p);
     return { award, total, before, lesson: lessonDone || Object.assign({}, L), lessonDone };
+  }
+
+  /* ---------- books in lessons (core/puzzle-source.js → pickLesson) ---------- */
+  /** How a book goes into lessons: 'p' (more often), 'off' (never) or '' (as usual). */
+  const bookMode = (p, id) => (p && p.books && BOOK_MODES.includes(p.books[id]) ? p.books[id] : '');
+  function setBookMode(p, id, mode) {
+    p.books = p.books || {};
+    if (BOOK_MODES.includes(mode)) p.books[id] = mode; else delete p.books[id];
+    touch(p);
   }
 
   /* ---------- opening cards (game/drill.js) ---------- */
@@ -401,7 +420,7 @@ const Progress = (function () {
 
   return {
     AVATARS, NAME_MAX, HISTORY_MAX, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
-    record, recordOpening, openingWindow, setDrillOn, setDrillFam, recordDrill, pointsFor, expected, lessonOf, volumeStats,
+    record, recordOpening, openingWindow, setDrillOn, setDrillFam, recordDrill, pointsFor, expected, lessonOf, volumeStats, bookMode, setBookMode,
     startGame, gameMove, endGame, deleteGame, setGameInfo, gameOf, gameMoves, GAMES_MAX, GAME_NAME_MAX, GAME_DESC_MAX,
     family, normFamily, familyEmpty, applyFamily, canon, hasProgress,
     initCloud: () => Cloud.init(), markBusy: (id, on) => Cloud.markBusy(id, on),

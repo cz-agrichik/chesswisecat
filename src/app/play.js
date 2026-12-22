@@ -1,7 +1,9 @@
 /* app/play.js — a lesson: the board, the cat's lines, hearts, the think-pause
    after a mistake and the result sheet after each card. A card is a puzzle
    (PuzzleController) or, with the player's share, an opening card (DrillController,
-   game/drill.js) — while the checked openings have moves to learn. Owns no chess logic. */
+   game/drill.js) — while the checked openings have moves to learn. Opening cards and the books
+   marked «more often» / «off» (PuzzleSource.pickLesson) are only for the main Solve (all books);
+   a book chosen on the shelf gives its own puzzles and nothing else. Owns no chess logic. */
 (function () {
   const { h, esc, $ } = UI;
   const T = Texts;
@@ -63,12 +65,12 @@
 
   function loadPuzzle() {
     App.hidePause();
-    const pl = Progress.current();
-    const card = Drill.maybe(pl);
+    const pl = Progress.current(), lesson = !!session.vol.mixed;   // the main Solve; else one book from the shelf
+    const card = lesson ? Drill.maybe(pl) : null;
     if (card) return loadCard(card);
     session.card = null;
     $('.hearts').hidden = false;
-    const z = session.z = PuzzleSource.pickNext(session.vol, pl);
+    const z = session.z = lesson ? PuzzleSource.pickLesson(pl) : PuzzleSource.pickNext(session.vol, pl);
     if (session.puzzle) session.puzzle.dispose();
     $('#sheet').hidden = true; $('#tools').hidden = false;
     updateHeader(); updateHearts(CONFIG.triesBeforeAnswer);

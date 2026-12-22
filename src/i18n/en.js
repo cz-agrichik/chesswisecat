@@ -23,6 +23,15 @@ Texts.add('en', { name: "English", locale: 'en-GB',
   legClean: 'no mistakes', legMistakes: 'with mistakes', legGuided: 'with arrows', legNone: 'not yet',
   volStats: (s, n, c) => `Solved ${s} of ${n}, ${c} without mistakes`,
   puzzleN: i => `Puzzle ${i}`, solveBook: 'Solve puzzles from this book',
+  bookModeQ: 'In lessons', bookModes: ['As usual', '⭐ More often', '🚫 Switch off'],
+  bookModeHint: (m, pct) => (m === 'p' ? `About ${pct}% of a lesson's puzzles come from this book — in any order and of any difficulty. The share is set in the player\u2019s settings: ✏️ → \u201cWeight of regular puzzles\u201d.`
+    : m === 'off' ? 'Lessons won\u2019t give puzzles from this book. You can still solve it here, with the button above.'
+      : 'Puzzles from this book come in lessons along with the others.'),
+  bookMarks: { p: 'more often in lessons', off: 'switched off in lessons' },
+  bookFlowLabel: 'Weight of regular puzzles',
+  bookFlowHint: (w, n, flow, more) => (!n ? 'Against the ⭐ books (weight 1 each). No book has ⭐ now — every puzzle of a lesson is a regular one, by level.'
+    : !w ? `0 — only the ⭐ books: each gives ${more}% of a lesson\u2019s puzzles.`
+      : `Regular puzzles (by level) — ${flow}% of a lesson, each ⭐ book — ${more}% (its weight is 1).`),
   quit: 'Quit', tries: 'Tries', stay: 'Stay',
   quitConfirm: 'Quit? Your lesson points are saved.',
   lessonN: n => `Lesson ${n}`, ofGoal: (p, g) => `⭐ ${p} of ${g}`,
@@ -204,6 +213,7 @@ Texts.add('en', { name: "English", locale: 'en-GB',
   gamesPgn: 'Download PGN', gamesDelete: 'Delete', gamesDeleteAsk: 'Delete the game? It can\'t be brought back.',
   // a game's name and description (the games' list ✏️, the view): kept with the game, in the PGN too
   gInfo: 'Name and description', gName: 'Name', gDesc: 'Description', gDescPh: 'What happened in the game, what to remember…',
+  gEdit: 'Edit', gNoDesc: 'No description yet',
   gameResult: { win: 'Won', loss: 'Lost', draw: 'Draw' },
   gameEnd: { mate: 'mate', stalemate: 'stalemate', repetition: 'repetition', fifty: '50 moves', material: 'too few pieces', resign: 'resigned' },
   gameLoading: p => `Maia is getting ready… ${p}% (about 40 MB the first time)`,
