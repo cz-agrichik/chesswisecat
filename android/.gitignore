@@ -7,3 +7,5 @@ local.properties
 captures/
 .cxx/
 .externalNativeBuild/
+# signed bundles and APKs (Build → Generate Signed App Bundle / APK): app/<edition>/release/
+app/*/release/
