@@ -5,7 +5,7 @@
      share and Stockfish's balance before / after, a big drop marks it ?? on the board, mate ends the game;
    - a stored game continued from its moves;
    - the real thing: the home button → the games (Maia's level — the child's own by default), a new game, Maia
-     (Maia-3) answers, the panel shows only the moves (a live game is not judged), every move saved, leave and continue, resign (on the top bar) → finished: PGN, delete; an unfinished game deleted; a finished game viewed (moves, ◀ ▶, keys) and
+     (Maia-3) answers, the panel shows only the moves (a live game is not judged), every move saved, leave and continue, resign (on the top bar) → finished: PGN (⬇ in the list too), delete; an unfinished game deleted; a finished game viewed (moves, ◀ ▶, keys) and
      analysed — the levels of White and Black (kept on this device only), the child's by all on the list;
      the start and the end in the history. */
 const { openApp, onePlayer, assert, shot, pkgDir } = require('./helpers');
@@ -138,6 +138,13 @@ module.exports = {
       && V.EndReason === 'Resignation' && V.PlyCount === '2' && /^Учёный Кот-Шахматист: Майя 800$/.test(V.Event) && /^\d{4}\.\d\d\.\d\d$/.test(V.Date)
       && /\n\n1\. e4 \S+ 0-1\n$/.test(done.pgn), 'the PGN: ' + done.pgn);
     assert(done.hist.join() === 'g:loss:resign:800:w,g:start::800:w', 'the history: begun and ended: ' + done.hist);
+    // ⬇ in the list: the same PGN, at once (no need to open the view)
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-list="done"] .grow [data-pgn]')]);
+    const file = require('fs').readFileSync(await dl.path(), 'utf8');
+    const want = await p.evaluate(() => App.game.fileName(Progress.current(), Progress.current().games[0]));
+    // (without a UTF-8 locale Chromium names a file with Cyrillic letters «download»)
+    const named = dl.suggestedFilename() === want || (dl.suggestedFilename() === 'download' && !/utf-?8/i.test(process.env.LC_ALL || process.env.LANG || ''));
+    assert(file === done.pgn && /^Тёма vs Maia 800 .*\.pgn$/.test(want) && named, 'the PGN from the list: ' + dl.suggestedFilename() + ' / ' + want);
     // the history after a reload (the stored player goes through sanitize): begun and finished today — one row, how it
     // ended, «Просмотр» → the game view, ✕ → back to the history
     await p.reload(); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)'));

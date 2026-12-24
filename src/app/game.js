@@ -279,13 +279,20 @@
           const lvl = levelText(pl, g); if (lvl) row.querySelector('.gbody').append(lvl);
           const look = h(`<button class="btn small" data-view>👁 ${esc(T.t('gvView'))}</button>`);
           look.onclick = () => { UI.sound.unlock(); App.go('gameview', g.id); };
-          row.append(look, infoBtn(el, g), delBtn(el, g));
+          row.append(look, pgnBtn(g), infoBtn(el, g), delBtn(el, g));
         }
         box.append(row);
       }
     }
   }
 
+  /** ⬇ — the game's PGN, straight from the list (the same file as «Скачать PGN» of the view). */
+  function pgnBtn(g) {
+    const b = h(`<button class="icon-btn small" data-pgn>⬇</button>`);
+    b.setAttribute('aria-label', T.t('gamesPgn')); b.title = T.t('gamesPgn');
+    b.onclick = () => download(Progress.current(), g);
+    return b;
+  }
   /** ✏️ — a game's name and description (then the list again). */
   function infoBtn(el, g) {
     const b = h(`<button class="icon-btn small" data-info>✏️</button>`);

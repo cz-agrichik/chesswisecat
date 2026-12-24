@@ -70,7 +70,7 @@ src/
   app/level-card.js          плашка уровня (на главной): фигура с цифрой, «до …», рапид Lichess
   app/players.js             игроки: выбор, создание, правка, удаление
   app/openings.js            «Дебюты»: список дебютов и разучивание
-  app/game.js                «Игры с Майей»: список (новая, текущие, прошедшие — PGN, ✏️ название и описание, удалить) и партия; после хода — Майя и Stockfish
+  app/game.js                «Игры с Майей»: список (новая, текущие, прошедшие — 👁 просмотр, ⬇ PGN сразу из списка, ✏️ название и описание, удалить) и партия; после хода — Майя и Stockfish
   app/account-ui.js          карточка «Прогресс в аккаунте» и окна входа («Что оставить?», «Устарело»)
   app/main.js                точка входа: Кот и полоска, пока качается data/; нет сети — «Попробовать ещё раз»
 tools/
@@ -82,6 +82,9 @@ tools/
   rating-study.js            исследование «рейтинг задач → рапид Lichess / ФШР» по игрокам Lichess (→ game/levels.js)
   maia_level.py              (Python; страница — maia-level.html; docs/MAIA_LEVEL.md) на какой уровень похожа партия из PGN — за обоих игроков, по модели Maia-3:
                              pip install onnxruntime chess numpy; python tools/maia_level.py game.pgn [--brief]
+  maia_mistakes.py           (Python + Node.js; docs/MAIA_LEVEL.md) ошибки, которых игрок своего уровня мог легко избежать: по PGN
+                             или папке PGN, за белых / чёрных / игрока по имени — позиции и хорошие ответы → PGN в «Claude outputs/»:
+                             python tools/maia_mistakes.py games/ --side grusiner --level 1500 [--bad неточность] [--avoid 0.5]; -h — все настройки
   export-fixtures.js         эталонные ответы логики сайта для тестов Android-приложения (android/core/src/test/resources)
   export-texts.js            слова сайта (i18n) для Android-приложения (android/core/src/main/resources/i18n/texts.json)
                              и взрослые реплики приложения (android/i18n-adult → texts-adult.json)
