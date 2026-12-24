@@ -158,11 +158,13 @@ module.exports = {
       if (l !== 'kk') assert(!/[А-Яа-яЁё]{3,}/.test(page.text.replace(/Тёма|Барсик|Русский|Қазақша/g, '')), `${l}: Russian left: ` + (page.text.replace(/Тёма|Барсик|Русский|Қазақша/g, '').match(/.{0,40}[А-Яа-яЁё]{3,}.{0,40}/) || [])[0]);
       assert(page.story.length > 300, `${l}: the story drawn again`);
     }
-    await p.selectOption('#lang', 'en');
+    await p.selectOption('#lang', 'en');   // the story is drawn again on the next frame
+    await p.waitForFunction(() => /White — Тёма/.test(document.querySelector('#storytext').textContent), null, { timeout: 5000 }).catch(() => {});
     assert(/White — Тёма/.test(await p.textContent('#storytext')) && /Summary/.test(await p.textContent('#storytext')), 'the story in English');
     await shot(p, 'level-page-en', true);
     await p.selectOption('#lang', 'ru');
-    assert(/Белые — Тёма/.test(await p.textContent('#storytext')), 'and back in Russian');
+    await p.waitForFunction(() => /Белые — Тёма/.test(document.querySelector('#storytext').textContent), null, { timeout: 5000 }).catch(() => {});
+    { const st = await p.textContent('#storytext'); assert(/Белые — Тёма/.test(st), 'and back in Russian: ' + st.slice(0, 200)); }
     assert(!p.errors.length, p.errors.join('\n'));
     await p.close();
   },

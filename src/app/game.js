@@ -15,6 +15,9 @@
   const G = CONFIG.game;
   const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
   const fig = san => san.replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
+  const MARKS_OF = x => ['', '', '?!', '?!', '?', '?', '??'][x.cls] || '?';   // a mistake's mark (level/mistakes.js MARKS)
+  const moveNo = ply => `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}`;
+  const pcText = q => `${(100 * q).toLocaleString(T.locale(), { maximumFractionDigits: q < 0.1 ? 1 : 0 })}%`;
   const fullMoves = g => Math.ceil(Progress.gameMoves(g).length / 2);
   const RES_ICON = { win: '🏆', loss: '🙀', draw: '🤝' };
   const resText = g => `${T.t('gameResult')[g.res]} · ${T.t('gameEnd')[g.why]}`;
@@ -46,7 +49,8 @@
       </div>
       <div class="card glvall" hidden></div>
       <h2 class="gh gh-now"></h2><div class="card glist" data-list="now"></div>
-      <h2 class="gh gh-done"></h2><div class="card glist" data-list="done"></div>
+      <div class="gh-row"><h2 class="gh gh-done"></h2><button class="btn ghost small" data-pgn-all hidden></button></div>
+      <div class="card glist" data-list="done"></div>
       <small class="gcredits"></small>
     </section>`);
     el.querySelector('h1').textContent = T.t('gamesTitle');
@@ -58,6 +62,8 @@
     el.querySelector('[data-color="b"]').textContent = T.t('gameBlack');
     el.querySelector('.gh-now').textContent = T.t('gamesNow');
     el.querySelector('.gh-done').textContent = T.t('gamesDone');
+    el.querySelector('[data-pgn-all]').textContent = `⬇ ${T.t('gamesPgnAll')}`;
+    el.querySelector('[data-pgn-all]').onclick = () => downloadAll(Progress.current());
     el.querySelector('.gcredits').innerHTML = credits();
     const range = el.querySelector('input[type="range"]'), num = el.querySelector('.glv-n');
     range.setAttribute('aria-label', T.t('gamesLevel'));
@@ -95,6 +101,39 @@
     }
     return out;
   }
+  /* ---- the child's mistakes in a game (level/mistakes.js), at a level typed in the viewer: on this device only ----
+     { playerId: { gameId: { lv, t, x: [the mistakes as findMistakes gives them] } } } — not in the progress, not synced */
+  const MISTAKES_KEY = 'chesswisecat.mistakes.v1';
+  const mistakesAll = () => { try { return JSON.parse(localStorage.getItem(MISTAKES_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const mistakesOf = (pl, gid) => (mistakesAll()[pl.id] || {})[gid] || null;
+  function mistakesSave(pl, gid, rec) {
+    const all = mistakesAll(), mine = all[pl.id] || (all[pl.id] = {});
+    if (rec) mine[gid] = rec; else delete mine[gid];
+    try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(all)); } catch (e) { /* storage full or unavailable */ }
+  }
+  const MK_LEVEL = 800;   // the level typed by default (for now)
+  const MK_COL = { r: '#DF5353', y: '#E8B10C', n: '#9AA0A6', g: '#22AC38' };   // easy to avoid, could avoid, no theme, not ours
+  // Stockfish for the analysis: the same position asked once (the moves of a game repeat little, its lines often)
+  const sfMemo = new Map();
+  function sfFor(fen) {
+    if (!sfMemo.has(fen)) {
+      const s = ChessCore.parseFEN(fen), st = ChessCore.status(s);
+      sfMemo.set(fen, st === 'mate' ? Promise.resolve({ score: { mate: 0, win: ChessCore.other(s.turn) }, best: null })
+        : st === 'stalemate' ? Promise.resolve({ score: { cp: 0 }, best: null })
+        : Engines.analyse(fen).catch(e => { sfMemo.delete(fen); throw e; }));
+    }
+    return sfMemo.get(fen);
+  }
+  /** Find the child's mistakes in a game at `lv` (Maia loaded if needed); kept on this device. onTick(text, 0…1). */
+  async function countMistakes(pl, rec, lv, onTick) {
+    const M = await Engines.mistakes();
+    await Engines.loadMaia(p => onTick(T.t('gLvLoading', Math.round(p * 100)), p));
+    const x = await M.findMistakes({ core: ChessCore, sf: sfFor, maia: inputs => Engines.predictBatch(inputs), plies: pliesOf(rec),
+      colour: rec.c, level: lv, onTick: f => onTick(T.t('gvMkCounting', Math.round(100 * f)), f) });
+    mistakesSave(pl, rec.id, { lv, t: Date.now(), x });
+    return x;
+  }
+
   let counting = null;   // the game whose level is being counted now (one at a time)
   /** Count a game's level: Maia (loaded if needed) on its moves; each side against the other's level as played
       (Maia's — the level chosen, the child's — its level then). onTick(text) — how far. */
@@ -133,7 +172,9 @@
   /* ================= a finished game: look through it, analyse it ================= */
   // The board and the moves: a move clicked, ◀ ▶ (and the arrow keys, Home, End) — its position; no ⏮ ⏭ buttons
   // (pressed by chance too easily; gvNav keeps their names: the app takes the list by index). «Анализировать» —
-  // for now the level of White and Black by the moves (countLevel; kept on this device only). PGN — from here too.
+  // the level of White and Black by the moves (countLevel, once) and the child's mistakes at the level typed
+  // (countMistakes; both kept on this device only): each marked in the list (?! ? ??, coloured by its kind), and the
+  // one picked — its mark on the board, the arrows of the good answers and a line on what it was. PGN — from here too.
   let view = null;   // { board, k, states, moves, key }
   function viewScreen(arg) {   // the game's id, or { id, back } (App.viewGame: ✕ goes back there, e.g. the history)
     const id = arg && typeof arg === 'object' ? arg.id : arg, back = (arg && arg.back) || 'games';
@@ -160,10 +201,13 @@
             <div class="gvnav">${[[1, '◀'], [2, '▶']].map(([i, x]) => `<button class="btn ghost small" data-nav="${i}" aria-label="${esc(nav[i])}">${x}</button>`).join('')}</div>
             <div class="gvmoves" role="list"></div>
           </div>
+          <div class="card gvmk" hidden></div>
           <div class="card gvinfo"><small class="gvi-vs" hidden></small><p class="gvdesc"></p><button class="linkbtn" data-info></button></div>
           <div class="card gvan">
             <div class="gvan-h"><b></b><button class="btn small" data-analyse></button></div>
+            <label class="gvlvl"><span></span><input type="number" data-level min="600" max="2600" step="50" inputmode="numeric"></label>
             <div class="gvres"></div>
+            <div class="gvmsum" hidden></div>
             <button class="linkbtn" data-pgn></button>
           </div>
         </div>
@@ -198,11 +242,33 @@
     if (!sans.length) list.append(h(`<p class="muted">${esc(T.t('gamesMoves', 0))}</p>`));
 
     const board = new BoardController(el.querySelector('#board'));
-    view = { board, k: states.length - 1, states, moves };
+    view = { board, k: states.length - 1, states, moves, mk: new Map() };   // mk: ply → the mistake
+    const mkBox = el.querySelector('.gvmk');
+    const sanAt = (k, u) => { const m = ChessCore.findMove(states[k], u); return m ? fig(GameController.san(states[k], m)) : u; };
+    const lineSan = (k, ucis) => { let s = states[k]; return ucis.map(u => { const m = ChessCore.findMove(s, u); const t = fig(GameController.san(s, m)); s = ChessCore.make(s, m); return t; }).join(' '); };
+    /** The mistake of move k (the position after it): its mark on the board, the good answers' arrows, a few words. */
+    const showMistake = k => {
+      const x = k ? view.mk.get(k - 1) : null;
+      mkBox.hidden = !x;
+      if (!x) return;
+      const m = moves[k - 1], mark = MARKS_OF(x);
+      board.showGlyph(m.to, mark, MK_COL[x.col]);
+      for (const a of x.alts) { const am = ChessCore.findMove(states[k - 1], a.uci); if (am) board.showArrow(am.from, am.to, 'alt'); }
+      const lv = (mistakesOf(Progress.current(), rec.id) || {}).lv;
+      const alts = x.alts.map(a => {
+        const extra = a.mate ? ` (${T.t('mkMate', a.mate)})` : a.tactic ? ` (${lineSan(k - 1, a.tactic)})` : '';
+        return `<b>${esc(sanAt(k - 1, a.uci))}</b>${esc(extra)} <small>${esc(pcText(a.p))}</small>`;
+      }).join(', ');
+      mkBox.innerHTML = `<div class="mkh"><i style="background:${MK_COL[x.col]}"></i><b>${esc(T.t('mkThemes')[x.theme])}</b></div>
+        <p class="mkmove">${esc(moveNo(x.ply))}${esc(sanAt(k - 1, x.uci))}${esc(mark)}</p>`
+        + (x.alts.length ? `<p class="mkalts">${esc(T.t(x.col === 'g' ? 'mkBetter' : 'mkNeed'))}: ${alts}</p>
+        <small class="mkshare">${esc(T.t('mkShare', pcText(x.share), lv))}</small>` : `<small class="mkshare">${esc(T.t('mkNone', lv))}</small>`);
+    };
     const show = k => {
       view.k = k = Math.max(0, Math.min(states.length - 1, k));
       board.setPosition(states[k], rec.c);
       if (k) board.setLastMove(moves[k - 1]);
+      showMistake(k);
       list.querySelectorAll('.gvm').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
       const on = list.querySelector('.gvm.on'); if (on) on.scrollIntoView({ block: 'nearest' });
       el.querySelector('[data-nav="1"]').disabled = k === 0;
@@ -218,28 +284,55 @@
     document.addEventListener('keydown', view.key);
     setTimeout(() => show(view.k), 0);   // once the board is on the page: the final position
 
-    // the analysis: for now — the level of White and Black (a result kept → shown at once)
-    const res = el.querySelector('.gvres'), btn = el.querySelector('[data-analyse]');
-    const result = () => {
+    // the analysis: the levels of White and Black (counted once) and the child's mistakes at the level typed
+    const res = el.querySelector('.gvres'), btn = el.querySelector('[data-analyse]'), sum = el.querySelector('.gvmsum');
+    const lvIn = el.querySelector('[data-level]');
+    el.querySelector('.gvlvl span').textContent = T.t('gvLevel');
+    lvIn.title = T.t('gvLevelHint');
+    lvIn.value = (mistakesOf(pl, rec.id) || {}).lv || MK_LEVEL;
+    const levels = () => {
       const r = levelsOf(Progress.current())[rec.id]; if (!r) return false;
       res.innerHTML = ['w', 'b'].map(c => {
         const d = r[c], who = c === rec.c ? Progress.current().name : `Maia ${rec.e}`;
         return `<div class="gvlv"><span>${c === 'w' ? '♔' : '♚'} <b>${esc(who)}</b></span><b>${d.n ? `≈ ${d.best}` : '—'}</b>${d.n ? `<small>${esc(T.t('gvRange', d.lo, d.hi, d.n))}</small>` : ''}</div>`;
       }).join('');
-      btn.hidden = true;
       return true;
     };
-    if (sans.length <= 6) { btn.hidden = true; res.innerHTML = `<p class="muted">${esc(T.t('gLvFew'))}</p>`; }
-    else if (!result()) btn.onclick = async () => {
+    /** The mistakes found (kept): marked in the list, counted by kind under the levels. */
+    const marks = () => {
+      const got = mistakesOf(Progress.current(), rec.id);
+      view.mk = new Map(((got && got.x) || []).map(x => [x.ply, x]));
+      list.querySelectorAll('.gvm').forEach(b => {
+        const x = view.mk.get(+b.dataset.k - 1);
+        b.classList.toggle('mk', !!x); b.style.setProperty('--mk', x ? MK_COL[x.col] : '');
+        const old = b.querySelector('.mkm'); if (old) old.remove();
+        if (x) b.append(h(`<i class="mkm">${esc(MARKS_OF(x))}</i>`));
+      });
+      if (!got) { sum.hidden = true; return; }
+      const n = { r: 0, y: 0, n: 0, g: 0 }; for (const x of got.x) n[x.col]++;
+      const words = T.t('mkCols');
+      sum.hidden = false;
+      sum.innerHTML = `<b>${esc(got.x.length ? T.t('gvMistakes', got.x.length, got.lv) : T.t('gvNoMistakes', got.lv))}</b>`
+        + (got.x.length ? `<div class="mkchips">${['r', 'y', 'n', 'g'].map((c, i) => `<span><i style="background:${MK_COL[c]}"></i>${n[c]} ${esc(words[i])}</span>`).join('')}</div>` : '');
+      if (view) showMistake(view.k);
+    };
+    levels(); marks();
+    if (sans.length <= 6) { btn.hidden = true; el.querySelector('.gvlvl').hidden = true; res.innerHTML = `<p class="muted">${esc(T.t('gLvFew'))}</p>`; }
+    else btn.onclick = async () => {
       if (counting) return;
-      counting = rec.id; btn.disabled = true;
-      res.innerHTML = '<span class="glv-now"></span><span class="gbar glv-bar"><i></i></span>';
-      const say = (t, f) => { if (!res.isConnected) return; res.querySelector('.glv-now').textContent = t; if (f != null) res.querySelector('.glv-bar i').style.width = Math.round(100 * f) + '%'; };
-      say(T.t('gLvCounting', 0), 0);
-      try { await countLevel(Progress.current(), rec, say); }
-      catch (e) { console.warn('level:', e); say(T.t('gLvFail')); btn.disabled = false; return; }
-      finally { counting = null; }
-      if (res.isConnected) result();
+      const lv = Math.max(600, Math.min(2600, Math.round(+lvIn.value || MK_LEVEL)));
+      lvIn.value = lv;
+      counting = rec.id; btn.disabled = true; lvIn.disabled = true;
+      const bar = h('<div class="gvnow"><span class="glv-now"></span><span class="gbar glv-bar"><i></i></span></div>');
+      res.after(bar);
+      const say = (t, f) => { if (!bar.isConnected) return; bar.querySelector('.glv-now').textContent = t; if (f != null) bar.querySelector('.glv-bar i').style.width = Math.round(100 * f) + '%'; };
+      try {
+        if (!levelsOf(Progress.current())[rec.id]) { say(T.t('gLvCounting', 0), 0); await countLevel(Progress.current(), rec, say); levels(); }
+        say(T.t('gvMkCounting', 0), 0);
+        await countMistakes(Progress.current(), rec, lv, say);
+        bar.remove(); marks();
+      } catch (e) { console.warn('analysis:', e); say(T.t('gLvFail')); }
+      finally { counting = null; btn.disabled = false; lvIn.disabled = false; }
     };
     return el;
   }
@@ -255,6 +348,7 @@
     const fmt = new Intl.DateTimeFormat(T.locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
     const games = pl.games || [];
     drawAll(el, pl);
+    el.querySelector('[data-pgn-all]').hidden = !games.some(g => g.res);
     for (const [key, list] of [['now', games.filter(g => !g.res)], ['done', games.filter(g => g.res)]]) {
       const box = el.querySelector(`[data-list="${key}"]`);
       box.innerHTML = '';
@@ -332,7 +426,7 @@
     del.setAttribute('aria-label', T.t('gamesDelete'));
     del.onclick = () => UI.confirm(T.t('gamesDeleteAsk'), T.t('gamesDelete'), () => {
       const pl = Progress.current();
-      Progress.deleteGame(pl, g.id); levelsSave(pl, g.id, null);   // its level goes too
+      Progress.deleteGame(pl, g.id); levelsSave(pl, g.id, null); mistakesSave(pl, g.id, null);   // its level and mistakes go too
       fill(el, pl);
     });
     return del;
@@ -384,9 +478,19 @@
     const [w, b] = g.c === 'w' ? [who, `Maia ${g.e}`] : [`Maia ${g.e}`, who];
     return `${safe(g.nm) ? safe(g.nm) + ' - ' : ''}${w} vs ${b} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}-${p2(d.getMinutes())}.pgn`;
   }
-  function download(pl, g) {
-    const name = fileOf(pl, g);
-    const url = URL.createObjectURL(new Blob([pgnOf(pl, g)], { type: 'application/x-chess-pgn' }));
+  function download(pl, g) { saveFile(fileOf(pl, g), pgnOf(pl, g)); }
+  /** «Скачать все PGN»: every finished game in one file, the oldest first, a blank line between them. */
+  function allPgn(pl) {
+    return (pl.games || []).filter(g => g.res).sort((a, b) => a.t0 - b.t0).map(g => pgnOf(pl, g)).join('\n');
+  }
+  function allFileOf(pl) {
+    const d = new Date(), p2 = x => String(x).padStart(2, '0'), n = (pl.games || []).filter(g => g.res).length;
+    const who = String(pl.name || '').replace(/[\\/:*?"<>|#&'%]+/g, '').replace(/\s+/g, ' ').trim() || 'player';
+    return `${who} vs Maia - ${n} games ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.pgn`;
+  }
+  function downloadAll(pl) { saveFile(allFileOf(pl), allPgn(pl)); }
+  function saveFile(name, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/x-chess-pgn' }));
     const a = h(`<a download="${esc(name)}" href="${url}" hidden></a>`);
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -523,5 +627,5 @@
   App.screen('games', gamesScreen);
   App.screen('game', gameScreen, end);
   App.screen('gameview', viewScreen, endView);
-  App.game = { now: () => g, pgn: pgnOf, fileName: fileOf, myLevel, levelsOf, LEVELS_KEY };
+  App.game = { now: () => g, pgn: pgnOf, fileName: fileOf, allPgn, allFileName: allFileOf, myLevel, levelsOf, LEVELS_KEY, MISTAKES_KEY, mistakesOf };
 })();

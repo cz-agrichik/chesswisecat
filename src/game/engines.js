@@ -57,7 +57,12 @@ const Engines = (function () {
 
   /* ---- Stockfish: one worker, one search at a time ---- */
   function loadSF() {
-    if (!sf) sf = new Promise((resolve, reject) => {
+    if (!sf) sf = startSF().catch(e => { sf = null; throw e; });
+    return sf;
+  }
+  /** A Stockfish worker, ready for UCI: { send, until, chain }. */
+  function startSF() {
+    return new Promise((resolve, reject) => {
       const w = new Worker(abs(SF)), listeners = new Set();
       const u = {
         send: c => w.postMessage(c),
@@ -69,12 +74,51 @@ const Engines = (function () {
         chain: Promise.resolve(),
       };
       w.onmessage = e => { for (const f of [...listeners]) f(String(e.data)); };
-      w.onerror = e => { sf = null; reject(new Error('stockfish: ' + (e.message || 'failed to start'))); };
-      const t = setTimeout(() => { sf = null; w.terminate(); reject(new Error('stockfish: no answer')); }, 30000);
+      w.onerror = e => reject(new Error('stockfish: ' + (e.message || 'failed to start')));
+      const t = setTimeout(() => { w.terminate(); reject(new Error('stockfish: no answer')); }, 30000);
       u.until(/^readyok/).then(() => { clearTimeout(t); resolve(u); });
       u.send('uci'); u.send('isready');
     });
-    return sf;
+  }
+
+  /** One search on a worker: the balance (as evaluate) and the best move (uci, or null — none: mate, stalemate). */
+  function search(u, fen) {
+    const turn = fen.split(' ')[1] === 'b' ? 'b' : 'w', other = turn === 'w' ? 'b' : 'w';
+    const job = u.chain.then(() => {
+      let score = null;
+      const done = u.until(/^bestmove/, l => {
+        const m = / score (cp|mate) (-?\d+)( (lower|upper)bound)?/.exec(l);
+        if (m && !m[3]) score = { kind: m[1], v: +m[2] };
+      });
+      u.send('position fen ' + fen);
+      u.send(`go depth ${CONFIG.game.sfDepth} movetime ${CONFIG.game.sfMs}`);
+      return done.then(line => {
+        const b = /^bestmove (\S+)/.exec(line), best = b && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(b[1]) ? b[1] : null;
+        if (!score) return { score: { cp: 0 }, best };
+        if (score.kind === 'cp') return { score: { cp: turn === 'w' ? score.v : -score.v }, best };
+        return { score: { mate: Math.abs(score.v), win: score.v > 0 ? turn : other }, best };
+      });
+    });
+    u.chain = job.catch(() => {});
+    return job;
+  }
+
+  /* ---- the analysis of a finished game (level/mistakes.js): a few workers of its own, side by side ---- */
+  // ≈ hundreds of positions: up to 3 workers (the cores but one), each one search at a time; a search goes to the
+  // worker with the fewest waiting. The game's own Stockfish (loadSF) is not among them.
+  let apool = null;
+  function analysePool() {
+    if (!apool) {
+      const n = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
+      apool = Array.from({ length: n }, () => ({ u: startSF(), wait: 0 }));
+    }
+    return apool;
+  }
+  /** Stockfish on a position for the analysis: { score: { cp } | { mate, win }, best: uci | null }. */
+  async function analyse(fen) {
+    const w = analysePool().reduce((a, b) => (b.wait < a.wait ? b : a));
+    w.wait++;
+    try { return await search(await w.u, fen); } finally { w.wait--; }
   }
 
   /** The balance of a position, from White's side: { cp } (centipawns) or { mate: moves, win: 'w' | 'b' }
@@ -121,6 +165,8 @@ const Engines = (function () {
   async function predictBatch(inputs) { return (await makePool()).predict(inputs); }
   /** The level search (src/level/search.js, an ES module shared with maia-level.html). */
   const levelSearch = () => import(abs('src/level/search.js'));
+  /** The child's mistakes and their kinds (src/level/mistakes.js, an ES module: the rules of tools/maia_mistakes.py). */
+  const mistakes = () => import(abs('src/level/mistakes.js'));
 
-  return { load, ask, evaluate, newGame, loadMaia, predictBatch, levelSearch };
+  return { load, ask, evaluate, newGame, loadMaia, predictBatch, levelSearch, analyse, mistakes };
 })();

@@ -5,5 +5,8 @@ tools/lichess_token.txt
 tools/.cache/
 # the pictures Claude sends (the desktop app saves them here)
 Claude outputs/
-# the games analysed by hand (tools/maia_level.py, maia-level.html)
+# the games analysed by hand (tools/maia_level.py, maia-level.html, tools/maia_mistakes.py): PGN in tools/ and its
+# folders (tools/barrygames/ …), and what maia_mistakes.py writes («… - ошибки.pgn», where it was run)
 tools/*.pgn
+tools/**/*.pgn
+*- ошибки.pgn

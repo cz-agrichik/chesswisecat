@@ -110,11 +110,12 @@ class BoardController {
     this.arrows.insertAdjacentHTML('beforeend', `<polygon class="arrow ${kind}" points="${pts}" transform="translate(${x1} ${y1}) rotate(${ang})" fill="#5CC181" stroke="#23264A" stroke-width="5" stroke-linejoin="round" opacity=".95"/>`);
   }
 
-  /** A move mark from the study (!, !?, !! …) as a round badge in the corner of a square. */
-  showGlyph(sq, glyph) {
+  /** A move mark from the study (!, !?, !! …) as a round badge in the corner of a square; `fill` — its own colour
+      (the game viewer: by the kind of the mistake), else the mark's. */
+  showGlyph(sq, glyph, fill) {
     if (!this.arrows || !glyph) return;
     const [r, c] = this.rc(sq);
-    const color = { '!': '#22AC38', '!!': '#168226', '!?': '#22AC38', '?!': '#56B4E9', '?': '#E69F00', '??': '#DF5353' }[glyph] || '#22AC38';
+    const color = fill || { '!': '#22AC38', '!!': '#168226', '!?': '#22AC38', '?!': '#56B4E9', '?': '#E69F00', '??': '#DF5353' }[glyph] || '#22AC38';
     const x = c * 100 + 82, y = r * 100 + 18, fs = glyph.length > 1 ? 30 : 38;
     this.arrows.insertAdjacentHTML('beforeend', `<g class="glyph"><circle cx="${x}" cy="${y}" r="24" fill="${color}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="800" font-family="system-ui, sans-serif" fill="#fff">${glyph}</text></g>`);
   }

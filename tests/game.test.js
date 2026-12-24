@@ -5,8 +5,9 @@
      share and Stockfish's balance before / after, a big drop marks it ?? on the board, mate ends the game;
    - a stored game continued from its moves;
    - the real thing: the home button → the games (Maia's level — the child's own by default), a new game, Maia
-     (Maia-3) answers, the panel shows only the moves (a live game is not judged), every move saved, leave and continue, resign (on the top bar) → finished: PGN (⬇ in the list too), delete; an unfinished game deleted; a finished game viewed (moves, ◀ ▶, keys) and
-     analysed — the levels of White and Black (kept on this device only), the child's by all on the list;
+     (Maia-3) answers, the panel shows only the moves (a live game is not judged), every move saved, leave and continue, resign (on the top bar) → finished: PGN (⬇ in the list too, and all in one file), delete; an unfinished game deleted; a finished game viewed (moves, ◀ ▶, keys) and
+     analysed — the levels of White and Black (kept on this device only), the child's by all on the list; the child's
+     mistakes at the level typed (800 by default), marked and explained;
      the start and the end in the history. */
 const { openApp, onePlayer, assert, shot, pkgDir } = require('./helpers');
 
@@ -95,6 +96,7 @@ module.exports = {
     await p.goto(p.url()); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('.home'));
     await p.click('[data-game]');
     await p.waitForSelector('.games');
+    assert(await p.$eval('[data-pgn-all]', b => b.hidden), 'no finished games — no «Скачать все PGN»');
     const lv = await p.evaluate(() => [document.querySelector('.games input[type="range"]').value, App.game.myLevel(Progress.current()), document.querySelector('.glv-me').textContent]);
     assert(lv[0] === String(lv[1]) && lv[1] === 1050 && lv[2] === 'твой уровень по задачам ≈ 1050', 'Maia\'s level: the child\'s own by default: ' + lv);
     await p.$eval('.games input[type="range"]', r => { r.value = '800'; r.dispatchEvent(new Event('input')); });
@@ -145,6 +147,17 @@ module.exports = {
     // (without a UTF-8 locale Chromium names a file with Cyrillic letters «download»)
     const named = dl.suggestedFilename() === want || (dl.suggestedFilename() === 'download' && !/utf-?8/i.test(process.env.LC_ALL || process.env.LANG || ''));
     assert(file === done.pgn && /^Тёма vs Maia 800 .*\.pgn$/.test(want) && named, 'the PGN from the list: ' + dl.suggestedFilename() + ' / ' + want);
+    // ⬇ «Скачать все PGN» over the finished games: all of them in one file, the oldest first
+    const [dl2] = await Promise.all([p.waitForEvent('download'), p.click('[data-pgn-all]')]);
+    const all = require('fs').readFileSync(await dl2.path(), 'utf8');
+    const allName = await p.evaluate(() => [App.game.allFileName(Progress.current()), document.querySelector('[data-pgn-all]').textContent]);
+    assert(all === done.pgn && /^Тёма vs Maia - 1 games \d{4}-\d\d-\d\d\.pgn$/.test(allName[0]) && allName[1] === '⬇ Скачать все PGN', 'all the PGN: ' + allName);
+    const both = await p.evaluate(() => {
+      const pl = Progress.current(), g0 = pl.games[0], old = Object.assign({}, g0, { id: 'gold1', t0: g0.t0 - 864e5, t: g0.t - 864e5, m: 'd2d4', res: 'win', why: 'resign' });
+      const pgn = App.game.allPgn(Object.assign({}, pl, { games: [g0, old] }));
+      return pgn.split(/\n(?=\[Event )/).map(x => (x.match(/\n\n(1\. \S+)/) || [])[1]);
+    });
+    assert(both.join() === '1. d4,1. e4', 'two games in one file, the oldest first: ' + both);
     // the history after a reload (the stored player goes through sanitize): begun and finished today — one row, how it
     // ended, «Просмотр» → the game view, ✕ → back to the history
     await p.reload(); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('#app > :not(.boot)'));
@@ -190,12 +203,22 @@ module.exports = {
     await shot(p, 'game-view');
     // «Анализировать»: the levels, with a bar, the page alive (Maia in a worker)
     await p.evaluate(() => { window.__fr = { n: 0, t0: performance.now(), bar: 0 }; const tick = () => { __fr.n++; const i = document.querySelector('.glv-bar i'); if (i) __fr.bar = Math.max(__fr.bar, parseFloat(i.style.width) || 0); if (!__fr.stop) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+    assert(await p.$eval('[data-level]', i => i.value === '800' && !i.disabled), 'the level for the mistakes: 800 by default');
     await p.click('[data-analyse]');
     await p.waitForFunction(() => document.querySelectorAll('.gvres .gvlv').length === 2, null, { timeout: 120000 });
     const fr = await p.evaluate(() => { __fr.stop = true; const sec = (performance.now() - __fr.t0) / 1000; return { fps: __fr.n / sec, sec, bar: __fr.bar }; });
     assert(fr.fps > 15 && fr.bar > 0, 'counting, the page doesn\'t freeze (Maia in a worker) and the bar moves: ' + JSON.stringify(fr));
     const vres = await p.$$eval('.gvres .gvlv', a => a.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
-    assert(/^♔ Тёма ≈ \d+ правдоподобно \d+–\d+ · по 10 ходам$/.test(vres[0]) && /^♚ Maia 1100 ≈ \d+ правдоподобно/.test(vres[1]) && await p.$eval('[data-analyse]', b => b.hidden), 'the analysis — the levels: ' + vres);
+    assert(/^♔ Тёма ≈ \d+ правдоподобно \d+–\d+ · по 10 ходам$/.test(vres[0]) && /^♚ Maia 1100 ≈ \d+ правдоподобно/.test(vres[1]), 'the analysis — the levels: ' + vres);
+    // then the child's mistakes at 800 (Stockfish and Maia, level/mistakes.js): counted by kind, kept on this device only;
+    // each marked in the list; the one picked — its mark on the board, the good answers' arrows, a few words
+    await p.waitForFunction(() => !document.querySelector('.gvmsum').hidden && !document.querySelector('[data-analyse]').disabled, null, { timeout: 300000 });
+    const mk = await p.evaluate(id => ({ sum: document.querySelector('.gvmsum').innerText.replace(/\s+/g, ' ').trim(), marked: document.querySelectorAll('.gvm.mk').length,
+      stored: JSON.parse(localStorage.getItem(App.game.MISTAKES_KEY))[Progress.current().id][id], inProgress: JSON.stringify(Progress.current()).includes('"col"') }), gid);
+    assert(mk.stored.lv === 800 && Array.isArray(mk.stored.x) && mk.marked === mk.stored.x.length && !mk.inProgress, 'the mistakes kept here, not in the progress: ' + JSON.stringify(mk).slice(0, 300));
+    assert(mk.stored.x.every(x => ['r', 'y', 'n', 'g'].includes(x.col) && x.ply % 2 === 0 && x.cls >= 2 && x.theme >= 0 && x.theme <= 7), 'each a mistake of the child (White), of a kind: ' + JSON.stringify(mk.stored.x).slice(0, 300));
+    assert(mk.stored.x.length ? new RegExp('^Ошибки на уровне 800: ' + mk.stored.x.length + ' .*легко было избежать.*можно было избежать.*без темы.*не ошибки на нашем уровне$').test(mk.sum) : mk.sum === 'Ошибок на уровне 800 не нашлось', 'the summary: ' + mk.sum);
+    assert(await p.$eval('[data-analyse]', b => !b.hidden), 'the button stays: another level can be tried');
     await shot(p, 'game-view-levels');
     await p.click('[data-quit]'); await p.waitForSelector('.games');
     await p.waitForFunction(() => /^Уровень: белые ≈ \d+ \(ты\) · чёрные ≈ \d+$/.test((document.querySelector('[data-list="done"] .glv') || {}).textContent || '') && !document.querySelector('.glvall').hidden);
@@ -208,6 +231,28 @@ module.exports = {
     await shot(p, 'games-levels');
     await p.click('[data-list="done"] [data-del]'); await p.waitForTimeout(150); await p.click('[data-yes]'); await p.waitForTimeout(200);
     assert(await p.evaluate(id => !(JSON.parse(localStorage.getItem(App.game.LEVELS_KEY))[Progress.current().id] || {})[id] && document.querySelector('.glvall').hidden, gid), 'its level deleted with it');
+    assert(await p.evaluate(id => !(JSON.parse(localStorage.getItem(App.game.MISTAKES_KEY))[Progress.current().id] || {})[id], gid), 'its mistakes deleted with it');
+    // a game with a plain mistake: Maia (Black) leaves her queen to be taken (2…Qh4), the child doesn't take it (3.d3) —
+    // «не воспользовались висячей фигурой»: marked in the list; picked — the mark on the board, the arrow of Nxh4, its words
+    const gid2 = await p.evaluate(() => {
+      const pl = Progress.current(), g = Progress.startGame(pl, { color: 'w', elo: 800, me: 800 });
+      for (const u of 'e2e4 e7e5 g1f3 d8h4 d2d3 h4h5 f1e2 h5g6 e1g1 d7d6'.split(' ')) Progress.gameMove(pl, g.id, u);
+      Progress.endGame(pl, g.id, 'loss', 'resign'); App.viewGame(g.id); return g.id;
+    });
+    await p.waitForSelector('.gview');
+    await p.click('[data-analyse]');
+    await p.waitForFunction(() => !document.querySelector('.gvmsum').hidden && !document.querySelector('[data-analyse]').disabled, null, { timeout: 300000 });
+    const hang = await p.evaluate(id => JSON.parse(localStorage.getItem(App.game.MISTAKES_KEY))[Progress.current().id][id].x.find(x => x.ply === 4), gid2);
+    assert(hang && hang.theme === 3 && hang.alts.some(a => a.uci === 'f3h4' && a.grab) && ['r', 'y'].includes(hang.col), '3.d3 — a missed hanging piece: ' + JSON.stringify(hang));
+    assert(await p.$eval('.gvm[data-k="5"]', b => b.classList.contains('mk') && /\?/.test(b.querySelector('.mkm').textContent)), '3.d3 marked in the list');
+    await p.click('.gvm[data-k="5"]');
+    const pick = await p.evaluate(() => ({ box: document.querySelector('.gvmk').hidden ? '' : document.querySelector('.gvmk').innerText.replace(/\s+/g, ' '),
+      glyph: document.querySelectorAll('#board .glyph').length, arrows: document.querySelectorAll('#board .arrow.alt').length }));
+    assert(pick.glyph === 1 && pick.arrows === hang.alts.length && /^Не воспользовались висячей фигурой 3\.d3\?+ Надо было: ♘xh4 .*Так сыграли бы \d+% игроков 800$/.test(pick.box), 'picked — the mark, the arrows, the words: ' + JSON.stringify(pick));
+    await shot(p, 'game-view-mistakes');
+    await p.click('.gvm[data-k="1"]');
+    assert(await p.evaluate(() => document.querySelector('.gvmk').hidden && !document.querySelector('#board .glyph')), 'another move picked — nothing of a mistake');
+    await p.click('[data-quit]'); await p.waitForSelector('.games');
     assert(!p.errors.length, p.errors.join('\n'));
     await p.close();
   },
