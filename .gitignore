@@ -10,3 +10,5 @@ Claude outputs/
 tools/*.pgn
 tools/**/*.pgn
 *- ошибки.pgn
+# Python's compiled copies (tools/maia_mistakes.py imports tools/maia_level.py)
+__pycache__/
