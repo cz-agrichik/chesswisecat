@@ -163,6 +163,7 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .tile2.wide .ttxt { justify-content: center; }
 .t-openings { --tc: #FFD95C; }
 .t-games { --tc: #C9BCFF; }
+.t-mistakes { --tc: #FFD2B8; }
 .t-shelf { --tc: #F2C99B; }
 .t-level { --tc: #9FE3D6; }
 .t-history { --tc: #FFC2CB; }
@@ -1020,3 +1021,18 @@ svg.hicon { width: 20px; height: 20px; display: block; }
   .progress .lvtxt small { font-size: .8rem; }
   .progress .lvrapid { padding-left: 10px; max-width: 36%; }
 }
+
+/* «Ошибки» (app/mistakes.js): the page — play all, the volumes by theme; playing — as the puzzles, plus the result */
+.mkpage .cta { margin-bottom: 14px; }
+.mkvols { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.mkvol { display: grid; gap: 6px; text-align: left; padding: 14px 16px; cursor: pointer; font: inherit; color: var(--text); }
+.mkvol b { font-size: 1.05rem; }
+.mkvol small { color: var(--muted); font-weight: 700; }
+.mkvol .bar { height: 8px; }
+.mkempty { padding: 16px; }
+.mkplay .mkfrom { margin: 4px 0 0; display: grid; gap: 2px; }
+.mkplay .mkfrom span { font-weight: 700; font-size: .9rem; }
+.mkres { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.mkres .mkbadge { font-size: 2rem; }
+.mkres div { display: grid; gap: 4px; }
+.mkres small { color: var(--muted); font-weight: 700; }

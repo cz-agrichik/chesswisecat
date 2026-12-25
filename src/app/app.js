@@ -123,7 +123,7 @@ const App = (function () {
 
   /* ---- «Игры с Майей»: their code is not loaded with the site (index.html FILES) — only when the games are
      opened; the engines load later still, on the screen of a game (game/engines.js). Nothing of it at start. ---- */
-  const GAME_FILES = ['game/engines.js', 'game/game-controller.js', 'app/game.js'];
+  const GAME_FILES = ['game/engines.js', 'game/game-controller.js', 'app/game.js', 'app/mistakes.js'];   // + «Ошибки»: Stockfish
   const gameLoaded = new Set();
   let gameCode = null;
   /** Can this browser play: the site over http(s) (not the single-file artifact), WebAssembly, workers, import maps. */
@@ -151,12 +151,16 @@ const App = (function () {
     return loadGame().then(() => (id ? go('game', id) : go('games')), e => { console.warn('game:', e); UI.toast(T.t('gameLoadFail')); });
   }
   /** A finished game to look through (app/game.js → 'gameview'); ✕ there goes back to `back` (the games by default). */
+  /** «Ошибки» (app/mistakes.js — with the games' code: it needs Stockfish). */
+  function openMistakes() {
+    return loadGame().then(() => go('mistakes'), e => { console.warn('game:', e); UI.toast(T.t('gameLoadFail')); });
+  }
   function viewGame(id, back) {
     return loadGame().then(() => go('gameview', { id, back }), e => { console.warn('game:', e); UI.toast(T.t('gameLoadFail')); });
   }
 
   return {
-    screen: register, go, show, render, refresh, applyLang, boot, isPapakot, gameAvailable, loadGame, openGame, viewGame,
+    screen: register, go, show, render, refresh, applyLang, boot, isPapakot, gameAvailable, loadGame, openGame, viewGame, openMistakes,
     current: () => screen,
     GOAL, bookColor, spineInk, lessonView, allBooks, pauseSecOf, resultMark, showPause, hidePause,
     debug: () => ({ screen, session: App.play && App.play.session() }),

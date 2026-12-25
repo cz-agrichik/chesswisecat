@@ -140,6 +140,8 @@ white2000 — 17 глав → 14, ходы те же).
   `chesswisecat.levels.v1`: `{ playerId: { gameId: { w, b, c, t } } }`; в приложении — тот же JSON в files/levels.json),
   в Firestore не попадает — контракт не меняется. Так же — ошибки ребёнка по партии (с v118, только сайт): localStorage
   `chesswisecat.mistakes.v1`: `{ playerId: { gameId: { lv, t, x: [ошибки — src/level/mistakes.js findMistakes] } } }`.
+  И раздел «Ошибки» (с v119, только сайт; src/app/mistakes.js; только ошибки тем 0…5): localStorage `chesswisecat.mistakebook.v1`:
+  `{ playerId: { "gameId:ply": { id, gid, ply, fen0, opp, fen, uci, cls, theme, col, alts, lv, t, n, ok, s, last } } }`.
   `drill.lv { openingId: { key: level } }` — старый формат (до v72): при загрузке игрока переводится в `mv`
   (ход берётся из дерева дебюта; из двух дебютов — больший уровень). Что перевести нельзя (дебюта или позиции
   уже нет в data/), остаётся в `lv` как есть.

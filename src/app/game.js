@@ -131,6 +131,7 @@
     const x = await M.findMistakes({ core: ChessCore, sf: sfFor, maia: inputs => Engines.predictBatch(inputs), plies: pliesOf(rec),
       colour: rec.c, level: lv, onTick: f => onTick(T.t('gvMkCounting', Math.round(100 * f)), f) });
     mistakesSave(pl, rec.id, { lv, t: Date.now(), x });
+    if (App.mistakes) App.mistakes.addGame(pl, rec, x, lv);   // and into «Ошибки» (app/mistakes.js)
     return x;
   }
 
@@ -427,6 +428,7 @@
     del.onclick = () => UI.confirm(T.t('gamesDeleteAsk'), T.t('gamesDelete'), () => {
       const pl = Progress.current();
       Progress.deleteGame(pl, g.id); levelsSave(pl, g.id, null); mistakesSave(pl, g.id, null);   // its level and mistakes go too
+      if (App.mistakes) App.mistakes.removeGame(pl, g.id);   // from «Ошибки» too
       fill(el, pl);
     });
     return del;

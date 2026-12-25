@@ -1,7 +1,7 @@
 /* app/home.js — the home screen and the shelf.
    Home: the cat with a word, the progress card (rating, points, lessons and the level they mean — on top: it
-   matters most), the big Solve button, and the tiles that open the rest — the openings, games with Maia, the
-   puzzle shelf, the history, the level by a game (maia-level.html). The app's name is not shown (only for screen readers):
+   matters most), the big Solve button, and the tiles that open the rest — the openings, games with Maia, «Ошибки»
+   (the child's mistakes from them, app/mistakes.js), the puzzle shelf, the history, the level by a game (maia-level.html). The app's name is not shown (only for screen readers):
    the cat says who we are.
    Shelf ('shelf'): the bookcase with all the books — a tile on the home screen opens it. A book marked on its page
    (app/volume.js) has a mark: ⭐ more often in lessons, 🚫 off (dimmed); a line under the bookcase says what they mean. */
@@ -66,6 +66,9 @@
       g += `<g transform="translate(58.5 45.5)"><path d="M0 -10 L3 -3.2 L10.5 -3 L4.6 1.8 L6.6 9 L0 5 L-6.6 9 L-4.6 1.8 L-10.5 -3 L-3 -3.2 Z" fill="#FFC83D" ${ol(2)}/></g>`;
       return `<svg viewBox="0 0 96 72" aria-hidden="true">${g}</svg>`;
     },
+    // «Ошибки»: a small board, a pawn and a red question mark over it
+    mistakes: () => `<svg viewBox="0 0 96 72" aria-hidden="true">${board(14, 12, 4, 13)}${pieceAt('p', 18, 22, 36, 'w')}
+      <circle cx="62" cy="24" r="15" fill="#DF5353" ${ol(3)}/><text x="62" y="31" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="system-ui, sans-serif">?</text></svg>`,
     // the grown-ups' openings (only for «Папакот»)
     adult: () => `<svg viewBox="0 0 96 72" aria-hidden="true">${board(18, 10, 4, 13, '#F0D9B5', '#B58863')}${pieceAt('k', 40, 10, 48, 'b')}</svg>`,
   };
@@ -106,6 +109,11 @@
     let solved = 0, n = 0;
     for (const v of vols) { const st = Progress.volumeStats(pl, v); solved += st.solved; n += st.n; }
     add(tile('shelf', T.t('shelf'), T.t('shelfSub', vols.length, n ? Math.round(solved / n * 100) : 0), 'data-shelf'), () => App.go('shelf'));
+    if (App.gameAvailable()) {   // «Ошибки»: the child's mistakes from the games analysed (app/mistakes.js, with the games' code)
+      let n = 0;
+      try { n = Object.keys((JSON.parse(localStorage.getItem('chesswisecat.mistakebook.v1') || '{}') || {})[pl.id] || {}).length; } catch (e) { /* none */ }
+      add(tile('mistakes', T.t('mkSection'), n ? T.t('mkTileSub', n) : T.t('mkTileIdle'), 'data-mistakes'), () => App.openMistakes());
+    }
     // the history: today's stars, as the history counts them (puzzles and openings; a game or a hand-set rating — none)
     const day = new Date().toDateString();
     const stars = (pl.history || []).filter(e => new Date(e.t).toDateString() === day && e.k !== 'r' && e.k !== 'g').reduce((a, e) => a + (e.s || 0), 0);
