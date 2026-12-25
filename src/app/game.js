@@ -18,7 +18,7 @@
   const MARKS_OF = x => ['', '', '?!', '?!', '?', '?', '??'][x.cls] || '?';   // a mistake's mark (level/mistakes.js MARKS)
   const GOOD_OF = g => (g.very ? '!!' : '!');   // a good move's mark (level/mistakes.js GOOD_MARKS)
   const GOOD_KIND = g => 2 * g.cls + (g.very ? 0 : 1);   // very exact, exact, very good, good (gvGoodKinds)
-  const GOOD_COL = '#1B8A2E';
+  const GOOD_COL = '#1B8A2E', TRICK_COL = '#9B59D0';   // a good move, a tricky one (!?)
   const moveNo = ply => `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}`;
   const pcText = q => `${(100 * q).toLocaleString(T.locale(), { maximumFractionDigits: q < 0.1 ? 1 : 0 })}%`;
   const fullMoves = g => Math.ceil(Progress.gameMoves(g).length / 2);
@@ -141,10 +141,10 @@
   const MK_LEVEL = 800;   // the level typed by default (for now)
   // the analysis's version: one kept from an earlier version (v: none — 1) counts as not analysed in the list — its
   // «Анализировать» comes back (and «Анализировать все» takes it), so new rules reach the games analysed before
-  // (2 — «зевок фигуры», the good moves ! !!)
-  const MK_V = 2;
+  // (2 — «зевок фигуры», the good moves ! !!; 3 — idle mistakes)
+  const MK_V = 4;   // 3 — «праздная ошибка»; 4 — the tricky moves (!?), the good ones not where it was too good anyway
   const fresh = r => !!r && r.v === MK_V;
-  const MK_COL = { r: '#DF5353', y: '#E8B10C', n: '#9AA0A6', g: '#22AC38' };   // easy to avoid, could avoid, no theme, not ours
+  const MK_COL = { r: '#DF5353', y: '#E8B10C', n: '#9AA0A6', g: '#22AC38', i: '#22AC38' };   // easy to avoid, could avoid, no theme, not ours, idle
   // Stockfish for the analysis: the same position asked once (the moves of a game repeat little, its lines often)
   const sfMemo = new Map();
   function sfFor(fen) {
@@ -163,9 +163,10 @@
     await Engines.loadMaia(p => onTick(T.t('gLvLoading', Math.round(p * 100)), p));
     const plies = pliesOf(rec), maia = inputs => Engines.predictBatch(inputs);
     const part = (a, b) => f => { const g = a + (b - a) * f; onTick(T.t('gvMkCounting', Math.round(100 * g)), g); };
-    const x = await M.findMistakes({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0, 0.6) });
-    const ok = await M.findGood({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0.6, 1) });
-    mistakesSave(pl, rec.id, { v: MK_V, lv, t: Date.now(), x, ok });
+    const x = await M.findMistakes({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0, 0.45) });
+    const ok = await M.findGood({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0.45, 0.7) });
+    const tr = await M.findTricky({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0.7, 1) });
+    mistakesSave(pl, rec.id, { v: MK_V, lv, t: Date.now(), x, ok, tr });
     if (App.mistakes) App.mistakes.addGame(pl, rec, x, lv);   // and into «Ошибки» (app/mistakes.js)
     return x;
   }
@@ -278,35 +279,49 @@
     if (!sans.length) list.append(h(`<p class="muted">${esc(T.t('gamesMoves', 0))}</p>`));
 
     const board = new BoardController(el.querySelector('#board'));
-    view = { board, k: states.length - 1, states, moves, mk: new Map(), ok: new Map() };   // mk, ok: ply → the mistake, the good move
+    view = { board, k: states.length - 1, states, moves, mk: new Map(), ok: new Map(), tr: new Map() };   // ply → the mistake, the good move, the tricky one
     const mkBox = el.querySelector('.gvmk');
     const sanAt = (k, u) => { const m = ChessCore.findMove(states[k], u); return m ? fig(GameController.san(states[k], m)) : u; };
     const lineSan = (k, ucis) => { let s = states[k]; return ucis.map(u => { const m = ChessCore.findMove(s, u); const t = fig(GameController.san(s, m)); s = ChessCore.make(s, m); return t; }).join(' '); };
     /** The mistake of move k (the position after it): its mark on the board, the good answers' arrows, a few words. */
+    const pawns = cp => { const v = Math.round(cp / 10) / 10; return v ? `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}` : '0.0'; };
+    /** The marks of move k (the position after it): a mistake, a tricky move, a good move — each a part of the box
+        (the board's mark — the first of them), the arrows of the good answers / of Stockfish's best. */
     const showMistake = k => {
-      const x = k ? view.mk.get(k - 1) : null, ok = k && !x ? view.ok.get(k - 1) : null;
-      mkBox.hidden = !x && !ok;
-      if (ok) {   // a good move: its mark, what kind, how few of the level play as good
-        const m = moves[k - 1], lv = (mistakesOf(Progress.current(), rec.id) || {}).lv;
-        board.showGlyph(m.to, GOOD_OF(ok), GOOD_COL);
-        mkBox.innerHTML = `<div class="mkh"><i style="background:${GOOD_COL}"></i><b>${esc(T.t('gvGoodKinds')[GOOD_KIND(ok)])}</b></div>
-          <p class="mkmove">${esc(moveNo(ok.ply))}${esc(sanAt(k - 1, ok.uci))}${esc(GOOD_OF(ok))}</p>
-          <small class="mkshare">${esc(T.t('gvGoodShare', pcText(ok.share), lv))}</small>`;
-        return;
+      const x = k ? view.mk.get(k - 1) : null, tr = k ? view.tr.get(k - 1) : null, ok = k ? view.ok.get(k - 1) : null;
+      mkBox.hidden = !x && !tr && !ok;
+      if (mkBox.hidden) return;
+      const m = moves[k - 1], lv = (mistakesOf(Progress.current(), rec.id) || {}).lv, parts = [];
+      const proof = g => `<small class="mkshare">${esc(T.t('gvProof', pawns(g.playedCp), pawns(g.mean), lv))}</small>`;
+      if (x) {
+        const mark = MARKS_OF(x);
+        board.showGlyph(m.to, mark, MK_COL[x.col]);
+        for (const a of x.alts) { const am = ChessCore.findMove(states[k - 1], a.uci); if (am) board.showArrow(am.from, am.to, 'alt'); }
+        const alts = x.alts.map(a => {
+          const extra = a.mate ? ` (${T.t('mkMate', a.mate)})` : a.tactic ? ` (${lineSan(k - 1, a.tactic)})` : '';
+          return `<b>${esc(sanAt(k - 1, a.uci))}</b>${esc(extra)} <small>${esc(pcText(a.p))}</small>`;
+        }).join(', ');
+        parts.push(`<div class="mkh"><i style="background:${MK_COL[x.col]}"></i><b>${esc(T.t('mkThemes')[x.theme])}</b></div>
+          <p class="mkmove">${esc(moveNo(x.ply))}${esc(sanAt(k - 1, x.uci))}${esc(mark)}</p>`
+          + (x.theme === 9 ? `<small class="mkshare">${esc(T.t('mkIdle'))}</small>` : x.alts.length ? `<p class="mkalts">${esc(T.t(x.col === 'g' ? 'mkBetter' : 'mkNeed'))}: ${alts}</p>
+          <small class="mkshare">${esc(T.t('mkShare', pcText(x.share), lv))}</small>` : `<small class="mkshare">${esc(T.t('mkNone', lv))}</small>`));
       }
-      if (!x) return;
-      const m = moves[k - 1], mark = MARKS_OF(x);
-      board.showGlyph(m.to, mark, MK_COL[x.col]);
-      for (const a of x.alts) { const am = ChessCore.findMove(states[k - 1], a.uci); if (am) board.showArrow(am.from, am.to, 'alt'); }
-      const lv = (mistakesOf(Progress.current(), rec.id) || {}).lv;
-      const alts = x.alts.map(a => {
-        const extra = a.mate ? ` (${T.t('mkMate', a.mate)})` : a.tactic ? ` (${lineSan(k - 1, a.tactic)})` : '';
-        return `<b>${esc(sanAt(k - 1, a.uci))}</b>${esc(extra)} <small>${esc(pcText(a.p))}</small>`;
-      }).join(', ');
-      mkBox.innerHTML = `<div class="mkh"><i style="background:${MK_COL[x.col]}"></i><b>${esc(T.t('mkThemes')[x.theme])}</b></div>
-        <p class="mkmove">${esc(moveNo(x.ply))}${esc(sanAt(k - 1, x.uci))}${esc(mark)}</p>`
-        + (x.alts.length ? `<p class="mkalts">${esc(T.t(x.col === 'g' ? 'mkBetter' : 'mkNeed'))}: ${alts}</p>
-        <small class="mkshare">${esc(T.t('mkShare', pcText(x.share), lv))}</small>` : `<small class="mkshare">${esc(T.t('mkNone', lv))}</small>`);
+      if (tr) {   // a tricky move: Stockfish's best beside it (an arrow), what each gives after the common replies
+        if (!x) board.showGlyph(m.to, '!?', TRICK_COL);
+        const bm = ChessCore.findMove(states[k - 1], tr.best); if (bm) board.showArrow(bm.from, bm.to, 'alt');
+        const reps = tr.replies.map(([u, q, v]) => `${sanAt(k, u)} ${pcText(q)} (${pawns(v)})`).join(', ');
+        parts.push(`<div class="mkh"><i style="background:${TRICK_COL}"></i><b>${esc(T.t('gvTrick'))}</b></div>
+          <p class="mkmove">${esc(moveNo(tr.ply))}${esc(sanAt(k - 1, tr.uci))}!?</p>
+          <p class="mkalts">${esc(T.t('gvTrickWhy', sanAt(k - 1, tr.best), pawns(tr.objA), pawns(tr.objB), lv, pawns(tr.avgB), pawns(tr.avgA)))}</p>
+          <small class="mkshare">${esc(T.t('gvTrickReplies', reps))}</small>${proof(tr)}`);
+      }
+      if (ok) {   // a good move: its mark, what kind, how few of the level play as good
+        if (!x && !tr) board.showGlyph(m.to, GOOD_OF(ok), GOOD_COL);
+        parts.push(`<div class="mkh"><i style="background:${GOOD_COL}"></i><b>${esc(T.t('gvGoodKinds')[GOOD_KIND(ok)])}</b></div>
+          <p class="mkmove">${esc(moveNo(ok.ply))}${esc(sanAt(k - 1, ok.uci))}${esc(GOOD_OF(ok))}</p>
+          <small class="mkshare">${esc(T.t('gvGoodShare', pcText(ok.share), lv))}</small>${ok.mean != null ? proof(ok) : ''}`);
+      }
+      mkBox.innerHTML = parts.join('<hr class="mksep">');
     };
     const show = k => {
       view.k = k = Math.max(0, Math.min(states.length - 1, k));
@@ -347,20 +362,22 @@
       const got = mistakesOf(Progress.current(), rec.id);
       view.mk = new Map(((got && got.x) || []).map(x => [x.ply, x]));
       view.ok = new Map(((got && got.ok) || []).map(x => [x.ply, x]));
-      list.querySelectorAll('.gvm').forEach(b => {
-        const x = view.mk.get(+b.dataset.k - 1), ok = !x && view.ok.get(+b.dataset.k - 1);
-        b.classList.toggle('mk', !!(x || ok)); b.classList.toggle('ok', !!ok);
-        b.style.setProperty('--mk', x ? MK_COL[x.col] : ok ? GOOD_COL : '');
+      view.tr = new Map(((got && got.tr) || []).map(x => [x.ply, x]));
+      list.querySelectorAll('.gvm').forEach(b => {   // the mark in the list: a mistake's, else a tricky one's, else a good one's
+        const k = +b.dataset.k - 1, x = view.mk.get(k), tr = !x && view.tr.get(k), ok = !x && !tr && view.ok.get(k);
+        b.classList.toggle('mk', !!(x || tr || ok)); b.classList.toggle('ok', !!ok); b.classList.toggle('tr', !!tr);
+        b.style.setProperty('--mk', x ? MK_COL[x.col] : tr ? TRICK_COL : ok ? GOOD_COL : '');
         const old = b.querySelector('.mkm'); if (old) old.remove();
-        if (x || ok) b.append(h(`<i class="mkm">${esc(x ? MARKS_OF(x) : GOOD_OF(ok))}</i>`));
+        if (x || tr || ok) b.append(h(`<i class="mkm">${esc(x ? MARKS_OF(x) : tr ? '!?' : GOOD_OF(ok))}</i>`));
       });
       if (!got) { sum.hidden = true; return; }
-      const n = { r: 0, y: 0, n: 0, g: 0 }; for (const x of got.x) n[x.col]++;
+      const n = { r: 0, y: 0, n: 0, g: 0, i: 0 }; for (const x of got.x) n[x.col]++;
       const words = T.t('mkCols');
       sum.hidden = false;
       sum.innerHTML = `<b>${esc(got.x.length ? T.t('gvMistakes', got.x.length, got.lv) : T.t('gvNoMistakes', got.lv))}</b>`
-        + (got.x.length ? `<div class="mkchips">${['r', 'y', 'n', 'g'].map((c, i) => `<span><i style="background:${MK_COL[c]}"></i>${n[c]} ${esc(words[i])}</span>`).join('')}</div>` : '')
-        + (got.ok && got.ok.length ? `<div class="mkchips"><span><i style="background:${GOOD_COL}"></i>${esc(T.t('gvGoodSum', got.ok.filter(g => g.very).length, got.ok.filter(g => !g.very).length))}</span></div>` : '');
+        + (got.x.length ? `<div class="mkchips">${['r', 'y', 'n', 'g', 'i'].filter(c => c !== 'i' || n.i).map((c, i) => `<span><i style="background:${MK_COL[c]}"></i>${n[c]} ${esc(words[i])}</span>`).join('')}</div>` : '')
+        + (got.ok && got.ok.length ? `<div class="mkchips"><span><i style="background:${GOOD_COL}"></i>${esc(T.t('gvGoodSum', got.ok.filter(g => g.very).length, got.ok.filter(g => !g.very).length))}</span></div>` : '')
+        + (got.tr && got.tr.length ? `<div class="mkchips"><span><i style="background:${TRICK_COL}"></i>${esc(T.t('gvTrickSum', got.tr.length))}</span></div>` : '');
       if (view) showMistake(view.k);
     };
     levels(); marks();

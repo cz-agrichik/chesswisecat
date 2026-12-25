@@ -372,11 +372,13 @@ def avoid_text(p, a):
 OPENING_MOVES = 10  # «в дебюте» — the first 10 moves
 THEMES = ["Зевок фигуры", "Активность фигур в дебюте", "Активность фигур", "Неудачное развитие фигур",
           "Не воспользовались висячей фигурой", "Простая материальная тактика", "Не поставили мат",
-          "Неклассифицированные", "Не ошибки на нашем уровне"]
+          "Неклассифицированные", "Не ошибки на нашем уровне", "Праздные ошибки"]
 # this order in the output; checked: the blunder first, the mate, the material ones, the development ones. «Не ошибки на
 # нашем уровне» — not a kind of mistake: Stockfish's mistakes whose good answers players of the level play no more than
-# --avoid — no themes. (The site's own list, src/level/mistakes.js, has no blunder yet: its numbers differ by one.)
-BLUNDER, DEV_OPENING, DEV, BAD_DEV, HANGING, TACTIC, MATE, UNCLASSIFIED, NOT_OURS = range(9)
+# --avoid — no themes. «Праздные ошибки» — after the move still --idle or more (won so much it does not matter): not
+# looked at further (no Maia, no themes). (The site's list, src/level/mistakes.js, numbers them otherwise: 8 — the
+# blunder, 9 — idle.)
+BLUNDER, DEV_OPENING, DEV, BAD_DEV, HANGING, TACTIC, MATE, UNCLASSIFIED, NOT_OURS, IDLE = range(10)
 VALUES = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
 THEME_WORDS = {BLUNDER: "уводящие эту фигуру", DEV_OPENING: "развивающие фигуру", DEV: "развивающие фигуру", BAD_DEV: "развивающие фигуру",
                HANGING: "забирающие висячую фигуру", TACTIC: "ведущие к выигрышу материала",
@@ -546,14 +548,19 @@ def analyse_game(game, colour, a, session, judge):
         fens += [b.fen(), after.fen()]
     evs = judge.judge(fens, lambda k, n: print(f"\r  Stockfish: ходы партии {k}/{n}", end="", file=sys.stderr))
     print(file=sys.stderr)
-    bad = []
+    bad, found = [], []
     for j, p in enumerate(plies):
         ref, after = evs[2 * j], evs[2 * j + 1]
         loss = loss_of(ref, after, colour)
-        if good_to_of(class_of(loss)) is not None:
+        if good_to_of(class_of(loss)) is None:
+            continue
+        if cp_for(after, colour) >= a.idle:   # an idle mistake: still won by so much — nothing more to look at
+            found.append(dict(ply=p[0], board=p[1], played=p[2], ref=ref, after=after, loss=loss, p_played=None, avoid=0,
+                              theme=IDLE, alts=[], share=0, dev=set(), grab=set(), tactic={}, mates={}, save=set()))
+        else:
             bad.append((p, ref, after, loss))
     if not bad:
-        return [], len(plies)
+        return found, len(plies)
 
     # 2. Maia at the level, 3. Stockfish on the moves expected
     exps = expected(session, [(p[3], p[4], p[5]) for p, *_ in bad], a.level, a.oppo or a.level, a.cover, judge.store)
@@ -566,7 +573,6 @@ def analyse_game(game, colour, a, session, judge):
     judge.judge(list(child.values()), lambda k, n: print(f"\r  Stockfish: ожидаемые ходы {k}/{n}", end="", file=sys.stderr))
     print(file=sys.stderr)
 
-    found = []
     for (p, ref, after, loss), lst in zip(bad, exps):
         ply, b, move = p[0], p[1], p[2]
         good = []
@@ -600,7 +606,14 @@ def analyse_game(game, colour, a, session, judge):
             dev = {g[0] for g in good if from_home(b, chess.Move.from_uci(g[0]), p[6])}   # «развивает фигуру»
             found.append(dict(ply=ply, board=b, played=move, ref=ref, after=after, loss=loss, p_played=p_played,
                               avoid=avoid, theme=theme, alts=alts, share=sum(g[1] for g in alts), dev=dev, grab=grab, tactic=tactic, mates=mates, save=save))
+    found.sort(key=lambda f: f["ply"])
     return found, len(plies)
+
+
+def cp_for(ev, colour):
+    """A judgement in centipawns for `colour` (a mate for him — +infinity, against him — −infinity)."""
+    v = (math.inf if ev[2] == chess.WHITE else -math.inf) if ev[0] == "mate" else ev[1]
+    return v if colour == chess.WHITE else -v
 
 
 # ------------------------------------------------- the output
@@ -641,7 +654,12 @@ def position_pgn(game, colour, f, a):
     seen = f"так сыграли бы {pct(f['p_played'])} игроков {a.level}" if f["p_played"] is not None \
         else f"среди частых ходов игроков {a.level} его нет"
     rule = f"для {COLOURS[k][:-2]}ого хода хорошие ответы — {good_words(k)}"
-    if f["theme"] == NOT_OURS:
+    if f["theme"] == IDLE:
+        cp = cp_for(f["after"], colour)
+        text = (f"Праздная ошибка. В партии: {played} — {colour_words(f['loss'])}; но и после него "
+                f"{'мат в нашу пользу' if cp == math.inf else f'+{cp / 100:.1f}'} — выиграно так, что это не важно.")
+        seen = "праздная ошибка"
+    elif f["theme"] == NOT_OURS:
         text = (f"Не ошибка на нашем уровне. В партии: {played} — {colour_words(f['loss'])}; {rule}; "
                 + (f"их сыграли бы только {avoid_text(f['share'], a)} игроков {a.level}." if f["alts"] else
                    f"среди частых ходов игроков {a.level} таких нет."))
@@ -698,6 +716,9 @@ HELP_TAIL = """
   активность фигур в дебюте / активность фигур — ответ ходом фигуры или пешки с её начальной позиции (стоит там с
       начала партии), а сыгран ход фигурой или пешкой, которая уже уходила со своей; в дебюте — первые 10 ходов;
   неудачное развитие фигур — те же развивающие ответы, но и сыгранный ход развивающий (развились не той или не туда).
+Праздные ошибки — проверяются раньше всего: после сыгранного хода у нас всё равно --idle и больше (по умолчанию +600
+сантипешек, то есть +6 пешек; мат в нашу пользу тоже) — выиграно так, что это не важно; дальше не смотрятся (ни Майи,
+ни тем), в файле — последними.
   Остальные — неклассифицированные (все хорошие ответы).
   Не ошибки на нашем уровне (в конце файла, без тем) — ошибки по Stockfish, хорошие ответы на которые сыграли бы не
       больше --avoid игроков уровня: на этом уровне их почти никто не избежал бы.
@@ -738,6 +759,8 @@ def main():
                                    "партии, где он играл этим цветом")
     ap.add_argument("--level", type=int, required=True, metavar="ELO", help="уровень игрока (шкала Lichess blitz, 600…2600)")
     ap.add_argument("--oppo", type=int, metavar="ELO", help="уровень соперника для Майи (по умолчанию — тот же, что --level)")
+    ap.add_argument("--idle", type=float, default=600, metavar="CP", help="праздная ошибка — если после хода у нас всё равно столько "
+                                                         "сантипешек и больше (по умолчанию 600 — +6 пешек): без тем")
     ap.add_argument("--avoid", type=float, default=0.3, metavar="ДОЛЯ", help="ошибка на нашем уровне — если хороший ответ сыграли бы больше этой "
                                                              "доли игроков уровня (по умолчанию 0.3 — больше 30%%); остальные — "
                                                              "в конце файла, «не ошибки на нашем уровне»")
@@ -811,6 +834,12 @@ def main():
             cl = class_of(f["loss"])
             goods = ", ".join(f"{b.san(chess.Move.from_uci(u))} {pct(q)} {colour_words(l2)}" + labels(f, u, " · ")
                               for u, q, _, l2 in f["alts"])
+            if th == IDLE:
+                cp = cp_for(f["after"], colour)
+                print(f"  {move_no(f['ply'], colour)}{b.san(f['played'])}{MARKS[cl]} — {colour_words(f['loss'])}; "
+                      f"после него всё равно {'мат в нашу пользу' if cp == math.inf else f'+{cp / 100:.1f}'}")
+                print(f"      {title}, за {'белых' if colour == chess.WHITE else 'чёрных'}; {b.fen()}")
+                continue
             print(f"  {move_no(f['ply'], colour)}{b.san(f['played'])}{MARKS[cl]} — {colour_words(f['loss'])}; "
                   + (f"избежать — {avoid_text(f['share'], a)}: {goods}" if goods else "хороших ответов среди частых ходов нет"))
             print(f"      {title}, за {'белых' if colour == chess.WHITE else 'чёрных'}; {b.fen()}")

@@ -222,7 +222,7 @@ module.exports = {
     const mk = await p.evaluate(id => ({ sum: document.querySelector('.gvmsum').innerText.replace(/\s+/g, ' ').trim(), marked: document.querySelectorAll('.gvm.mk').length, good: [...document.querySelectorAll('.gvm.ok .mkm')].map(i => i.textContent),
       stored: JSON.parse(localStorage.getItem(App.game.MISTAKES_KEY))[Progress.current().id][id], inProgress: JSON.stringify(Progress.current()).includes('"col"') }), gid);
     // and the good moves (! — exact or good, !! — very): marked too, counted under the mistakes
-    assert(mk.stored.v === 2 && Array.isArray(mk.stored.ok) && mk.good.join() === mk.stored.ok.map(g => (g.very ? '!!' : '!')).join()
+    assert(mk.stored.v === 4 && Array.isArray(mk.stored.tr) && mk.stored.tr.every(t => t.gain >= 60 && t.best !== t.uci && t.mean < 600) && mk.stored.ok.every(g => g.mean < 600 && typeof g.playedCp === 'number') && Array.isArray(mk.stored.ok) && mk.good.join() === mk.stored.ok.filter(g => !mk.stored.x.some(e => e.ply === g.ply) && !mk.stored.tr.some(e => e.ply === g.ply)).map(g => (g.very ? '!!' : '!')).join()
       && mk.stored.ok.every(g => g.cls <= 1 && g.share < 0.3) && (!mk.stored.ok.length || /Удачные ходы: !! — \d+, ! — \d+/.test(mk.sum)),
       'the good moves: ' + JSON.stringify([mk.good, mk.sum]));
     if (mk.stored.ok.length) {   // a good move picked: its mark on the board, what kind, how few play as good
@@ -231,9 +231,29 @@ module.exports = {
       assert(!gb[0] && /^(Очень )?(точный|хороший|Точный|Хороший) ход$/.test(gb[1]) && /^!!?$/.test(gb[2]), 'a good move picked: ' + gb);
       await shot(p, 'game-view-good');
     }
-    assert(mk.stored.lv === 800 && Array.isArray(mk.stored.x) && mk.marked === mk.stored.x.length + mk.stored.ok.length && !mk.inProgress, 'the mistakes kept here, not in the progress: ' + JSON.stringify(mk).slice(0, 300));
-    assert(mk.stored.x.every(x => ['r', 'y', 'n', 'g'].includes(x.col) && x.ply % 2 === 0 && x.cls >= 2 && x.theme >= 0 && x.theme <= 7), 'each a mistake of the child (White), of a kind: ' + JSON.stringify(mk.stored.x).slice(0, 300));
-    assert(mk.stored.x.length ? new RegExp('^Ошибки на уровне 800: ' + mk.stored.x.length + ' .*легко было избежать.*можно было избежать.*без темы.*не ошибки на нашем уровне( Удачные ходы: .*)?$').test(mk.sum) : /^Ошибок на уровне 800 не нашлось( Удачные ходы: .*)?$/.test(mk.sum), 'the summary: ' + mk.sum);
+    // a tricky move (as findTricky keeps it; put in by hand — a short game rarely has one): «!?», Stockfish's best as an
+    // arrow, what each gives after the common replies, the replies, the proof
+    const trk = await p.evaluate(id => {
+      const K = App.game.MISTAKES_KEY, all = JSON.parse(localStorage.getItem(K)), r = all[Progress.current().id][id];
+      const taken = new Set([...r.x, ...r.ok].map(e => e.ply)), ply = [0, 2, 4, 6, 8].find(k => !taken.has(k));
+      const g = Progress.gameOf(Progress.current(), id), ms = Progress.gameMoves(g);
+      let st = ChessCore.parseFEN(GameController.START); for (let i = 0; i < ply; i++) st = ChessCore.make(st, ChessCore.findMove(st, ms[i]));
+      const best = ChessCore.legal(st).map(m => ChessCore.uci(m)).find(u => u !== ms[ply]);
+      let s2 = ChessCore.make(st, ChessCore.findMove(st, ms[ply])); const rep = ChessCore.uci(ChessCore.legal(s2)[0]);
+      r.tr = [{ ply, uci: ms[ply], best, objA: 110, objB: 70, avgA: 180, avgB: 550, gain: 370, mean: 20, playedCp: 70, replies: [[rep, 0.27, 640]] }];
+      localStorage.setItem(K, JSON.stringify(all)); App.show('gameview', id);
+      return ply;
+    }, gid);
+    await p.waitForSelector('.gview'); await p.click(`.gvm[data-k="${trk + 1}"]`); await p.waitForTimeout(100);
+    const tb = await p.evaluate(() => ({ head: document.querySelector('.gvmk .mkh b').textContent, text: document.querySelector('.gvmk').innerText.replace(/\s+/g, ' '),
+      glyph: document.querySelector('#board .glyph text').textContent, mark: document.querySelector('.gvm.tr .mkm').textContent, arrows: document.querySelectorAll('#board .arrow.alt').length }));
+    assert(tb.head === 'Хитрый ход' && tb.glyph === '!?' && tb.mark === '!?' && tb.arrows === 1
+      && /лучше .+ \(\+1\.1 против \+0\.7\), но после частых ответов игроков 800 в среднем \+5\.5 против \+1\.8\. Частые ответы: .+ 27% \(\+6\.4\) По Stockfish после хода в партии \+0\.7, а средний ход игроков 800 здесь — \+0\.2\./.test(tb.text),
+      'a tricky move: ' + JSON.stringify(tb));
+    await shot(p, 'game-view-tricky');
+    assert(mk.stored.lv === 800 && Array.isArray(mk.stored.x) && mk.marked === new Set([...mk.stored.x, ...mk.stored.ok, ...mk.stored.tr].map(e => e.ply)).size && !mk.inProgress, 'the mistakes kept here, not in the progress: ' + JSON.stringify(mk).slice(0, 300));
+    assert(mk.stored.x.every(x => ['r', 'y', 'n', 'g', 'i'].includes(x.col) && x.ply % 2 === 0 && x.cls >= 2 && x.theme >= 0 && x.theme <= 9 && (x.theme === 9) === (x.col === 'i')), 'each a mistake of the child (White), of a kind: ' + JSON.stringify(mk.stored.x).slice(0, 300));
+    assert(mk.stored.x.length ? new RegExp('^Ошибки на уровне 800: ' + mk.stored.x.length + ' .*легко было избежать.*можно было избежать.*без темы.*не ошибки на нашем уровне( \\d+ праздные ошибки)?( Удачные ходы: [^Х]*)?( Хитрые ходы \\(!\\?\\): \\d+)?$').test(mk.sum) : /^Ошибок на уровне 800 не нашлось( Удачные ходы: [^Х]*)?( Хитрые ходы \(!\?\): \d+)?$/.test(mk.sum), 'the summary: ' + mk.sum);
     assert(await p.$eval('[data-analyse]', b => !b.hidden), 'the button stays: another level can be tried');
     await shot(p, 'game-view-levels');
     await p.click('[data-quit]'); await p.waitForSelector('.games');

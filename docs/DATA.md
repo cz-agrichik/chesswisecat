@@ -145,9 +145,10 @@ white2000 — 17 глав → 14, ходы те же).
   `chesswisecat.levels.v1`: `{ playerId: { gameId: { w, b, c, t } } }`; в приложении — тот же JSON в files/levels.json),
   в Firestore не попадает — контракт не меняется. Так же — ошибки ребёнка по партии (с v118, только сайт): localStorage
   `chesswisecat.mistakes.v1`: `{ playerId: { gameId: { v, lv, t, x: [ошибки — src/level/mistakes.js findMistakes],
-  ok: [удачные ходы — findGood: { ply, uci, cls, loss, share, very, pPlayed }] } } }` (v — версия разбора, с v125 — 2;
-  нет — 1: такая партия считается неразобранной). Номера тем (`theme`, и в «Ошибках», и в истории — `r` записи `k: 'm'`)
-  не меняются: 0…5 — темы, 6 — без темы, 7 — не ошибка на нашем уровне, 8 — «зевок фигуры» (с v125; в списках первым).
+  ok: [удачные ходы — findGood: { ply, uci, cls, loss, share, very, pPlayed, mean, playedCp }],
+  tr: [хитрые ходы — findTricky: { ply, uci, best, objA, objB, avgA, avgB, gain, mean, replies }] } } }` (v — версия разбора: с v125 — 2, с v127 — 3, с v128 — 4;
+  другая или нет — такая партия считается неразобранной). Номера тем (`theme`, и в «Ошибках», и в истории — `r` записи `k: 'm'`)
+  не меняются: 0…5 — темы, 6 — без темы, 7 — не ошибка на нашем уровне, 8 — «зевок фигуры» (с v125; в списках первым), 9 — «праздная ошибка» (с v127; col 'i', зелёная; не в «Ошибках»).
   И раздел «Ошибки» (с v119, только сайт; src/app/mistakes.js; только ошибки тем 8, 0…5): localStorage `chesswisecat.mistakebook.v1`:
   `{ playerId: { "gameId:ply": { id, gid, ply, fen0, opp, fen, uci, cls, theme, col, alts, lv, t, n, ok, lrn, s, last } } }`
   (lv — уровень разбора, lrn — сколько раз подряд решена сразу: вес в выборе 3^−lrn).

@@ -10,7 +10,7 @@
      То есть почти все ходы, которые на этом уровне сыграли бы, были хуже. Сыгранный ход считается вместе с ними.
      Если такие же хорошие ходы сыграли бы меньше --very (10%) — «очень»: очень точный, очень хороший.
   Хитрый ход: не лучший по Stockfish (A), но после частых ответов соперника его уровня (Майя, до 90% ответов, каждый по
-     Stockfish) в среднем лучше A хотя бы на --trick (20) сантипешек — соперник тут часто ошибается.
+     Stockfish) в среднем лучше A хотя бы на --trick (60) сантипешек — соперник тут часто ошибается.
   4. В PGN: позиция, ход из партии — главной линией (со знаком !), частые ходы уровня — вариантами, с цветом и долей.
 
 Пример:
@@ -52,7 +52,28 @@ def analyse_game(game, colour, a, session, judge):
         fens += [b.fen(), after.fen()]
     evs = judge.judge(fens, lambda k, n: print(f"\r  Stockfish: ходы партии {k}/{n}", end="", file=sys.stderr))
     print(file=sys.stderr)
-    return good_moves(plies, evs, colour, a, session, judge) + tricky(plies, evs, colour, a, session, judge), len(plies)
+    found = good_moves(plies, evs, colour, a, session, judge) + tricky(plies, evs, colour, a, session, judge)
+    level_average(found, plies, colour, a, session, judge)
+    return found, len(plies)
+
+
+def level_average(found, plies, colour, a, session, judge):
+    """f["mean"]: the average move of the level in each position found — Stockfish's judgement (centipawns for us,
+    within ±1000) of the moves Maia expects there (up to --cover), weighted by their shares."""
+    if not found:
+        return
+    by_ply = {p[0]: p for p in plies}
+    ps = [by_ply[f["ply"]] for f in found]
+    exps = mm.expected(session, [(p[3], p[4], p[5]) for p in ps], a.level, a.oppo or a.level, a.cover, judge.store)
+    fens = []
+    for p, lst in zip(ps, exps):
+        for u, _ in lst:
+            fens.append(after(p[1], chess.Move.from_uci(u)).fen())
+    evs = iter(judge.judge(fens))
+    for f, lst in zip(found, exps):
+        vals = [(q, cp_of(next(evs), colour)) for _, q in lst]
+        total = sum(q for q, _ in vals)
+        f["mean"] = sum(q * v for q, v in vals) / total if total else 0
 
 
 def good_moves(plies, evs, colour, a, session, judge):
@@ -62,7 +83,7 @@ def good_moves(plies, evs, colour, a, session, judge):
         ref, after = evs[2 * j], evs[2 * j + 1]
         loss = mm.loss_of(ref, after, colour)
         if mm.class_of(loss) <= 1:
-            good.append((p, ref, loss))
+            good.append((p, ref, loss, after))
     if not good:
         return []
 
@@ -79,7 +100,7 @@ def good_moves(plies, evs, colour, a, session, judge):
     print(file=sys.stderr)
 
     found = []
-    for (p, ref, loss), lst in zip(good, exps):
+    for (p, ref, loss, played_ev), lst in zip(good, exps):
         ply, b, move = p[0], p[1], p[2]
         k = mm.class_of(loss)
         alts, share, p_played = [], 0.0, None
@@ -96,7 +117,8 @@ def good_moves(plies, evs, colour, a, session, judge):
                 share += q
         if share < a.rare:
             kind = 2 * k + (0 if share < a.very else 1)
-            found.append(dict(ply=ply, board=b, played=move, loss=loss, p_played=p_played, share=share, kind=kind, alts=alts))
+            found.append(dict(ply=ply, board=b, played=move, loss=loss, p_played=p_played, share=share, kind=kind, alts=alts,
+                              played_cp=cp_of(played_ev, colour)))
     return found
 
 
@@ -160,13 +182,20 @@ def tricky(plies, evs, colour, a, session, judge):
         objB, avgB, replies = value(slots[2 * i + 1])
         if avgB - avgA >= a.trick:
             found.append(dict(ply=p[0], board=p[1], played=p[2], best=best, kind=TRICK, obj=(objA, objB), avg=(avgA, avgB),
-                              gain=avgB - avgA, replies=replies))
+                              gain=avgB - avgA, replies=replies, played_cp=objB))
     return found
+
+
+def proof(f, a):
+    """Not idle: the move played against the average move of the level here, both by Stockfish."""
+    return (f"По Stockfish после хода из партии {pawns(f['played_cp'])}, а средний ход игроков {a.level} здесь — "
+            f"{pawns(f['mean'])}.")
 
 
 def pawns(cp):
     """−7.4, +1.9 — centipawns as pawns, from our side."""
-    return f"{cp / 100:+.1f}".replace("-", "−")
+    v = round(cp / 100, 1)
+    return f"{v:+.1f}".replace("-", "−") if v else "0.0"
 
 
 def trick_words(f, a, colour):
@@ -209,6 +238,7 @@ def position_pgn(game, colour, f, a):
     out.headers["Annotator"] = "tools/maia_successes.py"
     if f["kind"] == TRICK:
         played, text = trick_words(f, a, colour)
+        text += " " + proof(f, a)
         out.headers["Theme"] = "Хитрый ход"
         out.headers["ChapterName"] = f"Хитрый ход — {played}"
         if hasattr(out, "comments"):
@@ -228,7 +258,7 @@ def position_pgn(game, colour, f, a):
     seen = f"так сыграли бы {mm.pct(f['p_played'])} игроков {a.level}" if f["p_played"] is not None \
         else f"среди частых ходов игроков {a.level} его нет"
     text = (f"{KINDS[f['kind']]}. В партии: {played} — {mm.colour_words(f['loss'])}; {share_words(f['kind'] // 2)} сыграли бы "
-            f"только {mm.pct(f['share'])} игроков {a.level}.")
+            f"только {mm.pct(f['share'])} игроков {a.level}. " + proof(f, a))
     if hasattr(out, "comments"):
         out.comments = [text]
     else:
@@ -251,6 +281,8 @@ HELP_TAIL = """
   тёмно-зелёный (точный)   — тёмно-зелёные ходы сыграли бы меньше --rare игроков уровня;
   светло-зелёный (хороший) — светло- и тёмно-зелёные вместе сыграли бы меньше --rare.
 Если такие же хорошие ходы сыграли бы меньше --very — «очень»: «Очень точный ход», «Очень хороший ход».
+Не в файл (только счёт на экране) — позиции, где и так слишком хорошо: средний ход игроков уровня (оценки Stockfish
+частых ходов Майи, до 90%, взвешенные по долям; мат — +1000) даёт нам --idle (+600) и больше.
 Хитрый ход (!?) — ход из партии B не лучший по Stockfish (A), но средняя оценка после частых ответов соперника его уровня
 (--oppo, иначе --level; ответы Майи до 90%, каждый по Stockfish; в сантипешках, мат — ±1000) у B больше, чем у A, хотя бы
 на --trick. В файле — после удачных, самые выгодные первыми: B главной линией, ответы соперника на него — вариантами
@@ -288,9 +320,11 @@ def main():
                                                             "этой доли игроков уровня (по умолчанию 0.3 — меньше 30%%)")
     ap.add_argument("--very", type=float, default=0.1, metavar="ДОЛЯ", help="«очень» точный / хороший — если такие же хорошие ходы "
                                                             "сыграли бы меньше этой доли (по умолчанию 0.1 — меньше 10%%)")
-    ap.add_argument("--trick", type=float, default=20, metavar="CP", help="хитрый ход — если в среднем после частых ответов "
+    ap.add_argument("--trick", type=float, default=60, metavar="CP", help="хитрый ход — если в среднем после частых ответов "
                                                          "соперника он лучше лучшего по Stockfish хотя бы на столько "
-                                                         "сантипешек (по умолчанию 20)")
+                                                         "сантипешек (по умолчанию 60)")
+    ap.add_argument("--idle", type=float, default=600, metavar="CP", help="не писать в файл позицию, где и средний ход игроков уровня "
+                                                         "даёт нам столько сантипешек и больше (по умолчанию 600 — +6 пешек)")
     ap.add_argument("--skip", type=int, default=0, metavar="N", help="не смотреть первые N полуходов партии (по умолчанию 0)")
     ap.add_argument("--out", metavar="ФАЙЛ", help="куда записать PGN (по умолчанию — в папку, откуда запущено: "
                                   "«<вход> - <игрок или цвет> - <уровень> - удачные ходы.pgn»)")
@@ -332,7 +366,7 @@ def main():
         who += " white" if side == chess.WHITE else " black"
     out_path = a.out or default_out(a.inputs, who, a.level)
     games = moves = 0
-    results = []
+    results, easy = [], []
     try:
         for n, (path, game) in enumerate(mm.read_games(files), 1):
             colour = mm.colour_of(game, a.player, side)
@@ -344,7 +378,8 @@ def main():
             found, k = analyse_game(game, colour, a, session, judge)
             games += 1
             moves += k
-            results += [(f, game, colour, title) for f in found]
+            for f in found:   # even the average move of the level is +6 or more: too good anyway — on the screen only
+                (easy if f["mean"] >= a.idle else results).append((f, game, colour, title))
     finally:
         judge.close()
         store.close()
@@ -380,6 +415,11 @@ def main():
                  else "В файлах нет партий.")
     counts = ", ".join(f"{(KINDS + ['Хитрый ход'])[t].lower()} — {sum(r[0]['kind'] == t for r in results)}" for t in range(TRICK + 1))
     print(f"\nПартий: {games}, ходов посмотрено: {moves}, позиций найдено: {len(results)} ({counts}).")
+    if easy:
+        e_counts = ", ".join(f"{(KINDS + ['Хитрый ход'])[t].lower()} — {n}" for t in range(TRICK + 1)
+                             if (n := sum(r[0]['kind'] == t for r in easy)))
+        print(f"И ещё {len(easy)} — не в файл: там и так было слишком хорошо, даже средний ход игроков {a.level} давал "
+              f"{pawns(a.idle)} и больше ({e_counts}).")
     if results:
         os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
         with open(out_path, "w", encoding="utf-8") as fh:

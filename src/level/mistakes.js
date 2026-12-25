@@ -13,6 +13,8 @@
       the players of that level play here (the most common, together COVER of all) and Stockfish judges them. A good
       answer is two classes better than the move played: yellow-green — dark green; yellow — light or dark green;
       orange and worse — yellow-green or better.
+   2a. Still IDLE centipawns or more for us after it (a mate for us too) — «праздная ошибка» (green): won so much it does
+      not matter; not looked at further (no Maia, no themes).
    3. The good answers played by no more than AVOID of the level — «не ошибка на нашем уровне» (green), no themes.
    4. Else the theme: the good answers of one kind alone played by more than AVOID (only they are kept), checked in this
       order — the first that fits: «зевок фигуры» (Stockfish's best reply to the move takes a piece or a pawn of ours and
@@ -22,7 +24,11 @@
       answers). A theme by more than RED of the level — red, else yellow.
    The good moves (findGood; tools/maia_successes.py): a dark green move — if the dark green moves (the one played
    counted with them) are played by less than RARE of the level; a light green one — the light and dark green together;
-   by less than VERY — «очень» (!!). */
+   by less than VERY — «очень» (!!). Not where it was too good anyway: the average move of the level there (levelMean)
+   gives IDLE_CP or more.
+   The tricky moves (findTricky; the same tool): the move played B is not Stockfish's best A, yet after the opponent's
+   common replies (Maia at the level, up to COVER, each by Stockfish) B gives on average at least TRICK_CP more than A
+   (centipawns for us within ±1000, a mate — ±1000). Not where it was too good anyway (as above). */
 
 export const AVOID = 0.3, RED = 0.6, COVER = 0.9, OPENING_MOVES = 10;
 const K = 0.00368208;
@@ -35,10 +41,11 @@ export const MARKS = ['', '', '?!', '?!', '?', '?', '??'];
 /** The themes (their order — the order of the lists); the words — the site's dictionaries (mkThemes, by index). */
 // The numbers are kept (stored and synced: the mistakes' book, the history), so the blunder — added later — is 8, though
 // checked and listed first (ORDER).
-export const DEV_OPENING = 0, DEV = 1, BAD_DEV = 2, HANGING = 3, TACTIC = 4, MATE = 5, UNCLASSIFIED = 6, NOT_OURS = 7, BLUNDER = 8;
+export const DEV_OPENING = 0, DEV = 1, BAD_DEV = 2, HANGING = 3, TACTIC = 4, MATE = 5, UNCLASSIFIED = 6, NOT_OURS = 7, BLUNDER = 8, IDLE = 9;
+export const IDLE_CP = 600;   // «праздная ошибка»: still +6 pawns or more after it
 /** The themes in the order of the lists (not «без темы», not «не ошибки на нашем уровне»). */
 export const ORDER = [BLUNDER, DEV_OPENING, DEV, BAD_DEV, HANGING, TACTIC, MATE];
-export const RARE = 0.3, VERY = 0.1;
+export const RARE = 0.3, VERY = 0.1, TRICK_CP = 60;
 /** A good move's mark, by its kind (goodKind): very exact, exact, very good, good. */
 export const GOOD_MARKS = ['!!', '!', '!!', '!'];
 export const goodKind = g => 2 * g.cls + (g.very ? 0 : 1);
@@ -52,6 +59,23 @@ export const classOf = loss => MAXES.findIndex(m => loss <= m);
 export const lossText = loss => { const cp = cpOfDrop(loss); return cp < 0.5 ? '0' : cp >= 1000 ? '−1000+' : `−${Math.round(cp)}`; };
 /** For a move of class k: null — not a mistake; else the most a good answer may lose — two classes better. */
 export const goodTo = k => (k < 2 ? null : MAXES[Math.min(k - 2, 2)]);
+/** A judgement in centipawns for colour c (a mate for him — +Infinity, against him — −Infinity). */
+const cpFor = (sc, c) => (c === 'w' ? 1 : -1) * (sc.mate != null ? (sc.win === 'w' ? Infinity : -Infinity) : sc.cp);
+/** A judgement in centipawns for colour c within ±1000 (a mate — ±1000): what averages are taken of. */
+const cpOf = (sc, c) => (c === 'w' ? 1 : -1) * (sc.mate != null ? (sc.win === 'w' ? 1000 : -1000) : Math.max(-1000, Math.min(1000, sc.cp)));
+/** The most common moves (Maia's list) up to COVER: [[uci, share]]. */
+function cut(moves) {
+  const exp = [];
+  let cum = 0;
+  for (const [u, q] of moves) { if (cum >= COVER) break; exp.push([u, q]); cum += q; }
+  return exp;
+}
+/** The average of Stockfish's judgements (cpOf for colour c) after the moves exp ([[uci, share]]) in state, weighted. */
+async function meanOf(core, sf, state, exp, c) {
+  const vals = await Promise.all(exp.map(async ([u, q]) => [q, cpOf((await sf(core.toFEN(core.make(state, core.findMove(state, u))))).score, c)]));
+  const total = vals.reduce((a, [q]) => a + q, 0);
+  return total ? vals.reduce((a, [q, v]) => a + q * v, 0) / total : 0;
+}
 /** After our move: in how many of our moves (that one counted) we mate by force — or null. */
 const mateIn = (sc, c) => (sc.mate != null && sc.win === c ? sc.mate + 1 : null);
 
@@ -159,13 +183,14 @@ export async function findMistakes({ core, sf, maia, plies, colour, level, oppo,
   let done = 0;
   const all = mine.length * 2;
   const evs = await Promise.all(mine.flatMap(x => [x.p.fen, x.after]).map(f => sf(f).then(r => { tick(0.5 * ++done / all); return r.score; })));
-  const bad = [];
+  const bad = [], idle = [];
   mine.forEach((x, i) => {
     x.ref = evs[2 * i]; x.aft = evs[2 * i + 1];
     x.loss = lossOf(x.ref, x.aft, colour); x.cls = classOf(x.loss);
-    if (goodTo(x.cls) != null) bad.push(x);
+    if (goodTo(x.cls) != null) (cpFor(x.aft, colour) >= IDLE_CP ? idle : bad).push(x);
   });
-  if (!bad.length) { tick(1); return []; }
+  const idles = idle.map(x => ({ ply: x.p.ply, uci: x.p.uci, cls: x.cls, loss: x.loss, theme: IDLE, share: 0, avoid: 0, pPlayed: null, col: 'i', alts: [] }));
+  if (!bad.length) { tick(1); return idles; }
   // 2. Maia at the level; 3. Stockfish on the moves expected
   const res = await maia(bad.map(x => ({ fen: x.p.fen, priorFens: x.p.prior, selfElo: level, oppoElo: oppo || level })));
   bad.forEach((x, i) => {
@@ -222,7 +247,7 @@ export async function findMistakes({ core, sf, maia, plies, colour, level, oppo,
       alts: alts.map(g => ({ uci: g.uci, p: g.p, cls: g.cls, loss: g.loss, dev: !!g.dev, grab: !!g.grab, tactic: g.tactic || null, mate: g.mate || null, save: !!g.save })) });
   }
   tick(1);
-  return out;
+  return out.concat(idles).sort((a, b) => a.ply - b.ply);
 }
 
 /** The child's good moves in a game: [{ ply, uci, cls: 0 | 1, loss, share, very, pPlayed }], in the order of the game —
@@ -253,6 +278,7 @@ export async function findGood({ core, sf, maia, plies, colour, level, oppo, onT
     const exp = [];
     let cum = 0;
     for (const [u, q] of res[i].moves) { if (cum >= COVER) break; exp.push([u, q]); cum += q; }
+    x.exp = exp;
     const pPlayed = (exp.find(([u]) => u === x.p.uci) || [])[1] ?? null;
     let good = pPlayed || 0, rest = exp.reduce((a, [u, q]) => a + (u === x.p.uci ? 0 : q), 0);
     for (const [u, q] of exp) {
@@ -262,9 +288,81 @@ export async function findGood({ core, sf, maia, plies, colour, level, oppo, onT
       if (classOf(lossOf(x.ref, sc, colour)) <= x.cls) good += q;
       rest -= q;
     }
+    let found = null;
+    if (good < RARE) {   // the average move of the level here: too good anyway — not a good move to mark
+      const mean = await meanOf(core, sf, x.state, exp, colour);
+      if (mean < IDLE_CP) found = { ply: x.p.ply, uci: x.p.uci, cls: x.cls, loss: x.loss, share: good, very: good < VERY, pPlayed, mean, playedCp: cpOf(evs[2 * mine.indexOf(x) + 1], colour) };
+    }
     tick(0.3 + 0.7 * ++done / cand.length);
-    return good < RARE ? { ply: x.p.ply, uci: x.p.uci, cls: x.cls, loss: x.loss, share: good, very: good < VERY, pPlayed } : null;
+    return found;
   }));
   tick(1);
   return out.filter(Boolean);
+}
+
+/** The child's tricky moves in a game: [{ ply, uci, best, objA, objB, avgA, avgB, gain, mean, replies: [[uci, share, cp]]
+    — the most common 4 after B }], in the order of the game. onTick(f) — how far, 0…1. */
+export async function findTricky({ core, sf, maia, plies, colour, level, oppo, onTick }) {
+  const tick = onTick || (() => {});
+  const mine = [];
+  for (const p of plies) {
+    const state = core.parseFEN(p.fen), m = core.findMove(state, p.uci);
+    if (!m) break;
+    if (p.color === colour) mine.push({ p, state });
+  }
+  const refs = await Promise.all(mine.map(x => sf(x.p.fen)));
+  const cand = mine.filter((x, i) => { x.best = refs[i].best; return x.best && x.best !== x.p.uci && core.findMove(x.state, x.best); });
+  if (!cand.length) { tick(1); return []; }
+  // the positions after A and after B (the opponent to move): his common replies there, each by Stockfish
+  const slots = cand.flatMap(x => [x.best, x.p.uci].map(u => {
+    const s = core.make(x.state, core.findMove(x.state, u)), st = core.status(s);
+    return { x, s, fen: core.toFEN(s), over: st === 'mate' || st === 'stalemate' };
+  }));
+  let done = 0;
+  /** Some slots judged: Stockfish there, Maia's common replies, each by Stockfish, their average. */
+  const judge = async (list, from, to) => {
+    const ask = list.filter(sl => !sl.over);
+    const res = ask.length ? await maia(ask.map(sl => ({ fen: sl.fen, priorFens: [...sl.x.p.prior, sl.x.p.fen].slice(-7), selfElo: oppo || level, oppoElo: level }))) : [];
+    ask.forEach((sl, i) => { sl.exp = cut(res[i].moves); });
+    done = 0;
+    await Promise.all(list.map(async sl => {
+      sl.obj = cpOf((await sf(sl.fen)).score, colour);
+      if (sl.over) { sl.avg = sl.obj; sl.replies = []; }
+      else {
+        sl.replies = await Promise.all(sl.exp.map(async ([u, q]) => [u, q, cpOf((await sf(core.toFEN(core.make(sl.s, core.findMove(sl.s, u))))).score, colour)]));
+        const total = sl.replies.reduce((a, r) => a + r[1], 0);
+        sl.avg = total ? sl.replies.reduce((a, r) => a + r[1] * r[2], 0) / total : sl.obj;
+      }
+      tick(from + (to - from) * ++done / list.length);
+    }));
+  };
+  // B first; A only where B could still be TRICK_CP better: after A the replies are hardly better for the opponent than
+  // Stockfish's own (A's judgement), so A's average is not below A's judgement minus a little (SLACK, for Stockfish's
+  // jitter) — about half of the work saved
+  const SLACK = 30;
+  const Bs = cand.map((x, i) => slots[2 * i + 1]);
+  await judge(Bs, 0, 0.4);
+  const keep = await Promise.all(cand.map(async (x, i) => {
+    const A = slots[2 * i];
+    A.obj = cpOf((await sf(A.fen)).score, colour);
+    return Bs[i].avg - TRICK_CP >= A.obj - SLACK;
+  }));
+  await judge(cand.map((x, i) => slots[2 * i]).filter((A, i) => keep[i]), 0.4, 0.8);
+  const found = [];
+  cand.forEach((x, i) => {
+    const A = slots[2 * i], B = slots[2 * i + 1];
+    if (keep[i] && B.avg - A.avg >= TRICK_CP) found.push({ x, A, B });
+  });
+  if (!found.length) { tick(1); return []; }
+  // the average move of the level here: too good anyway — not a tricky move to mark
+  const ours = await maia(found.map(({ x }) => ({ fen: x.p.fen, priorFens: x.p.prior, selfElo: level, oppoElo: oppo || level })));
+  const out = [];
+  for (const [i, { x, A, B }] of found.entries()) {
+    const mean = await meanOf(core, sf, x.state, cut(ours[i].moves), colour);
+    if (mean >= IDLE_CP) continue;
+    out.push({ ply: x.p.ply, uci: x.p.uci, best: x.best, objA: A.obj, objB: B.obj, avgA: A.avg, avgB: B.avg, gain: B.avg - A.avg, mean,
+      replies: B.replies.slice().sort((a, b) => b[1] - a[1]).slice(0, 4) });
+  }
+  tick(1);
+  return out;
 }
