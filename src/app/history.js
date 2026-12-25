@@ -175,11 +175,12 @@
       <div class="hday-s"></div></summary></details>`), head = day.querySelector('.hday-h');
     head.querySelector('b').textContent = g.k === today ? T.t('today') : g.k === yest ? T.t('yesterday') : fmtDay.format(new Date(last.t));
     // "label n: ★★ 4 · ★ 2 — ⭐ 10" (the stars of the kind only when the day has both kinds)
-    const both = S.pz && S.op;
+    const both = [S.pz, S.op, S.mk].filter(Boolean).length > 1;
     const line = (label, n, parts, stars) => `<span class="hds"><b>${esc(label)} ${n}</b>: ${parts.filter(x => x[0])
       .map(([k, sym, cls, word]) => `<span class="${cls}" title="${esc(word)}">${sym}&nbsp;${k}</span>`).join(' · ')}${both ? `&nbsp;— ⭐&nbsp;${stars}` : ''}</span>`;
     const stats = [];
     if (S.pz) stats.push(line(T.t('histDayPuzzles'), S.pz, [[S.c2, '★★', 'r-good', T.t('resClean')], [S.c1, '★', 'r-mid', T.t('resMistakes')], [S.c0, '🌱', 'r-bad', T.t('resGuided')]], S.pzStars));
+    if (S.mk) stats.push(line(T.t('mkSection'), S.mk, [[S.m2, '★★', 'r-good', T.t('resClean')], [S.m1, '★', 'r-mid', T.t('resMistakes')], [S.m0, '🌱', 'r-bad', T.t('resGuided')]], S.mkStars));
     if (S.op) stats.push(line(T.t('histDayOpenings'), S.op, [[S.ok, '✓', 'r-good', T.t('histDayOk')], [S.fail, '✗', 'r-bad', T.t('histDayFail')], [S.met, '🌱', 'r-met', T.t('histDayMet')], [S.run, '▶', 'r-met', T.t('histDayRun')]], S.opStars));
     stats.push(`<em class="${r1 > r0 ? 'up' : r1 < r0 ? 'down' : ''}">🏅 ${r1 === r0 ? r1 : `${r0} → ${r1}`}</em>`);
     head.querySelector('.hday-s').innerHTML = stats.join('');
@@ -187,7 +188,7 @@
     // a game begun and finished this day: only its end (how it went, «Просмотр»)
     const ended = new Set(g.items.filter(e => e.k === 'g' && e.v !== 'start').map(e => e.id));
     for (const e of g.items.filter(x => !(x.k === 'g' && x.v === 'start' && ended.has(x.id)))) list.append(e.k === 'o' ? openingRow(e, fmtTime) : e.k === 'd' ? drillRow(e, fmtTime) : e.k === 'r' ? ratingRow(e, fmtTime)
-      : e.k === 'g' ? gameRow(e, fmtTime) : puzzleRow(e, fmtTime));
+      : e.k === 'g' ? gameRow(e, fmtTime) : e.k === 'm' ? mistakeRow(e, fmtTime) : puzzleRow(e, fmtTime));
     day.append(list);
     return [day];
   }
@@ -195,12 +196,14 @@
   /** A day's totals: all its stars; puzzles by result (c2 ★★ / c1 ★ / c0 🌱) and their stars; openings
       (cards: ok / fail / met; runs) and their stars. */
   function dayStats(items) {
-    const P = CONFIG.points, S = { stars: 0, pz: 0, pzStars: 0, c2: 0, c1: 0, c0: 0, op: 0, opStars: 0, ok: 0, fail: 0, met: 0, run: 0 };
+    const P = CONFIG.points, S = { stars: 0, pz: 0, pzStars: 0, c2: 0, c1: 0, c0: 0, op: 0, opStars: 0, ok: 0, fail: 0, met: 0, run: 0,
+      mk: 0, mkStars: 0, m2: 0, m1: 0, m0: 0 };
     for (const e of items) {
       if (e.k === 'r' || e.k === 'g') continue;   // a hand-set rating, a game with Maia: no stars
       const st = e.s || 0;
       S.stars += st;
       if (!e.k) { S.pz++; S.pzStars += st; S[st >= P.clean ? 'c2' : st >= P.withMistakes ? 'c1' : 'c0']++; }
+      else if (e.k === 'm') { S.mk++; S.mkStars += st; S[e.x === 'clean' ? 'm2' : e.x === 'mistakes' ? 'm1' : 'm0']++; }
       else { S.op++; S.opStars += st; S[e.k === 'o' ? 'run' : e.x === 'fail' ? 'fail' : e.x === 'shown' ? 'met' : 'ok']++; }
     }
     return S;
@@ -254,6 +257,19 @@
       cls: 'op' + (e.x ? ' d-' + e.x : ''), icon: openingIcon(o),
       title: o ? T.openingName(e.id) : T.t('openings'),   // gone from the catalog: no id
       sub: esc(move ? T.t(e.x === 'shown' ? 'histDrillShown' : e.x === 'fail' ? 'histDrillFail' : 'histDrillOk', move) : T.t('histDrill', '')),
+    });
+  }
+
+  /** A mistake of the child's own played again («Ошибки»): its theme, the move of the game and how it went now; the
+      stars; a tap — the position on Lichess (as an opening card). */
+  function mistakeRow(e, fmtTime) {
+    const fen = e.v && e.v.split(' ').length >= 4 ? e.v : '', side = fen.split(' ')[1] === 'b' ? 'black' : 'white';
+    const move = (e.m || '').replace(/(^|[.…])([KQRBN])/, (_, a, c) => a + FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
+    return row(e, fmtTime, {
+      href: fen && `https://lichess.org/analysis/standard/${encodeURIComponent(fen.replace(/ /g, '_')).replace(/%2F/g, '/')}?color=${side}`,
+      cls: 'mk d-' + (e.x === 'clean' ? 'ok' : e.x === 'shown' ? 'shown' : 'fail'), icon: '<i class="hicon" aria-hidden="true">❓</i>',
+      title: (T.t('mkThemes') || [])[e.r] || T.t('mkSection'),
+      sub: esc(T.t(e.x === 'clean' ? 'histMkClean' : e.x === 'mistakes' ? 'histMkSlip' : 'histMkShown', move)),
     });
   }
 

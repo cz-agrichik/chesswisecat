@@ -42,6 +42,8 @@ const Progress = (function () {
       drill: { on: {}, mv: {} },   // openings studied in lessons (on[id]) and the level of each learned move (mv['<position> <uci>'])
       books: {},   // a book in lessons (the main Solve): 'p' — more often, 'off' — never; not there — as usual (CONFIG.bookPick)
       bookFlow: CONFIG.bookPick.main,   // the weight of the normal flow beside the books marked «more often» (0…CONFIG.bookPick.max)
+      gameRating: CONFIG.game.rating.start,   // the game rating: Elo by the games with Maia started with «Играть»
+      ratedGames: [],   // those games still being played (ids): rated once they end (settleRated)
       createdAt: now, updatedAt: now,
     };
   }
@@ -85,6 +87,8 @@ const Progress = (function () {
     }
     if (Array.isArray(v.recent)) p.recent = v.recent.filter(x => typeof x === 'string').map(x => x.slice(0, 40)).slice(0, 50);
     if (Array.isArray(v.games)) { const gs = v.games.map(cleanGame).filter(Boolean); if (gs.length) p.games = gs.slice(0, GAMES_MAX + 20); }
+    if (v.gameRating !== undefined && v.gameRating !== null) p.gameRating = int(v.gameRating, CONFIG.game.rating.floor);
+    if (Array.isArray(v.ratedGames)) p.ratedGames = v.ratedGames.filter(x => typeof x === 'string' && /^g\w{1,23}$/.test(x)).slice(0, 20);
     const L = v.lesson;
     if (L && typeof L === 'object') p.lesson = { num: int(L.num, 1), pts: int(L.pts), n: int(L.n), clean: int(L.clean), r0: int(L.r0) };
     return p;
@@ -103,6 +107,11 @@ const Progress = (function () {
       const out = { t: int(e.t), id: e.id.slice(0, 24), v, r: int(e.r), s: 0, d: 0, R: int(e.R), k: 'g', m: e.m === 'b' ? 'b' : 'w' };
       if (v !== 'start' && GAME_ENDS.includes(e.x)) out.x = e.x;
       return out;
+    }
+    if (e.k === 'm') {   // a mistake of the child's own played again («Ошибки», app/mistakes.js)
+      const x = ['clean', 'mistakes', 'shown'].includes(e.x) ? e.x : 'shown';
+      return { t: int(e.t), id: e.id.slice(0, 40), v: String(e.v || '').slice(0, 100), r: int(e.r), s: Math.min(2, int(e.s)), d: 0, R: int(e.R),
+        k: 'm', m: String(e.m || '').slice(0, 24), x };
     }
     const o = e.k === 'o';   // an opening run: s = points earned, not 0..2
     const out = { t: int(e.t), id: e.id.slice(0, 40), v: String(e.v || '').slice(0, 40), r: int(e.r), s: Math.min(o ? 99 : 2, int(e.s)),
@@ -252,6 +261,21 @@ const Progress = (function () {
     return done;
   }
 
+  /** A mistake of the child's own played again («Ошибки», app/mistakes.js): the points as a puzzle's (at once — 2, one
+      slip — 1, the arrows — 0) go to the player and the lesson; no rating. The history: k 'm', id — the mistake
+      (gameId:ply), v — the position before it (FEN), r — its theme, m — the move of the game («3.d3»), x — how it went
+      ('clean' | 'mistakes' | 'shown'), s — the points (docs/DATA.md). mk = { id, fen, theme, move }. */
+  function recordMistake(p, mk, result) {
+    const L = lessonOf(p), pts = pointsFor(result);
+    p.points += pts; L.pts += pts; L.n++; if (pts === CONFIG.points.clean) L.clean++;
+    p.history.unshift({ t: Date.now(), id: String(mk.id).slice(0, 40), v: mk.fen, r: int(mk.theme), s: pts, d: 0, R: p.rating, k: 'm',
+      m: String(mk.move).slice(0, 24), x: result.guided ? 'shown' : result.mistakes ? 'mistakes' : 'clean' });
+    if (p.history.length > HISTORY_MAX) p.history.length = HISTORY_MAX;
+    const lessonDone = closeLesson(p, L);
+    touch(p);
+    return { points: pts, lesson: lessonDone || Object.assign({}, L), lessonDone };
+  }
+
   /** An opening's points window (CONFIG.openings.windowHours): { t0, got } — when it
       started and the best result earned in it; null when no window is open now. */
   function openingWindow(p, id, now = Date.now()) {
@@ -368,10 +392,34 @@ const Progress = (function () {
     p.history.unshift(e);
     if (p.history.length > HISTORY_MAX) p.history.length = HISTORY_MAX;
   }
-  /** A new game: the child's colour, Maia's level, the child's level. Goes to the history as begun. */
-  function startGame(p, { color, elo, me }) {
+  /** Maia's level for a rated game: the game rating on the level's step, within the levels Maia has. */
+  function gameLevel(p) {
+    const G = CONFIG.game, r = p ? p.gameRating : G.rating.start;
+    return Math.min(G.max, Math.max(G.min, Math.round(r / G.step) * G.step));
+  }
+  /** The rated games that have ended (here or in the app) change the game rating, once: Elo against Maia's level,
+      a win 1, a draw ½, a loss 0. A game deleted before its end — not rated. The changes: [{ id, before, after }]. */
+  function settleRated(p) {
+    const R = CONFIG.game.rating, out = [];
+    const left = [];
+    for (const id of p.ratedGames || []) {
+      const g = gameOf(p, id);
+      if (!g) continue;
+      if (!g.res) { left.push(id); continue; }
+      const s = g.res === 'win' ? 1 : g.res === 'draw' ? 0.5 : 0, before = p.gameRating;
+      p.gameRating = Math.max(R.floor, Math.round(before + R.k * (s - expected(before, g.e))));
+      out.push({ id, before, after: p.gameRating });
+    }
+    if (out.length || left.length !== (p.ratedGames || []).length) { p.ratedGames = left; touch(p); }
+    return out;
+  }
+  const isRated = (p, id) => (p && p.ratedGames || []).includes(id);
+  /** A new game: the child's colour, Maia's level, the child's level; rated — the game rating changes at its end.
+      Goes to the history as begun. */
+  function startGame(p, { color, elo, me, rated }) {
     const now = Date.now();
     const g = cleanGame({ id: 'g' + now.toString(36) + Math.random().toString(36).slice(2, 5), t0: now, t: now, c: color, e: elo, me, m: '' });
+    if (rated) p.ratedGames = [g.id].concat(p.ratedGames || []).slice(0, 20);
     const all = [g].concat(p.games || []);   // newest first
     p.games = all.filter(x => !x.res).slice(0, 20).concat(all.filter(x => x.res).slice(0, GAMES_MAX));
     gameEntry(p, g, 'start');
@@ -384,12 +432,14 @@ const Progress = (function () {
     g.m = g.m ? g.m + ' ' + uci : uci; g.t = Date.now();
     touch(p);
   }
-  /** The end: how it went for the child and why. Goes to the history. */
+  /** The end: how it went for the child and why. Goes to the history. A rated game — the game rating changes:
+      { before, after } (else null). */
   function endGame(p, id, res, why) {
-    const g = gameOf(p, id); if (!g || g.res) return;
+    const g = gameOf(p, id); if (!g || g.res) return null;
     g.res = res; g.why = why; g.t = Date.now();
     gameEntry(p, g, res);
     touch(p);
+    return settleRated(p).find(x => x.id === id) || null;
   }
   /** A game's name and description (either empty — none): cleaned as when loaded, saved and sent to the account. */
   function setGameInfo(p, id, { nm, ds }) {
@@ -420,8 +470,8 @@ const Progress = (function () {
 
   return {
     AVATARS, NAME_MAX, HISTORY_MAX, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
-    record, recordOpening, openingWindow, setDrillOn, setDrillFam, recordDrill, pointsFor, expected, lessonOf, volumeStats, bookMode, setBookMode,
-    startGame, gameMove, endGame, deleteGame, setGameInfo, gameOf, gameMoves, GAMES_MAX, GAME_NAME_MAX, GAME_DESC_MAX,
+    record, recordMistake, recordOpening, openingWindow, setDrillOn, setDrillFam, recordDrill, pointsFor, expected, lessonOf, volumeStats, bookMode, setBookMode,
+    startGame, gameMove, endGame, gameLevel, settleRated, isRated, deleteGame, setGameInfo, gameOf, gameMoves, GAMES_MAX, GAME_NAME_MAX, GAME_DESC_MAX,
     family, normFamily, familyEmpty, applyFamily, canon, hasProgress,
     initCloud: () => Cloud.init(), markBusy: (id, on) => Cloud.markBusy(id, on),
     onChange: fn => listeners.add(fn),

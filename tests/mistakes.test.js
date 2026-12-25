@@ -1,7 +1,9 @@
 /* «Ошибки» (app/mistakes.js): the mistakes of a game analysed go into the book (this device only), the home tile counts
-   them, the page has a volume per theme; playing one — the opponent's last move first, then the child's; a move judged
-   by Stockfish (not one right answer): wrong — a heart and the position back; both hearts gone — the arrows of the good
-   answers, only those then; a good move — the result and how it went kept. Real engines (Stockfish, Maia). */
+   them, the page has a volume per theme (an ordinary «Играть мои ошибки»); a volume — its mistakes to look through
+   (a red arrow — the move played, green — the good answers) and «Играть эту тему»; playing — inside the puzzles'
+   lesson (2 / 1 / 0 stars), the opponent's last move first, then the child's; a move judged by Stockfish (not one
+   right answer): wrong — a heart and the position back; both hearts gone — the arrows of the good answers, only those
+   then; solved at once — one step learned (weight 1 → 1/3 → 1/9), else back to 1. Real engines (Stockfish, Maia). */
 const { assert, openApp, onePlayer, shot } = require('./helpers');
 
 module.exports = {
@@ -41,10 +43,22 @@ module.exports = {
     const vols = await p.$$eval('.mkvol', bs => bs.map(b => [+b.dataset.theme, b.querySelector('b').textContent, b.querySelector('small').textContent]));
     assert(vols.some(([th, name, sub]) => th === 3 && name === 'Не воспользовались висячей фигурой' && /^исправлено 0 из \d+$/.test(sub))
       && vols.every(([th]) => th < 6), 'the volumes — our themes only: ' + JSON.stringify(vols));
+    assert(await p.$eval('[data-all]', b => b.classList.contains('btn') && !b.classList.contains('cta') && b.textContent === '▶ Играть мои ошибки'), '«Играть мои ошибки» — an ordinary button');
     await shot(p, 'mistakes-page');
 
-    // play the hanging piece: Maia's 2…Qh4 is shown, then the child's turn
+    // a volume: its mistakes to look through — the move played (a red arrow), the good answers (green), how well learned
     await p.click('.mkvol[data-theme="3"]');
+    await p.waitForSelector('.mktheme .mkitem');
+    const lookAt = await p.evaluate(() => ({ h1: document.querySelector('.mktheme h1').textContent, items: document.querySelectorAll('.mkitem').length,
+      first: document.querySelector('.mkitem').innerText.replace(/\s+/g, ' '), bad: document.querySelectorAll('#board .arrow.bad').length, alt: document.querySelectorAll('#board .arrow.alt').length,
+      play: document.querySelector('[data-play]').textContent }));
+    assert(lookAt.h1 === 'Не воспользовались висячей фигурой' && lookAt.items >= 1 && /^3\.d3\?+ Лучше было: ♘xh4.* Из партии с Майей 800, .* ○○○○○$/.test(lookAt.first)
+      && lookAt.bad === 1 && lookAt.alt >= 1 && lookAt.play === '▶ Играть эту тему', 'the volume: ' + JSON.stringify(lookAt));
+    await shot(p, 'mistakes-theme');
+
+    // play the volume: Maia's 2…Qh4 is shown, then the child's turn; the header — the lesson (the same 40 stars)
+    const pts0 = await p.evaluate(() => Progress.lessonOf(Progress.current()).pts);
+    await p.click('[data-play]');
     await p.waitForFunction(() => App.mistakes.session() && App.mistakes.session().phase === 'player', null, { timeout: 60000 });
     const s0 = await p.evaluate(() => { const s = App.mistakes.session(); return { id: s.it.id, fen: ChessCore.toFEN(s.board.state), say: document.querySelector('#say').textContent, hearts: document.querySelectorAll('.hearts svg').length }; });
     assert(s0.id === it.id && s0.fen === it.fen && s0.hearts === 2 && /Найди хороший ход/.test(s0.say), 'the opponent\'s move played, the child to move: ' + JSON.stringify(s0));
@@ -65,21 +79,45 @@ module.exports = {
     await tryMove('f3h4');
     await p.waitForSelector('#sheet:not([hidden]) [data-next]');
     const done = await p.evaluate(id => ({ sheet: document.querySelector('#sheet').innerText.replace(/\s+/g, ' '), it: JSON.parse(localStorage.getItem(App.mistakes.KEY))[Progress.current().id][id] }), it.id);
-    assert(done.it.n === 1 && done.it.s === 'shown' && done.it.ok === 0 && /В партии было d3/.test(done.sheet), 'shown — kept: ' + JSON.stringify(done));
+    assert(done.it.n === 1 && done.it.s === 'shown' && done.it.ok === 0 && done.it.lrn === 0 && /В партии было d3/.test(done.sheet), 'shown — kept: ' + JSON.stringify(done));
+    assert(await p.evaluate(p0 => Progress.lessonOf(Progress.current()).pts === p0 && /^Урок \d+$/.test(document.querySelector('.ptxt b').textContent), pts0), 'shown — no stars; the lesson in the header');
 
     // again, right away: a good move of its own (Stockfish says so) — solved without a slip
-    await p.evaluate(() => App.go('mistakes'));
-    await p.waitForSelector('.mkvol');
-    await p.click('.mkvol[data-theme="3"]');
+    await p.evaluate(() => App.go('mktheme', 3));
+    await p.waitForSelector('.mktheme [data-play]');
+    await p.click('[data-play]');
     await p.waitForFunction(() => App.mistakes.session() && App.mistakes.session().phase === 'player', null, { timeout: 60000 });
     const id2 = await p.evaluate(() => App.mistakes.session().it.id);
     if (id2 === it.id) {
       await tryMove('f3h4');
       await p.waitForSelector('#sheet:not([hidden]) [data-next]');
       const again = await p.evaluate(id => JSON.parse(localStorage.getItem(App.mistakes.KEY))[Progress.current().id][id], it.id);
-      assert(again.n === 2 && again.ok === 1 && again.s === 'clean', 'solved — counted: ' + JSON.stringify(again));
+      assert(again.n === 2 && again.ok === 1 && again.lrn === 1 && again.lv === 800 && again.s === 'clean', 'solved at once — one step learned: ' + JSON.stringify(again));
+      const st = await p.evaluate(p0 => ({ pts: Progress.lessonOf(Progress.current()).pts - p0, stars: document.querySelectorAll('#sheet .starrow .on').length }), pts0);
+      assert(st.pts === 2 && st.stars === 2, 'two stars, into the lesson: ' + JSON.stringify(st));
       await shot(p, 'mistakes-solved');
     }
+    // the history: each one played — k 'm' (its theme, the move of the game, how it went, the stars); kept on reload;
+    // the history page — its rows and the day's «Ошибки» line
+    const hist = await p.evaluate(() => Progress.current().history.filter(e => e.k === 'm').map(e => [e.id, e.r, e.m, e.x, e.s]));
+    assert(hist.length >= 1 && hist.every(([id, r, m]) => id === `${'GID'}`.replace('GID', id) && r === 3 && m === '3.d3') && hist[hist.length - 1][3] === 'shown' && hist[hist.length - 1][4] === 0
+      && (hist.length < 2 || (hist[0][3] === 'clean' && hist[0][4] === 2)), 'into the history: ' + JSON.stringify(hist));
+    const clean = await p.evaluate(() => { const pl = Progress.current(), v = Progress._sync.sanitize(pl.id, JSON.parse(JSON.stringify(pl)));
+      return v.history.filter(e => e.k === 'm').map(e => [e.k, e.v.split(' ').length, e.r, e.m, e.x, e.s].join()); });
+    assert(clean.length === hist.length && clean.every(c => /^m,6,3,3\.d3,(clean|mistakes|shown),[012]$/.test(c)), 'kept as it is when loaded (cleaned as k «m»): ' + clean);
+    await p.evaluate(() => App.go('history'));
+    await p.waitForSelector('.hday');
+    await p.evaluate(() => document.querySelector('.hday').open = true);
+    const hrow = await p.evaluate(() => ({ row: (document.querySelector('.hrow.mk') || {}).innerText, day: document.querySelector('.hday-s').innerText.replace(/\s+/g, ' ') }));
+    assert(/Не воспользовались висячей фигурой/.test(hrow.row) && /в партии было 3\.d3/.test(hrow.row) && /Ошибки \d+:/.test(hrow.day), 'the history page: ' + JSON.stringify(hrow));
+    await p.evaluate(() => App.loadGame());
+    // which one next: by weight — 1, learned once 1/3, twice 1/9; not the one just played
+    const w = await p.evaluate(() => {
+      const W = App.mistakes.weight, items = [{ id: 'a', lrn: 0 }, { id: 'b', lrn: 2 }], n = { a: 0, b: 0 };
+      for (let i = 0; i < 3000; i++) n[App.mistakes.pick(items, null).id]++;
+      return { w: [W({ lrn: 0 }), W({ lrn: 1 }), W({ lrn: 2 })], share: n.b / 3000, notLast: App.mistakes.pick(items, 'a').id };
+    });
+    assert(w.w.join() === [1, 1 / 3, 1 / 9].join() && w.share > 0.06 && w.share < 0.16 && w.notLast === 'b', 'the weights: ' + JSON.stringify(w));
     // the game deleted — its mistakes go too
     await p.evaluate(id => { App.mistakes.removeGame(Progress.current(), id); }, gid);
     assert(await p.evaluate(() => !Object.keys(JSON.parse(localStorage.getItem(App.mistakes.KEY))[Progress.current().id]).length), 'gone with the game');

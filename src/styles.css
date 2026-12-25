@@ -885,6 +885,15 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .glevel input[type="range"] { width: 100%; accent-color: var(--sun); }
 .glv-n { font-size: 1.25rem; }
 .glv-me { color: var(--muted); font-weight: 700; margin-top: -4px; }
+.grating { font-weight: 800; }
+.grating-n { font-size: 1.35rem; }
+.gplay-hint, .gcustom-hint { color: var(--muted); font-weight: 700; }
+.gplay-hint { margin-top: -4px; }
+.gcustom { border-top: 2px dashed var(--paper-2); padding-top: 10px; }
+.gcustom summary { cursor: pointer; font-weight: 800; color: var(--muted); }
+.gcustom[open] > *:not(summary) { margin-top: 10px; }
+.gcustom-hint { display: block; }
+.gend .grate { font-weight: 800; }
 .gh { margin: 18px 2px 8px; font-size: 1.15rem; }
 /* «Прошедшие» and, at its right, ⬇ all the games in one PGN */
 .gh-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -1045,7 +1054,26 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 }
 
 /* «Ошибки» (app/mistakes.js): the page — play all, the volumes by theme; playing — as the puzzles, plus the result */
-.mkpage .cta { margin-bottom: 14px; }
+.mkall { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.mkall small { font-weight: 700; }
+.mkback { margin: 0 0 4px; padding: 2px 0; }
+/* a volume: the board of the mistake picked and the list of them (side by side when there is room) */
+.mklook { display: grid; gap: 14px; }
+@media (min-width: 760px) { .mklook { grid-template-columns: minmax(280px, 420px) 1fr; align-items: start; } .mkboard { position: sticky; top: 12px; } }
+.page.mktheme { max-width: 960px; }
+.mktheme { --bs: min(calc(100vw - 40px), 420px); }
+@media (min-width: 760px) { .mktheme { --bs: min(420px, calc(50vw - 60px)); } }
+.mkcap { margin: 12px 0 0; font-weight: 700; font-size: .88rem; max-width: var(--bs); }
+.mklist { padding: 6px; display: grid; gap: 2px; }
+.mkitem { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 2px; align-items: center; text-align: left;
+  border: 0; background: none; font: inherit; color: var(--text); padding: 10px 10px; border-radius: 12px; cursor: pointer; }
+.mkitem:hover { background: var(--paper-2); }
+.mkitem.on { background: var(--sun-soft, #FFF1BF); }
+.mkitem .mkmv { font-size: 1.05rem; }
+.mkitem .mkmv i { font-style: normal; font-weight: 900; margin-left: 1px; }
+.mkitem .mkgood { font-weight: 700; }
+.mkitem small { grid-column: 1 / -1; color: var(--muted); font-weight: 700; }
+.mkitem .mklv { grid-column: 1 / -1; letter-spacing: 2px; color: var(--sun-ink, #B07A00); font-size: .85rem; }
 .mkvols { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .mkvol { display: grid; gap: 6px; text-align: left; padding: 14px 16px; cursor: pointer; font: inherit; color: var(--text); }
 .mkvol b { font-size: 1.05rem; }
@@ -1054,7 +1082,5 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .mkempty { padding: 16px; }
 .mkplay .mkfrom { margin: 4px 0 0; display: grid; gap: 2px; }
 .mkplay .mkfrom span { font-weight: 700; font-size: .9rem; }
-.mkres { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
-.mkres .mkbadge { font-size: 2rem; }
-.mkres div { display: grid; gap: 4px; }
+.mkres { display: grid; gap: 4px; text-align: right; }
 .mkres small { color: var(--muted); font-weight: 700; }

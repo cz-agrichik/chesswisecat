@@ -91,20 +91,22 @@ module.exports = {
     });
     assert(resumed.join() === 'e2e4,e7e5,true', 'a game continued from its moves (up to the first bad one): ' + resumed);
 
-    // the real thing: home → the games → Maia's level (the child's own by default) → White → e4 → Maia answers,
+    // the real thing: home → the games → «Свой режим»: Maia's level (the child's game level by default) → White → e4 → Maia answers,
     // the panel fills → to the list (the game stays) → continue → resign → finished: PGN, delete; the history
     await p.goto(p.url()); await p.waitForFunction(() => typeof App !== 'undefined' && document.querySelector('.home'));
     await p.click('[data-game]');
     await p.waitForSelector('.games');
     assert(await p.$eval('[data-pgn-all]', b => b.hidden), 'no finished games — no «Скачать все PGN»');
-    const lv = await p.evaluate(() => [document.querySelector('.games input[type="range"]').value, App.game.myLevel(Progress.current()), document.querySelector('.glv-me').textContent]);
-    assert(lv[0] === String(lv[1]) && lv[1] === 1050 && lv[2] === 'твой уровень по задачам ≈ 1050', 'Maia\'s level: the child\'s own by default: ' + lv);
+    const lv = await p.evaluate(() => [document.querySelector('.grating').textContent.replace(/\s+/g, ' '), document.querySelector('[data-play]').textContent,
+      document.querySelector('.gcustom').open, document.querySelector('.games input[type="range"]').value]);
+    assert(lv.join('|') === 'Твой игровой рейтинг: 600|▶ Играть|false|600', 'the game rating, «Играть»; the custom mode folded, Maia\'s level there — the child\'s: ' + lv);
+    await p.click('.gcustom summary');
     await p.$eval('.games input[type="range"]', r => { r.value = '800'; r.dispatchEvent(new Event('input')); });
     await shot(p, 'games-list');
     await p.click('[data-color="w"]');
     await p.waitForFunction(() => App.game.now() && App.game.now().ctrl && App.game.now().ctrl.myTurn, null, { timeout: 60000 });
     const rec0 = await p.evaluate(() => { const g = Progress.current().games[0]; return [g.c, g.e, g.me, g.m, Progress.current().history[0].k, Progress.current().history[0].v]; });
-    assert(rec0.join() === 'w,800,1050,,g,start', 'a new game stored and begun in the history: ' + rec0);
+    assert(rec0.join() === 'w,800,600,,g,start', 'a new game stored and begun in the history: ' + rec0);
     await p.evaluate(() => { const c = App.game.now().ctrl; c.attempt(ChessCore.findMove(c.state, 'e2e4')); });
     await p.waitForFunction(() => { const c = App.game.now().ctrl; return c.moves.length === 2 && c.myTurn; }, null, { timeout: 30000 });
     await p.waitForTimeout(1500);   // time enough for any judge to speak, were there one
@@ -138,7 +140,7 @@ module.exports = {
     const tags = done.pgn.split('\n').filter(l => l.startsWith('[')).map(l => l.match(/^\[(\w+) "(.*)"\]$/)).map(m => [m[1], m[2]]);
     const T7 = tags.slice(0, 7).map(t => t[0]).join(), V = Object.fromEntries(tags);
     assert(T7 === 'Event,Site,Date,Round,White,Black,Result' && V.White === 'Тёма' && V.Black === 'Maia 800' && V.Result === '0-1'
-      && V.WhiteElo === '1050' && V.BlackElo === '800' && V.WhiteType === 'human' && V.BlackType === 'program' && V.Termination === 'Resignation'
+      && V.WhiteElo === '600' && V.BlackElo === '800' && V.WhiteType === 'human' && V.BlackType === 'program' && V.Termination === 'Resignation'
       && V.EndReason === 'Resignation' && V.PlyCount === '2' && /^Учёный Кот-Шахматист: Майя 800$/.test(V.Event) && /^\d{4}\.\d\d\.\d\d$/.test(V.Date)
       && /\n\n1\. e4 \S+ 0-1\n$/.test(done.pgn), 'the PGN: ' + done.pgn);
     assert(done.hist.join() === 'g:loss:resign:800:w,g:start::800:w', 'the history: begun and ended: ' + done.hist);

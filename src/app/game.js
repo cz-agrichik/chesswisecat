@@ -1,6 +1,6 @@
 /* app/game.js — «Игры с Майей» (loaded only when opened: App.openGame). Two screens:
-   - 'games': a new game (Maia's level — by default the child's own, the rapid its puzzle rating means; the
-     colour), the games being played (continue, delete) and the finished ones (view, delete; the level by the game,
+   - 'games': a new game — «Играть» (rated: Maia at the child's game rating, the colour by chance; the game rating —
+     Elo against Maia's level, Progress.settleRated) or «Свой режим» (Maia's level and the colour chosen; not rated), the games being played (continue, delete) and the finished ones (view, delete; the level by the game,
      if counted; on top — the child's level by all the games counted);
    - 'gameview' (arg — the game's id): a finished game looked through (the moves, ◀ ▶, the arrow keys) and analysed —
      for now the level of White and Black by Maia (level/search.js); the PGN from here. The levels are counted in
@@ -37,17 +37,31 @@
 
   /* ================= the list ================= */
   let pickedLevel = null;   // the level chosen on the list (kept while the site is open)
+  /** A rated game: Maia at the child's game rating, the colour by chance. */
+  function playRated(how = 'go') {
+    UI.sound.unlock();
+    const p = Progress.current(), lv = Progress.gameLevel(p);
+    const g = Progress.startGame(p, { color: Math.random() < 0.5 ? 'w' : 'b', elo: lv, me: lv, rated: true });
+    App[how]('game', g.id);
+  }
   function gamesScreen() {
-    const pl = Progress.current(), mine = myLevel(pl);
+    const pl = Progress.current();
+    Progress.settleRated(pl);   // rated games ended elsewhere (the app) — counted now
+    const mine = Progress.gameLevel(pl);
     const lv = pickedLevel || mine;
     const el = h(`<section class="page games"><h1></h1>
       <div class="card gnew">
         <b class="gnew-h"></b>
         <p class="gabout"></p>
-        <label class="glevel"><span><span class="glv-l"></span> <b class="glv-n"></b></span>
-          <input type="range" min="${G.min}" max="${G.max}" step="${G.step}" value="${lv}"></label>
-        <small class="glv-me"></small>
-        <div class="row2"><button class="btn" data-color="w"></button><button class="btn" data-color="b"></button></div>
+        <div class="grating"><span class="grating-l"></span> <b class="grating-n"></b></div>
+        <button class="btn big" data-play></button>
+        <small class="gplay-hint"></small>
+        <details class="gcustom"${pickedLevel ? ' open' : ''}><summary></summary>
+          <small class="gcustom-hint"></small>
+          <label class="glevel"><span><span class="glv-l"></span> <b class="glv-n"></b></span>
+            <input type="range" min="${G.min}" max="${G.max}" step="${G.step}" value="${lv}"></label>
+          <div class="row2"><button class="btn ghost" data-color="w"></button><button class="btn ghost" data-color="b"></button></div>
+        </details>
       </div>
       <div class="card glvall" hidden></div>
       <h2 class="gh gh-now"></h2><div class="card glist" data-list="now"></div>
@@ -60,7 +74,13 @@
     el.querySelector('.gnew-h').textContent = T.t('gamesNew');
     el.querySelector('.gabout').textContent = T.t('gameAbout');
     el.querySelector('.glv-l').textContent = T.t('gamesLevel');
-    el.querySelector('.glv-me').textContent = Levels.rapidOf(pl.rating) ? T.t('gamesMine', mine) : T.t('gamesMineLow', G.min);
+    el.querySelector('.grating-l').textContent = T.t('gamesRating');
+    el.querySelector('.grating-n').textContent = pl.gameRating;
+    el.querySelector('[data-play]').textContent = `▶ ${T.t('gamesPlay')}`;
+    el.querySelector('[data-play]').onclick = () => playRated();
+    el.querySelector('.gplay-hint').textContent = T.t('gamesPlayHint', mine);
+    el.querySelector('.gcustom summary').textContent = T.t('gamesCustom');
+    el.querySelector('.gcustom-hint').textContent = T.t('gamesCustomHint');
     el.querySelector('[data-color="w"]').textContent = T.t('gameWhite');
     el.querySelector('[data-color="b"]').textContent = T.t('gameBlack');
     el.querySelector('.gh-now').textContent = T.t('gamesNow');
@@ -76,7 +96,7 @@
     show();
     el.querySelectorAll('[data-color]').forEach(b => b.onclick = () => {
       UI.sound.unlock();
-      const g = Progress.startGame(Progress.current(), { color: b.dataset.color, elo: +range.value, me: mine });
+      const g = Progress.startGame(Progress.current(), { color: b.dataset.color, elo: +range.value, me: Progress.gameLevel(Progress.current()) });
       App.go('game', g.id);
     });
     fill(el, pl);
@@ -592,14 +612,15 @@
               <div class="gme"><span class="glab"></span> <b class="gsan"></b></div>
               <div class="gher"><span class="glab"></span> <b class="gsan"></b></div>
             </div>
-            <div class="gend" hidden><h2></h2><p></p>
+            <div class="gend" hidden><h2></h2><p></p><p class="grate" hidden></p>
               <div class="row2"><button class="btn ghost" data-list></button><button class="btn" data-again></button></div></div>
             <small class="gcredits"></small>
           </div>
         </div>
       </div>
     </section>`);
-    el.querySelector('.ptxt b').textContent = T.t('gamesVs', rec.e);
+    const rated = Progress.isRated(pl, id);
+    el.querySelector('.ptxt b').textContent = T.t('gamesVs', rec.e) + (rated ? ` · ${T.t('gameRated')}` : '');
     el.querySelector('.gme .glab').textContent = T.t('gameYou');
     el.querySelector('.gher .glab').textContent = T.t('gameMaia');
     el.querySelector('[data-resign]').textContent = `🏳️ ${T.t('gameResign')}`;
@@ -618,7 +639,8 @@
       else finish({ result: 'loss', reason: 'resign' });   // no engines yet: the game ends all the same
     });
     el.querySelector('[data-list]').onclick = () => App.go('games');
-    el.querySelector('[data-again]').onclick = () => {   // the same level and colour
+    el.querySelector('[data-again]').onclick = () => {   // rated — another rated game (at the new rating); else the same level and colour
+      if (rated) { end(); playRated('show'); return; }
       const n = Progress.startGame(Progress.current(), { color: rec.c, elo: rec.e, me: rec.me });
       end(); App.show('game', n.id);
     };
@@ -673,7 +695,12 @@
   }
 
   function finish(d) {
-    Progress.endGame(Progress.current(), g.id, d.result, d.reason);
+    const ch = Progress.endGame(Progress.current(), g.id, d.result, d.reason);
+    if (ch) {
+      const r = $('.grate'), dd = ch.after - ch.before;
+      r.hidden = false;
+      r.textContent = T.t('gameRatingChange', ch.before, ch.after, (dd > 0 ? '+' : dd < 0 ? '−' : '±') + Math.abs(dd));
+    }
     const rb = $('[data-resign]'); if (rb) rb.hidden = true;
     $('.gload').hidden = true;
     const box = $('.gend');

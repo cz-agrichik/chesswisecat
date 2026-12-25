@@ -8,15 +8,21 @@
    child's first move of the game), opp — that move, fen — the position before the mistake, uci — the mistake,
    cls — its class (how bad: what a good move must beat), theme, col, alts — the good answers, lv — the level of the
    analysis, t; and how it went: n — times played, ok — solved without a slip, s — the last result, last } } }.
-   A game analysed again — its mistakes replaced (their counts kept); a game deleted — its mistakes go too. Games
-   analysed before the book existed come in when the page opens (from the analysis kept, MISTAKES_KEY).
+   lrn — how well it is learned: solved at once lrn times in a row). A game analysed again — its mistakes replaced (how
+   each went kept); a game deleted — its mistakes go too. Games analysed before the book existed come in when the page
+   opens (from the analysis kept, MISTAKES_KEY).
 
-   The page ('mistakes'): «Играть мои ошибки» (all), then a volume for each of our themes (level/mistakes.js order):
-   how many, how many solved. Playing ('mkplay'): the opponent's last move, then the child's turn. Not one right answer:
-   the move is judged by Stockfish — a good move is two classes better than the mistake was (level/mistakes.js goodTo),
-   a mate always. Two hearts: a wrong move — the heart, the grey think-pause (as in the puzzles); both gone — the arrows
-   of all the good answers, and one of them to play. Then the result and the next one: the ones not yet solved without
-   a slip first, the ones played longest ago first. No rating, no history. */
+   The page ('mistakes'): «Играть мои ошибки» (all; an ordinary button — the big one is the main Solve's alone), then a
+   volume for each of our themes (level/mistakes.js order). A volume ('mktheme') — its mistakes to look through (as an
+   opening): the list (the move played, the good answers, how well learned), the one picked on the board (the position
+   before the mistake: the move played — a red arrow, the good answers — green ones), and «Играть эту тему».
+   Playing ('mkplay'), inside the lesson of the puzzles (the same 40 stars, the same points: at once — 2, one slip — 1,
+   the arrows — 0; Progress.recordMistake; no rating; into the history — k 'm'): the opponent's last move, then the child's turn. Not
+   one right answer: the move is judged by Stockfish — a good move is two classes better than the mistake was
+   (level/mistakes.js goodTo), a mate always. Two hearts: a wrong move — the heart, the grey think-pause (as in the
+   puzzles); both gone — the arrows of all the good answers, and one of them to play. Which one next: at random, by
+   weight — 1 for one not learned, solved at once — one third of it (1 → 1/3 → 1/9 …, lrn up), anything else — back to 1
+   (lrn 0); never the one just played. */
 (function () {
   const { h, esc, $ } = UI;
   const T = Texts;
@@ -31,6 +37,12 @@
   // only the mistakes of our themes (level/mistakes.js: 0…5 — activity, poor development, a hanging piece, a tactic, a mate);
   // «без темы» and «не ошибка на нашем уровне» are not for this book
   const THEMED = 6;
+  // a move in words, with the pieces' figurines (as the game viewer: ♘xh4)
+  const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
+  const sanOf = (state, u) => {
+    const m = ChessCore.findMove(state, u); if (!m) return u;
+    return GameController.san(state, m).replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
+  };
   const itemsOf = pl => Object.values(all()[pl.id] || {}).filter(it => it.theme < THEMED);
 
   /** A game's mistakes into the book (those of an earlier analysis of it replaced; how each went — kept). */
@@ -46,7 +58,7 @@
       const id = `${rec.id}:${e.ply}`, was = old[id] || {};
       mine[id] = { id, gid: rec.id, ply: e.ply, fen0: e.ply ? fens[e.ply - 1] : null, opp: e.ply ? ms[e.ply - 1] : null, fen: fens[e.ply],
         uci: e.uci, cls: e.cls, theme: e.theme, col: e.col, alts: e.alts.map(a => a.uci), lv, t: was.t || Date.now(),
-        n: was.n || 0, ok: was.ok || 0, s: was.s || null, last: was.last || 0 };
+        n: was.n || 0, ok: was.ok || 0, lrn: was.lrn || 0, s: was.s || null, last: was.last || 0 };
     }
     save(a);
   }
@@ -64,16 +76,23 @@
       if (r && r.x && r.x.some(e => e.theme < THEMED)) addGame(pl, g, r.x, r.lv);
     }
   }
+  /** How it went: at once — one step more learned (its weight a third), else back to not learned (weight 1). */
   function record(pl, id, kind) {
     const a = all(), it = (a[pl.id] || {})[id]; if (!it) return;
-    it.n++; it.last = Date.now(); it.s = kind; if (kind === 'clean') it.ok++;
+    it.n++; it.last = Date.now(); it.s = kind;
+    if (kind === 'clean') { it.ok++; it.lrn = (it.lrn || 0) + 1; } else it.lrn = 0;
     save(a);
   }
-  /** The next one: not yet solved without a slip first, then the one played longest ago (not the one just played). */
+  const weight = it => Math.pow(3, -(it.lrn || 0));
+  /** The next one: at random by weight (1, 1/3, 1/9 … by how well learned), never the one just played. */
   function pick(items, lastId) {
     const pool = items.length > 1 ? items.filter(it => it.id !== lastId) : items;
-    return pool.slice().sort((a, b) => (a.ok > 0) - (b.ok > 0) || a.last - b.last || Math.random() - 0.5)[0] || null;
+    let r = Math.random() * pool.reduce((a, it) => a + weight(it), 0);
+    for (const it of pool) { r -= weight(it); if (r <= 0) return it; }
+    return pool[pool.length - 1] || null;
   }
+  /** How well learned, in dots: ●●○○○ (solved at once n times in a row; more than 5 — still 5). */
+  const lvDots = n => `<span class="mklv" title="${esc(T.t('mkLearn', n || 0))}">${'●'.repeat(Math.min(5, n || 0))}${'○'.repeat(Math.max(0, 5 - (n || 0)))}</span>`;
 
   /* ---------- the page: all, then the volumes by theme ---------- */
   function pageScreen() {
@@ -81,30 +100,74 @@
     importOld(pl);
     const items = itemsOf(pl), names = T.t('mkThemes');
     const el = h(`<section class="page mkpage"><h1></h1>
-      <button class="cta" data-all><span class="cta-play" aria-hidden="true"></span><span class="cta-txt"><b></b><small></small></span></button>
+      <div class="mkall"><button class="btn" data-all></button><small class="muted"></small></div>
       <div class="mkvols"></div></section>`);
     el.querySelector('h1').textContent = T.t('mkSection');
-    const cta = el.querySelector('[data-all]');
-    cta.querySelector('b').textContent = T.t('mkPlayAll');
+    const all = el.querySelector('[data-all]');
+    all.textContent = `▶ ${T.t('mkPlayAll')}`;
     if (!items.length) {
-      cta.disabled = true; cta.querySelector('small').textContent = T.t('mkNoneYet');
+      all.disabled = true; el.querySelector('.mkall small').textContent = T.t('mkNoneYet');
       el.append(h(`<p class="card mkempty">${esc(T.t('mkEmpty'))}</p>`));
       return el;
     }
-    cta.querySelector('small').textContent = T.t('mkCount', items.length, items.filter(it => it.ok).length);
-    cta.onclick = () => { UI.sound.unlock(); start(null); };
+    el.querySelector('.mkall small').textContent = T.t('mkCount', items.length, items.filter(it => it.lrn).length);
+    all.onclick = () => { UI.sound.unlock(); start(null); };
     const vols = el.querySelector('.mkvols');
     names.forEach((name, th) => {
       const its = items.filter(it => it.theme === th); if (!its.length) return;
-      const ok = its.filter(it => it.ok).length;
+      const ok = its.filter(it => it.lrn).length;
       const b = h(`<button class="card mkvol" data-theme="${th}"><b></b><small></small><span class="bar"><i style="width:${Math.round(ok / its.length * 100)}%"></i></span></button>`);
       b.querySelector('b').textContent = name;
       b.querySelector('small').textContent = T.t('mkVolCount', ok, its.length);
-      b.onclick = () => { UI.sound.unlock(); start(th); };
+      b.onclick = () => App.go('mktheme', th);
       vols.append(b);
     });
     return el;
   }
+
+  /* ---------- a volume: its mistakes to look through, and «Играть эту тему» ---------- */
+  let look = null;   // the board of the volume's page
+  function themeScreen(th) {
+    const pl = Progress.current(), names = T.t('mkThemes');
+    const items = itemsOf(pl).filter(it => it.theme === th).sort((a, b) => b.t - a.t || a.ply - b.ply);
+    const el = h(`<section class="page mktheme"><button class="linkbtn mkback" data-back></button><h1></h1>
+      <div class="mkall"><button class="btn" data-play></button><small class="muted"></small></div>
+      <div class="mklook"><div class="mkboard"><div id="board"></div><p class="mkcap muted"></p></div><div class="card mklist"></div></div></section>`);
+    el.querySelector('[data-back]').textContent = `← ${T.t('mkSection')}`;
+    el.querySelector('[data-back]').onclick = () => App.go('mistakes');
+    el.querySelector('h1').textContent = names[th] || '';
+    const play = el.querySelector('[data-play]');
+    play.textContent = `▶ ${T.t('mkPlayTheme')}`;
+    play.disabled = !items.length;
+    play.onclick = () => { UI.sound.unlock(); start(th); };
+    el.querySelector('.mkall small').textContent = T.t('mkVolCount', items.filter(it => it.lrn).length, items.length);
+    look = new BoardController(el.querySelector('#board'));
+    const list = el.querySelector('.mklist'), cap = el.querySelector('.mkcap');
+    const df = new Intl.DateTimeFormat(T.locale(), { day: 'numeric', month: 'short' });
+    const show = it => {
+      const st = ChessCore.parseFEN(it.fen), mv = ChessCore.findMove(st, it.uci);
+      look.setPosition(st, st.turn);
+      if (mv) look.showArrow(mv.from, mv.to, 'bad');
+      for (const u of it.alts) { const m = ChessCore.findMove(st, u); if (m) look.showArrow(m.from, m.to, 'alt'); }
+      cap.textContent = T.t('mkLookCap');
+      list.querySelectorAll('.mkitem').forEach(r => r.classList.toggle('on', r.dataset.id === it.id));
+    };
+    for (const it of items) {
+      const st = ChessCore.parseFEN(it.fen), g = (pl.games || []).find(x => x.id === it.gid);
+      const no = `${Math.floor(it.ply / 2) + 1}${it.ply % 2 ? '…' : '.'}`, mark = ['', '', '?!', '?!', '?', '?', '??'][it.cls] || '?';
+      const row = h(`<button class="mkitem" data-id="${esc(it.id)}"><span class="mkmv"><b></b><i></i></span><span class="mkgood"></span><small></small>${lvDots(it.lrn)}</button>`);
+      row.querySelector('.mkmv b').textContent = `${no}${sanOf(st, it.uci)}`;
+      row.querySelector('.mkmv i').textContent = mark;
+      row.querySelector('.mkmv i').style.color = COL[it.col] || COL.y;
+      row.querySelector('.mkgood').textContent = it.alts.length ? `${T.t('mkBetter')}: ${it.alts.map(u => sanOf(st, u)).join(', ')}` : '';
+      row.querySelector('small').textContent = g ? T.t('mkFrom', g.e, df.format(new Date(g.t0))) : '';
+      row.onclick = () => show(it);
+      list.append(row);
+    }
+    if (items.length) show(items[0]); else look.setPosition(ChessCore.parseFEN(START), 'w');
+    return el;
+  }
+  function themeLeave() { if (look) { look.destroy(); look = null; } }
 
   /* ---------- playing ---------- */
   let session = null;   // { theme, board, it, lastId, M (level/mistakes.js), timers }
@@ -131,7 +194,7 @@
     if (animate) { const s = el.querySelectorAll('svg')[left]; if (s) s.classList.add('lose'); }
   }
   const sf = fen => Engines.analyse(fen);
-  const sanOf = (state, u) => { const m = ChessCore.findMove(state, u); return m ? GameController.san(state, m) : u; };
+
 
   function playScreen() {
     const el = h(`<section class="play mkplay">
@@ -150,12 +213,19 @@
         </div>
       </div>
     </section>`);
-    el.querySelector('[data-quit]').onclick = () => App.go('mistakes');
+    el.querySelector('[data-quit]').onclick = () => (session && session.theme != null ? App.go('mktheme', session.theme) : App.go('mistakes'));
     session.board = new BoardController(el.querySelector('#board'));
     say(T.t('mkPrep'));
     return el;
   }
 
+  /** The header: the lesson (as the puzzles: «Урок N», ⭐ points of the goal). */
+  function lessonBar(L) {
+    const GOAL = CONFIG.lessonGoal;
+    $('.ptxt b').textContent = T.t('lessonN', L.num);
+    $('.ptxt span').textContent = T.t('ofGoal', Math.min(L.pts, GOAL), GOAL);
+    $('.ptrack .bar i').style.width = Math.round(Math.min(1, L.pts / GOAL) * 100) + '%';
+  }
   function next() {
     const pl = Progress.current(), s = session;
     const items = itemsOf(pl).filter(it => s.theme == null || it.theme === s.theme);
@@ -163,10 +233,7 @@
     $('#sheet').hidden = true;
     if (!it) { say(T.t('mkEmpty')); return; }
     s.lastId = it.id; s.left = LIVES; s.slips = 0; s.guided = false; s.phase = 'intro';
-    const ok = items.filter(x => x.ok).length;
-    $('.ptxt b').textContent = T.t('mkSection');   // the theme — under the cat (its names are long)
-    $('.ptxt span').textContent = T.t('mkVolCount', ok, items.length);
-    $('.ptrack .bar i').style.width = Math.round(ok / items.length * 100) + '%';
+    lessonBar(Progress.lessonOf(pl));   // the lesson of the puzzles: the same 40 stars
     const g = (pl.games || []).find(x => x.id === it.gid);
     $('.mkfrom b').textContent = T.t('mkThemes')[it.theme];
     $('.mkfrom span').textContent = g ? T.t('mkFrom', g.e, new Date(g.t0).toLocaleDateString(T.locale(), { day: 'numeric', month: 'short' })) : '';
@@ -237,27 +304,37 @@
     } else toPlayer();
   }
 
+  /** Solved (or shown): the points into the lesson (2 / 1 / 0), how it went into the book; the stars, the move of the
+      game and the other good answers (their arrows); «Дальше» — or the lesson's summary when the 40 are reached. */
   function done(kind, u) {
     const s = session, it = s.it, pl = Progress.current();
     s.phase = 'done'; s.board.setInteractive(null);
     record(pl, it.id, kind);
+    const st0 = ChessCore.parseFEN(it.fen), label = `${Math.floor(it.ply / 2) + 1}${it.ply % 2 ? '…' : '.'}${GameController.san(st0, ChessCore.findMove(st0, it.uci))}`;
+    const rec = Progress.recordMistake(pl, { id: it.id, fen: it.fen, theme: it.theme, move: label }, { mistakes: kind === 'mistakes' ? 1 : 0, guided: kind === 'shown' });
+    lessonBar(rec.lesson);
     if (kind !== 'shown') { UI.sound.win(); UI.confetti(kind === 'clean' ? 90 : 40); }
-    say(kind === 'shown' ? T.t('mkShownDone') : T.cat.done(kind));
+    say(rec.lessonDone ? T.cat.lessonDone() : kind === 'shown' ? T.t('mkShownDone') : T.cat.done(kind));
     // the other good answers too: as arrows, and named
     const st = ChessCore.parseFEN(it.fen), others = it.alts.filter(a => a !== u);
     s.board.clearHints();
     for (const a of others) { const m = ChessCore.findMove(st, a); if (m) s.board.showArrow(m.from, m.to, 'alt'); }
     const sh = $('#sheet');
-    const badge = kind === 'shown' ? '🌱' : kind === 'clean' ? '🎉' : '👍';
-    sh.innerHTML = `<div class="mkres"><span class="mkbadge" aria-hidden="true">${badge}</span>
-        <div><b>${esc(T.t('mkWas', sanOf(st, it.uci)))}</b>${others.length ? `<small>${esc(T.t('mkAlso', others.map(a => sanOf(st, a)).join(', ')))}</small>` : ''}</div></div>
-      <div class="row2"><button class="btn" data-next>${esc(T.t('next'))}</button></div>`;
+    const badge = kind === 'shown' ? '<span class="sprout" aria-hidden="true">🌱</span>' : Array.from({ length: rec.points }, () => UI.star('on')).join('');
+    sh.innerHTML = `<div class="res-row"><div class="starrow ${kind}" role="img" aria-label="${esc(kind === 'shown' ? T.t('solutionShown') : '+' + T.points(rec.points))}">${badge}</div>
+        <div class="mkres"><b>${esc(T.t('mkWas', sanOf(st, it.uci)))}</b>${others.length ? `<small>${esc(T.t('mkAlso', others.map(a => sanOf(st, a)).join(', ')))}</small>` : ''}</div></div>
+      <div class="row2"><button class="btn" data-next>${esc(rec.lessonDone ? T.t('lessonSummary') : T.t('next'))}</button></div>`;
+    sh.querySelectorAll('.starrow .on').forEach((x, i) => { x.style.animationDelay = (i * 0.18) + 's'; });
     sh.hidden = false;
-    sh.querySelector('[data-next]').onclick = () => next();
+    sh.querySelector('[data-next]').onclick = () => {
+      if (!rec.lessonDone) return next();
+      end(); App.show('results', Object.assign({ vol: PuzzleSource.getMixed() }, rec.lessonDone)); UI.sound.big(); UI.confetti(150);
+    };
     sh.querySelector('[data-next]').focus({ preventScroll: true });
   }
 
   App.screen('mistakes', pageScreen);
+  App.screen('mktheme', themeScreen, themeLeave);
   App.screen('mkplay', playScreen, end);
-  App.mistakes = { addGame, removeGame, itemsOf, KEY: MKBOOK_KEY, session: () => session, COL };
+  App.mistakes = { addGame, removeGame, itemsOf, KEY: MKBOOK_KEY, session: () => session, COL, weight, pick };
 })();

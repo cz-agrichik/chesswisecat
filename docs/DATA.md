@@ -121,7 +121,12 @@ white2000 — 17 глав → 14, ходы те же).
 - Игрок (`v: 2`): `id, v, name, avatar, rating, bestRating, points, played, clean, lessonsDone, lesson,
   best { puzzleId: 0|1|2 }, recent [puzzleId], pauseSec, lang, gender ('n'|'m'|'f'), level (null | число),
   history [entry], openings { id: { n, best, t0, got } }, openingShare, drill { on {id: true},
-  fam? {id: true}, mv { moveKey: level }, lv? }, books { bookId: 'p'|'off' }, bookFlow, games? [game], createdAt, updatedAt`.
+  fam? {id: true}, mv { moveKey: level }, lv? }, books { bookId: 'p'|'off' }, bookFlow, games? [game], gameRating, ratedGames, createdAt, updatedAt`.
+  `gameRating` (с v124, сайт) — игровой рейтинг: Эло по партиям с Майей «▶ Играть» (целое, не ниже 100; поля нет — 600).
+  `ratedGames` (с v124, сайт) — id партий на рейтинг, которые ещё идут (до 20): когда партия кончилась, сайт меняет
+  `gameRating` и убирает её отсюда (Progress.settleRated — и при открытии раздела игр, если её доиграли в приложении).
+  ⚠️ совместимость: приложение этих полей не знает — при записи оставляет их как были (неизвестные поля игрока не
+  теряются), но само рейтинг не считает и кнопки «Играть» по рейтингу у него нет. Догнать приложение — когда владелец попросит.
   `books` (с v114) — как книга идёт в обычные уроки (главное «Решать»): `'p'` — чаще, `'off'` — никогда; книги нет —
   как обычно (CONFIG.bookPick; читает PuzzleSource.pickLesson). Пусто — `{}`. Приложение этого поля пока не знает:
   при записи оставляет его как было (familyToAccount — неизвестные поля игрока не теряются), но в своих уроках не
@@ -141,7 +146,8 @@ white2000 — 17 глав → 14, ходы те же).
   в Firestore не попадает — контракт не меняется. Так же — ошибки ребёнка по партии (с v118, только сайт): localStorage
   `chesswisecat.mistakes.v1`: `{ playerId: { gameId: { lv, t, x: [ошибки — src/level/mistakes.js findMistakes] } } }`.
   И раздел «Ошибки» (с v119, только сайт; src/app/mistakes.js; только ошибки тем 0…5): localStorage `chesswisecat.mistakebook.v1`:
-  `{ playerId: { "gameId:ply": { id, gid, ply, fen0, opp, fen, uci, cls, theme, col, alts, lv, t, n, ok, s, last } } }`.
+  `{ playerId: { "gameId:ply": { id, gid, ply, fen0, opp, fen, uci, cls, theme, col, alts, lv, t, n, ok, lrn, s, last } } }`
+  (lv — уровень разбора, lrn — сколько раз подряд решена сразу: вес в выборе 3^−lrn).
   `drill.lv { openingId: { key: level } }` — старый формат (до v72): при загрузке игрока переводится в `mv`
   (ход берётся из дерева дебюта; из двух дебютов — больший уровень). Что перевести нельзя (дебюта или позиции
   уже нет в data/), остаётся в `lv` как есть.
@@ -149,6 +155,8 @@ white2000 — 17 глав → 14, ходы те же).
 - Запись истории (новые сверху, не больше HISTORY_MAX — 1500 на сайте с v96, раньше 400; в приложении — тоже 1500 с 21.12.2026, раньше 400): задача `{ t, id, v: bookId, r, s, d, R }`; прогон дебюта
   `k: 'o'`; карточка дебюта `k: 'd', v: FEN, m: '1…c5', x: 'shown'|'ok'|'fail'`; старое ручное изменение
   рейтинга `k: 'r'`; партия с Майей (с v90) `k: 'g', id: id партии, v: 'start'|'win'|'loss'|'draw', r: уровень Майи,
-  m: 'w'|'b', x: why (у конца), s: 0, d: 0` — только поля, которые уже есть у записи (приложение их сохраняет). Подробно — комментарий у `cleanEntry` в `progress.js`.
+  m: 'w'|'b', x: why (у конца), s: 0, d: 0`; ошибка из «Ошибок» (с v122, сайт) `k: 'm', id: 'gameId:ply', v: FEN позиции
+  до ошибки, r: тема (0…5), m: ход партии «3.d3», x: 'clean'|'mistakes'|'shown', s: 0…2, d: 0` — только поля, которые уже
+  есть у записи (приложение их сохраняет; ⚠️ его экран истории пока рисует незнакомые k — и 'g', и 'm' — как «рейтинг изменён вручную»). Подробно — комментарий у `cleanEntry` в `progress.js`.
 - Числа уровней дебютов (`CONFIG.drill`: 3 — выучен, 5 — зелёный, 7 — тёмно-зелёный, до 20) — тоже часть
   контракта: уровни в `drill.lv` значат одно и то же на сайте и в приложении.

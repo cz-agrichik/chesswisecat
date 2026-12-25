@@ -107,7 +107,8 @@ class BoardController {
     const len = Math.hypot(x2 - x1, y2 - y1) - 14, ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
     const hw = 9, hl = 38, hh = 28;
     const pts = `0,${-hw} ${len - hl},${-hw} ${len - hl},${-hh} ${len},0 ${len - hl},${hh} ${len - hl},${hw} 0,${hw}`;
-    this.arrows.insertAdjacentHTML('beforeend', `<polygon class="arrow ${kind}" points="${pts}" transform="translate(${x1} ${y1}) rotate(${ang})" fill="#5CC181" stroke="#23264A" stroke-width="5" stroke-linejoin="round" opacity=".95"/>`);
+    const fill = kind === 'bad' ? '#DF5353' : '#5CC181';   // 'bad' — the move that was a mistake («Ошибки»)
+    this.arrows.insertAdjacentHTML('beforeend', `<polygon class="arrow ${kind}" points="${pts}" transform="translate(${x1} ${y1}) rotate(${ang})" fill="${fill}" stroke="#23264A" stroke-width="5" stroke-linejoin="round" opacity=".95"/>`);
   }
 
   /** A move mark from the study (!, !?, !! …) as a round badge in the corner of a square; `fill` — its own colour

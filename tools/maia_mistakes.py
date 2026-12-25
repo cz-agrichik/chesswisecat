@@ -14,6 +14,8 @@ How (the same yardstick as «Анализ партии», maia-level.html, docs/
   3. The chance to avoid the mistake — the share of the players of this level who play a good answer.
   The themes (the output: these first, each marked; the rest — unclassified): by the good answers of one kind alone
      played by more than --avoid of the level (only those are written); checked in this order, the first that fits:
+     «зевок фигуры» — Stockfish's best reply to the move played takes something of ours and wins material, our best
+     reply does not win it back; the answer moves exactly the piece taken there;
      «не поставили мат» — the answer mates by force (Stockfish), the move played does not;
      «не воспользовались висячей фигурой» — the answer wins material that stays after the opponent's best reply;
      «простая материальная тактика» — by Stockfish's best moves: the answer takes nothing, the reply takes nothing, our
@@ -368,14 +370,15 @@ def avoid_text(p, a):
 
 # ------------------------------------------------- the themes
 OPENING_MOVES = 10  # «в дебюте» — the first 10 moves
-THEMES = ["Активность фигур в дебюте", "Активность фигур", "Неудачное развитие фигур",
+THEMES = ["Зевок фигуры", "Активность фигур в дебюте", "Активность фигур", "Неудачное развитие фигур",
           "Не воспользовались висячей фигурой", "Простая материальная тактика", "Не поставили мат",
           "Неклассифицированные", "Не ошибки на нашем уровне"]
-# this order in the output; checked: the mate first, the material ones, the development ones. «Не ошибки на нашем уровне» —
-# not a kind of mistake: Stockfish's mistakes whose good answers players of the level play no more than --avoid — no themes
-BAD_DEV, HANGING, TACTIC, MATE, UNCLASSIFIED, NOT_OURS = 2, 3, 4, 5, 6, 7
+# this order in the output; checked: the blunder first, the mate, the material ones, the development ones. «Не ошибки на
+# нашем уровне» — not a kind of mistake: Stockfish's mistakes whose good answers players of the level play no more than
+# --avoid — no themes. (The site's own list, src/level/mistakes.js, has no blunder yet: its numbers differ by one.)
+BLUNDER, DEV_OPENING, DEV, BAD_DEV, HANGING, TACTIC, MATE, UNCLASSIFIED, NOT_OURS = range(9)
 VALUES = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
-THEME_WORDS = {0: "развивающие фигуру", 1: "развивающие фигуру", BAD_DEV: "развивающие фигуру",
+THEME_WORDS = {BLUNDER: "уводящие эту фигуру", DEV_OPENING: "развивающие фигуру", DEV: "развивающие фигуру", BAD_DEV: "развивающие фигуру",
                HANGING: "забирающие висячую фигуру", TACTIC: "ведущие к выигрышу материала",
                MATE: "ставящие мат"}
 
@@ -411,25 +414,53 @@ def from_home(board, move, home):
     return board.piece_at(move.from_square) is not None and move.from_square in home
 
 
-def theme_of(board, move, good, home, ply, avoid, grab, tactic, mates):
+def theme_of(board, move, good, home, ply, avoid, grab, tactic, mates, save=frozenset()):
     """The theme of a mistake (an index into THEMES) and the answers to write — the first theme that fits, each by the
     good answers of its kind alone played by more than `avoid` of the level (only those are written), in this order:
-    «не поставили мат» — the answers in `mates` (a forced mate, the move played not); «не воспользовались висячей фигурой» — the answers in `grab`; «простая материальная тактика» — the answers in
+    «зевок фигуры» — the answers in `save` (moves of the very piece the opponent's best reply takes); «не поставили мат» — the answers in `mates` (a forced mate, the move played not); «не воспользовались висячей фигурой» — the answers in `grab`; «простая материальная тактика» — the answers in
     `tactic`; «активность фигур (в дебюте)» — the answers off the initial squares, the move played not off its own;
     «неудачное развитие фигур» — the same answers, the move played off its own initial square too (a worse development);
     else — none, all the good answers."""
     def share(lst):
         return sum(g[1] for g in lst)
-    for theme, kind in ((MATE, mates), (HANGING, grab), (TACTIC, tactic)):
+    for theme, kind in ((BLUNDER, save), (MATE, mates), (HANGING, grab), (TACTIC, tactic)):
         lst = [g for g in good if g[0] in kind]
         if share(lst) > avoid:
             return theme, lst
     dev = [g for g in good if from_home(board, chess.Move.from_uci(g[0]), home)]
     if share(dev) > avoid:
         if not from_home(board, move, home):
-            return (0 if ply // 2 + 1 <= OPENING_MOVES else 1), dev
+            return (DEV_OPENING if ply // 2 + 1 <= OPENING_MOVES else DEV), dev
         return BAD_DEV, dev
     return UNCLASSIFIED, good
+
+
+def blunder_piece(judge, board, colour, move):
+    """A blunder of a piece: the opponent's best reply to the move takes something of ours and is ahead in material than
+    before the move, and our best reply then does not win it back (by Stockfish). Then the square that piece stood on
+    before the move (the piece the move itself put there — the square it came from), else None."""
+    before = material(board, colour)
+    b1 = board.copy(stack=False)
+    b1.push(move)
+    r1 = judge.reply([b1.fen()])[0]
+    if r1 is None:
+        return None
+    m1 = chess.Move.from_uci(r1)
+    if not b1.is_capture(m1):
+        return None
+    taken = m1.to_square if not b1.is_en_passant(m1) else chess.square(chess.square_file(m1.to_square), chess.square_rank(m1.from_square))
+    b2 = b1.copy(stack=False)
+    b2.push(m1)
+    if material(b2, colour) >= before:
+        return None
+    r2 = judge.reply([b2.fen()])[0]
+    if r2 is None:
+        return None
+    b3 = b2.copy(stack=False)
+    b3.push(chess.Move.from_uci(r2))
+    if material(b3, colour) >= before:
+        return None
+    return move.from_square if taken == move.to_square else taken
 
 
 def grabs(judge, board, colour, ucis):
@@ -551,7 +582,7 @@ def analyse_game(game, colour, a, session, judge):
         if avoid <= a.avoid:   # a mistake the level makes anyway: kept apart, without themes
             dev = {g[0] for g in good if from_home(b, chess.Move.from_uci(g[0]), p[6])}
             found.append(dict(ply=ply, board=b, played=move, ref=ref, after=after, loss=loss, p_played=p_played,
-                              avoid=avoid, theme=NOT_OURS, alts=good, share=avoid, dev=dev, grab=set(), tactic={}, mates={}))
+                              avoid=avoid, theme=NOT_OURS, alts=good, share=avoid, dev=dev, grab=set(), tactic={}, mates={}, save=set()))
         else:
             # «забирает висячую фигуру» — unless the move played has that very property itself: it wins material and keeps
             # it after the opponent's best reply (another capture that loses the material back still counts)
@@ -562,17 +593,21 @@ def analyse_game(game, colour, a, session, judge):
             # «ставит мат в N» — unless the move played mates by force too
             mates = {} if mate_in(after, colour) else \
                 {g[0]: n for g in good if (n := mate_in(g[2], colour))}
-            theme, alts = theme_of(b, move, good, p[6], ply, a.avoid, grab, tactic, mates)
+            # «спасает фигуру» — a blunder: the good answers moving the very piece the opponent's best reply takes
+            sq = blunder_piece(judge, b, colour, move)
+            save = {g[0] for g in good if sq is not None and chess.Move.from_uci(g[0]).from_square == sq}
+            theme, alts = theme_of(b, move, good, p[6], ply, a.avoid, grab, tactic, mates, save)
             dev = {g[0] for g in good if from_home(b, chess.Move.from_uci(g[0]), p[6])}   # «развивает фигуру»
             found.append(dict(ply=ply, board=b, played=move, ref=ref, after=after, loss=loss, p_played=p_played,
-                              avoid=avoid, theme=theme, alts=alts, share=sum(g[1] for g in alts), dev=dev, grab=grab, tactic=tactic, mates=mates))
+                              avoid=avoid, theme=theme, alts=alts, share=sum(g[1] for g in alts), dev=dev, grab=grab, tactic=tactic, mates=mates, save=save))
     return found, len(plies)
 
 
 # ------------------------------------------------- the output
 def labels(f, uci, sep):
     """What an answer does, in words: «развивает фигуру», «забирает висячую фигуру», «выигрывает материал: Nd5 Qd8 Nxc7»."""
-    words = (["развивает фигуру"] if uci in f["dev"] else []) + (["забирает висячую фигуру"] if uci in f["grab"] else []) \
+    words = (["спасает фигуру"] if uci in f["save"] else []) \
+        + (["развивает фигуру"] if uci in f["dev"] else []) + (["забирает висячую фигуру"] if uci in f["grab"] else []) \
         + ([f"выигрывает материал: {f['tactic'][uci]}"] if uci in f["tactic"] else []) \
         + ([f"ставит мат в {f['mates'][uci]}"] if uci in f["mates"] else [])
     return "".join(sep + w for w in words)
@@ -651,6 +686,9 @@ HELP_TAIL = """
 Темы (в файле и на экране — первыми, у каждой позиции тег Theme и «Тема: …» в комментарии). Тема — по хорошим ответам
 одного вида (на два класса лучше, как выше): их одних сыграли бы больше --avoid игроков уровня; в файл идут только они.
 Проверяются в таком порядке, позиция получает первую подходящую:
+  зевок фигуры — лучший ответ соперника на сыгранный ход (по Stockfish) берёт нашу фигуру или пешку и выигрывает
+      материал, а наш лучший ход после этого его не отыгрывает; ответ — ход ровно той фигурой, которую там берут
+      («спасает фигуру»);
   не поставили мат — ответ ведёт к форсированному мату (по Stockfish, «ставит мат в N»), а сыгранный ход — нет;
   не воспользовались висячей фигурой — ответ выигрывает материал (пешка 1, конь и слон 3, ладья 5, ферзь 9), и перевес
       остаётся после лучшего ответа соперника по Stockfish (если сыгранный ход сам такой — не эта тема);
@@ -771,7 +809,7 @@ def main():
         for f, game, colour, title in group:
             b = f["board"]
             cl = class_of(f["loss"])
-            goods = ", ".join(f"{b.san(chess.Move.from_uci(u))} {pct(q)} {colour_words(l2)}" + labels(f, u, " ")
+            goods = ", ".join(f"{b.san(chess.Move.from_uci(u))} {pct(q)} {colour_words(l2)}" + labels(f, u, " · ")
                               for u, q, _, l2 in f["alts"])
             print(f"  {move_no(f['ply'], colour)}{b.san(f['played'])}{MARKS[cl]} — {colour_words(f['loss'])}; "
                   + (f"избежать — {avoid_text(f['share'], a)}: {goods}" if goods else "хороших ответов среди частых ходов нет"))
