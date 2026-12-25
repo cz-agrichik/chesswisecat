@@ -1074,6 +1074,13 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .mkitem .mkgood { font-weight: 700; }
 .mkitem small { grid-column: 1 / -1; color: var(--muted); font-weight: 700; }
 .mkitem .mklv { grid-column: 1 / -1; letter-spacing: 2px; color: var(--sun-ink, #B07A00); font-size: .85rem; }
+.mkitem .mklv em { font-style: normal; font-weight: 800; letter-spacing: 0; margin-left: 4px; }
+.mkitem .mklv.new { color: #9AA0A6; }   /* not tried yet */
+.mkitem .mklv.bad { color: #DF5353; }   /* tried, not solved at once: work to do */
+.mkitem:has(.mklv.bad) { box-shadow: inset 4px 0 0 #DF5353; }
+.mkbad { color: #DF5353; }
+.mkvol .bar { display: flex; }
+.mkvol .bar i.bad { background: #DF5353; }
 .mkvols { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 .mkvol { display: grid; gap: 6px; text-align: left; padding: 14px 16px; cursor: pointer; font: inherit; color: var(--text); }
 .mkvol b { font-size: 1.05rem; }

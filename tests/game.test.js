@@ -219,11 +219,21 @@ module.exports = {
     // then the child's mistakes at 800 (Stockfish and Maia, level/mistakes.js): counted by kind, kept on this device only;
     // each marked in the list; the one picked — its mark on the board, the good answers' arrows, a few words
     await p.waitForFunction(() => !document.querySelector('.gvmsum').hidden && !document.querySelector('[data-analyse]').disabled, null, { timeout: 300000 });
-    const mk = await p.evaluate(id => ({ sum: document.querySelector('.gvmsum').innerText.replace(/\s+/g, ' ').trim(), marked: document.querySelectorAll('.gvm.mk').length,
+    const mk = await p.evaluate(id => ({ sum: document.querySelector('.gvmsum').innerText.replace(/\s+/g, ' ').trim(), marked: document.querySelectorAll('.gvm.mk').length, good: [...document.querySelectorAll('.gvm.ok .mkm')].map(i => i.textContent),
       stored: JSON.parse(localStorage.getItem(App.game.MISTAKES_KEY))[Progress.current().id][id], inProgress: JSON.stringify(Progress.current()).includes('"col"') }), gid);
-    assert(mk.stored.lv === 800 && Array.isArray(mk.stored.x) && mk.marked === mk.stored.x.length && !mk.inProgress, 'the mistakes kept here, not in the progress: ' + JSON.stringify(mk).slice(0, 300));
+    // and the good moves (! — exact or good, !! — very): marked too, counted under the mistakes
+    assert(mk.stored.v === 2 && Array.isArray(mk.stored.ok) && mk.good.join() === mk.stored.ok.map(g => (g.very ? '!!' : '!')).join()
+      && mk.stored.ok.every(g => g.cls <= 1 && g.share < 0.3) && (!mk.stored.ok.length || /Удачные ходы: !! — \d+, ! — \d+/.test(mk.sum)),
+      'the good moves: ' + JSON.stringify([mk.good, mk.sum]));
+    if (mk.stored.ok.length) {   // a good move picked: its mark on the board, what kind, how few play as good
+      await p.click('.gvm.ok'); await p.waitForTimeout(100);
+      const gb = await p.evaluate(() => [document.querySelector('.gvmk').hidden, document.querySelector('.gvmk .mkh b').textContent, document.querySelector('#board .glyph') && document.querySelector('#board .glyph').textContent]);
+      assert(!gb[0] && /^(Очень )?(точный|хороший|Точный|Хороший) ход$/.test(gb[1]) && /^!!?$/.test(gb[2]), 'a good move picked: ' + gb);
+      await shot(p, 'game-view-good');
+    }
+    assert(mk.stored.lv === 800 && Array.isArray(mk.stored.x) && mk.marked === mk.stored.x.length + mk.stored.ok.length && !mk.inProgress, 'the mistakes kept here, not in the progress: ' + JSON.stringify(mk).slice(0, 300));
     assert(mk.stored.x.every(x => ['r', 'y', 'n', 'g'].includes(x.col) && x.ply % 2 === 0 && x.cls >= 2 && x.theme >= 0 && x.theme <= 7), 'each a mistake of the child (White), of a kind: ' + JSON.stringify(mk.stored.x).slice(0, 300));
-    assert(mk.stored.x.length ? new RegExp('^Ошибки на уровне 800: ' + mk.stored.x.length + ' .*легко было избежать.*можно было избежать.*без темы.*не ошибки на нашем уровне$').test(mk.sum) : mk.sum === 'Ошибок на уровне 800 не нашлось', 'the summary: ' + mk.sum);
+    assert(mk.stored.x.length ? new RegExp('^Ошибки на уровне 800: ' + mk.stored.x.length + ' .*легко было избежать.*можно было избежать.*без темы.*не ошибки на нашем уровне( Удачные ходы: .*)?$').test(mk.sum) : /^Ошибок на уровне 800 не нашлось( Удачные ходы: .*)?$/.test(mk.sum), 'the summary: ' + mk.sum);
     assert(await p.$eval('[data-analyse]', b => !b.hidden), 'the button stays: another level can be tried');
     await shot(p, 'game-view-levels');
     await p.click('[data-quit]'); await p.waitForSelector('.games');
@@ -262,6 +272,15 @@ module.exports = {
     // «Анализировать все»: the games not analysed, one after another — the bar over the list (how many of how many),
     // each one's «Анализировать» gone when it is done; then the button itself
     assert(await p.evaluate(() => !document.querySelector('[data-list="done"] [data-an]') && document.querySelector('[data-an-all]').hidden), 'all analysed: no buttons');
+    // an analysis kept by an earlier version (no v): not analysed for the list — «Анализировать» comes back, for the new rules
+    const again = await p.evaluate(() => {
+      const K = App.game.MISTAKES_KEY, all = JSON.parse(localStorage.getItem(K)), mine = all[Progress.current().id], id = Object.keys(mine)[0], keep = mine[id].v;
+      delete mine[id].v; localStorage.setItem(K, JSON.stringify(all)); App.go('games');
+      const got = [!!document.querySelector('[data-list="done"] [data-an]'), document.querySelector('[data-an-all]').textContent];
+      mine[id].v = keep; localStorage.setItem(K, JSON.stringify(all)); App.go('games');
+      return got.concat(!!document.querySelector('[data-list="done"] [data-an]'));
+    });
+    assert(again.join() === 'true,🔍 Анализировать все (1),false', 'an old analysis — to analyse again: ' + again);
     await p.evaluate(() => {
       const pl = Progress.current();
       for (const ms of ['d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8', 'e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6']) {

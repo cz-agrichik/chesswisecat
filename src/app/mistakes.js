@@ -34,16 +34,17 @@
   /* ---------- the book ---------- */
   const all = () => { try { return JSON.parse(localStorage.getItem(MKBOOK_KEY) || '{}') || {}; } catch (e) { return {}; } };
   const save = a => { try { localStorage.setItem(MKBOOK_KEY, JSON.stringify(a)); } catch (e) { /* storage full or unavailable */ } };
-  // only the mistakes of our themes (level/mistakes.js: 0…5 — activity, poor development, a hanging piece, a tactic, a mate);
-  // «без темы» and «не ошибка на нашем уровне» are not for this book
-  const THEMED = 6;
+  // only the mistakes of our themes, in the order of the list (level/mistakes.js ORDER: 8 — a blunder, 0…5 — activity,
+  // poor development, a hanging piece, a tactic, a mate); «без темы» (6) and «не ошибка на нашем уровне» (7) are not for this book
+  const ORDER = [8, 0, 1, 2, 3, 4, 5];
+  const themed = th => ORDER.includes(th);
   // a move in words, with the pieces' figurines (as the game viewer: ♘xh4)
   const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
   const sanOf = (state, u) => {
     const m = ChessCore.findMove(state, u); if (!m) return u;
     return GameController.san(state, m).replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
   };
-  const itemsOf = pl => Object.values(all()[pl.id] || {}).filter(it => it.theme < THEMED);
+  const itemsOf = pl => Object.values(all()[pl.id] || {}).filter(it => themed(it.theme));
 
   /** A game's mistakes into the book (those of an earlier analysis of it replaced; how each went — kept). */
   function addGame(pl, rec, x, lv) {
@@ -54,7 +55,7 @@
     let s = ChessCore.parseFEN(START);
     for (const u of ms) { const m = ChessCore.findMove(s, u); if (!m) break; s = ChessCore.make(s, m); fens.push(ChessCore.toFEN(s)); }
     for (const e of x) {
-      if (e.ply >= fens.length - 1 || e.theme >= THEMED) continue;
+      if (e.ply >= fens.length - 1 || !themed(e.theme)) continue;
       const id = `${rec.id}:${e.ply}`, was = old[id] || {};
       mine[id] = { id, gid: rec.id, ply: e.ply, fen0: e.ply ? fens[e.ply - 1] : null, opp: e.ply ? ms[e.ply - 1] : null, fen: fens[e.ply],
         uci: e.uci, cls: e.cls, theme: e.theme, col: e.col, alts: e.alts.map(a => a.uci), lv, t: was.t || Date.now(),
@@ -73,7 +74,7 @@
     for (const g of pl.games || []) {
       if (have.has(g.id)) continue;
       const r = App.game.mistakesOf(pl, g.id);
-      if (r && r.x && r.x.some(e => e.theme < THEMED)) addGame(pl, g, r.x, r.lv);
+      if (r && r.x && r.x.some(e => themed(e.theme))) addGame(pl, g, r.x, r.lv);
     }
   }
   /** How it went: at once — one step more learned (its weight a third), else back to not learned (weight 1). */
@@ -92,7 +93,18 @@
     return pool[pool.length - 1] || null;
   }
   /** How well learned, in dots: ●●○○○ (solved at once n times in a row; more than 5 — still 5). */
-  const lvDots = n => `<span class="mklv" title="${esc(T.t('mkLearn', n || 0))}">${'●'.repeat(Math.min(5, n || 0))}${'○'.repeat(Math.max(0, 5 - (n || 0)))}</span>`;
+  /** How a mistake stands: 'new' — not tried yet (grey), 'bad' — tried, and the last time not solved at once (red: work
+      to do here), 'ok' — solved at once lrn times in a row (the dots). */
+  const stateOf = it => (!it.n ? 'new' : !it.lrn ? 'bad' : 'ok');
+  const lvDots = it => {
+    const st = stateOf(it), n = it.lrn || 0;
+    const words = st === 'new' ? T.t('mkNotTried') : st === 'bad' ? T.t('mkNotYet') : T.t('mkLearn', n);
+    return `<span class="mklv ${st}" title="${esc(words)}">${'●'.repeat(Math.min(5, n))}${'○'.repeat(Math.max(0, 5 - n))}`
+      + `${st === 'ok' ? '' : ` <em>${esc(words)}</em>`}</span>`;
+  };
+  /** «исправлено 2 из 7 · не получилось 3» — the red part only when there is one. */
+  const countText = its => T.t('mkVolCount', its.filter(it => it.lrn).length, its.length);
+  const badCount = its => its.filter(it => stateOf(it) === 'bad').length;
 
   /* ---------- the page: all, then the volumes by theme ---------- */
   function pageScreen() {
@@ -113,12 +125,14 @@
     el.querySelector('.mkall small').textContent = T.t('mkCount', items.length, items.filter(it => it.lrn).length);
     all.onclick = () => { UI.sound.unlock(); start(null); };
     const vols = el.querySelector('.mkvols');
-    names.forEach((name, th) => {
-      const its = items.filter(it => it.theme === th); if (!its.length) return;
+    ORDER.forEach(th => {
+      const name = names[th], its = items.filter(it => it.theme === th); if (!its.length) return;
       const ok = its.filter(it => it.lrn).length;
-      const b = h(`<button class="card mkvol" data-theme="${th}"><b></b><small></small><span class="bar"><i style="width:${Math.round(ok / its.length * 100)}%"></i></span></button>`);
+      const bad = badCount(its);
+      const b = h(`<button class="card mkvol" data-theme="${th}"><b></b><small></small><span class="bar"><i style="width:${Math.round(ok / its.length * 100)}%"></i><i class="bad" style="width:${Math.round(bad / its.length * 100)}%"></i></span></button>`);
       b.querySelector('b').textContent = name;
-      b.querySelector('small').textContent = T.t('mkVolCount', ok, its.length);
+      b.querySelector('small').textContent = countText(its);
+      if (bad) b.querySelector('small').append(' · ', h(`<span class="mkbad">${esc(T.t('mkBadCount', bad))}</span>`));
       b.onclick = () => App.go('mktheme', th);
       vols.append(b);
     });
@@ -140,7 +154,8 @@
     play.textContent = `▶ ${T.t('mkPlayTheme')}`;
     play.disabled = !items.length;
     play.onclick = () => { UI.sound.unlock(); start(th); };
-    el.querySelector('.mkall small').textContent = T.t('mkVolCount', items.filter(it => it.lrn).length, items.length);
+    el.querySelector('.mkall small').textContent = countText(items);
+    if (badCount(items)) el.querySelector('.mkall small').append(' · ', h(`<span class="mkbad">${esc(T.t('mkBadCount', badCount(items)))}</span>`));
     look = new BoardController(el.querySelector('#board'));
     const list = el.querySelector('.mklist'), cap = el.querySelector('.mkcap');
     const df = new Intl.DateTimeFormat(T.locale(), { day: 'numeric', month: 'short' });
@@ -155,7 +170,7 @@
     for (const it of items) {
       const st = ChessCore.parseFEN(it.fen), g = (pl.games || []).find(x => x.id === it.gid);
       const no = `${Math.floor(it.ply / 2) + 1}${it.ply % 2 ? '…' : '.'}`, mark = ['', '', '?!', '?!', '?', '?', '??'][it.cls] || '?';
-      const row = h(`<button class="mkitem" data-id="${esc(it.id)}"><span class="mkmv"><b></b><i></i></span><span class="mkgood"></span><small></small>${lvDots(it.lrn)}</button>`);
+      const row = h(`<button class="mkitem" data-id="${esc(it.id)}"><span class="mkmv"><b></b><i></i></span><span class="mkgood"></span><small></small>${lvDots(it)}</button>`);
       row.querySelector('.mkmv b').textContent = `${no}${sanOf(st, it.uci)}`;
       row.querySelector('.mkmv i').textContent = mark;
       row.querySelector('.mkmv i').style.color = COL[it.col] || COL.y;
@@ -315,10 +330,15 @@
     lessonBar(rec.lesson);
     if (kind !== 'shown') { UI.sound.win(); UI.confetti(kind === 'clean' ? 90 : 40); }
     say(rec.lessonDone ? T.cat.lessonDone() : kind === 'shown' ? T.t('mkShownDone') : T.cat.done(kind));
-    // the other good answers too: as arrows, and named
+    // the other good answers too: as arrows, and named; the move found — «!»; the move of the game — a red arrow with
+    // its mark (?! ? ??, by how bad it was: level/mistakes.js MARKS)
     const st = ChessCore.parseFEN(it.fen), others = it.alts.filter(a => a !== u);
-    s.board.clearHints();
+    s.board.clearHints(); s.board.clearGlyphs();
     for (const a of others) { const m = ChessCore.findMove(st, a); if (m) s.board.showArrow(m.from, m.to, 'alt'); }
+    const mine = ChessCore.findMove(st, u), was = ChessCore.findMove(st, it.uci);
+    if (was) s.board.showArrow(was.from, was.to, 'bad');
+    if (mine) s.board.showGlyph(mine.to, '!');
+    if (was) s.board.showGlyph(was.to, ['', '', '?!', '?!', '?', '?', '??'][it.cls] || '?', null, !!mine && mine.to === was.to);
     const sh = $('#sheet');
     const badge = kind === 'shown' ? '<span class="sprout" aria-hidden="true">🌱</span>' : Array.from({ length: rec.points }, () => UI.star('on')).join('');
     sh.innerHTML = `<div class="res-row"><div class="starrow ${kind}" role="img" aria-label="${esc(kind === 'shown' ? T.t('solutionShown') : '+' + T.points(rec.points))}">${badge}</div>

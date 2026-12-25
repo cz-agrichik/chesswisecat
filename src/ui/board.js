@@ -112,12 +112,12 @@ class BoardController {
   }
 
   /** A move mark from the study (!, !?, !! …) as a round badge in the corner of a square; `fill` — its own colour
-      (the game viewer: by the kind of the mistake), else the mark's. */
-  showGlyph(sq, glyph, fill) {
+      (the game viewer: by the kind of the mistake), else the mark's; left — in the left corner (two marks on one square). */
+  showGlyph(sq, glyph, fill, left) {
     if (!this.arrows || !glyph) return;
     const [r, c] = this.rc(sq);
     const color = fill || { '!': '#22AC38', '!!': '#168226', '!?': '#22AC38', '?!': '#56B4E9', '?': '#E69F00', '??': '#DF5353' }[glyph] || '#22AC38';
-    const x = c * 100 + 82, y = r * 100 + 18, fs = glyph.length > 1 ? 30 : 38;
+    const x = c * 100 + (left ? 18 : 82), y = r * 100 + 18, fs = glyph.length > 1 ? 30 : 38;
     this.arrows.insertAdjacentHTML('beforeend', `<g class="glyph"><circle cx="${x}" cy="${y}" r="24" fill="${color}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="800" font-family="system-ui, sans-serif" fill="#fff">${glyph}</text></g>`);
   }
 

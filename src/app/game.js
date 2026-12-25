@@ -16,6 +16,9 @@
   const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
   const fig = san => san.replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
   const MARKS_OF = x => ['', '', '?!', '?!', '?', '?', '??'][x.cls] || '?';   // a mistake's mark (level/mistakes.js MARKS)
+  const GOOD_OF = g => (g.very ? '!!' : '!');   // a good move's mark (level/mistakes.js GOOD_MARKS)
+  const GOOD_KIND = g => 2 * g.cls + (g.very ? 0 : 1);   // very exact, exact, very good, good (gvGoodKinds)
+  const GOOD_COL = '#1B8A2E';
   const moveNo = ply => `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}`;
   const pcText = q => `${(100 * q).toLocaleString(T.locale(), { maximumFractionDigits: q < 0.1 ? 1 : 0 })}%`;
   const fullMoves = g => Math.ceil(Progress.gameMoves(g).length / 2);
@@ -136,6 +139,11 @@
     try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(all)); } catch (e) { /* storage full or unavailable */ }
   }
   const MK_LEVEL = 800;   // the level typed by default (for now)
+  // the analysis's version: one kept from an earlier version (v: none — 1) counts as not analysed in the list — its
+  // «Анализировать» comes back (and «Анализировать все» takes it), so new rules reach the games analysed before
+  // (2 — «зевок фигуры», the good moves ! !!)
+  const MK_V = 2;
+  const fresh = r => !!r && r.v === MK_V;
   const MK_COL = { r: '#DF5353', y: '#E8B10C', n: '#9AA0A6', g: '#22AC38' };   // easy to avoid, could avoid, no theme, not ours
   // Stockfish for the analysis: the same position asked once (the moves of a game repeat little, its lines often)
   const sfMemo = new Map();
@@ -148,13 +156,16 @@
     }
     return sfMemo.get(fen);
   }
-  /** Find the child's mistakes in a game at `lv` (Maia loaded if needed); kept on this device. onTick(text, 0…1). */
+  /** Find the child's mistakes and good moves in a game at `lv` (Maia loaded if needed); kept on this device.
+      onTick(text, 0…1). */
   async function countMistakes(pl, rec, lv, onTick) {
     const M = await Engines.mistakes();
     await Engines.loadMaia(p => onTick(T.t('gLvLoading', Math.round(p * 100)), p));
-    const x = await M.findMistakes({ core: ChessCore, sf: sfFor, maia: inputs => Engines.predictBatch(inputs), plies: pliesOf(rec),
-      colour: rec.c, level: lv, onTick: f => onTick(T.t('gvMkCounting', Math.round(100 * f)), f) });
-    mistakesSave(pl, rec.id, { lv, t: Date.now(), x });
+    const plies = pliesOf(rec), maia = inputs => Engines.predictBatch(inputs);
+    const part = (a, b) => f => { const g = a + (b - a) * f; onTick(T.t('gvMkCounting', Math.round(100 * g)), g); };
+    const x = await M.findMistakes({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0, 0.6) });
+    const ok = await M.findGood({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0.6, 1) });
+    mistakesSave(pl, rec.id, { v: MK_V, lv, t: Date.now(), x, ok });
     if (App.mistakes) App.mistakes.addGame(pl, rec, x, lv);   // and into «Ошибки» (app/mistakes.js)
     return x;
   }
@@ -267,14 +278,22 @@
     if (!sans.length) list.append(h(`<p class="muted">${esc(T.t('gamesMoves', 0))}</p>`));
 
     const board = new BoardController(el.querySelector('#board'));
-    view = { board, k: states.length - 1, states, moves, mk: new Map() };   // mk: ply → the mistake
+    view = { board, k: states.length - 1, states, moves, mk: new Map(), ok: new Map() };   // mk, ok: ply → the mistake, the good move
     const mkBox = el.querySelector('.gvmk');
     const sanAt = (k, u) => { const m = ChessCore.findMove(states[k], u); return m ? fig(GameController.san(states[k], m)) : u; };
     const lineSan = (k, ucis) => { let s = states[k]; return ucis.map(u => { const m = ChessCore.findMove(s, u); const t = fig(GameController.san(s, m)); s = ChessCore.make(s, m); return t; }).join(' '); };
     /** The mistake of move k (the position after it): its mark on the board, the good answers' arrows, a few words. */
     const showMistake = k => {
-      const x = k ? view.mk.get(k - 1) : null;
-      mkBox.hidden = !x;
+      const x = k ? view.mk.get(k - 1) : null, ok = k && !x ? view.ok.get(k - 1) : null;
+      mkBox.hidden = !x && !ok;
+      if (ok) {   // a good move: its mark, what kind, how few of the level play as good
+        const m = moves[k - 1], lv = (mistakesOf(Progress.current(), rec.id) || {}).lv;
+        board.showGlyph(m.to, GOOD_OF(ok), GOOD_COL);
+        mkBox.innerHTML = `<div class="mkh"><i style="background:${GOOD_COL}"></i><b>${esc(T.t('gvGoodKinds')[GOOD_KIND(ok)])}</b></div>
+          <p class="mkmove">${esc(moveNo(ok.ply))}${esc(sanAt(k - 1, ok.uci))}${esc(GOOD_OF(ok))}</p>
+          <small class="mkshare">${esc(T.t('gvGoodShare', pcText(ok.share), lv))}</small>`;
+        return;
+      }
       if (!x) return;
       const m = moves[k - 1], mark = MARKS_OF(x);
       board.showGlyph(m.to, mark, MK_COL[x.col]);
@@ -327,18 +346,21 @@
     const marks = () => {
       const got = mistakesOf(Progress.current(), rec.id);
       view.mk = new Map(((got && got.x) || []).map(x => [x.ply, x]));
+      view.ok = new Map(((got && got.ok) || []).map(x => [x.ply, x]));
       list.querySelectorAll('.gvm').forEach(b => {
-        const x = view.mk.get(+b.dataset.k - 1);
-        b.classList.toggle('mk', !!x); b.style.setProperty('--mk', x ? MK_COL[x.col] : '');
+        const x = view.mk.get(+b.dataset.k - 1), ok = !x && view.ok.get(+b.dataset.k - 1);
+        b.classList.toggle('mk', !!(x || ok)); b.classList.toggle('ok', !!ok);
+        b.style.setProperty('--mk', x ? MK_COL[x.col] : ok ? GOOD_COL : '');
         const old = b.querySelector('.mkm'); if (old) old.remove();
-        if (x) b.append(h(`<i class="mkm">${esc(MARKS_OF(x))}</i>`));
+        if (x || ok) b.append(h(`<i class="mkm">${esc(x ? MARKS_OF(x) : GOOD_OF(ok))}</i>`));
       });
       if (!got) { sum.hidden = true; return; }
       const n = { r: 0, y: 0, n: 0, g: 0 }; for (const x of got.x) n[x.col]++;
       const words = T.t('mkCols');
       sum.hidden = false;
       sum.innerHTML = `<b>${esc(got.x.length ? T.t('gvMistakes', got.x.length, got.lv) : T.t('gvNoMistakes', got.lv))}</b>`
-        + (got.x.length ? `<div class="mkchips">${['r', 'y', 'n', 'g'].map((c, i) => `<span><i style="background:${MK_COL[c]}"></i>${n[c]} ${esc(words[i])}</span>`).join('')}</div>` : '');
+        + (got.x.length ? `<div class="mkchips">${['r', 'y', 'n', 'g'].map((c, i) => `<span><i style="background:${MK_COL[c]}"></i>${n[c]} ${esc(words[i])}</span>`).join('')}</div>` : '')
+        + (got.ok && got.ok.length ? `<div class="mkchips"><span><i style="background:${GOOD_COL}"></i>${esc(T.t('gvGoodSum', got.ok.filter(g => g.very).length, got.ok.filter(g => !g.very).length))}</span></div>` : '');
       if (view) showMistake(view.k);
     };
     levels(); marks();
@@ -415,7 +437,7 @@
           look.setAttribute('aria-label', T.t('gvView')); look.title = T.t('gvView');
           look.onclick = () => { UI.sound.unlock(); App.go('gameview', g.id); };
           row.append(look);
-          if (!mistakesOf(pl, g.id) && fullMoves(g) > 3) {   // not analysed yet (as the viewer: a game of more than 6 plies)
+          if (!fresh(mistakesOf(pl, g.id)) && fullMoves(g) > 3) {   // not analysed yet, or by an earlier version (as the viewer: more than 6 plies)
             const an = h(`<button class="btn ghost small" data-an>🔍 ${esc(T.t('gvAnalyse'))}</button>`);
             an.onclick = () => { if (!counting && !allRun) analyseOne(el, g); };
             row.append(an);
@@ -429,7 +451,7 @@
 
   /* ---- «Анализировать» from the list: one game, or all not yet analysed (the level, then the mistakes at MK_LEVEL) ---- */
   let allRun = null;   // { stop, n, k, t0 } while «Анализировать все» goes
-  const toAnalyse = pl => (pl.games || []).filter(g => g.res && fullMoves(g) > 3 && !mistakesOf(pl, g.id));
+  const toAnalyse = pl => (pl.games || []).filter(g => g.res && fullMoves(g) > 3 && !fresh(mistakesOf(pl, g.id)));
   /** One game: its row's button turns into a bar while it goes; then the list again (the button gone, the levels in). */
   async function analyseGame(el, g, onFrac) {
     const row = el.querySelector(`.grow[data-gid="${CSS.escape(g.id)}"]`), btn = row && row.querySelector('[data-an]');

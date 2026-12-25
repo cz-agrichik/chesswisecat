@@ -8,6 +8,9 @@
        тёмно-зелёный (точный)   — если тёмно-зелёные ходы сыграли бы меньше --rare (30%) игроков уровня;
        светло-зелёный (хороший) — если светло- и тёмно-зелёные вместе сыграли бы меньше --rare.
      То есть почти все ходы, которые на этом уровне сыграли бы, были хуже. Сыгранный ход считается вместе с ними.
+     Если такие же хорошие ходы сыграли бы меньше --very (10%) — «очень»: очень точный, очень хороший.
+  Хитрый ход: не лучший по Stockfish (A), но после частых ответов соперника его уровня (Майя, до 90% ответов, каждый по
+     Stockfish) в среднем лучше A хотя бы на --trick (20) сантипешек — соперник тут часто ошибается.
   4. В PGN: позиция, ход из партии — главной линией (со знаком !), частые ходы уровня — вариантами, с цветом и долей.
 
 Пример:
@@ -23,18 +26,19 @@ import chess.pgn
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import maia_mistakes as mm  # noqa: E402  — the engines, Maia, the cache, the classes: all of it is there
 
-KINDS = ["Точный ход", "Хороший ход"]   # the classes 0 and 1: dark and light green
+KINDS = ["Очень точный ход", "Точный ход", "Очень хороший ход", "Хороший ход"]
+# kind // 2 — the class (0 dark green, 1 light green); kind % 2 == 0 — «очень»: as good a move was played by less than --very
 
 
 def analyse_game(game, colour, a, session, judge):
     """The successes of this game: [{ply, board, played, loss, p_played, share, kind, alts: [(uci, p, ev, loss)]}]."""
     board = game.board()
     history = [board.copy(stack=False)]
-    plies = []  # (ply, board before, move, tokens, legal idx, ucis)
+    plies = []  # (ply, board before, move, tokens, legal idx, ucis, the positions up to the one before)
     for ply, move in enumerate(game.mainline_moves()):
         if board.turn == colour and ply >= a.skip:
             ucis, idx, _ = mm.legal_index(board, move)
-            plies.append((ply, board.copy(stack=False), move, mm.tokens_for(history), idx, ucis))
+            plies.append((ply, board.copy(stack=False), move, mm.tokens_for(history), idx, ucis, history[:]))
         board.push(move)
         history.append(board.copy(stack=False))
     if not plies:
@@ -48,6 +52,11 @@ def analyse_game(game, colour, a, session, judge):
         fens += [b.fen(), after.fen()]
     evs = judge.judge(fens, lambda k, n: print(f"\r  Stockfish: ходы партии {k}/{n}", end="", file=sys.stderr))
     print(file=sys.stderr)
+    return good_moves(plies, evs, colour, a, session, judge) + tricky(plies, evs, colour, a, session, judge), len(plies)
+
+
+def good_moves(plies, evs, colour, a, session, judge):
+    """The good moves: [{ply, board, played, loss, p_played, share, kind, alts}]."""
     good = []
     for j, p in enumerate(plies):
         ref, after = evs[2 * j], evs[2 * j + 1]
@@ -55,7 +64,7 @@ def analyse_game(game, colour, a, session, judge):
         if mm.class_of(loss) <= 1:
             good.append((p, ref, loss))
     if not good:
-        return [], len(plies)
+        return []
 
     # 2. Maia at the level, 3. Stockfish on the moves expected
     exps = mm.expected(session, [(p[3], p[4], p[5]) for p, *_ in good], a.level, a.oppo or a.level, a.cover, judge.store)
@@ -86,8 +95,92 @@ def analyse_game(game, colour, a, session, judge):
             if mm.class_of(l2) <= k:   # as good as the move played: dark green — for a dark green one, green — for a light
                 share += q
         if share < a.rare:
-            found.append(dict(ply=ply, board=b, played=move, loss=loss, p_played=p_played, share=share, kind=k, alts=alts))
-    return found, len(plies)
+            kind = 2 * k + (0 if share < a.very else 1)
+            found.append(dict(ply=ply, board=b, played=move, loss=loss, p_played=p_played, share=share, kind=kind, alts=alts))
+    return found
+
+
+TRICK = len(KINDS)   # the kind of a tricky move: after all the good ones
+
+
+def cp_of(ev, colour):
+    """A judgement in centipawns for `colour`, within ±1000 (a mate — ±1000)."""
+    v = (1000 if ev[2] == chess.WHITE else -1000) if ev[0] == "mate" else max(-1000, min(1000, ev[1]))
+    return v if colour == chess.WHITE else -v
+
+
+def tricky(plies, evs, colour, a, session, judge):
+    """The tricky moves: the move played B is not Stockfish's best A, yet after the opponent's common replies at his level
+    (Maia, up to --cover, each judged by Stockfish) B gives on average at least --trick centipawns more than A.
+    [{ply, board, played, best, kind: TRICK, obj: (A, B), avg: (A, B), gain, replies: [(uci, p, cp)] — after B}]."""
+    bests = judge.reply([p[1].fen() for p in plies])
+    cand = [(p, chess.Move.from_uci(best)) for p, best in zip(plies, bests) if best and best != p[2].uci()]
+    if not cand:
+        return []
+    # the positions after A and after B (the opponent to move), and his common replies there
+    slots, items = [], []
+    for p, best in cand:
+        for mv in (best, p[2]):
+            b2 = p[1].copy(stack=False)
+            b2.push(mv)
+            first = next(iter(b2.legal_moves), None)
+            if first is None:   # mate or stalemate: nothing to reply
+                slots.append((b2, None))
+                continue
+            ucis, idx, _ = mm.legal_index(b2, first)
+            slots.append((b2, len(items)))
+            items.append((mm.tokens_for(p[6] + [b2]), idx, ucis))
+    exps = mm.expected(session, items, a.oppo or a.level, a.level, a.cover, judge.store)
+    fens = []
+    for b2, k in slots:
+        fens.append(b2.fen())
+        for u, _ in (exps[k] if k is not None else []):
+            b3 = b2.copy(stack=False)
+            b3.push(chess.Move.from_uci(u))
+            fens.append(b3.fen())
+    judge.judge(fens, lambda k, n: print(f"\r  Stockfish: ответы соперника {k}/{n}", end="", file=sys.stderr))
+    print(file=sys.stderr)
+
+    def value(slot):
+        b2, k = slot
+        obj = cp_of(judge.cache[b2.fen()], colour)
+        if k is None:
+            return obj, obj, []
+        replies = []
+        for u, q in exps[k]:
+            b3 = b2.copy(stack=False)
+            b3.push(chess.Move.from_uci(u))
+            replies.append((u, q, cp_of(judge.cache[b3.fen()], colour)))
+        total = sum(q for _, q, _ in replies)
+        return obj, sum(q * v for _, q, v in replies) / total, replies
+
+    found = []
+    for i, (p, best) in enumerate(cand):
+        objA, avgA, _ = value(slots[2 * i])
+        objB, avgB, replies = value(slots[2 * i + 1])
+        if avgB - avgA >= a.trick:
+            found.append(dict(ply=p[0], board=p[1], played=p[2], best=best, kind=TRICK, obj=(objA, objB), avg=(avgA, avgB),
+                              gain=avgB - avgA, replies=replies))
+    return found
+
+
+def pawns(cp):
+    """−7.4, +1.9 — centipawns as pawns, from our side."""
+    return f"{cp / 100:+.1f}".replace("-", "−")
+
+
+def trick_words(f, a, colour):
+    b = f["board"]
+    played = f"{mm.move_no(f['ply'], colour)}{b.san(f['played'])}!?"
+    return played, (f"Хитрый ход. В партии: {played} По Stockfish лучше {b.san(f['best'])} ({pawns(f['obj'][0])} против "
+                     f"{pawns(f['obj'][1])}), но после частых ответов игроков {a.oppo or a.level} в среднем "
+                     f"{pawns(f['avg'][1])} против {pawns(f['avg'][0])} ({pawns(f['gain'])}).")
+
+
+def after(board, move):
+    b = board.copy(stack=False)
+    b.push(move)
+    return b
 
 
 def share_words(k):
@@ -95,7 +188,8 @@ def share_words(k):
 
 
 def position_pgn(game, colour, f, a):
-    """One position as a PGN game: FEN, the move played as the main line, the moves of the level as variations."""
+    """One position as a PGN game: FEN, the move played as the main line, the moves of the level as variations (a tricky
+    move: the opponent's common replies to it as variations, Stockfish's best move beside it)."""
     b = f["board"]
     out = chess.pgn.Game()
     out.setup(b)
@@ -109,15 +203,31 @@ def position_pgn(game, colour, f, a):
     out.headers["GamePly"] = str(f["ply"] + 1)
     out.headers["Player"] = H.get("White" if colour == chess.WHITE else "Black", "?")
     out.headers["MaiaLevel"] = str(a.level)
-    out.headers["LevelShare"] = f"{100 * f['share']:.0f}%"
+    if "share" in f:
+        out.headers["LevelShare"] = f"{100 * f['share']:.0f}%"
+    out.headers["Orientation"] = "white" if colour == chess.WHITE else "black"
+    out.headers["Annotator"] = "tools/maia_successes.py"
+    if f["kind"] == TRICK:
+        played, text = trick_words(f, a, colour)
+        out.headers["Theme"] = "Хитрый ход"
+        out.headers["ChapterName"] = f"Хитрый ход — {played}"
+        if hasattr(out, "comments"):
+            out.comments = [text]
+        else:
+            out.comment = text
+        lvl = a.oppo or a.level
+        node = out.add_variation(f["played"], nags=[chess.pgn.NAG_SPECULATIVE_MOVE],
+                                 comment=f"в партии · в среднем после ответов {pawns(f['avg'][1])}")
+        for u, q, v in sorted(f["replies"], key=lambda r: -r[1]):
+            node.add_variation(chess.Move.from_uci(u), comment=f"{mm.pct(q)} игроков {lvl} · {pawns(v)}")
+        out.add_variation(f["best"], comment=f"лучший по Stockfish · {pawns(f['obj'][0])}; в среднем после ответов {pawns(f['avg'][0])}")
+        return out
     out.headers["Theme"] = KINDS[f["kind"]]
     played = f"{mm.move_no(f['ply'], colour)}{b.san(f['played'])}!"
     out.headers["ChapterName"] = f"{KINDS[f['kind']]} — {played}"
-    out.headers["Orientation"] = "white" if colour == chess.WHITE else "black"
-    out.headers["Annotator"] = "tools/maia_successes.py"
     seen = f"так сыграли бы {mm.pct(f['p_played'])} игроков {a.level}" if f["p_played"] is not None \
         else f"среди частых ходов игроков {a.level} его нет"
-    text = (f"{KINDS[f['kind']]}. В партии: {played} — {mm.colour_words(f['loss'])}; {share_words(f['kind'])} сыграли бы "
+    text = (f"{KINDS[f['kind']]}. В партии: {played} — {mm.colour_words(f['loss'])}; {share_words(f['kind'] // 2)} сыграли бы "
             f"только {mm.pct(f['share'])} игроков {a.level}.")
     if hasattr(out, "comments"):
         out.comments = [text]
@@ -140,7 +250,12 @@ HELP_TAIL = """
 Удачный ход (сыгранный ход считается вместе с частыми ходами уровня):
   тёмно-зелёный (точный)   — тёмно-зелёные ходы сыграли бы меньше --rare игроков уровня;
   светло-зелёный (хороший) — светло- и тёмно-зелёные вместе сыграли бы меньше --rare.
-В файле: сначала точные, потом хорошие; ход из партии — главной линией (со знаком !), частые ходы уровня — вариантами,
+Если такие же хорошие ходы сыграли бы меньше --very — «очень»: «Очень точный ход», «Очень хороший ход».
+Хитрый ход (!?) — ход из партии B не лучший по Stockfish (A), но средняя оценка после частых ответов соперника его уровня
+(--oppo, иначе --level; ответы Майи до 90%, каждый по Stockfish; в сантипешках, мат — ±1000) у B больше, чем у A, хотя бы
+на --trick. В файле — после удачных, самые выгодные первыми: B главной линией, ответы соперника на него — вариантами
+(доля, оценка), A — вариантом рядом.
+В файле: очень точные, точные, очень хорошие, хорошие; ход из партии — главной линией (со знаком !), частые ходы уровня — вариантами,
 самый частый первым. Глава в студии Lichess: «Точный ход — 22.Ne4!».
 
 Примеры:
@@ -157,7 +272,8 @@ def main():
         prog="maia_successes.py",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         description="Удачные ходы: позиции, где выбранный игрок сыграл точно или хорошо, а игроки его уровня\n"
-                    "(по Maia-3) чаще всего сыграли бы хуже (по Stockfish). На выходе — PGN с позициями: ход из\n"
+                    "(по Maia-3) чаще всего сыграли бы хуже (по Stockfish); и хитрые — не лучшие по Stockfish, но\n"
+                    "после частых ответов соперника его уровня в среднем лучше лучшего. На выходе — PGN с позициями: ход из\n"
                     "партии — главной линией, частые ходы уровня — вариантами; и список на экране.",
         epilog=HELP_TAIL, add_help=False)
     ap.add_argument("-h", "--help", action="help", help="эта подсказка")
@@ -170,6 +286,11 @@ def main():
     ap.add_argument("--oppo", type=int, metavar="ELO", help="уровень соперника для Майи (по умолчанию — тот же, что --level)")
     ap.add_argument("--rare", type=float, default=0.3, metavar="ДОЛЯ", help="удачный ход — если такие же хорошие ходы сыграли бы меньше "
                                                             "этой доли игроков уровня (по умолчанию 0.3 — меньше 30%%)")
+    ap.add_argument("--very", type=float, default=0.1, metavar="ДОЛЯ", help="«очень» точный / хороший — если такие же хорошие ходы "
+                                                            "сыграли бы меньше этой доли (по умолчанию 0.1 — меньше 10%%)")
+    ap.add_argument("--trick", type=float, default=20, metavar="CP", help="хитрый ход — если в среднем после частых ответов "
+                                                         "соперника он лучше лучшего по Stockfish хотя бы на столько "
+                                                         "сантипешек (по умолчанию 20)")
     ap.add_argument("--skip", type=int, default=0, metavar="N", help="не смотреть первые N полуходов партии (по умолчанию 0)")
     ap.add_argument("--out", metavar="ФАЙЛ", help="куда записать PGN (по умолчанию — в папку, откуда запущено: "
                                   "«<вход> - <игрок или цвет> - <уровень> - удачные ходы.pgn»)")
@@ -194,8 +315,8 @@ def main():
             sys.exit(f"--side: white или black (белые или чёрные), а не «{a.side}». Игрока по имени — --player.")
     if not a.player and side is None:
         sys.exit("Укажите, чьи ходы смотреть: --player имя (цвет определится сам в каждой партии) и/или --side white/black.")
-    if not 0 < a.rare <= 1:
-        sys.exit("--rare — доля от 0 до 1, например 0.3")
+    if not 0 < a.rare <= 1 or not 0 <= a.very <= a.rare:
+        sys.exit("--rare и --very — доли от 0 до 1 (--very не больше --rare), например 0.3 и 0.1")
 
     files = mm.pgn_files(a.inputs)
     if not files:
@@ -228,7 +349,8 @@ def main():
         judge.close()
         store.close()
 
-    results.sort(key=lambda r: r[0]["kind"])   # the exact moves first; inside — as the games and moves went
+    # the very exact first, the good last, then the tricky (the most gained first); inside — as the games and moves went
+    results.sort(key=lambda r: (r[0]["kind"], -r[0].get("gain", 0)))
     for kind in range(len(KINDS)):
         group = [r for r in results if r[0]["kind"] == kind]
         if not group:
@@ -238,13 +360,25 @@ def main():
             b = f["board"]
             others = ", ".join(f"{b.san(chess.Move.from_uci(u))} {mm.pct(q)} {mm.colour_words(l2)}" for u, q, _, l2 in f["alts"])
             print(f"  {mm.move_no(f['ply'], colour)}{b.san(f['played'])}! — {mm.colour_words(f['loss'])}; "
-                  f"{share_words(kind)} — {mm.pct(f['share'])}: {others}")
+                  f"{share_words(kind // 2)} — {mm.pct(f['share'])}: {others}")
+            print(f"      {title}, за {'белых' if colour == chess.WHITE else 'чёрных'}; {b.fen()}")
+
+    group = [r for r in results if r[0]["kind"] == TRICK]
+    if group:
+        print(f"\nХитрый ход ({len(group)}):")
+        for f, game, colour, title in group:
+            b = f["board"]
+            played, text = trick_words(f, a, colour)
+            top = sorted(f["replies"], key=lambda r: -r[1])[:4]
+            print(f"  {text[len('Хитрый ход. В партии: '):]}")
+            print("      ответы: " + ", ".join(f"{p2.san(chess.Move.from_uci(u))} {mm.pct(q)} ({pawns(v)})"
+                                            for u, q, v in top for p2 in [after(b, f['played'])]))
             print(f"      {title}, за {'белых' if colour == chess.WHITE else 'чёрных'}; {b.fen()}")
 
     if not games:
         sys.exit(f"Ни в одной партии нет игрока «{a.player}»{' этим цветом' if side is not None else ''}." if a.player
                  else "В файлах нет партий.")
-    counts = ", ".join(f"{KINDS[t].lower()} — {sum(r[0]['kind'] == t for r in results)}" for t in range(len(KINDS)))
+    counts = ", ".join(f"{(KINDS + ['Хитрый ход'])[t].lower()} — {sum(r[0]['kind'] == t for r in results)}" for t in range(TRICK + 1))
     print(f"\nПартий: {games}, ходов посмотрено: {moves}, позиций найдено: {len(results)} ({counts}).")
     if results:
         os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)

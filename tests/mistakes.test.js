@@ -51,8 +51,8 @@ module.exports = {
     await p.waitForSelector('.mktheme .mkitem');
     const lookAt = await p.evaluate(() => ({ h1: document.querySelector('.mktheme h1').textContent, items: document.querySelectorAll('.mkitem').length,
       first: document.querySelector('.mkitem').innerText.replace(/\s+/g, ' '), bad: document.querySelectorAll('#board .arrow.bad').length, alt: document.querySelectorAll('#board .arrow.alt').length,
-      play: document.querySelector('[data-play]').textContent }));
-    assert(lookAt.h1 === 'Не воспользовались висячей фигурой' && lookAt.items >= 1 && /^3\.d3\?+ Лучше было: ♘xh4.* Из партии с Майей 800, .* ○○○○○$/.test(lookAt.first)
+      play: document.querySelector('[data-play]').textContent, state: document.querySelector('.mkitem .mklv').className }));
+    assert(lookAt.h1 === 'Не воспользовались висячей фигурой' && lookAt.items >= 1 && /^3\.d3\?+ Лучше было: ♘xh4.* Из партии с Майей 800, .* ○○○○○ ещё не пробовали$/.test(lookAt.first) && lookAt.state === 'mklv new'
       && lookAt.bad === 1 && lookAt.alt >= 1 && lookAt.play === '▶ Играть эту тему', 'the volume: ' + JSON.stringify(lookAt));
     await shot(p, 'mistakes-theme');
 
@@ -81,10 +81,19 @@ module.exports = {
     const done = await p.evaluate(id => ({ sheet: document.querySelector('#sheet').innerText.replace(/\s+/g, ' '), it: JSON.parse(localStorage.getItem(App.mistakes.KEY))[Progress.current().id][id] }), it.id);
     assert(done.it.n === 1 && done.it.s === 'shown' && done.it.ok === 0 && done.it.lrn === 0 && /В партии было d3/.test(done.sheet), 'shown — kept: ' + JSON.stringify(done));
     assert(await p.evaluate(p0 => Progress.lessonOf(Progress.current()).pts === p0 && /^Урок \d+$/.test(document.querySelector('.ptxt b').textContent), pts0), 'shown — no stars; the lesson in the header');
+    // on the board: the move found — «!»; the move of the game (3.d3?? — it loses the knight) — a red arrow and «??»
+    const marks = await p.evaluate(() => ({ glyphs: [...document.querySelectorAll('#board .glyph text')].map(t => t.textContent), bad: document.querySelectorAll('#board .arrow.bad').length }));
+    assert(marks.glyphs.join() === '!,??' && marks.bad === 1, 'the found move and the game\'s move, marked: ' + JSON.stringify(marks));
+    await shot(p, 'mistakes-done-marks');
 
     // again, right away: a good move of its own (Stockfish says so) — solved without a slip
     await p.evaluate(() => App.go('mktheme', 3));
     await p.waitForSelector('.mktheme [data-play]');
+    // tried, not solved at once — red: work to do (the item, the count on the page and on the volume)
+    const red = await p.evaluate(id => ({ cls: document.querySelector(`.mkitem[data-id="${id}"] .mklv`).className,
+      words: document.querySelector(`.mkitem[data-id="${id}"] .mklv em`).textContent, sum: document.querySelector('.mkall small').textContent }), it.id);
+    assert(red.cls === 'mklv bad' && red.words === 'пока не получилось — тут есть над чем поработать' && /не получилось 1$/.test(red.sum), 'tried, not solved: ' + JSON.stringify(red));
+    await shot(p, 'mistakes-theme-red');
     await p.click('[data-play]');
     await p.waitForFunction(() => App.mistakes.session() && App.mistakes.session().phase === 'player', null, { timeout: 60000 });
     const id2 = await p.evaluate(() => App.mistakes.session().it.id);
