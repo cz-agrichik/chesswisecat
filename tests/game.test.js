@@ -222,7 +222,7 @@ module.exports = {
     const mk = await p.evaluate(id => ({ sum: document.querySelector('.gvmsum').innerText.replace(/\s+/g, ' ').trim(), marked: document.querySelectorAll('.gvm.mk').length, good: [...document.querySelectorAll('.gvm.ok .mkm')].map(i => i.textContent),
       stored: JSON.parse(localStorage.getItem(App.game.MISTAKES_KEY))[Progress.current().id][id], inProgress: JSON.stringify(Progress.current()).includes('"col"') }), gid);
     // and the good moves (! — exact or good, !! — very): marked too, counted under the mistakes
-    assert(mk.stored.v === 4 && Array.isArray(mk.stored.tr) && mk.stored.tr.every(t => t.gain >= 60 && t.best !== t.uci && t.mean < 600) && mk.stored.ok.every(g => g.mean < 600 && typeof g.playedCp === 'number') && Array.isArray(mk.stored.ok) && mk.good.join() === mk.stored.ok.filter(g => !mk.stored.x.some(e => e.ply === g.ply) && !mk.stored.tr.some(e => e.ply === g.ply)).map(g => (g.very ? '!!' : '!')).join()
+    assert(mk.stored.v === 5 && Array.isArray(mk.stored.tr) && mk.stored.tr.every(t => t.gain >= 60 && t.avgB - t.objB >= 60 && t.avgB - t.avgA >= 10 && t.best !== t.uci && t.mean < 600) && mk.stored.ok.every(g => g.mean < 600 && typeof g.playedCp === 'number') && Array.isArray(mk.stored.ok) && mk.good.join() === mk.stored.ok.filter(g => !mk.stored.x.some(e => e.ply === g.ply) && !mk.stored.tr.some(e => e.ply === g.ply)).map(g => (g.very ? '!!' : '!')).join()
       && mk.stored.ok.every(g => g.cls <= 1 && g.share < 0.3) && (!mk.stored.ok.length || /Удачные ходы: !! — \d+, ! — \d+/.test(mk.sum)),
       'the good moves: ' + JSON.stringify([mk.good, mk.sum]));
     if (mk.stored.ok.length) {   // a good move picked: its mark on the board, what kind, how few play as good
@@ -248,7 +248,7 @@ module.exports = {
     const tb = await p.evaluate(() => ({ head: document.querySelector('.gvmk .mkh b').textContent, text: document.querySelector('.gvmk').innerText.replace(/\s+/g, ' '),
       glyph: document.querySelector('#board .glyph text').textContent, mark: document.querySelector('.gvm.tr .mkm').textContent, arrows: document.querySelectorAll('#board .arrow.alt').length }));
     assert(tb.head === 'Хитрый ход' && tb.glyph === '!?' && tb.mark === '!?' && tb.arrows === 1
-      && /лучше .+ \(\+1\.1 против \+0\.7\), но после частых ответов игроков 800 в среднем \+5\.5 против \+1\.8\. Частые ответы: .+ 27% \(\+6\.4\) По Stockfish после хода в партии \+0\.7, а средний ход игроков 800 здесь — \+0\.2\./.test(tb.text),
+      && /лучше (\S+) \(\+1\.1 против \+0\.7\), но после частых ответов игроков 800 он сам — с \+0\.7 до \+5\.5 в среднем, а \1 — \+1\.8\. Частые ответы: .+ 27% \(\+6\.4\) По Stockfish после хода в партии \+0\.7, а средний ход игроков 800 здесь — \+0\.2\./.test(tb.text),
       'a tricky move: ' + JSON.stringify(tb));
     await shot(p, 'game-view-tricky');
     assert(mk.stored.lv === 800 && Array.isArray(mk.stored.x) && mk.marked === new Set([...mk.stored.x, ...mk.stored.ok, ...mk.stored.tr].map(e => e.ply)).size && !mk.inProgress, 'the mistakes kept here, not in the progress: ' + JSON.stringify(mk).slice(0, 300));
@@ -284,7 +284,8 @@ module.exports = {
     await p.click('.gvm[data-k="5"]');
     const pick = await p.evaluate(() => ({ box: document.querySelector('.gvmk').hidden ? '' : document.querySelector('.gvmk').innerText.replace(/\s+/g, ' '),
       glyph: document.querySelectorAll('#board .glyph').length, arrows: document.querySelectorAll('#board .arrow.alt').length }));
-    assert(pick.glyph === 1 && pick.arrows === hang.alts.length && /^Не воспользовались висячей фигурой 3\.d3\?+ Надо было: ♘xh4 .*Так сыграли бы \d+% игроков 800$/.test(pick.box), 'picked — the mark, the arrows, the words: ' + JSON.stringify(pick));
+    assert(pick.glyph === 1 && pick.arrows === hang.alts.length && /^Не воспользовались висячей фигурой 💡 Есть чему научиться 3\.d3\?+ Надо было: ♘xh4 .*Так сыграли бы \d+% игроков 800$/.test(pick.box), 'picked — the mark, the arrows, the words: ' + JSON.stringify(pick));
+    assert(await p.evaluate(() => document.querySelector('.gvm[data-k="5"] .mklamp') && document.querySelector('.gvm[data-k="5"] .mklamp').textContent === '💡'), 'the lamp in the list: something to learn');
     await shot(p, 'game-view-mistakes');
     await p.click('.gvm[data-k="1"]');
     assert(await p.evaluate(() => document.querySelector('.gvmk').hidden && !document.querySelector('#board .glyph')), 'another move picked — nothing of a mistake');

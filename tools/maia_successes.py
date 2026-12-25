@@ -10,7 +10,8 @@
      То есть почти все ходы, которые на этом уровне сыграли бы, были хуже. Сыгранный ход считается вместе с ними.
      Если такие же хорошие ходы сыграли бы меньше --very (10%) — «очень»: очень точный, очень хороший.
   Хитрый ход: не лучший по Stockfish (A), но после частых ответов соперника его уровня (Майя, до 90% ответов, каждый по
-     Stockfish) в среднем лучше A хотя бы на --trick (60) сантипешек — соперник тут часто ошибается.
+     Stockfish) в среднем лучше своей же оценки Stockfish хотя бы на --trick (60) сантипешек — соперник тут часто
+     ошибается — и в среднем лучше A хотя бы на --beat (10).
   4. В PGN: позиция, ход из партии — главной линией (со знаком !), частые ходы уровня — вариантами, с цветом и долей.
 
 Пример:
@@ -133,7 +134,8 @@ def cp_of(ev, colour):
 
 def tricky(plies, evs, colour, a, session, judge):
     """The tricky moves: the move played B is not Stockfish's best A, yet after the opponent's common replies at his level
-    (Maia, up to --cover, each judged by Stockfish) B gives on average at least --trick centipawns more than A.
+    (Maia, up to --cover, each judged by Stockfish) B gives on average at least --trick centipawns more than its own
+    judgement by Stockfish (the opponent often goes wrong here), and at least --beat more than A on average.
     [{ply, board, played, best, kind: TRICK, obj: (A, B), avg: (A, B), gain, replies: [(uci, p, cp)] — after B}]."""
     bests = judge.reply([p[1].fen() for p in plies])
     cand = [(p, chess.Move.from_uci(best)) for p, best in zip(plies, bests) if best and best != p[2].uci()]
@@ -180,9 +182,9 @@ def tricky(plies, evs, colour, a, session, judge):
     for i, (p, best) in enumerate(cand):
         objA, avgA, _ = value(slots[2 * i])
         objB, avgB, replies = value(slots[2 * i + 1])
-        if avgB - avgA >= a.trick:
+        if avgB - objB >= a.trick and avgB - avgA >= a.beat:
             found.append(dict(ply=p[0], board=p[1], played=p[2], best=best, kind=TRICK, obj=(objA, objB), avg=(avgA, avgB),
-                              gain=avgB - avgA, replies=replies, played_cp=objB))
+                              gain=avgB - objB, replies=replies, played_cp=objB))
     return found
 
 
@@ -202,8 +204,9 @@ def trick_words(f, a, colour):
     b = f["board"]
     played = f"{mm.move_no(f['ply'], colour)}{b.san(f['played'])}!?"
     return played, (f"Хитрый ход. В партии: {played} По Stockfish лучше {b.san(f['best'])} ({pawns(f['obj'][0])} против "
-                     f"{pawns(f['obj'][1])}), но после частых ответов игроков {a.oppo or a.level} в среднем "
-                     f"{pawns(f['avg'][1])} против {pawns(f['avg'][0])} ({pawns(f['gain'])}).")
+                     f"{pawns(f['obj'][1])}), но после частых ответов игроков {a.oppo or a.level} он сам — с "
+                     f"{pawns(f['obj'][1])} до {pawns(f['avg'][1])} в среднем ({pawns(f['gain'])}), а {b.san(f['best'])} — "
+                     f"{pawns(f['avg'][0])}.")
 
 
 def after(board, move):
@@ -284,8 +287,9 @@ HELP_TAIL = """
 Не в файл (только счёт на экране) — позиции, где и так слишком хорошо: средний ход игроков уровня (оценки Stockfish
 частых ходов Майи, до 90%, взвешенные по долям; мат — +1000) даёт нам --idle (+600) и больше.
 Хитрый ход (!?) — ход из партии B не лучший по Stockfish (A), но средняя оценка после частых ответов соперника его уровня
-(--oppo, иначе --level; ответы Майи до 90%, каждый по Stockfish; в сантипешках, мат — ±1000) у B больше, чем у A, хотя бы
-на --trick. В файле — после удачных, самые выгодные первыми: B главной линией, ответы соперника на него — вариантами
+(--oppo, иначе --level; ответы Майи до 90%, каждый по Stockfish; в сантипешках, мат — ±1000) у B больше его же оценки
+Stockfish хотя бы на --trick (60) и больше, чем у A, хотя бы на --beat (10). В файле — после удачных, сильнее всего
+улучшившие сами себя первыми: B главной линией, ответы соперника на него — вариантами
 (доля, оценка), A — вариантом рядом.
 В файле: очень точные, точные, очень хорошие, хорошие; ход из партии — главной линией (со знаком !), частые ходы уровня — вариантами,
 самый частый первым. Глава в студии Lichess: «Точный ход — 22.Ne4!».
@@ -321,8 +325,10 @@ def main():
     ap.add_argument("--very", type=float, default=0.1, metavar="ДОЛЯ", help="«очень» точный / хороший — если такие же хорошие ходы "
                                                             "сыграли бы меньше этой доли (по умолчанию 0.1 — меньше 10%%)")
     ap.add_argument("--trick", type=float, default=60, metavar="CP", help="хитрый ход — если в среднем после частых ответов "
-                                                         "соперника он лучше лучшего по Stockfish хотя бы на столько "
+                                                         "соперника он лучше своей же оценки Stockfish хотя бы на столько "
                                                          "сантипешек (по умолчанию 60)")
+    ap.add_argument("--beat", type=float, default=10, metavar="CP", help="…и в среднем после них лучше лучшего хода по "
+                                                         "Stockfish хотя бы на столько (по умолчанию 10)")
     ap.add_argument("--idle", type=float, default=600, metavar="CP", help="не писать в файл позицию, где и средний ход игроков уровня "
                                                          "даёт нам столько сантипешек и больше (по умолчанию 600 — +6 пешек)")
     ap.add_argument("--skip", type=int, default=0, metavar="N", help="не смотреть первые N полуходов партии (по умолчанию 0)")
@@ -384,7 +390,7 @@ def main():
         judge.close()
         store.close()
 
-    # the very exact first, the good last, then the tricky (the most gained first); inside — as the games and moves went
+    # the very exact first, the good last, then the tricky (those that gain the most on their own judgement first); inside — as the games and moves went
     results.sort(key=lambda r: (r[0]["kind"], -r[0].get("gain", 0)))
     for kind in range(len(KINDS)):
         group = [r for r in results if r[0]["kind"] == kind]

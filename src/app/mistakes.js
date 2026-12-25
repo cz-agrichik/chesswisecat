@@ -338,7 +338,8 @@
     const mine = ChessCore.findMove(st, u), was = ChessCore.findMove(st, it.uci);
     if (was) s.board.showArrow(was.from, was.to, 'bad');
     if (mine) s.board.showGlyph(mine.to, '!');
-    if (was) s.board.showGlyph(was.to, ['', '', '?!', '?!', '?', '?', '??'][it.cls] || '?', null, !!mine && mine.to === was.to);
+    // the colour — how bad it was (as the analysis page: level/annotate.js CLASSES)
+    if (was) s.board.showGlyph(was.to, ['', '', '?!', '?!', '?', '?', '??'][it.cls] || '?', ['#16723A', '#7CC46A', '#B5C934', '#F2C230', '#F08A24', '#D9343B', '#7A1428'][it.cls], !!mine && mine.to === was.to);
     const sh = $('#sheet');
     const badge = kind === 'shown' ? '<span class="sprout" aria-hidden="true">🌱</span>' : Array.from({ length: rec.points }, () => UI.star('on')).join('');
     sh.innerHTML = `<div class="res-row"><div class="starrow ${kind}" role="img" aria-label="${esc(kind === 'shown' ? T.t('solutionShown') : '+' + T.points(rec.points))}">${badge}</div>

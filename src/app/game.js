@@ -142,9 +142,15 @@
   // the analysis's version: one kept from an earlier version (v: none — 1) counts as not analysed in the list — its
   // «Анализировать» comes back (and «Анализировать все» takes it), so new rules reach the games analysed before
   // (2 — «зевок фигуры», the good moves ! !!; 3 — idle mistakes)
-  const MK_V = 4;   // 3 — «праздная ошибка»; 4 — the tricky moves (!?), the good ones not where it was too good anyway
+  const MK_V = 5;   // 3 — «праздная ошибка»; 4 — the tricky moves (!?), the good ones not where it was too good anyway; 5 — tricky: +60 on its own judgement, +10 over the best
   const fresh = r => !!r && r.v === MK_V;
-  const MK_COL = { r: '#DF5353', y: '#E8B10C', n: '#9AA0A6', g: '#22AC38', i: '#22AC38' };   // easy to avoid, could avoid, no theme, not ours, idle
+  // Two things about a mistake, two colours (v129):
+  //  - how bad it is — SEV_COL by its class (as the analysis page: level/annotate.js CLASSES): the mark on the board and
+  //    in the list (?! ? ??) — a blunder is dark red even if nobody of the level would have seen it;
+  //  - what it teaches — MK_COL by its col: the frame (the bar in the list, the dot of the box, the chips): easy to
+  //    avoid — red, could avoid — yellow, no theme — slate, expected at the level — grey (nothing to say), idle — green.
+  const MK_COL = { r: '#DF5353', y: '#E8B10C', n: '#7C8DB5', g: '#9AA0A6', i: '#22AC38' };
+  const SEV_COL = ['#16723A', '#7CC46A', '#B5C934', '#F2C230', '#F08A24', '#D9343B', '#7A1428'];
   // Stockfish for the analysis: the same position asked once (the moves of a game repeat little, its lines often)
   const sfMemo = new Map();
   function sfFor(fen) {
@@ -295,13 +301,16 @@
       const proof = g => `<small class="mkshare">${esc(T.t('gvProof', pawns(g.playedCp), pawns(g.mean), lv))}</small>`;
       if (x) {
         const mark = MARKS_OF(x);
-        board.showGlyph(m.to, mark, MK_COL[x.col]);
+        board.showGlyph(m.to, mark, SEV_COL[x.cls]);
         for (const a of x.alts) { const am = ChessCore.findMove(states[k - 1], a.uci); if (am) board.showArrow(am.from, am.to, 'alt'); }
         const alts = x.alts.map(a => {
           const extra = a.mate ? ` (${T.t('mkMate', a.mate)})` : a.tactic ? ` (${lineSan(k - 1, a.tactic)})` : '';
           return `<b>${esc(sanAt(k - 1, a.uci))}</b>${esc(extra)} <small>${esc(pcText(a.p))}</small>`;
         }).join(', ');
+        // what it teaches, in words: 💡 — something to learn (easy / could avoid), 🤷 — expected at the level
+        const value = x.col === 'r' || x.col === 'y' ? `💡 ${T.t('mkLearnable')}` : x.col === 'g' ? `🤷 ${T.t('mkExpected')}` : '';
         parts.push(`<div class="mkh"><i style="background:${MK_COL[x.col]}"></i><b>${esc(T.t('mkThemes')[x.theme])}</b></div>
+          ${value ? `<p class="mkvalue">${esc(value)}</p>` : ''}
           <p class="mkmove">${esc(moveNo(x.ply))}${esc(sanAt(k - 1, x.uci))}${esc(mark)}</p>`
           + (x.theme === 9 ? `<small class="mkshare">${esc(T.t('mkIdle'))}</small>` : x.alts.length ? `<p class="mkalts">${esc(T.t(x.col === 'g' ? 'mkBetter' : 'mkNeed'))}: ${alts}</p>
           <small class="mkshare">${esc(T.t('mkShare', pcText(x.share), lv))}</small>` : `<small class="mkshare">${esc(T.t('mkNone', lv))}</small>`));
@@ -367,8 +376,10 @@
         const k = +b.dataset.k - 1, x = view.mk.get(k), tr = !x && view.tr.get(k), ok = !x && !tr && view.ok.get(k);
         b.classList.toggle('mk', !!(x || tr || ok)); b.classList.toggle('ok', !!ok); b.classList.toggle('tr', !!tr);
         b.style.setProperty('--mk', x ? MK_COL[x.col] : tr ? TRICK_COL : ok ? GOOD_COL : '');
-        const old = b.querySelector('.mkm'); if (old) old.remove();
+        b.style.setProperty('--sev', x ? SEV_COL[x.cls] : '');
+        b.querySelectorAll('.mkm, .mklamp').forEach(e => e.remove());
         if (x || tr || ok) b.append(h(`<i class="mkm">${esc(x ? MARKS_OF(x) : tr ? '!?' : GOOD_OF(ok))}</i>`));
+        if (x && (x.col === 'r' || x.col === 'y')) b.append(h(`<i class="mklamp" title="${esc(T.t('mkLearnable'))}">💡</i>`));   // something to learn
       });
       if (!got) { sum.hidden = true; return; }
       const n = { r: 0, y: 0, n: 0, g: 0, i: 0 }; for (const x of got.x) n[x.col]++;

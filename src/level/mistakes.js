@@ -27,8 +27,9 @@
    by less than VERY — «очень» (!!). Not where it was too good anyway: the average move of the level there (levelMean)
    gives IDLE_CP or more.
    The tricky moves (findTricky; the same tool): the move played B is not Stockfish's best A, yet after the opponent's
-   common replies (Maia at the level, up to COVER, each by Stockfish) B gives on average at least TRICK_CP more than A
-   (centipawns for us within ±1000, a mate — ±1000). Not where it was too good anyway (as above). */
+   common replies (Maia at the level, up to COVER, each by Stockfish) B gives on average at least TRICK_CP more than its
+   own judgement by Stockfish (the opponent often goes wrong here) and at least BEAT_CP more than A on average (so it is
+   the best one after all) — centipawns for us within ±1000, a mate — ±1000. Not where it was too good anyway (as above). */
 
 export const AVOID = 0.3, RED = 0.6, COVER = 0.9, OPENING_MOVES = 10;
 const K = 0.00368208;
@@ -45,7 +46,7 @@ export const DEV_OPENING = 0, DEV = 1, BAD_DEV = 2, HANGING = 3, TACTIC = 4, MAT
 export const IDLE_CP = 600;   // «праздная ошибка»: still +6 pawns or more after it
 /** The themes in the order of the lists (not «без темы», not «не ошибки на нашем уровне»). */
 export const ORDER = [BLUNDER, DEV_OPENING, DEV, BAD_DEV, HANGING, TACTIC, MATE];
-export const RARE = 0.3, VERY = 0.1, TRICK_CP = 60;
+export const RARE = 0.3, VERY = 0.1, TRICK_CP = 60, BEAT_CP = 10;
 /** A good move's mark, by its kind (goodKind): very exact, exact, very good, good. */
 export const GOOD_MARKS = ['!!', '!', '!!', '!'];
 export const goodKind = g => 2 * g.cls + (g.very ? 0 : 1);
@@ -336,22 +337,15 @@ export async function findTricky({ core, sf, maia, plies, colour, level, oppo, o
       tick(from + (to - from) * ++done / list.length);
     }));
   };
-  // B first; A only where B could still be TRICK_CP better: after A the replies are hardly better for the opponent than
-  // Stockfish's own (A's judgement), so A's average is not below A's judgement minus a little (SLACK, for Stockfish's
-  // jitter) — about half of the work saved
-  const SLACK = 30;
+  // B first; A only where B gains TRICK_CP on its own judgement — most of the work saved
   const Bs = cand.map((x, i) => slots[2 * i + 1]);
   await judge(Bs, 0, 0.4);
-  const keep = await Promise.all(cand.map(async (x, i) => {
-    const A = slots[2 * i];
-    A.obj = cpOf((await sf(A.fen)).score, colour);
-    return Bs[i].avg - TRICK_CP >= A.obj - SLACK;
-  }));
+  const keep = Bs.map(B => B.avg - B.obj >= TRICK_CP);
   await judge(cand.map((x, i) => slots[2 * i]).filter((A, i) => keep[i]), 0.4, 0.8);
   const found = [];
   cand.forEach((x, i) => {
     const A = slots[2 * i], B = slots[2 * i + 1];
-    if (keep[i] && B.avg - A.avg >= TRICK_CP) found.push({ x, A, B });
+    if (keep[i] && B.avg - B.obj >= TRICK_CP && B.avg - A.avg >= BEAT_CP) found.push({ x, A, B });
   });
   if (!found.length) { tick(1); return []; }
   // the average move of the level here: too good anyway — not a tricky move to mark
@@ -360,7 +354,7 @@ export async function findTricky({ core, sf, maia, plies, colour, level, oppo, o
   for (const [i, { x, A, B }] of found.entries()) {
     const mean = await meanOf(core, sf, x.state, cut(ours[i].moves), colour);
     if (mean >= IDLE_CP) continue;
-    out.push({ ply: x.p.ply, uci: x.p.uci, best: x.best, objA: A.obj, objB: B.obj, avgA: A.avg, avgB: B.avg, gain: B.avg - A.avg, mean,
+    out.push({ ply: x.p.ply, uci: x.p.uci, best: x.best, objA: A.obj, objB: B.obj, avgA: A.avg, avgB: B.avg, gain: B.avg - B.obj, mean,
       replies: B.replies.slice().sort((a, b) => b[1] - a[1]).slice(0, 4) });
   }
   tick(1);
