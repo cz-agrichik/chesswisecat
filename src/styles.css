@@ -893,7 +893,29 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .gempty { margin: 10px 2px; }
 .grow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 2px dashed rgba(35, 38, 74, .15); }
 .grow:last-child { border-bottom: 0; }
-.grow .gic { font-size: 1.6rem; width: 1.6em; text-align: center; flex: none; }
+.grow .gic { width: 3.2rem; flex: none; display: grid; justify-items: center; line-height: 1.1; }
+.grow .gres { font-size: 1.6rem; position: relative; }
+.grow .gwhy { position: absolute; right: -10px; bottom: -2px; font-style: normal; font-size: .72rem; font-weight: 900; line-height: 1;
+  background: var(--paper); border: 2px solid var(--ink); border-radius: 99px; padding: 1px 4px; color: var(--text); }
+.grow .gtime { font-size: .78rem; font-weight: 800; color: var(--muted); margin-top: 3px; }
+.grow .gname { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.grow .gname b { overflow-wrap: anywhere; }
+.gedit { border: 0; background: none; font-size: .95rem; padding: 2px 4px; cursor: pointer; opacity: .75; flex: none; }
+.gedit:hover, .gedit:focus-visible { opacity: 1; }
+/* the days of the list */
+.gday { font-weight: 900; color: var(--muted); font-size: .9rem; padding: 10px 0 2px; }
+.gday::first-letter { text-transform: uppercase; }
+.gday + .grow { padding-top: 6px; }
+/* «Анализировать» from the list: one game's bar in place of its button; all — the bar over the list */
+.grow .gan { display: block; width: 110px; flex: none; }
+.grow .gan .glv-bar { margin: 0; }
+.gh-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin: 6px 0 8px; }
+.gh-btns .btn.small { margin: 0; }
+@media (max-width: 520px) { .gh-row .gh { flex: 1 0 100%; } .gh-btns { justify-content: flex-start; margin-top: 0; gap: 6px; }
+  .gh-btns .btn.small { font-size: .82rem; padding: 4px 9px; } }
+.gallprog { display: grid; gap: 6px; padding: 10px 14px; margin-bottom: 10px; }
+.gallprog .gall-now { font-weight: 800; color: var(--muted); }
+.gallprog .gall-bar { height: 10px; }
 .grow .gbody { flex: 1; min-width: 0; display: grid; }
 .grow .gbody b { font-weight: 800; }
 .grow .gbody small { color: var(--muted); font-weight: 700; }
@@ -907,7 +929,7 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 /* a phone: the game's buttons (continue / view, ⬇ PGN, ✏️, 🗑) on their own line under the text, at the right */
 @media (max-width: 520px) {
   .grow { flex-wrap: wrap; row-gap: 6px; }
-  .grow .gbody { flex: 1 1 calc(100% - 1.6em * 1.6 - 10px); }
+  .grow .gbody { flex: 1 1 calc(100% - 3.2rem - 10px); }
   .grow .btn.small { margin-left: auto; }
 }
 .ginfo h2 { margin-bottom: 12px; }

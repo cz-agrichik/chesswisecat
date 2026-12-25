@@ -20,6 +20,8 @@
   const pcText = q => `${(100 * q).toLocaleString(T.locale(), { maximumFractionDigits: q < 0.1 ? 1 : 0 })}%`;
   const fullMoves = g => Math.ceil(Progress.gameMoves(g).length / 2);
   const RES_ICON = { win: '🏆', loss: '🙀', draw: '🤝' };
+  // how it ended, as a small mark on the result's icon (the words — only in its hint: the list has no words for it)
+  const WHY_MARK = { mate: '#', stalemate: '=', repetition: '↻', fifty: '50', material: '½', resign: '🏳' };
   const resText = g => `${T.t('gameResult')[g.res]} · ${T.t('gameEnd')[g.why]}`;
   /** Who played whom, White first: «Тёма — Майя 900» — a game's name until it is given its own. */
   const vsTitle = (pl, g) => (g.c === 'b' ? [T.t('gamesVs', g.e), pl.name] : [pl.name, T.t('gamesVs', g.e)]).join(' — ');
@@ -49,7 +51,8 @@
       </div>
       <div class="card glvall" hidden></div>
       <h2 class="gh gh-now"></h2><div class="card glist" data-list="now"></div>
-      <div class="gh-row"><h2 class="gh gh-done"></h2><button class="btn ghost small" data-pgn-all hidden></button></div>
+      <div class="gh-row"><h2 class="gh gh-done"></h2><span class="gh-btns"><button class="btn ghost small" data-an-all hidden></button><button class="btn ghost small" data-pgn-all hidden></button></span></div>
+      <div class="card gallprog" hidden><span class="gall-now"></span><span class="gbar gall-bar"><i></i></span></div>
       <div class="card glist" data-list="done"></div>
       <small class="gcredits"></small>
     </section>`);
@@ -64,6 +67,7 @@
     el.querySelector('.gh-done').textContent = T.t('gamesDone');
     el.querySelector('[data-pgn-all]').textContent = `⬇ ${T.t('gamesPgnAll')}`;
     el.querySelector('[data-pgn-all]').onclick = () => downloadAll(Progress.current());
+    el.querySelector('[data-an-all]').onclick = () => (allRun ? (allRun.stop = true) : analyseAll(el));
     el.querySelector('.gcredits').innerHTML = credits();
     const range = el.querySelector('input[type="range"]'), num = el.querySelector('.glv-n');
     range.setAttribute('aria-label', T.t('gamesLevel'));
@@ -345,40 +349,106 @@
   }
 
   /** The two lists: being played (continue) and finished (PGN, delete). */
+  /** The lists: by day (newest first); a row — the result's icon (how it ended — a small mark, the words in its hint)
+      with the time under it, the name (✏️ by it), who and how long, the description, the levels; then its buttons:
+      a game going — continue, 🗑; finished — 👁, «Анализировать» (until analysed), ⬇ PGN, 🗑. */
   function fill(el, pl) {
-    const fmt = new Intl.DateTimeFormat(T.locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+    const tf = new Intl.DateTimeFormat(T.locale(), { hour: '2-digit', minute: '2-digit', hour12: false });
+    const df = new Intl.DateTimeFormat(T.locale(), { weekday: 'short', day: 'numeric', month: 'long' });
+    const today = new Date().toDateString(), yest = new Date(Date.now() - 864e5).toDateString();
+    const dayName = t => { const d = new Date(t).toDateString(); return d === today ? T.t('today') : d === yest ? T.t('yesterday') : df.format(new Date(t)); };
     const games = pl.games || [];
     drawAll(el, pl);
     el.querySelector('[data-pgn-all]').hidden = !games.some(g => g.res);
+    const allBtn = el.querySelector('[data-an-all]'), left = toAnalyse(pl);
+    allBtn.hidden = !allRun && !left.length;
+    allBtn.textContent = allRun ? `⏹ ${T.t('gStop')}` : `🔍 ${T.t('gAnalyseAll', left.length)}`;
     for (const [key, list] of [['now', games.filter(g => !g.res)], ['done', games.filter(g => g.res)]]) {
       const box = el.querySelector(`[data-list="${key}"]`);
       box.innerHTML = '';
       if (!list.length) { box.append(h(`<p class="muted gempty">${esc(T.t(key === 'now' ? 'gamesNoneNow' : 'gamesNoneDone'))}</p>`)); continue; }
-      for (const g of list) {
+      let day = null;
+      for (const g of list.slice().sort((x, y) => y.t - x.t)) {
+        const d = new Date(g.t).toDateString();
+        if (d !== day) { day = d; const hd = h('<div class="gday"></div>'); hd.textContent = dayName(g.t); box.append(hd); }
         const side = T.t(g.c === 'w' ? 'gamesAsW' : 'gamesAsB'), n = T.t('gamesMoves', fullMoves(g));
-        const row = h(`<div class="grow"><span class="gic" aria-hidden="true"></span><span class="gbody"><b></b><small></small></span></div>`);
-        // a game given a name: the name on top, what it would say there — the first thing under it; its description under that
-        const head = g.res ? resText(g) : T.t('gamesVs', g.e);
-        const rest = g.res ? `${T.t('gamesVs', g.e)} · ${side} · ${n} · ${fmt.format(new Date(g.t))}` : `${side} · ${n} · ${fmt.format(new Date(g.t))}`;
-        row.querySelector('b').textContent = g.nm || head;
-        row.querySelector('small').textContent = g.nm ? `${head} · ${rest}` : rest;
-        if (g.ds) { const d = h('<span class="gdesc"></span>'); d.textContent = g.ds; row.querySelector('.gbody').append(d); }
+        const row = h(`<div class="grow" data-gid="${esc(g.id)}"><span class="gic"><span class="gres" aria-hidden="true"></span><small class="gtime"></small></span>
+          <span class="gbody"><span class="gname"><b></b></span><small></small></span></div>`);
+        row.querySelector('.gtime').textContent = tf.format(new Date(g.t));
+        row.querySelector('b').textContent = g.nm || T.t('gamesVs', g.e);
+        row.querySelector('.gname').append(infoBtn(el, g));   // ✏️ — by the name, nowhere else
+        row.querySelector('small:not(.gtime)').textContent = (g.nm ? `${T.t('gamesVs', g.e)} · ` : '') + `${side} · ${n}`;
+        if (g.ds) { const dd = h('<span class="gdesc"></span>'); dd.textContent = g.ds; row.querySelector('.gbody').append(dd); }
+        const ic = row.querySelector('.gres');
         if (!g.res) {
-          row.querySelector('.gic').textContent = g.c === 'w' ? '♔' : '♚';
+          ic.textContent = g.c === 'w' ? '♔' : '♚';
           const b = h(`<button class="btn small" data-cont></button>`); b.textContent = T.t('gamesContinue');
           b.onclick = () => { UI.sound.unlock(); App.go('game', g.id); };
-          row.append(b, infoBtn(el, g), delBtn(el, g));
+          row.append(b, delBtn(el, g));
         } else {
           row.classList.add('done');
-          row.querySelector('.gic').textContent = RES_ICON[g.res];
+          ic.innerHTML = `${RES_ICON[g.res]}${WHY_MARK[g.why] ? `<i class="gwhy">${esc(WHY_MARK[g.why])}</i>` : ''}`;
+          row.querySelector('.gic').title = resText(g);
+          row.querySelector('.gic').setAttribute('aria-label', resText(g));
           const lvl = levelText(pl, g); if (lvl) row.querySelector('.gbody').append(lvl);
-          const look = h(`<button class="btn small" data-view>👁 ${esc(T.t('gvView'))}</button>`);
+          const look = h(`<button class="btn small" data-view>👁</button>`);
+          look.setAttribute('aria-label', T.t('gvView')); look.title = T.t('gvView');
           look.onclick = () => { UI.sound.unlock(); App.go('gameview', g.id); };
-          row.append(look, pgnBtn(g), infoBtn(el, g), delBtn(el, g));
+          row.append(look);
+          if (!mistakesOf(pl, g.id) && fullMoves(g) > 3) {   // not analysed yet (as the viewer: a game of more than 6 plies)
+            const an = h(`<button class="btn ghost small" data-an>🔍 ${esc(T.t('gvAnalyse'))}</button>`);
+            an.onclick = () => { if (!counting && !allRun) analyseOne(el, g); };
+            row.append(an);
+          }
+          row.append(pgnBtn(g), delBtn(el, g));
         }
         box.append(row);
       }
     }
+  }
+
+  /* ---- «Анализировать» from the list: one game, or all not yet analysed (the level, then the mistakes at MK_LEVEL) ---- */
+  let allRun = null;   // { stop, n, k, t0 } while «Анализировать все» goes
+  const toAnalyse = pl => (pl.games || []).filter(g => g.res && fullMoves(g) > 3 && !mistakesOf(pl, g.id));
+  /** One game: its row's button turns into a bar while it goes; then the list again (the button gone, the levels in). */
+  async function analyseGame(el, g, onFrac) {
+    const row = el.querySelector(`.grow[data-gid="${CSS.escape(g.id)}"]`), btn = row && row.querySelector('[data-an]');
+    const bar = h('<span class="gan"><span class="gbar glv-bar"><i></i></span></span>');
+    if (btn) btn.replaceWith(bar);
+    const say = (t, f) => { if (f != null) { bar.querySelector('i').style.width = Math.round(100 * f) + '%'; if (onFrac) onFrac(f); } bar.title = t; };
+    counting = g.id;
+    try {
+      const pl = Progress.current();
+      if (!levelsOf(pl)[g.id]) await countLevel(pl, g, (t, f) => say(t, f == null ? null : f * 0.3));
+      await countMistakes(pl, g, MK_LEVEL, (t, f) => say(t, f == null ? null : 0.3 + f * 0.7));
+    } finally { counting = null; }
+  }
+  async function analyseOne(el, g) {
+    try { await analyseGame(el, g); } catch (e) { console.warn('analysis:', e); UI.toast(T.t('gLvFail')); }
+    if (el.isConnected) fill(el, Progress.current());
+  }
+  /** All not yet analysed, one after another (the newest first): the bar over the list — how many of how many, and
+      about how long still (by the time the ones done took); ⏹ stops after the game going now. */
+  async function analyseAll(el) {
+    const list = toAnalyse(Progress.current()).sort((x, y) => y.t - x.t);
+    if (!list.length || counting) return;
+    const run = allRun = { stop: false, n: list.length, k: 0, t0: Date.now() };
+    const box = el.querySelector('.gallprog'), now = box.querySelector('.gall-now'), bar = box.querySelector('.gall-bar i');
+    const show = f => {
+      if (!box.isConnected) return;
+      const done = run.k + f, left = run.n - done, per = run.k ? (Date.now() - run.t0) / done : 0;
+      now.textContent = T.t('gAllProgress', run.k, run.n) + (per ? ` · ${T.t('gAllEta', Math.max(1, Math.round(left * per / 60000)))}` : '');
+      bar.style.width = Math.round(100 * done / run.n) + '%';
+    };
+    box.hidden = false; fill(el, Progress.current()); show(0);
+    for (const g of list) {
+      if (run.stop || !el.isConnected) break;
+      try { await analyseGame(el, g, show); } catch (e) { console.warn('analysis:', e); UI.toast(T.t('gLvFail')); break; }
+      run.k++; show(0);
+      if (el.isConnected) fill(el, Progress.current());
+    }
+    allRun = null;
+    if (el.isConnected) { box.hidden = true; fill(el, Progress.current()); }
   }
 
   /** ⬇ — the game's PGN, straight from the list (the same file as «Скачать PGN» of the view). */
@@ -388,9 +458,9 @@
     b.onclick = () => download(Progress.current(), g);
     return b;
   }
-  /** ✏️ — a game's name and description (then the list again). */
+  /** ✏️ — a game's name and description (then the list again): a small one, by the name. */
   function infoBtn(el, g) {
-    const b = h(`<button class="icon-btn small" data-info>✏️</button>`);
+    const b = h(`<button class="gedit" data-info>✏️</button>`);
     b.setAttribute('aria-label', T.t('gInfo')); b.title = T.t('gInfo');
     b.onclick = () => editInfo(g, () => fill(el, Progress.current()));
     return b;

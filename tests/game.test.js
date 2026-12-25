@@ -131,7 +131,9 @@ module.exports = {
     const done = await p.evaluate(() => ({ rows: [...document.querySelectorAll('[data-list="done"] .grow')].map(r => r.innerText.replace(/\s+/g, ' ')),
       now: document.querySelectorAll('[data-list="now"] .grow').length, pgn: App.game.pgn(Progress.current(), Progress.current().games[0]),
       hist: Progress.current().history.slice(0, 2).map(e => [e.k, e.v, e.x || '', e.r, e.m].join(':')) }));
-    assert(done.now === 0 && done.rows.length === 1 && /Поражение · сдача/.test(done.rows[0]), 'finished: ' + JSON.stringify(done.rows));
+    // a row: the day over it; the icon with how it ended (no words — they are its hint) and the time; the name, ✏️; 👁 ⬇ 🗑
+    const look = await p.evaluate(() => ({ day: document.querySelector('[data-list="done"] .gday').textContent, hint: document.querySelector('[data-list="done"] .gic').title }));
+    assert(done.now === 0 && done.rows.length === 1 && /^🙀 🏳 \d\d:\d\d Майя 800 ✏️ белыми · 1 ход 👁 ⬇ 🗑$/.test(done.rows[0]) && look.day === 'Сегодня' && look.hint === 'Поражение · сдача', 'finished: ' + JSON.stringify([done.rows, look]));
     // the PGN: the seven tags first, the child by name (a human), Maia (a program) with her level, how it ended
     const tags = done.pgn.split('\n').filter(l => l.startsWith('[')).map(l => l.match(/^\[(\w+) "(.*)"\]$/)).map(m => [m[1], m[2]]);
     const T7 = tags.slice(0, 7).map(t => t[0]).join(), V = Object.fromEntries(tags);
@@ -188,8 +190,10 @@ module.exports = {
       Progress.endGame(pl, g.id, 'draw', 'repetition'); App.go('games'); return g.id;
     });
     await p.waitForTimeout(200);
-    // the list: «Просмотр» (no level yet), nothing on top
-    assert(await p.$eval('[data-list="done"] [data-view]', b => /Просмотр/.test(b.textContent)) && !(await p.$('[data-list="done"] .glv')) && await p.$eval('.glvall', e => e.hidden), 'the list: a view button, no level yet');
+    // the list: 👁 «Просмотр», «Анализировать» (not analysed yet), «Анализировать все (1)»; no level yet, nothing on top
+    assert(await p.$eval('[data-list="done"] [data-view]', b => b.getAttribute('aria-label') === 'Просмотр') && await p.$('[data-list="done"] [data-an]')
+      && await p.$eval('[data-an-all]', b => !b.hidden && b.textContent === '🔍 Анализировать все (1)')
+      && !(await p.$('[data-list="done"] .glv')) && await p.$eval('.glvall', e => e.hidden), 'the list: view, analyse, analyse all; no level yet');
     await p.click('[data-list="done"] [data-view]'); await p.waitForSelector('.gview');
     // the viewer: the final position; a move clicked → its position; ◀ ▶ and the keys; the start
     const pos = () => p.evaluate(() => [document.querySelector('.gvm.on') ? document.querySelector('.gvm.on').textContent : '', document.querySelectorAll('#board .pc').length]);
@@ -253,6 +257,28 @@ module.exports = {
     await p.click('.gvm[data-k="1"]');
     assert(await p.evaluate(() => document.querySelector('.gvmk').hidden && !document.querySelector('#board .glyph')), 'another move picked — nothing of a mistake');
     await p.click('[data-quit]'); await p.waitForSelector('.games');
+    // «Анализировать все»: the games not analysed, one after another — the bar over the list (how many of how many),
+    // each one's «Анализировать» gone when it is done; then the button itself
+    assert(await p.evaluate(() => !document.querySelector('[data-list="done"] [data-an]') && document.querySelector('[data-an-all]').hidden), 'all analysed: no buttons');
+    await p.evaluate(() => {
+      const pl = Progress.current();
+      for (const ms of ['d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8', 'e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6']) {
+        const g = Progress.startGame(pl, { color: 'w', elo: 800, me: 800 });
+        for (const u of ms.split(' ')) Progress.gameMove(pl, g.id, u);
+        Progress.endGame(pl, g.id, 'draw', 'repetition');
+      }
+      App.go('games');
+    });
+    await p.waitForSelector('[data-an-all]:not([hidden])');
+    assert(await p.$$eval('[data-list="done"] [data-an]', b => b.length) === 2, 'two to analyse');
+    await p.click('[data-an-all]');
+    await p.waitForFunction(() => !document.querySelector('.gallprog').hidden && /^Разобрано \d из 2/.test(document.querySelector('.gall-now').textContent)
+      && document.querySelector('[data-an-all]').textContent === '⏹ Остановить');
+    await shot(p, 'games-analyse-all');
+    await p.waitForFunction(() => document.querySelectorAll('[data-list="done"] [data-an]').length === 1, null, { timeout: 300000 });   // one done: its button gone
+    await p.waitForFunction(() => document.querySelector('.gallprog').hidden && document.querySelector('[data-an-all]').hidden, null, { timeout: 300000 });
+    assert(await p.evaluate(() => Progress.current().games.filter(g => g.res).every(g => App.game.mistakesOf(Progress.current(), g.id))
+      && !document.querySelector('[data-list="done"] [data-an]') && document.querySelectorAll('[data-list="done"] .glv').length === 3), 'all analysed: the levels in, no buttons');
     assert(!p.errors.length, p.errors.join('\n'));
     await p.close();
   },

@@ -39,11 +39,13 @@ module.exports = {
     const row = await p.evaluate(() => {
       const r = document.querySelector('[data-list="done"] .grow');
       const g = Progress.current().games.find(x => x.id === 'gaaa1');
-      return { b: r.querySelector('b').textContent, small: r.querySelector('small').textContent, desc: r.querySelector('.gdesc').textContent, nm: g.nm, ds: g.ds,
+      return { b: r.querySelector('b').textContent, small: r.querySelector('.gbody > small').textContent, res: r.querySelector('.gic').title, time: r.querySelector('.gtime').textContent,
+        desc: r.querySelector('.gdesc').textContent, nm: g.nm, ds: g.ds,
         modal: !!document.querySelector('.ginfo'), synced: Progress.current().synced };
     });
     assert(row.nm === 'Мой первый {мат}' && row.ds === 'Строка 1\n\nСтрока 2\n%процент' && !row.modal && row.synced === false, 'stored (cleaned), to be sent: ' + JSON.stringify(row));
-    assert(row.b === 'Мой первый {мат}' && /^Ничья · повторение · Майя 900 · белыми · 1 ход · /.test(row.small) && row.desc === row.ds, 'the list: ' + JSON.stringify(row));
+    // the name, ✏️ by it; how it ended — the icon (the words only in its hint), the time under it; who, the side, the moves
+    assert(row.b === 'Мой первый {мат}' && row.small === 'Майя 900 · белыми · 1 ход' && row.res === 'Ничья · повторение' && /^\d\d:\d\d$/.test(row.time) && row.desc === row.ds, 'the list: ' + JSON.stringify(row));
     await shot(p, 'game-info-list');
 
     // the PGN: Event — the name; the description — one comment before the moves; the file's name
@@ -65,7 +67,7 @@ module.exports = {
     await p.fill('.ginfo [name="nm"]', '   '); await p.fill('.ginfo [name="ds"]', ''); await p.click('.ginfo [data-yes]'); await p.waitForTimeout(150);
     const plain = await p.evaluate(() => { const g = Progress.current().games.find(x => x.id === 'gaaa1'), r = document.querySelector('[data-list="done"] .grow');
       return ['nm' in g, 'ds' in g, r.querySelector('b').textContent, !!r.querySelector('.gdesc')]; });
-    assert(plain.join() === 'false,false,Ничья · повторение,false', 'emptied — none: ' + plain);
+    assert(plain.join() === 'false,false,Майя 900,false', 'emptied — none (the name: who it was against): ' + plain);
 
     // a game without a name: the form shows who played whom (White first) — saved as it is, still no name of its own
     await p.click('[data-list="now"] [data-info]'); await p.waitForSelector('.ginfo'); await p.waitForTimeout(120);
