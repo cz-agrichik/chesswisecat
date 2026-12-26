@@ -265,7 +265,7 @@
   // the analysis's version: one kept from an earlier version (v: none — 1) counts as not analysed in the list — its
   // «Анализировать» comes back (and «Анализировать все» takes it), so new rules reach the games analysed before
   // (2 — «зевок фигуры», the good moves ! !!; 3 — idle mistakes)
-  const MK_V = 8;   // 8 — Stockfish's best move: among the moves looked at, always a good answer, never a mistake itself   // 7 — up: both sides at the level tried (as investigate)   // 6 — the thermometer (ev), «не ошибка на нашем уровне» tried at higher levels (up)   // earlier: 3 — idle mistakes; 4 — tricky (!?), good ones not where too good anyway; 5 — tricky: +60 own, +10 over the best
+  const MK_V = 9;   // 9 — measured against the best move's position where that is worse   // 8 — Stockfish's best move: among the moves looked at, always a good answer, never a mistake itself   // 7 — up: both sides at the level tried (as investigate)   // 6 — the thermometer (ev), «не ошибка на нашем уровне» tried at higher levels (up)   // earlier: 3 — idle mistakes; 4 — tricky (!?), good ones not where too good anyway; 5 — tricky: +60 own, +10 over the best
   const fresh = r => !!r && r.v === MK_V;
   // Two things about a mistake, two colours (v129):
   //  - how bad it is — SEV_COL by its class (level/mistakes.js classOf): the mark on the board and
@@ -501,11 +501,14 @@
         good move, each a part of the box (the board's mark — the first of them), the arrows of the good answers / of
         Stockfish's best; «Разобрать подробнее» — what the level plays there. */
     const showMistake = k => {
-      const x = k ? view.mk.get(k - 1) : null, tr = k ? view.tr.get(k - 1) : null, ok = k ? view.ok.get(k - 1) : null;
+      // one verdict a move, as its mark in the list: a mistake first, then !?, then ! / !!
+      const x = k ? view.mk.get(k - 1) : null, tr = k && !x ? view.tr.get(k - 1) : null, ok = k && !x && !tr ? view.ok.get(k - 1) : null;
       mkBox.hidden = !k;
       if (!k) return;
       const got = mistakesOf(Progress.current(), rec.id) || {}, m = moves[k - 1], lv = lvAt(k - 1), parts = [];
-      const proof = g => `<small class="mkshare">${esc(T.t('gvProof', pawns(g.playedCp), pawns(g.mean), lv))}</small>`;
+      // the numbers from White's side, as the thermometer above (the analysis keeps them for the side that moved)
+      const wp = cp => pawns((k - 1) % 2 ? -cp : cp);
+      const proof = g => `<small class="mkshare">${esc(T.t('gvProof', wp(g.playedCp ?? g.objB), wp(g.mean), lv))}</small>`;
       const ev = got.ev && got.ev[k - 1] && got.ev[k] ? ` <span class="gvdelta">${esc(evText(got.ev[k - 1]))} → ${esc(evText(got.ev[k]))}</span>` : '';
       parts.push(`<p class="gvmhead"><b>${esc(moveNo(k - 1))}${esc(fig(sans[k - 1]))}</b>${ev}</p>`);
       if (x) {
@@ -525,16 +528,16 @@
           <small class="mkshare">${esc(T.t('mkShare', pcText(x.share), lv))}</small>` : `<small class="mkshare">${esc(T.t('mkNone', lv))}</small>`));
       }
       if (tr) {   // a tricky move: Stockfish's best beside it (an arrow), what each gives after the common replies
-        if (!x) board.showGlyph(m.to, '!?', TRICK_COL);
+        board.showGlyph(m.to, '!?', TRICK_COL);
         const bm = ChessCore.findMove(states[k - 1], tr.best); if (bm) board.showArrow(bm.from, bm.to, 'alt');
-        const reps = tr.replies.map(([u, q, v]) => `${sanAt(k, u)} ${pcText(q)} (${pawns(v)})`).join(', ');
+        const reps = tr.replies.map(([u, q, v]) => `${sanAt(k, u)} ${pcText(q)} (${wp(v)})`).join(', ');
         parts.push(`<div class="mkh"><i style="background:${TRICK_COL}"></i><b>${esc(T.t('gvTrick'))}</b></div>
           <p class="mkmove">${esc(moveNo(tr.ply))}${esc(sanAt(k - 1, tr.uci))}!?</p>
-          <p class="mkalts">${esc(T.t('gvTrickWhy', sanAt(k - 1, tr.best), pawns(tr.objA), pawns(tr.objB), lv, pawns(tr.avgB), pawns(tr.avgA)))}</p>
+          <p class="mkalts">${esc(T.t('gvTrickWhy', sanAt(k - 1, tr.best), wp(tr.objA), wp(tr.objB), lv, wp(tr.avgB), wp(tr.avgA)))}</p>
           <small class="mkshare">${esc(T.t('gvTrickReplies', reps))}</small>${proof(tr)}`);
       }
       if (ok) {   // a good move: its mark, what kind, how few of the level play as good
-        if (!x && !tr) board.showGlyph(m.to, GOOD_OF(ok), GOOD_COL);
+        board.showGlyph(m.to, GOOD_OF(ok), GOOD_COL);
         parts.push(`<div class="mkh"><i style="background:${GOOD_COL}"></i><b>${esc(T.t('gvGoodKinds')[GOOD_KIND(ok)])}</b></div>
           <p class="mkmove">${esc(moveNo(ok.ply))}${esc(sanAt(k - 1, ok.uci))}${esc(GOOD_OF(ok))}</p>
           <small class="mkshare">${esc(T.t('gvGoodShare', pcText(ok.share), lv))}</small>${ok.mean != null ? proof(ok) : ''}`);
@@ -719,7 +722,7 @@
           para.push(s);
           if (turn || x.cls >= 4) flush();
         } else if (t) {
-          para.push(`${mref(i, '!?')} — ${T.t('stTrick', `<b>${esc(sanAt(i, t.best))}</b>`, pawns(t.objA), pawns(t.objB), lvAt(i), pawns(t.avgB), pawns(t.avgA))}`);
+          para.push(`${mref(i, '!?')} — ${T.t('stTrick', `<b>${esc(sanAt(i, t.best))}</b>`, ...[t.objA, t.objB].map(v => pawns(i % 2 ? -v : v)), lvAt(i), ...[t.avgB, t.avgA].map(v => pawns(i % 2 ? -v : v)))}`);
         } else if (g) {
           para.push(`${mref(i, GOOD_OF(g))} — ${esc(T.t('stGood', T.t('gvGoodKinds')[GOOD_KIND(g)].toLowerCase(), pcText(g.share), lvAt(i)))}`);
         }

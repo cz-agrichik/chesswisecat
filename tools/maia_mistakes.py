@@ -273,10 +273,10 @@ def stockfish_cmd(arg):
 def expected(session, items, level, oppo, cover, store, best=None):
     """For each (tokens, legal indices, legal ucis): the most common moves at the level up to `cover` — [(uci, p)]
     (from the cache when this position, with its history, was asked at these levels before). With `best` (Stockfish's
-    best move in each position, or None): that move too, with its own share, if the level plays it more rarely — else a
-    position where only the best move holds would say «0% find a good move»."""
-    best = best or [None] * len(items)
-    keys = [f"{hashlib.sha1(t.tobytes()).hexdigest()}|{level}|{oppo}|{cover}" + (f"|+{b}" if b else "")
+    best move in each position, or None; or a tuple of moves): that move too, with its own share, if the level plays it
+    more rarely — else a position where only the best move holds would say «0% find a good move»."""
+    best = [() if not b else (b,) if isinstance(b, str) else tuple(x for x in b if x) for b in (best or [None] * len(items))]
+    keys = [f"{hashlib.sha1(t.tobytes()).hexdigest()}|{level}|{oppo}|{cover}" + (f"|+{','.join(b)}" if b else "")
             for (t, _, _), b in zip(items, best)]
     saved = store.get("maia", keys)
     todo = [j for j, k in enumerate(keys) if k not in saved]
@@ -310,8 +310,9 @@ def _expected(session, items, level, oppo, cover, best):
                     break
                 lst.append((ucis[j], float(pr[j])))
                 cum += float(pr[j])
-            if bst and bst in ucis and all(u != bst for u, _ in lst):
-                lst.append((bst, float(pr[ucis.index(bst)])))
+            for e in bst or ():
+                if e in ucis and all(u != e for u, _ in lst):
+                    lst.append((e, float(pr[ucis.index(e)])))
             out.append(lst)
     return out
 
@@ -555,9 +556,21 @@ def analyse_game(game, colour, a, session, judge):
     evs = judge.judge(fens, lambda k, n: print(f"\r  Stockfish: ходы партии {k}/{n}", end="", file=sys.stderr))
     print(file=sys.stderr)
     bests = judge.reply(fens[0::2])
+    # the position is worth no more than its best move shows: where the position after Stockfish's best move is judged
+    # worse for us than the position before it, the moves are measured against that one (as the site, mistakes.js)
+    refs, kid = [evs[2 * j] for j in range(len(plies))], {}
+    for j, p in enumerate(plies):
+        bst = bests[j]
+        if bst and bst != p[2].uci() and good_to_of(class_of(loss_of(refs[j], evs[2 * j + 1], colour))) is not None:
+            b2 = p[1].copy(stack=False)
+            b2.push(chess.Move.from_uci(bst))
+            kid[j] = b2.fen()
+    for j, ev in zip(kid, judge.judge(list(kid.values()))):
+        if loss_of(refs[j], ev, colour) > 0:
+            refs[j] = ev
     bad, found = [], []
     for j, p in enumerate(plies):
-        ref, after = evs[2 * j], evs[2 * j + 1]
+        ref, after = refs[j], evs[2 * j + 1]
         loss = loss_of(ref, after, colour)
         # Stockfish's best move is not a mistake: a «loss» there is only the judgements of two positions apart
         if good_to_of(class_of(loss)) is None or p[2].uci() == bests[j]:

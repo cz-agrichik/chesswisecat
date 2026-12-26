@@ -10,7 +10,9 @@
    1. How much a move loses — of the mover's winning chances (Win%, as Lichess), the position before it against the
       position after it; the classes by the centipawns lost: 15 / 30 / 60 / 100 / 150 / 300 (MAXES; as on Lichess, by the winning chances).
    2. A move of the yellow-green class or worse is a mistake by Stockfish — unless it is Stockfish's best move there
-      (its «loss» is only two judgements apart). For each, Maia at the level names the moves the players of that level
+      (its «loss» is only two judgements apart). Where the position after Stockfish's best move is judged worse for us
+      than the position before it, the moves are measured against that one (a position is worth no more than its best
+      move shows). For each, Maia at the level names the moves the players of that level
       play here (the most common, together COVER of all; Stockfish's best one too, with its own share, if it is rarer)
       and Stockfish judges them. A good answer is two classes better than the move played: yellow-green — dark green;
       yellow — light or dark green; orange and worse — yellow-green or better; Stockfish's best move — always (exact).
@@ -70,9 +72,9 @@ const cpOf = (sc, c) => (c === 'w' ? 1 : -1) * (sc.mate != null ? (sc.win === 'w
 /** The moves looked at in a position: the most common up to COVER, and Stockfish's best move too, with its own share,
     if the level plays it more rarely (else a position where only the best move holds would say «0% find a good move»,
     while «Разобрать подробнее» shows it): [[uci, share]]. */
-function withBest(moves, best) {
-  const exp = cut(moves);
-  if (best && !exp.some(([u]) => u === best)) { const q = new Map(moves).get(best); if (q != null) exp.push([best, q]); }
+function withBest(moves, ...extra) {   // extra: Stockfish's best move; for a good move — the move played too
+  const exp = cut(moves), all = new Map(moves);
+  for (const e of extra) if (e && !exp.some(([u]) => u === e) && all.get(e) != null) exp.push([e, all.get(e)]);
   return exp;
 }
 /** The most common moves (Maia's list) up to COVER: [[uci, share]]. */
@@ -196,12 +198,20 @@ export async function findMistakes({ core, sf, maia, plies, colour, level, oppo,
   const all = mine.length * 2;
   const evs = await Promise.all(mine.flatMap(x => [x.p.fen, x.after]).map(f => sf(f).then(r => { tick(0.5 * ++done / all); return r; })));
   const bad = [], idle = [];
-  mine.forEach((x, i) => {
-    x.ref = evs[2 * i].score; x.aft = evs[2 * i + 1].score; x.best = evs[2 * i].best;
+  mine.forEach((x, i) => { x.ref = evs[2 * i].score; x.aft = evs[2 * i + 1].score; x.best = evs[2 * i].best; });
+  // the position is worth no more than its best move shows: where the position after Stockfish's best move is judged
+  // worse for us than the position before it, the moves are measured against that (the same footing — positions after
+  // a move), else a move as good as the best one would «lose» only by the judgements being apart
+  const cand = mine.filter(x => goodTo(classOf(lossOf(x.ref, x.aft, colour))) != null && x.best && x.p.uci !== x.best && core.findMove(x.state, x.best));
+  await Promise.all(cand.map(async x => {
+    const b = (await sf(core.toFEN(core.make(x.state, core.findMove(x.state, x.best))))).score;
+    if (lossOf(x.ref, b, colour) > 0) x.ref = b;
+  }));
+  for (const x of mine) {
     x.loss = lossOf(x.ref, x.aft, colour); x.cls = classOf(x.loss);
     // Stockfish's best move is not a mistake: a «loss» there is only the judgements of two positions apart
     if (goodTo(x.cls) != null && x.p.uci !== x.best) (cpFor(x.aft, colour) >= IDLE_CP ? idle : bad).push(x);
-  });
+  }
   const idles = idle.map(x => ({ ply: x.p.ply, uci: x.p.uci, cls: x.cls, loss: x.loss, theme: IDLE, share: 0, avoid: 0, pPlayed: null, col: 'i', alts: [] }));
   if (!bad.length) { tick(1); return idles; }
   // 2. Maia at the level; 3. Stockfish on the moves expected
@@ -305,7 +315,7 @@ export async function findGood({ core, sf, maia, plies, colour, level, oppo, onT
   const res = await maia(cand.map(x => ({ fen: x.p.fen, priorFens: x.p.prior, selfElo: level, oppoElo: oppo || level })));
   done = 0;
   const out = await Promise.all(cand.map(async (x, i) => {
-    const exp = withBest(res[i].moves, (await sf(x.p.fen)).best);
+    const exp = withBest(res[i].moves, (await sf(x.p.fen)).best, x.p.uci);   // the move played — its own share, not «0%»
     x.exp = exp;
     const pPlayed = (exp.find(([u]) => u === x.p.uci) || [])[1] ?? null;
     let good = pPlayed || 0, rest = exp.reduce((a, [u, q]) => a + (u === x.p.uci ? 0 : q), 0);
@@ -379,7 +389,7 @@ export async function findTricky({ core, sf, maia, plies, colour, level, oppo, o
   const ours = await maia(found.map(({ x }) => ({ fen: x.p.fen, priorFens: x.p.prior, selfElo: level, oppoElo: oppo || level })));
   const out = [];
   for (const [i, { x, A, B }] of found.entries()) {
-    const mean = await meanOf(core, sf, x.state, cut(ours[i].moves), colour);
+    const mean = await meanOf(core, sf, x.state, withBest(ours[i].moves, x.best, x.p.uci), colour);   // as findGood (and the tool)
     if (mean >= IDLE_CP) continue;
     out.push({ ply: x.p.ply, uci: x.p.uci, best: x.best, objA: A.obj, objB: B.obj, avgA: A.avg, avgB: B.avg, gain: B.avg - B.obj, mean,
       replies: B.replies.slice().sort((a, b) => b[1] - a[1]).slice(0, 4) });
@@ -397,12 +407,16 @@ export async function investigate({ core, sf, maia, fen, prior, level, played })
   const [r] = await maia([{ fen, priorFens: prior, selfElo: level, oppoElo: level }]);
   const all = new Map(r.moves), exp = cut(r.moves);
   if (played && !exp.some(([u]) => u === played) && core.findMove(state, played)) exp.push([played, all.get(played) || 0]);
-  const top = await sf(fen), ref = top.score;
+  const top = await sf(fen);
   // Stockfish's best move always there, with its share, even if the level hardly plays it
   if (top.best && !exp.some(([u]) => u === top.best) && core.findMove(state, top.best)) exp.push([top.best, all.get(top.best) || 0]);
-  const moves = await Promise.all(exp.map(async ([u, q]) => {
-    const sc = (await sf(core.toFEN(core.make(state, core.findMove(state, u))))).score, loss = lossOf(ref, sc, mover);
+  const scs = await Promise.all(exp.map(async ([u]) => (await sf(core.toFEN(core.make(state, core.findMove(state, u))))).score));
+  // as findMistakes: the position is worth no more than its best move shows
+  const bi = exp.findIndex(([u]) => u === top.best);
+  const ref = bi >= 0 && lossOf(top.score, scs[bi], mover) > 0 ? scs[bi] : top.score;
+  const moves = exp.map(([u, q], i) => {
+    const sc = scs[i], loss = lossOf(ref, sc, mover);
     return { uci: u, p: q, sc, loss, cls: u === top.best ? 0 : classOf(loss), best: u === top.best };   // the best — exact by definition
-  }));
+  });
   return { ref, moves: moves.sort((a, b) => b.p - a.p) };
 }

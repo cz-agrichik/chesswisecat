@@ -66,7 +66,7 @@ def level_average(found, plies, colour, a, session, judge):
     by_ply = {p[0]: p for p in plies}
     ps = [by_ply[f["ply"]] for f in found]
     exps = mm.expected(session, [(p[3], p[4], p[5]) for p in ps], a.level, a.oppo or a.level, a.cover, judge.store,
-                       judge.reply([p[1].fen() for p in ps]))
+                       [(b, p[2].uci()) for b, p in zip(judge.reply([p[1].fen() for p in ps]), ps)])
     fens = []
     for p, lst in zip(ps, exps):
         for u, _ in lst:
@@ -90,8 +90,10 @@ def good_moves(plies, evs, colour, a, session, judge):
         return []
 
     # 2. Maia at the level, 3. Stockfish on the moves expected
+    # Stockfish's best move and the move played too, each with its own share, if rarer (the share of the move played —
+    # its own, not «0%» where the level hardly plays it)
     exps = mm.expected(session, [(p[3], p[4], p[5]) for p, *_ in good], a.level, a.oppo or a.level, a.cover, judge.store,
-                       judge.reply([p[1].fen() for p, *_ in good]))
+                       [(b, p[2].uci()) for b, (p, *_) in zip(judge.reply([p[1].fen() for p, *_ in good]), good)])
     child = {}
     for (p, *_), lst in zip(good, exps):
         for uci, _ in lst:
