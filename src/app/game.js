@@ -25,9 +25,97 @@
   const RES_ICON = { win: '🏆', loss: '🙀', draw: '🤝' };
   // how it ended, as a small mark on the result's icon (the words — only in its hint: the list has no words for it)
   const WHY_MARK = { mate: '#', stalemate: '=', repetition: '↻', fifty: '50', material: '½', resign: '🏳' };
-  const resText = g => `${T.t('gameResult')[g.res]} · ${T.t('gameEnd')[g.why]}`;
-  /** Who played whom, White first: «Тёма — Майя 900» — a game's name until it is given its own. */
-  const vsTitle = (pl, g) => (g.c === 'b' ? [T.t('gamesVs', g.e), pl.name] : [pl.name, T.t('gamesVs', g.e)]).join(' — ');
+  const resText = g => (g.imp ? T.t('impResult')[g.R] || g.R : `${T.t('gameResult')[g.res]} · ${T.t('gameEnd')[g.why]}`);
+  /** Who played whom, White first: «Тёма — Майя 900» — a game's name until it is given its own; an imported one — the
+      names of its PGN. */
+  const vsTitle = (pl, g) => (g.imp ? `${g.W} — ${g.B}` : (g.c === 'b' ? [T.t('gamesVs', g.e), pl.name] : [pl.name, T.t('gamesVs', g.e)]).join(' — '));
+  /** The sides a game's analysis looks at: the child's; an imported game whose side is not known — both. */
+  const sidesOf = g => (g.c ? [g.c] : ['w', 'b']);
+  const nameOf = (pl, g, c) => (g.imp ? (c === 'w' ? g.W : g.B) : c === g.c ? pl.name : T.t('gamesVs', g.e));
+
+  /* ================= games from a PGN file («Открыть PGN»): on this device only ================= */
+  // { playerId: [game] } — not in the progress (not synced: the account keeps the games with Maia, the app knows only
+  // those): { id 'i…', imp: 1, t0 (its Date, else when opened), t, c ('w' | 'b' — the child's side; none — both looked
+  // at), m (the moves, UCI), R ('1-0' | '0-1' | '1/2-1/2' | '*'), W, B (the names), WE, BE (Elo, if written), nm, ds,
+  // pgn (the text as it came, for ⬇) }
+  const IMPORTS_KEY = 'chesswisecat.imports.v1', IMPORTS_MAX = 300;
+  const importsAll = () => { try { return JSON.parse(localStorage.getItem(IMPORTS_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const importsOf = pl => (pl && importsAll()[pl.id]) || [];
+  function importsSave(pl, list) {
+    const all = importsAll(); all[pl.id] = list.slice(0, IMPORTS_MAX);
+    if (!all[pl.id].length) delete all[pl.id];
+    try { localStorage.setItem(IMPORTS_KEY, JSON.stringify(all)); } catch (e) { UI.toast(T.t('impFull')); }
+  }
+  /** A game by its id: one played with Maia, or one opened from a PGN. */
+  const recOf = (pl, id) => Progress.gameOf(pl, id) || importsOf(pl).find(g => g.id === id) || null;
+  /** A file's text → its games: [{ tags, ucis, pgn }]; a game whose moves can't be read — dropped (bad — how many). */
+  function readPgn(text) {
+    const t = text.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
+    const starts = []; const re = /^\[Event\s/gm; let mm;
+    while ((mm = re.exec(t))) starts.push(mm.index);
+    const parts = starts.length ? starts.map((x, i) => t.slice(x, starts[i + 1] ?? t.length)) : [t];
+    const games = []; let bad = 0;
+    for (const pgn of parts.filter(x => x.trim())) {
+      const tags = {}; let body = pgn.replace(/^\s*\[(\w+)\s+"((?:[^"\\]|\\.)*)"\s*\]\s*$/gm, (_, k, v) => { tags[k] = v.replace(/\\(.)/g, '$1'); return ''; });
+      if (tags.FEN && tags.SetUp === '1') { bad++; continue; }   // from a position of its own: not for now
+      // the comments, the variations, the NAGs, the move numbers, the result — out; the moves (SAN) left
+      body = body.replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' ');
+      for (let k = 0; k < 20 && /\([^()]*\)/.test(body); k++) body = body.replace(/\([^()]*\)/g, ' ');
+      const toks = body.replace(/\$\d+/g, ' ').split(/\s+/).map(x => x.replace(/^\d+\.(\.\.)?/, '').replace(/[!?]+$/, '')).filter(x => x && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x) && !/^\d+\.+$/.test(x));
+      let st = ChessCore.parseFEN(GameController.START); const ucis = []; let ok = true;
+      for (const san of toks) {
+        const want = san.replace(/[+#]/g, '').replace(/^0-0-0$/, 'O-O-O').replace(/^0-0$/, 'O-O');
+        const m = ChessCore.legal(st).find(x => GameController.san(st, x).replace(/[+#]/g, '') === want);
+        if (!m) { ok = false; break; }
+        ucis.push(ChessCore.uci(m)); st = ChessCore.make(st, m);
+      }
+      if (!ok || !ucis.length) { bad++; continue; }
+      games.push({ tags, ucis, pgn: pgn.trim() });
+    }
+    return { games, bad };
+  }
+  /** «Открыть PGN»: the files picked → their games; whose moves to look at — asked (both sides, or a player of the file
+      by name: in each game that player's side, the games without them — both); then into the list. */
+  function openPgn(el) {
+    const inp = h('<input type="file" accept=".pgn,text/plain,application/x-chess-pgn" multiple hidden>');
+    document.body.append(inp);
+    inp.onchange = async () => {
+      const files = [...inp.files]; inp.remove();
+      if (!files.length) return;
+      let games = [], bad = 0;
+      for (const f of files) { const r = readPgn(await f.text()); games = games.concat(r.games); bad += r.bad; }
+      if (!games.length) { UI.toast(T.t('impNone')); return; }
+      // the names met, the most frequent first
+      const count = {};
+      for (const g of games) for (const k of ['White', 'Black']) { const n = (g.tags[k] || '').trim(); if (n && n !== '?') count[n] = (count[n] || 0) + 1; }
+      const names = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 6);
+      const form = h(`<div class="impask"><h2></h2><p class="muted"></p><div class="impopts"></div></div>`);
+      form.querySelector('h2').textContent = T.t('impFound', games.length) + (bad ? ` ${T.t('impBad', bad)}` : '');
+      form.querySelector('p').textContent = T.t('impWhose');
+      const close = UI.modal(form);
+      const add = who => {
+        close();
+        const pl = Progress.current(), list = importsOf(pl), now = Date.now();
+        games.forEach((g, i) => {
+          const W = (g.tags.White || '?').trim() || '?', B = (g.tags.Black || '?').trim() || '?';
+          const d = /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(g.tags.Date || ''), t0 = d ? new Date(+d[1], +d[2] - 1, +d[3], 12).getTime() : now;
+          const c = who == null ? null : W === who ? 'w' : B === who ? 'b' : null;
+          const ev = (g.tags.Event || '').trim();
+          list.unshift({ id: 'i' + (now + i).toString(36) + Math.random().toString(36).slice(2, 5), imp: 1, t0, t: now - i, c, m: g.ucis.join(' '),
+            R: ['1-0', '0-1', '1/2-1/2'].includes(g.tags.Result) ? g.tags.Result : '*', W, B, WE: g.tags.WhiteElo || '', BE: g.tags.BlackElo || '',
+            nm: ev && ev !== '?' ? ev.slice(0, Progress.GAME_NAME_MAX) : '', ds: '', pgn: g.pgn.slice(0, 20000) });
+        });
+        importsSave(pl, list);
+        UI.toast(T.t('impAdded', games.length));
+        if (el.isConnected) fill(el, Progress.current());
+      };
+      const opts = form.querySelector('.impopts');
+      const btn = (text, who) => { const b = h('<button class="btn ghost"></button>'); b.textContent = text; b.onclick = () => add(who); opts.append(b); };
+      btn(`♔♚ ${T.t('impBoth')}`, null);
+      for (const n of names) btn(`👤 ${n}`, n);
+    };
+    inp.click();
+  }
 
   /** The child's level for games: the Lichess rapid its puzzle rating means (game/levels.js), on the step. */
   function myLevel(pl) {
@@ -40,6 +128,7 @@
 
   /* ================= the list ================= */
   let pickedLevel = null;   // the level chosen on the list (kept while the site is open)
+  let wantOpen = false;   // App.game.openPgn: the games' page opens with the file picker
   /** A rated game: Maia at the child's game rating, the colour by chance. */
   function playRated(how = 'go') {
     UI.sound.unlock();
@@ -68,7 +157,7 @@
       </div>
       <div class="card glvall" hidden></div>
       <h2 class="gh gh-now"></h2><div class="card glist" data-list="now"></div>
-      <div class="gh-row"><h2 class="gh gh-done"></h2><span class="gh-btns"><button class="btn ghost small" data-an-all hidden></button><button class="btn ghost small" data-pgn-all hidden></button></span></div>
+      <div class="gh-row"><h2 class="gh gh-done"></h2><span class="gh-btns"><button class="btn ghost small" data-open-pgn></button><button class="btn ghost small" data-an-all hidden></button><button class="btn ghost small" data-pgn-all hidden></button></span></div>
       <div class="card gallprog" hidden><span class="gall-now"></span><span class="gbar gall-bar"><i></i></span></div>
       <div class="card glist" data-list="done"></div>
       <small class="gcredits"></small>
@@ -90,6 +179,9 @@
     el.querySelector('.gh-done').textContent = T.t('gamesDone');
     el.querySelector('[data-pgn-all]').textContent = `⬇ ${T.t('gamesPgnAll')}`;
     el.querySelector('[data-pgn-all]').onclick = () => downloadAll(Progress.current());
+    el.querySelector('[data-open-pgn]').textContent = `📂 ${T.t('impOpen')}`;
+    el.querySelector('[data-open-pgn]').onclick = () => openPgn(el);
+    if (wantOpen) { wantOpen = false; setTimeout(() => openPgn(el), 0); }
     el.querySelector('[data-an-all]').onclick = () => (allRun ? (allRun.stop = true) : analyseAll(el));
     el.querySelector('.gcredits').innerHTML = credits();
     const range = el.querySelector('input[type="range"]'), num = el.querySelector('.glv-n');
@@ -182,22 +274,31 @@
     }
     return sfMemo.get(key);
   }
-  /** Find the child's mistakes and good moves in a game at `lv` (Maia loaded if needed); kept on this device.
-      onTick(text, 0…1). */
-  async function countMistakes(pl, rec, lv, onTick) {
+  /** Find the mistakes and good moves in a game (Maia loaded if needed): of each side looked at (sidesOf — the child's;
+      an imported game of nobody's — both), at its level (lvs { w, b }; a number — the child's side); kept on this
+      device. onTick(text, 0…1). */
+  async function countMistakes(pl, rec, lvs, onTick) {
     const M = await Engines.mistakes();
     await Engines.loadMaia(p => onTick(T.t('gLvLoading', Math.round(p * 100)), p));
-    const plies = pliesOf(rec), maia = inputs => Engines.predictBatch(inputs);
-    const part = (a, b) => f => { const g = a + (b - a) * f; onTick(T.t('gvMkCounting', Math.round(100 * g)), g); };
-    const x = await M.findMistakes({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0, 0.45) });
-    const ok = await M.findGood({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0.45, 0.7) });
-    const tr = await M.findTricky({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0.7, 1) });
+    const plies = pliesOf(rec), maia = inputs => Engines.predictBatch(inputs), sides = sidesOf(rec);
+    if (typeof lvs === 'number') lvs = { [sides[0]]: lvs };
+    const x = [], ok = [], tr = [];
+    for (const [i, c] of sides.entries()) {
+      const lv = lvs[c] || MK_LEVEL;
+      const tk = (a, b) => g => { const f = (i + a + (b - a) * g) / sides.length; onTick(T.t('gvMkCounting', Math.round(100 * f)), f); };
+      x.push(...await M.findMistakes({ core: ChessCore, sf: sfFor, maia, plies, colour: c, level: lv, onTick: tk(0, 0.45) }));
+      ok.push(...await M.findGood({ core: ChessCore, sf: sfFor, maia, plies, colour: c, level: lv, onTick: tk(0.45, 0.7) }));
+      tr.push(...await M.findTricky({ core: ChessCore, sf: sfFor, maia, plies, colour: c, level: lv, onTick: tk(0.7, 1) }));
+    }
+    const byPly = (a, b) => a.ply - b.ply;
+    x.sort(byPly); ok.sort(byPly); tr.sort(byPly);
+    const lv = rec.c ? lvs[rec.c] : null;
     // the thermometer: Stockfish on every position of the game (most already asked above)
     let last = ChessCore.parseFEN(GameController.START);
     for (const u of Progress.gameMoves(rec).slice(0, plies.length)) last = ChessCore.make(last, ChessCore.findMove(last, u));
     const ev = (await Promise.all(plies.map(p => p.fen).concat(ChessCore.toFEN(last)).map(f => sfFor(f)))).map(r => r.score);
-    mistakesSave(pl, rec.id, { v: MK_V, lv, t: Date.now(), x, ok, tr, ev });
-    if (App.mistakes) App.mistakes.addGame(pl, rec, x, lv);   // and into «Ошибки» (app/mistakes.js)
+    mistakesSave(pl, rec.id, { v: MK_V, lv, lvs, t: Date.now(), x, ok, tr, ev });
+    if (App.mistakes && !rec.imp) App.mistakes.addGame(pl, rec, x, lv);   // and into «Ошибки» (app/mistakes.js) — the games with Maia
     return x;
   }
 
@@ -208,7 +309,9 @@
     const L = await Engines.levelSearch();
     await Engines.loadMaia(p => onTick(T.t('gLvLoading', Math.round(p * 100)), p));
     const plies = pliesOf(rec), maiaC = rec.c === 'w' ? 'b' : 'w';
-    const oppo = { [rec.c]: rec.e, [maiaC]: rec.me || rec.e };   // the opponent of each side, as the game was played
+    const elo = x => Math.min(2600, Math.max(600, Math.round((+x || 1500) / 50) * 50));
+    const oppo = rec.imp ? { w: elo(rec.BE), b: elo(rec.WE) }   // an imported game: the other side's Elo of the PGN (none — 1500)
+      : { [rec.c]: rec.e, [maiaC]: rec.me || rec.e };   // the opponent of each side, as the game was played
     const n = Math.max(1, plies.filter(p => p.ply >= L.SKIP).length * 9);   // positions, about (5 coarse + some finer levels)
     let done = 0;
     const res = await L.levelOfGame(inputs => Engines.predictBatch(inputs), plies, oppo, k => {
@@ -231,7 +334,7 @@
     const r = levelsOf(pl)[g.id]; if (!r) return null;
     const side = c => (r[c].n ? `≈ ${r[c].best}` : '—');
     const line = h('<span class="glv"></span>');
-    line.textContent = T.t('gLvGame', side('w'), side('b'), g.c);
+    line.textContent = T.t('gLvGame', side('w'), side('b'), g.imp ? null : g.c);
     line.title = ['w', 'b'].filter(c => r[c].n).map(c => `${c === 'w' ? '♔' : '♚'} ${r[c].lo}–${r[c].hi}`).join(' · ');
     return line;
   }
@@ -246,7 +349,7 @@
   function viewScreen(arg) {   // the game's id, or { id, back } (App.viewGame: ✕ goes back there, e.g. the history)
     const id = arg && typeof arg === 'object' ? arg.id : arg, back = (arg && arg.back) || 'games';
     endView();
-    const pl = Progress.current(), rec = Progress.gameOf(pl, id);
+    const pl = Progress.current(), rec = recOf(pl, id);
     if (!rec) { setTimeout(() => App.show('games'), 0); return h('<section></section>'); }
     let st = ChessCore.parseFEN(GameController.START);
     const states = [st], moves = [], sans = [];
@@ -261,9 +364,12 @@
         <span class="pav" aria-hidden="true">${pl.avatar}</span>
         <div class="ptrack"><div class="ptxt"><b></b><span></span></div></div>
       </header>
-      <div class="gvinfo"><div><small class="gvi-vs" hidden></small><p class="gvdesc"></p></div><button class="linkbtn" data-info></button></div>
+      <div class="gvinfo"><div><small class="gvi-vs" hidden></small><p class="gvdesc"></p></div><span class="gvi-btns"><button class="btn ghost small" data-flip title="${esc(T.t('gvFlip'))}" aria-label="${esc(T.t('gvFlip'))}">⇅</button><button class="linkbtn" data-info></button></span></div>
       <div class="arena">
-        <div class="gvboard"><div class="gvtherm" hidden><i></i></div><div id="board"></div></div>
+        <div class="gvleft">
+          <div class="gvboard"><div class="gvtherm" hidden><i></i></div><div id="board"></div></div>
+          <svg class="gvgraph" hidden viewBox="0 0 600 90" preserveAspectRatio="none" role="img"></svg>
+        </div>
         <div class="side">
           <div class="card gvcard">
             <div class="gvnav">${[[1, '◀'], [2, '▶']].map(([i, x]) => `<button class="btn ghost small" data-nav="${i}" aria-label="${esc(nav[i])}">${x}</button>`).join('')}</div>
@@ -272,20 +378,21 @@
           <div class="card gvmk" hidden></div>
           <div class="card gvan">
             <div class="gvan-h"><b></b><button class="btn small" data-analyse></button></div>
-            <label class="gvlvl"><span></span><input type="number" data-level min="600" max="2600" step="50" inputmode="numeric"></label>
+            <div class="gvlvls"></div>
             <div class="gvres"></div>
             <div class="gvmsum" hidden></div>
             <button class="linkbtn" data-pgn></button>
           </div>
         </div>
       </div>
+      <div class="card gvstory" hidden><h2></h2><div class="gvst"></div></div>
     </section>`);
     // the top: the game's name (its own, else who played whom — «Тёма — Майя 1100») and how it ended; by the moves —
     // who played whom (when the game has its own name), the description (or «none yet») and ✏️ to change both
     const info = () => {
       const vs = vsTitle(pl, rec);
       el.querySelector('.ptxt b').textContent = rec.nm || vs;
-      el.querySelector('.ptxt span').textContent = rec.res ? resText(rec) : '';
+      el.querySelector('.ptxt span').textContent = rec.res || rec.imp ? resText(rec) : '';
       const w = el.querySelector('.gvi-vs'); w.textContent = vs; w.hidden = !rec.nm;
       const d = el.querySelector('.gvdesc'); d.textContent = rec.ds || T.t('gNoDesc'); d.classList.toggle('none', !rec.ds);
     };
@@ -309,7 +416,7 @@
     if (!sans.length) list.append(h(`<p class="muted">${esc(T.t('gamesMoves', 0))}</p>`));
 
     const board = new BoardController(el.querySelector('#board'));
-    view = { board, k: states.length - 1, states, moves, mk: new Map(), ok: new Map(), tr: new Map() };   // ply → the mistake, the good move, the tricky one
+    view = { board, k: states.length - 1, states, moves, mk: new Map(), ok: new Map(), tr: new Map(), side: rec.c || 'w' };   // ply → the mistake, the good move, the tricky one; side — at the bottom
     const mkBox = el.querySelector('.gvmk');
     const sanAt = (k, u) => { const m = ChessCore.findMove(states[k], u); return m ? fig(GameController.san(states[k], m)) : u; };
     const lineSan = (k, ucis) => { let s = states[k]; return ucis.map(u => { const m = ChessCore.findMove(s, u); const t = fig(GameController.san(s, m)); s = ChessCore.make(s, m); return t; }).join(' '); };
@@ -319,14 +426,45 @@
         (the board's mark — the first of them), the arrows of the good answers / of Stockfish's best. */
     // Stockfish's thermometer: the position's chances (Win%) from the child's side — its colour from below
     const therm = el.querySelector('.gvtherm');
-    therm.classList.add(rec.c === 'w' ? 'w' : 'b');
-    const ours = sc => { const w = 50 + 50 * (sc.mate != null ? (sc.win === 'w' ? 1 : -1) : 2 / (1 + Math.exp(-0.00368208 * Math.max(-1000, Math.min(1000, sc.cp)))) - 1); return rec.c === 'w' ? w : 100 - w; };
-    /** A judgement in words, from the child's side: +1.2, −0.4, #3 (we mate), #−2 (we are mated). */
-    const evText = sc => (sc.mate != null ? `#${(sc.win === rec.c) ? '' : '−'}${sc.mate}` : pawns((rec.c === 'w' ? 1 : -1) * sc.cp));
+    // everything from the side at the bottom of the board (the child's; ⇅ — the other): the thermometer, the graph,
+    // the judgements in words
+    const ours = sc => { const w = 50 + 50 * (sc.mate != null ? (sc.win === 'w' ? 1 : -1) : 2 / (1 + Math.exp(-0.00368208 * Math.max(-1000, Math.min(1000, sc.cp)))) - 1); return view.side === 'w' ? w : 100 - w; };
+    /** A judgement in words, from the bottom side: +1.2, −0.4, #3 (it mates), #−2 (it is mated). */
+    const evText = sc => (sc.mate != null ? `#${(sc.win === view.side) ? '' : '−'}${sc.mate || ''}` : pawns((view.side === 'w' ? 1 : -1) * sc.cp));
     const thermo = k => {
       const ev = (mistakesOf(Progress.current(), rec.id) || {}).ev;
+      therm.classList.toggle('w', view.side === 'w'); therm.classList.toggle('b', view.side !== 'w');
       therm.hidden = !ev || !ev[k];
       if (!therm.hidden) { therm.querySelector('i').style.height = `${ours(ev[k]).toFixed(1)}%`; therm.title = evText(ev[k]); }
+    };
+    // the graph of the whole game: the chances along it (as the thermometer, from the bottom side), 50% — the dashed
+    // line; the marks of the moves on it (a mistake — the colour of how bad, !? — violet, ! !! — green); the position
+    // looked at — the upright line; a click — to that position
+    const gsvg = el.querySelector('.gvgraph');
+    gsvg.setAttribute('aria-label', T.t('gvGraph'));
+    const graph = k => {
+      const got = mistakesOf(Progress.current(), rec.id) || {}, ev = got.ev;
+      const off = !ev || ev.length < 2;
+      gsvg.toggleAttribute('hidden', off);   // an svg has no .hidden — the attribute
+      if (off) return;
+      const W = 600, H = 90, n = ev.length - 1, X = i => (i / n) * W, Y = sc => H - (ours(sc) / 100) * H;
+      const pts = ev.map((sc, i) => `${X(i).toFixed(1)},${Y(sc).toFixed(1)}`);
+      const dots = [];
+      for (const x of got.x || []) dots.push(`<circle cx="${X(x.ply + 1).toFixed(1)}" cy="${Y(ev[x.ply + 1]).toFixed(1)}" r="5" fill="${SEV_COL[x.cls]}" stroke="#fff" stroke-width="1.5"/>`);
+      for (const t of got.tr || []) if (!(got.x || []).some(x => x.ply === t.ply)) dots.push(`<circle cx="${X(t.ply + 1).toFixed(1)}" cy="${Y(ev[t.ply + 1]).toFixed(1)}" r="5" fill="${TRICK_COL}" stroke="#fff" stroke-width="1.5"/>`);
+      for (const g of got.ok || []) if (!(got.x || []).some(x => x.ply === g.ply) && !(got.tr || []).some(t => t.ply === g.ply)) dots.push(`<circle cx="${X(g.ply + 1).toFixed(1)}" cy="${Y(ev[g.ply + 1]).toFixed(1)}" r="4.5" fill="${GOOD_COL}" stroke="#fff" stroke-width="1.5"/>`);
+      const fillOurs = view.side === 'w' ? '#F7F4EC' : '#3A3A44', fillThem = view.side === 'w' ? '#3A3A44' : '#F7F4EC';
+      gsvg.innerHTML = `<rect x="0" y="0" width="${W}" height="${H}" fill="${fillThem}"/>`
+        + `<polygon points="0,${H} ${pts.join(' ')} ${W},${H}" fill="${fillOurs}"/>`
+        + `<polyline points="${pts.join(' ')}" fill="none" stroke="#F08A24" stroke-width="2" vector-effect="non-scaling-stroke"/>`
+        + `<line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#9AA0A6" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`
+        + `<line x1="${X(k).toFixed(1)}" y1="0" x2="${X(k).toFixed(1)}" y2="${H}" stroke="#3B82F6" stroke-width="2" vector-effect="non-scaling-stroke"/>`
+        + dots.join('');
+    };
+    gsvg.onclick = e => {
+      const ev = (mistakesOf(Progress.current(), rec.id) || {}).ev; if (!ev) return;
+      const r = gsvg.getBoundingClientRect();
+      show(Math.round((e.clientX - r.left) / r.width * (ev.length - 1)));
     };
     /** Move k (the position after it): its name and how the thermometer moved; its marks — a mistake, a tricky move, a
         good move, each a part of the box (the board's mark — the first of them), the arrows of the good answers / of
@@ -335,7 +473,7 @@
       const x = k ? view.mk.get(k - 1) : null, tr = k ? view.tr.get(k - 1) : null, ok = k ? view.ok.get(k - 1) : null;
       mkBox.hidden = !k;
       if (!k) return;
-      const got = mistakesOf(Progress.current(), rec.id) || {}, m = moves[k - 1], lv = got.lv, parts = [];
+      const got = mistakesOf(Progress.current(), rec.id) || {}, m = moves[k - 1], lv = lvAt(k - 1), parts = [];
       const proof = g => `<small class="mkshare">${esc(T.t('gvProof', pawns(g.playedCp), pawns(g.mean), lv))}</small>`;
       const ev = got.ev && got.ev[k - 1] && got.ev[k] ? ` <span class="gvdelta">${esc(evText(got.ev[k - 1]))} → ${esc(evText(got.ev[k]))}</span>` : '';
       parts.push(`<p class="gvmhead"><b>${esc(moveNo(k - 1))}${esc(fig(sans[k - 1]))}</b>${ev}</p>`);
@@ -379,11 +517,12 @@
     const upText = (x, k) => {
       const alts = x.up.alts.map(a => `<b>${esc(sanAt(k - 1, a.uci))}</b> <small>${esc(pcText(a.p))}</small>`).join(', ');
       // first how it is at our level, then from which level it is a mistake and what is found there
-      return `<p class="mkalts">${esc(T.t('mkUpOurs', lv0(), pcText(x.share)))}</p>`
+      return `<p class="mkalts">${esc(T.t('mkUpOurs', lvAt(x.ply), pcText(x.share)))}</p>`
         + `<p class="mkalts">${esc(x.up.lv ? T.t('mkUp', x.up.lv, pcText(x.up.share)) : T.t('mkUpNone', 2600, pcText(x.up.share)))}</p>`
         + (alts ? `<p class="mkalts">${esc(T.t('mkUpAlts', x.up.lv || 2600))}: ${alts}</p>` : '');
     };
-    const lv0 = () => (mistakesOf(Progress.current(), rec.id) || {}).lv || MK_LEVEL;
+    /** The level a ply's side was looked at (each side its own: lvs), else the one level of the analysis. */
+    const lvAt = ply => { const got = mistakesOf(Progress.current(), rec.id) || {}; return (got.lvs && got.lvs[ply % 2 ? 'b' : 'w']) || got.lv || MK_LEVEL; };
     // «Разобрать подробнее»: the half-move the move was made from — what players of a level (ours by default) play there,
     // how often, how good (the colour of its class, Stockfish's judgement from the child's side); the move played marked
     const more = { open: false, lv: null, run: 0 };
@@ -392,7 +531,7 @@
       if (!box) return;
       box.hidden = !more.open;
       if (!more.open) return;
-      const lv = more.lv || lv0();
+      const lv = more.lv || lvAt(k - 1);
       const opts = []; for (let l = 600; l <= 2600; l += 100) opts.push(l);
       if (!opts.includes(lv)) opts.push(lv);
       box.innerHTML = `<label class="gvmore-l"><span>${esc(T.t('gvMoreLevel'))}</span><select data-mlv>${opts.sort((a, b) => a - b).map(l => `<option value="${l}"${l === lv ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -414,9 +553,10 @@
     };
     const show = k => {
       view.k = k = Math.max(0, Math.min(states.length - 1, k));
-      board.setPosition(states[k], rec.c);
+      board.setPosition(states[k], view.side);
       if (k) board.setLastMove(moves[k - 1]);
       thermo(k);
+      graph(k);
       showMistake(k);
       list.querySelectorAll('.gvm').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
       const on = list.querySelector('.gvm.on'); if (on) on.scrollIntoView({ block: 'nearest' });
@@ -424,9 +564,13 @@
       el.querySelector('[data-nav="2"]').disabled = k === states.length - 1;
     };
     list.onclick = e => { const b = e.target.closest('.gvm'); if (b) show(+b.dataset.k); };
-    el.querySelector('.gvnav').onclick = e => { const b = e.target.closest('[data-nav]'); if (!b) return; show(+b.dataset.nav === 1 ? view.k - 1 : view.k + 1); };
+    el.querySelector('[data-flip]').onclick = () => { view.side = view.side === 'w' ? 'b' : 'w'; show(view.k); };
+    el.querySelector('.gvnav').onclick = e => {
+      const b = e.target.closest('[data-nav]'); if (!b) return; show(+b.dataset.nav === 1 ? view.k - 1 : view.k + 1);
+    };
     view.key = e => {
       if (e.target.closest('input, textarea')) return;
+      if (e.key === 'f' || e.key === 'F') { view.side = view.side === 'w' ? 'b' : 'w'; show(view.k); return; }
       const k = { ArrowLeft: view.k - 1, ArrowRight: view.k + 1, Home: 0, End: states.length - 1 }[e.key];
       if (k != null) { e.preventDefault(); show(k); }
     };
@@ -435,14 +579,30 @@
 
     // the analysis: the levels of White and Black (counted once) and the child's mistakes at the level typed
     const res = el.querySelector('.gvres'), btn = el.querySelector('[data-analyse]'), sum = el.querySelector('.gvmsum');
-    const lvIn = el.querySelector('[data-level]');
-    el.querySelector('.gvlvl span').textContent = T.t('gvLevel');
-    lvIn.title = T.t('gvLevelHint');
-    lvIn.value = (mistakesOf(pl, rec.id) || {}).lv || MK_LEVEL;
+    // the level of each side looked at: the child's — «Наш уровень»; both (an imported game) — each by its name
+    const lvBox = el.querySelector('.gvlvls'), sides = sidesOf(rec);
+    for (const c of sides) {
+      const l = h(`<label class="gvlvl"><span></span><input type="number" data-level="${c}" min="600" max="2600" step="50" inputmode="numeric"></label>`);
+      l.querySelector('span').textContent = sides.length > 1 ? `${c === 'w' ? '♔' : '♚'} ${nameOf(pl, rec, c)}` : T.t('gvLevel');
+      l.querySelector('input').title = T.t('gvLevelHint');
+      lvBox.append(l);
+    }
+    const lvIns = () => [...lvBox.querySelectorAll('[data-level]')];
+    /** The levels to look at by default: as analysed before; an imported game — its sides' levels by the moves (on the
+        step of 50), else MK_LEVEL. */
+    const lvDefault = () => {
+      const got = mistakesOf(Progress.current(), rec.id) || {}, r = levelsOf(Progress.current())[rec.id];
+      for (const i of lvIns()) {
+        const c = i.dataset.level, kept = (got.lvs && got.lvs[c]) || (c === rec.c && got.lv);
+        if (!i.value && (kept || !rec.imp || r)) i.value = kept || (rec.imp && r && r[c] && r[c].n ? Math.round(r[c].best / 50) * 50 : MK_LEVEL);
+        i.placeholder = T.t('impAuto');   // an imported game not counted yet: its level by the moves, at «Анализировать»
+      }
+    };
+    lvDefault();
     const levels = () => {
       const r = levelsOf(Progress.current())[rec.id]; if (!r) return false;
       res.innerHTML = ['w', 'b'].map(c => {
-        const d = r[c], who = c === rec.c ? Progress.current().name : `Maia ${rec.e}`;
+        const d = r[c], who = nameOf(Progress.current(), rec, c);
         return `<div class="gvlv"><span>${c === 'w' ? '♔' : '♚'} <b>${esc(who)}</b></span><b>${d.n ? `≈ ${d.best}` : '—'}</b>${d.n ? `<small>${esc(T.t('gvRange', d.lo, d.hi, d.n))}</small>` : ''}</div>`;
       }).join('');
       return true;
@@ -466,29 +626,106 @@
       const n = { r: 0, y: 0, n: 0, g: 0, i: 0 }; for (const x of got.x) n[x.col]++;
       const words = T.t('mkCols');
       sum.hidden = false;
-      sum.innerHTML = `<b>${esc(got.x.length ? T.t('gvMistakes', got.x.length, got.lv) : T.t('gvNoMistakes', got.lv))}</b>`
+      const lvs = sides.map(c => (got.lvs && got.lvs[c]) || got.lv).join(' / ');
+      sum.innerHTML = `<b>${esc(got.x.length ? T.t('gvMistakes', got.x.length, lvs) : T.t('gvNoMistakes', lvs))}</b>`
         + (got.x.length ? `<div class="mkchips">${['r', 'y', 'n', 'g', 'i'].filter(c => c !== 'i' || n.i).map((c, i) => `<span><i style="background:${MK_COL[c]}"></i>${n[c]} ${esc(words[i])}</span>`).join('')}</div>` : '')
         + (got.ok && got.ok.length ? `<div class="mkchips"><span><i style="background:${GOOD_COL}"></i>${esc(T.t('gvGoodSum', got.ok.filter(g => g.very).length, got.ok.filter(g => !g.very).length))}</span></div>` : '')
         + (got.tr && got.tr.length ? `<div class="mkchips"><span><i style="background:${TRICK_COL}"></i>${esc(T.t('gvTrickSum', got.tr.length))}</span></div>` : '');
-      if (view) showMistake(view.k);
+      if (view) { showMistake(view.k); thermo(view.k); graph(view.k); }
     };
-    levels(); marks();
-    if (sans.length <= 6) { btn.hidden = true; el.querySelector('.gvlvl').hidden = true; res.innerHTML = `<p class="muted">${esc(T.t('gLvFew'))}</p>`; }
+    // «История партии»: the game told — from the analysis kept (so the same each time): who played whom and how it
+    // ended, the levels; the moments in the order of the game — the mistakes (how bad, what they teach, the way out,
+    // how the judgement changed, a mate missed or let in, the reply), the tricky moves, the good ones, the endgame;
+    // a turning point (?? and the red ? — not an idle one) or a mistake begins a paragraph; then each side in numbers.
+    // A move in the text — a link to it.
+    const storyBox = el.querySelector('.gvstory');
+    storyBox.querySelector('h2').textContent = `📖 ${T.t('stTitle')}`;
+    storyBox.onclick = e => { const a = e.target.closest('[data-k]'); if (!a) return; e.preventDefault(); show(+a.dataset.k); el.querySelector('#board').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    const story = async () => {
+      const got = mistakesOf(Progress.current(), rec.id);
+      if (!got || !got.ev) { storyBox.hidden = true; return; }
+      const M = await Engines.mistakes(), ev = got.ev, N = Math.min(sans.length, ev.length - 1), P = Progress.current();
+      const look = rec.c || 'w';   // the judgements in words — from the child's side (an imported game of both — White's)
+      const evW = sc => (sc.mate != null ? `#${sc.win === look ? '' : '−'}${sc.mate || ''}` : pawns((look === 'w' ? 1 : -1) * sc.cp));
+      const mref = (i, mark = '') => `<a href="#" class="mref" data-k="${i + 1}">${esc(moveNo(i) + fig(sans[i]) + mark)}</a>`;
+      const side = i => (i % 2 ? 'b' : 'w');
+      const loss = i => M.lossOf(ev[i], ev[i + 1], side(i));
+      const altList = (i, alts) => alts.slice().sort((a, b) => b.p - a.p).slice(0, 3).map(a => `<b>${esc(sanAt(i, a.uci))}</b> (${esc(pcText(a.p))})`).join(', ');
+      const out = [];
+      const r = levelsOf(P)[rec.id];
+      const ending = rec.imp ? (T.t('stEndImp')[rec.R] || T.t('stEndImp')['*']) : resText(rec).toLowerCase();
+      out.push(`<p>${esc(T.t('stIntro', nameOf(P, rec, 'w'), nameOf(P, rec, 'b'), ending, Math.ceil(N / 2)))}`
+        + (r ? ` ${esc(T.t('stLevels', ...['w', 'b'].map(c => (r[c].n ? `≈ ${r[c].best} (${r[c].lo}–${r[c].hi})` : '—'))))}` : '') + '</p>');
+      // the endgame: little material left (as «Анализ партии»: 26 and less, both sides, a pawn 1 … a queen 9)
+      const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+      const material = st => st.board.reduce((a, pc) => a + (pc ? VAL[pc.toLowerCase()] || 0 : 0), 0);
+      const endFrom = states.findIndex(st => material(st) <= 26);
+      const mk = new Map((got.x || []).map(x => [x.ply, x])), ok = new Map((got.ok || []).map(x => [x.ply, x])), tr = new Map((got.tr || []).map(x => [x.ply, x]));
+      let para = [];
+      const flush = () => { if (para.length) out.push(`<p class="tell">${para.join(' ')}</p>`); para = []; };
+      for (let i = 0; i < N; i++) {
+        const x = mk.get(i), t = tr.get(i), g = ok.get(i);
+        if (x) {
+          const turn = x.cls >= 5 && x.col !== 'i';
+          flush();
+          // the theme (not for «не ошибка на нашем уровне»: what it teaches says it), then what it teaches
+          const th = T.t('mkThemes')[x.theme], val = x.col === 'g' ? T.t('stExpected', lvAt(i)) : T.t('stValue')[x.col];
+          let s = (turn ? `<b class="turn">${esc(T.t('stTurn'))}</b> ` : '') + `${mref(i, MARKS_OF(x))} — `
+            + esc(x.theme === 7 ? val : `${th[0].toLowerCase()}${th.slice(1)}: ${val}`);
+          if (x.col === 'g' && x.up) s += x.up.lv ? ` ${esc(T.t('stUp', x.up.lv))}` : ` ${esc(T.t('stUpNone'))}`;
+          s += '.';
+          const alts = x.col === 'g' && x.up ? x.up.alts : x.alts;
+          if (x.theme !== 9 && alts && alts.length) s += ` ${T.t('stNeed', altList(i, alts), x.col === 'g' && x.up ? (x.up.lv || 2600) : lvAt(i))}`;
+          s += ` ${esc(T.t('stWas', evW(ev[i]), evW(ev[i + 1])))}`;
+          const a = ev[i], b = ev[i + 1], c = side(i);
+          if (a.mate && a.win === c && !(b.mate && b.win === c)) s += ` ${esc(T.t('stMissedMate', a.mate))}`;
+          else if (b.mate && b.win !== c && !(a.mate && a.win !== c)) s += ` ${esc(T.t('stNowMate', b.mate))}`;
+          if (i + 1 < N) {
+            const rc = M.classOf(loss(i + 1));
+            s += rc >= 4 ? ` ${T.t('stReplyBad', mref(i + 1))}` : rc === 3 ? ` ${T.t('stReplyInacc', mref(i + 1))}` : rc <= 1 && x.cls >= 4 ? ` ${T.t('stReplyGood', mref(i + 1))}` : '';
+          }
+          para.push(s);
+          if (turn || x.cls >= 4) flush();
+        } else if (t) {
+          para.push(`${mref(i, '!?')} — ${T.t('stTrick', `<b>${esc(sanAt(i, t.best))}</b>`, pawns(t.objA), pawns(t.objB), lvAt(i), pawns(t.avgB), pawns(t.avgA))}`);
+        } else if (g) {
+          para.push(`${mref(i, GOOD_OF(g))} — ${esc(T.t('stGood', T.t('gvGoodKinds')[GOOD_KIND(g)].toLowerCase(), pcText(g.share), lvAt(i)))}`);
+        }
+        if (endFrom > 0 && i + 1 === endFrom && endFrom < N) para.push(T.t('stEndgame', mref(i)));
+      }
+      flush();
+      if (!mk.size && !ok.size && !tr.size) out.push(`<p>${esc(T.t('stNothing'))}</p>`);
+      // each side looked at, in numbers: the average loss (in centipawns, as on Lichess), the exact moves, the marks
+      out.push(`<h3>${esc(T.t('stSumH'))}</h3>` + sidesOf(rec).map(c => {
+        const mine = []; for (let i = c === 'w' ? 0 : 1; i < N; i += 2) mine.push(i);
+        if (!mine.length) return '';
+        const avg = Math.round(Math.min(1000, M.cpOfDrop(mine.reduce((a, i) => a + loss(i), 0) / mine.length)));
+        const exact = Math.round(100 * mine.filter(i => M.classOf(loss(i)) === 0).length / mine.length);
+        const xs = (got.x || []).filter(x => side(x.ply) === c), n = k => xs.filter(x => MARKS_OF(x) === k).length;
+        const marks = xs.length ? T.t('stMarks', `?? ${n('??')} · ? ${n('?')} · ?! ${n('?!')}`, xs.filter(x => x.col === 'r' || x.col === 'y').length) : T.t('stNoMarks');
+        return `<p>${esc(T.t('stSum', nameOf(P, rec, c), avg, exact, marks,
+          (got.ok || []).filter(g => side(g.ply) === c).length, (got.tr || []).filter(t => side(t.ply) === c).length))}</p>`;
+      }).join(''));
+      storyBox.querySelector('.gvst').innerHTML = out.join('');
+      storyBox.hidden = false;
+    };
+    levels(); marks(); story();
+    if (sans.length <= 6) { btn.hidden = true; lvBox.hidden = true; res.innerHTML = `<p class="muted">${esc(T.t('gLvFew'))}</p>`; }
     else btn.onclick = async () => {
       if (counting) return;
-      const lv = Math.max(600, Math.min(2600, Math.round(+lvIn.value || MK_LEVEL)));
-      lvIn.value = lv;
-      counting = rec.id; btn.disabled = true; lvIn.disabled = true;
+      counting = rec.id; btn.disabled = true; lvIns().forEach(i => { i.disabled = true; });
       const bar = h('<div class="gvnow"><span class="glv-now"></span><span class="gbar glv-bar"><i></i></span></div>');
       res.after(bar);
       const say = (t, f) => { if (!bar.isConnected) return; bar.querySelector('.glv-now').textContent = t; if (f != null) bar.querySelector('.glv-bar i').style.width = Math.round(100 * f) + '%'; };
       try {
-        if (!levelsOf(Progress.current())[rec.id]) { say(T.t('gLvCounting', 0), 0); await countLevel(Progress.current(), rec, say); levels(); }
+        if (!levelsOf(Progress.current())[rec.id]) { say(T.t('gLvCounting', 0), 0); await countLevel(Progress.current(), rec, say); levels(); lvDefault(); }
+        const lvs = {};
+        for (const i of lvIns()) { i.value = lvs[i.dataset.level] = Math.max(600, Math.min(2600, Math.round(+i.value || MK_LEVEL))); }
         say(T.t('gvMkCounting', 0), 0);
-        await countMistakes(Progress.current(), rec, lv, say);
-        bar.remove(); marks();
+        await countMistakes(Progress.current(), rec, lvs, say);
+        bar.remove(); marks(); story();
       } catch (e) { console.warn('analysis:', e); say(T.t('gLvFail')); }
-      finally { counting = null; btn.disabled = false; lvIn.disabled = false; }
+      finally { counting = null; btn.disabled = false; lvIns().forEach(i => { i.disabled = false; }); }
     };
     return el;
   }
@@ -508,13 +745,13 @@
     const df = new Intl.DateTimeFormat(T.locale(), { weekday: 'short', day: 'numeric', month: 'long' });
     const today = new Date().toDateString(), yest = new Date(Date.now() - 864e5).toDateString();
     const dayName = t => { const d = new Date(t).toDateString(); return d === today ? T.t('today') : d === yest ? T.t('yesterday') : df.format(new Date(t)); };
-    const games = pl.games || [];
+    const games = (pl.games || []).concat(importsOf(pl));
     drawAll(el, pl);
     el.querySelector('[data-pgn-all]').hidden = !games.some(g => g.res);
     const allBtn = el.querySelector('[data-an-all]'), left = toAnalyse(pl);
     allBtn.hidden = !allRun && !left.length;
     allBtn.textContent = allRun ? `⏹ ${T.t('gStop')}` : `🔍 ${T.t('gAnalyseAll', left.length)}`;
-    for (const [key, list] of [['now', games.filter(g => !g.res)], ['done', games.filter(g => g.res)]]) {
+    for (const [key, list] of [['now', games.filter(g => !g.res && !g.imp)], ['done', games.filter(g => g.res || g.imp)]]) {
       const box = el.querySelector(`[data-list="${key}"]`);
       box.innerHTML = '';
       if (!list.length) { box.append(h(`<p class="muted gempty">${esc(T.t(key === 'now' ? 'gamesNoneNow' : 'gamesNoneDone'))}</p>`)); continue; }
@@ -522,16 +759,31 @@
       for (const g of list.slice().sort((x, y) => y.t - x.t)) {
         const d = new Date(g.t).toDateString();
         if (d !== day) { day = d; const hd = h('<div class="gday"></div>'); hd.textContent = dayName(g.t); box.append(hd); }
-        const side = T.t(g.c === 'w' ? 'gamesAsW' : 'gamesAsB'), n = T.t('gamesMoves', fullMoves(g));
+        const side = g.imp ? (g.c ? T.t('impAs', g.c === 'w' ? g.W : g.B) : T.t('impBothShort')) : T.t(g.c === 'w' ? 'gamesAsW' : 'gamesAsB'), n = T.t('gamesMoves', fullMoves(g));
         const row = h(`<div class="grow" data-gid="${esc(g.id)}"><span class="gic"><span class="gres" aria-hidden="true"></span><small class="gtime"></small></span>
           <span class="gbody"><span class="gname"><b></b></span><small></small></span></div>`);
         row.querySelector('.gtime').textContent = tf.format(new Date(g.t));
-        row.querySelector('b').textContent = g.nm || T.t('gamesVs', g.e);
+        row.querySelector('b').textContent = g.nm || (g.imp ? vsTitle(pl, g) : T.t('gamesVs', g.e));
         row.querySelector('.gname').append(infoBtn(el, g));   // ✏️ — by the name, nowhere else
-        row.querySelector('small:not(.gtime)').textContent = (g.nm ? `${T.t('gamesVs', g.e)} · ` : '') + `${side} · ${n}`;
+        row.querySelector('small:not(.gtime)').textContent = (g.imp ? `📄 ${g.nm ? vsTitle(pl, g) + ' · ' : ''}${g.R} · ` : g.nm ? `${T.t('gamesVs', g.e)} · ` : '') + `${side} · ${n}`;
         if (g.ds) { const dd = h('<span class="gdesc"></span>'); dd.textContent = g.ds; row.querySelector('.gbody').append(dd); }
         const ic = row.querySelector('.gres');
-        if (!g.res) {
+        if (g.imp) {   // an imported game: as a finished one, its result as in the PGN
+          row.classList.add('done');
+          ic.textContent = '📄';
+          row.querySelector('.gic').title = resText(g);
+          const lvl = levelText(pl, g); if (lvl) row.querySelector('.gbody').append(lvl);
+          const look = h(`<button class="btn small" data-view>👁</button>`);
+          look.setAttribute('aria-label', T.t('gvView')); look.title = T.t('gvView');
+          look.onclick = () => { UI.sound.unlock(); App.go('gameview', g.id); };
+          row.append(look);
+          if (!fresh(mistakesOf(pl, g.id)) && fullMoves(g) > 3) {
+            const an = h(`<button class="btn ghost small" data-an>🔍 ${esc(T.t('gvAnalyse'))}</button>`);
+            an.onclick = () => { if (!counting && !allRun) analyseOne(el, g); };
+            row.append(an);
+          }
+          row.append(pgnBtn(g), delBtn(el, g));
+        } else if (!g.res) {
           ic.textContent = g.c === 'w' ? '♔' : '♚';
           const b = h(`<button class="btn small" data-cont></button>`); b.textContent = T.t('gamesContinue');
           b.onclick = () => { UI.sound.unlock(); App.go('game', g.id); };
@@ -560,7 +812,7 @@
 
   /* ---- «Анализировать» from the list: one game, or all not yet analysed (the level, then the mistakes at MK_LEVEL) ---- */
   let allRun = null;   // { stop, n, k, t0 } while «Анализировать все» goes
-  const toAnalyse = pl => (pl.games || []).filter(g => g.res && fullMoves(g) > 3 && !fresh(mistakesOf(pl, g.id)));
+  const toAnalyse = pl => (pl.games || []).concat(importsOf(pl)).filter(g => (g.res || g.imp) && fullMoves(g) > 3 && !fresh(mistakesOf(pl, g.id)));
   /** One game: its row's button turns into a bar while it goes; then the list again (the button gone, the levels in). */
   async function analyseGame(el, g, onFrac) {
     const row = el.querySelector(`.grow[data-gid="${CSS.escape(g.id)}"]`), btn = row && row.querySelector('[data-an]');
@@ -571,7 +823,10 @@
     try {
       const pl = Progress.current();
       if (!levelsOf(pl)[g.id]) await countLevel(pl, g, (t, f) => say(t, f == null ? null : f * 0.3));
-      await countMistakes(pl, g, MK_LEVEL, (t, f) => say(t, f == null ? null : 0.3 + f * 0.7));
+      // the levels: the child's — MK_LEVEL; an imported game's sides — their levels by the moves
+      const r = levelsOf(pl)[g.id], lvs = {};
+      for (const c of sidesOf(g)) lvs[c] = g.imp && r && r[c] && r[c].n ? Math.round(r[c].best / 50) * 50 : MK_LEVEL;
+      await countMistakes(pl, g, lvs, (t, f) => say(t, f == null ? null : 0.3 + f * 0.7));
     } finally { counting = null; }
   }
   async function analyseOne(el, g) {
@@ -638,7 +893,12 @@
     el.onsubmit = e => {
       e.preventDefault();
       const name = nm.value.replace(/\s+/g, ' ').trim();
-      Progress.setGameInfo(Progress.current(), g.id, { nm: name === vs ? '' : name, ds: ds.value }); close(); after();
+      const nmv = name === vs ? '' : name.slice(0, Progress.GAME_NAME_MAX), dsv = ds.value.replace(/\r\n?/g, '\n').trim().slice(0, Progress.GAME_DESC_MAX);
+      if (g.imp) {   // an imported game: in its own store
+        const pl = Progress.current(), list = importsOf(pl), x = list.find(y => y.id === g.id);
+        if (x) { x.nm = nmv; x.ds = dsv; g.nm = nmv; g.ds = dsv; importsSave(pl, list); }
+      } else Progress.setGameInfo(Progress.current(), g.id, { nm: nmv, ds: dsv });
+      close(); after();
     };
   }
 
@@ -648,7 +908,8 @@
     del.setAttribute('aria-label', T.t('gamesDelete'));
     del.onclick = () => UI.confirm(T.t('gamesDeleteAsk'), T.t('gamesDelete'), () => {
       const pl = Progress.current();
-      Progress.deleteGame(pl, g.id); levelsSave(pl, g.id, null); mistakesSave(pl, g.id, null);   // its level and mistakes go too
+      if (g.imp) importsSave(pl, importsOf(pl).filter(x => x.id !== g.id)); else Progress.deleteGame(pl, g.id);
+      levelsSave(pl, g.id, null); mistakesSave(pl, g.id, null);   // its level and mistakes go too
       if (App.mistakes) App.mistakes.removeGame(pl, g.id);   // from «Ошибки» too
       fill(el, pl);
     });
@@ -661,6 +922,7 @@
       how many plies; its description — a comment before the moves; the moves in short notation, lines up to 80
       characters. Any game: one not finished yet — «*». */
   function pgnOf(pl, g) {
+    if (g.imp) return g.pgn + '\n';   // an imported game — as it came
     let s = ChessCore.parseFEN(GameController.START);
     const sans = [];
     for (const u of Progress.gameMoves(g)) { const m = ChessCore.findMove(s, u); if (!m) break; sans.push(GameController.san(s, m)); s = ChessCore.make(s, m); }
@@ -697,6 +959,7 @@
   function fileOf(pl, g) {
     const d = new Date(g.t0), p2 = x => String(x).padStart(2, '0');
     const safe = x => String(x || '').replace(/[\\/:*?"<>|#&'%]+/g, '').replace(/\s+/g, ' ').trim();
+    if (g.imp) return `${safe(g.nm) ? safe(g.nm) + ' - ' : ''}${safe(g.W) || 'White'} vs ${safe(g.B) || 'Black'} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.pgn`;
     const who = safe(pl.name) || 'player';
     const [w, b] = g.c === 'w' ? [who, `Maia ${g.e}`] : [`Maia ${g.e}`, who];
     return `${safe(g.nm) ? safe(g.nm) + ' - ' : ''}${w} vs ${b} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}-${p2(d.getMinutes())}.pgn`;
@@ -857,5 +1120,6 @@
   App.screen('games', gamesScreen);
   App.screen('game', gameScreen, end);
   App.screen('gameview', viewScreen, endView);
-  App.game = { now: () => g, pgn: pgnOf, fileName: fileOf, allPgn, allFileName: allFileOf, myLevel, levelsOf, LEVELS_KEY, MISTAKES_KEY, mistakesOf, sfFor, SF_KEY };
+  App.game = { now: () => g, pgn: pgnOf, fileName: fileOf, allPgn, allFileName: allFileOf, myLevel, levelsOf, LEVELS_KEY, MISTAKES_KEY, mistakesOf, sfFor, SF_KEY, IMPORTS_KEY, importsOf, readPgn, recOf,
+    openPgn: () => { wantOpen = true; App.go('games'); } };
 })();

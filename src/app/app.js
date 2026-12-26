@@ -155,12 +155,16 @@ const App = (function () {
   function openMistakes() {
     return loadGame().then(() => go('mistakes'), e => { console.warn('game:', e); UI.toast(T.t('gameLoadFail')); });
   }
+  /** «Анализ партии»: the games' list with the file picker (app/game.js openPgn). */
+  function openPgn() {
+    return loadGame().then(() => App.game.openPgn(), e => { console.warn('game:', e); UI.toast(T.t('gameLoadFail')); });
+  }
   function viewGame(id, back) {
     return loadGame().then(() => go('gameview', { id, back }), e => { console.warn('game:', e); UI.toast(T.t('gameLoadFail')); });
   }
 
   return {
-    screen: register, go, show, render, refresh, applyLang, boot, isPapakot, gameAvailable, loadGame, openGame, viewGame, openMistakes,
+    screen: register, go, show, render, refresh, applyLang, boot, isPapakot, gameAvailable, loadGame, openGame, viewGame, openMistakes, openPgn,
     current: () => screen,
     GOAL, bookColor, spineInk, lessonView, allBooks, pauseSecOf, resultMark, showPause, hidePause,
     debug: () => ({ screen, session: App.play && App.play.session() }),

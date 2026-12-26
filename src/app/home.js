@@ -118,11 +118,9 @@
     const day = new Date().toDateString();
     const stars = (pl.history || []).filter(e => new Date(e.t).toDateString() === day && e.k !== 'r' && e.k !== 'g').reduce((a, e) => a + (e.s || 0), 0);
     add(tile('history', T.t('history'), stars ? `${T.t('today')}: ⭐ ${stars}` : T.t('tileHistoryIdle'), 'data-history'), () => App.go('history'));
-    if (/^https?:/.test(location.protocol) && !window.ARTIFACT_BUILD) {   // the game analyser (maia-level.html) — next to index.html
-      const lt = tile('level', T.t('levelTile'), T.t('levelTileSub'), 'data-level');
-      lt.onclick = () => { location.href = 'maia-level.html'; };
-      tiles.append(lt);
-    }
+    // «Анализ партии» (v136): a PGN opened into the games' list (app/game.js openPgn) — analysed as the games with Maia,
+    // both sides if it is not known whose; the old page (maia-level.html) no longer linked
+    if (App.gameAvailable()) add(tile('level', T.t('levelTile'), T.t('levelTileSub'), 'data-level'), () => App.openPgn());
     if (tiles.children.length % 2) tiles.lastElementChild.classList.add('wide');
     return el;
   }

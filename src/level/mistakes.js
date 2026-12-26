@@ -35,7 +35,7 @@ export const AVOID = 0.3, RED = 0.6, COVER = 0.9, OPENING_MOVES = 10;
 const K = 0.00368208;
 const BOUNDS = [15, 30, 60, 100, 150, 300, Infinity];   // the centipawns each class loses at most (around equality)
 const dropOfCp = cp => (cp < Infinity ? 100 * Math.tanh(K * cp / 4) : 100);
-const cpOfDrop = d => (d >= 100 ? Infinity : 4 / K * Math.atanh(d / 100));
+export const cpOfDrop = d => (d >= 100 ? Infinity : 4 / K * Math.atanh(d / 100));
 export const MAXES = BOUNDS.map(dropOfCp);
 /** The mark of a mistake on the site: every mistake gets one (the yellow-green ones too). */
 export const MARKS = ['', '', '?!', '?!', '?', '?', '??'];
@@ -385,17 +385,20 @@ export async function findTricky({ core, sf, maia, plies, colour, level, oppo, o
 }
 
 /** A position looked into («Разобрать подробнее»): what players of `level` play there (Maia, both sides at it, up to
-    COVER; the move played too, if not among them), each by Stockfish — { ref, moves: [{ uci, p, sc, loss, cls }] },
+    COVER; the move played and Stockfish's best too, if not among them), each by Stockfish — { ref, moves: [{ uci, p, sc,
+    loss, cls, best }] },
     the most common first; loss — for the side to move. */
 export async function investigate({ core, sf, maia, fen, prior, level, played }) {
   const state = core.parseFEN(fen), mover = state.turn;
   const [r] = await maia([{ fen, priorFens: prior, selfElo: level, oppoElo: level }]);
   const all = new Map(r.moves), exp = cut(r.moves);
   if (played && !exp.some(([u]) => u === played) && core.findMove(state, played)) exp.push([played, all.get(played) || 0]);
-  const ref = (await sf(fen)).score;
+  const top = await sf(fen), ref = top.score;
+  // Stockfish's best move always there, with its share, even if the level hardly plays it
+  if (top.best && !exp.some(([u]) => u === top.best) && core.findMove(state, top.best)) exp.push([top.best, all.get(top.best) || 0]);
   const moves = await Promise.all(exp.map(async ([u, q]) => {
     const sc = (await sf(core.toFEN(core.make(state, core.findMove(state, u))))).score, loss = lossOf(ref, sc, mover);
-    return { uci: u, p: q, sc, loss, cls: classOf(loss) };
+    return { uci: u, p: q, sc, loss, cls: classOf(loss), best: u === top.best };
   }));
   return { ref, moves: moves.sort((a, b) => b.p - a.p) };
 }

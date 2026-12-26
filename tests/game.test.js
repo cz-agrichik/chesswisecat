@@ -215,7 +215,7 @@ module.exports = {
     const fr = await p.evaluate(() => { __fr.stop = true; const sec = (performance.now() - __fr.t0) / 1000; return { fps: __fr.n / sec, sec, bar: __fr.bar }; });
     assert(fr.fps > 15 && fr.bar > 0, 'counting, the page doesn\'t freeze (Maia in a worker) and the bar moves: ' + JSON.stringify(fr));
     const vres = await p.$$eval('.gvres .gvlv', a => a.map(x => x.innerText.replace(/\s+/g, ' ').trim()));
-    assert(/^♔ Тёма ≈ \d+ правдоподобно \d+–\d+ · по 10 ходам$/.test(vres[0]) && /^♚ Maia 1100 ≈ \d+ правдоподобно/.test(vres[1]), 'the analysis — the levels: ' + vres);
+    assert(/^♔ Тёма ≈ \d+ правдоподобно \d+–\d+ · по 10 ходам$/.test(vres[0]) && /^♚ Майя 1100 ≈ \d+ правдоподобно/.test(vres[1]), 'the analysis — the levels: ' + vres);
     // then the child's mistakes at 800 (Stockfish and Maia, level/mistakes.js): counted by kind, kept on this device only;
     // each marked in the list; the one picked — its mark on the board, the good answers' arrows, a few words
     await p.waitForFunction(() => !document.querySelector('.gvmsum').hidden && !document.querySelector('[data-analyse]').disabled, null, { timeout: 300000 });
@@ -292,6 +292,18 @@ module.exports = {
     await p.click('.gvm[data-k="5"]');
     assert(th.shown && th.w && th.h > 0 && th.h < before, 'the thermometer after 3.d3 — down: ' + JSON.stringify([th, before]));
     await shot(p, 'game-view-mistakes');
+    // the graph of the whole game: shown, a dot for 3.d3 (its colour — how bad); a click on its left end — the start
+    const gr = await p.evaluate(() => ({ shown: !document.querySelector('.gvgraph').hasAttribute('hidden'), dots: [...document.querySelectorAll('.gvgraph circle')].map(c => c.getAttribute('fill')) }));
+    assert(gr.shown && gr.dots.includes('#7A1428'), 'the graph with the marks: ' + JSON.stringify(gr));
+    const gb = await p.$eval('.gvgraph', g => { const r = g.getBoundingClientRect(); return [r.left + 2, r.top + r.height / 2]; });
+    await p.mouse.click(gb[0], gb[1]);
+    const gStart = await p.evaluate(() => [document.querySelector('.gvm.on') && document.querySelector('.gvm.on').dataset.k]);
+    assert(!gStart[0], 'a click on the graph — the start: ' + JSON.stringify([gStart, gb]));
+    await p.click('.gvm[data-k="5"]');
+    // ⇅: White at the top now — the thermometer is Black's (its chances), the judgements from Black's side; again — back
+    const fl = await p.evaluate(() => { const before = document.querySelector('.gvmhead .gvdelta').textContent; document.querySelector('[data-flip]').click();
+      const r = [before, document.querySelector('.gvmhead .gvdelta').textContent, document.querySelector('.gvtherm').classList.contains('b')]; document.querySelector('[data-flip]').click(); return r; });
+    assert(fl[2] && fl[0] !== fl[1], 'flipped: ' + JSON.stringify(fl));
     // «Разобрать подробнее»: what players of the level play before 3.d3 — the move played among them, marked
     await p.click('[data-more]');
     await p.waitForSelector('.gvmore-list li', { timeout: 120000 });
