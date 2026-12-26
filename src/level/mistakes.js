@@ -47,6 +47,8 @@ export const IDLE_CP = 600;   // «праздная ошибка»: still +6 paw
 /** The themes in the order of the lists (not «без темы», not «не ошибки на нашем уровне»). */
 export const ORDER = [BLUNDER, DEV_OPENING, DEV, BAD_DEV, HANGING, TACTIC, MATE];
 export const RARE = 0.3, VERY = 0.1, TRICK_CP = 60, BEAT_CP = 10;
+/** «Не ошибка на нашем уровне»: tried again at the level + UP_STEP, + 2·UP_STEP… up to UP_TOP. */
+export const UP_STEP = 200, UP_TOP = 2600;
 /** A good move's mark, by its kind (goodKind): very exact, exact, very good, good. */
 export const GOOD_MARKS = ['!!', '!', '!!', '!'];
 export const goodKind = g => 2 * g.cls + (g.very ? 0 : 1);
@@ -247,6 +249,26 @@ export async function findMistakes({ core, sf, maia, plies, colour, level, oppo,
     out.push({ ply: x.p.ply, uci: x.p.uci, cls: x.cls, loss: x.loss, theme, share, avoid, pPlayed, col,
       alts: alts.map(g => ({ uci: g.uci, p: g.p, cls: g.cls, loss: g.loss, dev: !!g.dev, grab: !!g.grab, tactic: g.tactic || null, mate: g.mate || null, save: !!g.save })) });
   }
+  // 5. not a mistake at our level: at which level it becomes one — +UP_STEP at a time, up to UP_TOP (Maia there, its
+  //    moves by Stockfish, the good answers as above): up = { lv (null — not even at UP_TOP), share, alts — there }
+  let left = out.map((o, i) => [o, bad[i]]).filter(([o]) => o.theme === NOT_OURS);
+  for (let L = level + UP_STEP; left.length; L += UP_STEP) {
+    const lv = Math.min(L, UP_TOP), next = [];
+    const r = await maia(left.map(([, x]) => ({ fen: x.p.fen, priorFens: x.p.prior, selfElo: lv, oppoElo: oppo || level })));
+    await Promise.all(left.map(async ([o, x], i) => {
+      const lim = goodTo(x.cls);
+      const good = (await Promise.all(cut(r[i].moves).filter(([u]) => u !== x.p.uci).map(async ([u, q]) => {
+        const l = lossOf(x.ref, (await sf(core.toFEN(core.make(x.state, core.findMove(x.state, u))))).score, colour);
+        return l <= lim ? { uci: u, p: q, cls: classOf(l), loss: l } : null;
+      }))).filter(Boolean);
+      const share = good.reduce((a, g) => a + g.p, 0);
+      if (share > AVOID || lv >= UP_TOP) o.up = { lv: share > AVOID ? lv : null, share, alts: good };
+      else next.push([o, x]);
+    }));
+    tick(0.9 + 0.1 * Math.min(1, (lv - level) / Math.max(1, UP_TOP - level)));
+    left = next;
+    if (lv >= UP_TOP) break;
+  }
   tick(1);
   return out.concat(idles).sort((a, b) => a.ply - b.ply);
 }
@@ -359,4 +381,20 @@ export async function findTricky({ core, sf, maia, plies, colour, level, oppo, o
   }
   tick(1);
   return out;
+}
+
+/** A position looked into («Разобрать подробнее»): what players of `level` play there (Maia, both sides at it, up to
+    COVER; the move played too, if not among them), each by Stockfish — { ref, moves: [{ uci, p, sc, loss, cls }] },
+    the most common first; loss — for the side to move. */
+export async function investigate({ core, sf, maia, fen, prior, level, played }) {
+  const state = core.parseFEN(fen), mover = state.turn;
+  const [r] = await maia([{ fen, priorFens: prior, selfElo: level, oppoElo: level }]);
+  const all = new Map(r.moves), exp = cut(r.moves);
+  if (played && !exp.some(([u]) => u === played) && core.findMove(state, played)) exp.push([played, all.get(played) || 0]);
+  const ref = (await sf(fen)).score;
+  const moves = await Promise.all(exp.map(async ([u, q]) => {
+    const sc = (await sf(core.toFEN(core.make(state, core.findMove(state, u))))).score, loss = lossOf(ref, sc, mover);
+    return { uci: u, p: q, sc, loss, cls: classOf(loss) };
+  }));
+  return { ref, moves: moves.sort((a, b) => b.p - a.p) };
 }

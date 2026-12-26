@@ -943,11 +943,36 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 }
 .ginfo h2 { margin-bottom: 12px; }
 .ginfo .field textarea { font-family: inherit; font-size: 1rem; font-weight: 600; min-height: 120px; }
-.gvinfo { padding: 10px 14px; }
-.gvinfo .gvdesc { margin: 0 0 6px; white-space: pre-line; overflow-wrap: anywhere; font-weight: 600; }
+/* under the game's name: who played whom, the description, ✏️ — above the board */
+.gvinfo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; max-width: 960px; margin: -6px auto 12px; padding: 0 6px; }
+.gvinfo > div { min-width: 0; }
+.gvinfo .gvdesc { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-weight: 600; }
 .gvinfo .gvdesc.none { color: var(--muted); font-style: italic; }
 .gvinfo .gvi-vs { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 800; }
-.gvinfo .linkbtn { margin: 0; padding: 2px 0; }
+.gvinfo .linkbtn { margin: 0; padding: 2px 0; flex: none; }
+/* the board with Stockfish's thermometer on its left: the child's chances from below, in its colour */
+.gvboard { display: flex; gap: 8px; align-items: stretch; width: var(--bs); max-width: 100%; }
+.gview #board { width: calc(var(--bs) - 22px); height: calc(var(--bs) - 22px); }
+.gvtherm { position: relative; width: 14px; flex: none; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; height: calc(var(--bs) - 22px); box-sizing: border-box; }
+.gvtherm.w { background: #3A3A44; }
+.gvtherm.b { background: #F7F4EC; }
+.gvtherm i { position: absolute; left: 0; right: 0; bottom: 0; transition: height .35s; }
+.gvtherm.w i { background: #F7F4EC; }
+.gvtherm.b i { background: #3A3A44; }
+.gvtherm::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid rgba(240, 138, 36, .8); }
+.gvmhead { margin: 0 0 6px; font-size: 1.05rem; }
+.gvmhead .gvdelta { color: var(--muted); font-weight: 800; margin-left: 6px; }
+.gvmore-b { margin-top: 8px; }
+.gvmore { margin-top: 8px; }
+.gvmore-l { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.gvmore-l select { font: inherit; padding: 4px 8px; border-radius: 10px; border: 2px solid var(--paper-2); background: var(--paper, #fff); }
+.gvmore-now { margin: 8px 0 4px; }
+.gvmore-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.gvmore-list li { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; padding: 3px 6px; border-radius: 8px; }
+.gvmore-list li.on { background: rgba(255, 200, 61, .35); }
+.gvmore-list li i { width: 10px; height: 10px; border-radius: 50%; flex: none; align-self: center; }
+.gvmore-list li small { color: var(--muted); font-weight: 700; }
+.gvmore-list li em { font-style: normal; font-weight: 800; }
 .grow .glv.muted { color: var(--muted); font-weight: 700; }
 .grow .glv .linkbtn { display: inline; margin: 0; padding: 2px 0; font-size: .9rem; color: var(--sky-ink, #1F5FA8); }
 .grow .glv .linkbtn:disabled { color: var(--muted); text-decoration: none; cursor: default; }

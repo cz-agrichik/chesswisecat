@@ -142,7 +142,7 @@
   // the analysis's version: one kept from an earlier version (v: none — 1) counts as not analysed in the list — its
   // «Анализировать» comes back (and «Анализировать все» takes it), so new rules reach the games analysed before
   // (2 — «зевок фигуры», the good moves ! !!; 3 — idle mistakes)
-  const MK_V = 5;   // 3 — «праздная ошибка»; 4 — the tricky moves (!?), the good ones not where it was too good anyway; 5 — tricky: +60 on its own judgement, +10 over the best
+  const MK_V = 6;   // 6 — the thermometer (ev), «не ошибка на нашем уровне» tried at higher levels (up)   // earlier: 3 — idle mistakes; 4 — tricky (!?), good ones not where too good anyway; 5 — tricky: +60 own, +10 over the best
   const fresh = r => !!r && r.v === MK_V;
   // Two things about a mistake, two colours (v129):
   //  - how bad it is — SEV_COL by its class (as the analysis page: level/annotate.js CLASSES): the mark on the board and
@@ -172,7 +172,11 @@
     const x = await M.findMistakes({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0, 0.45) });
     const ok = await M.findGood({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0.45, 0.7) });
     const tr = await M.findTricky({ core: ChessCore, sf: sfFor, maia, plies, colour: rec.c, level: lv, onTick: part(0.7, 1) });
-    mistakesSave(pl, rec.id, { v: MK_V, lv, t: Date.now(), x, ok, tr });
+    // the thermometer: Stockfish on every position of the game (most already asked above)
+    let last = ChessCore.parseFEN(GameController.START);
+    for (const u of Progress.gameMoves(rec).slice(0, plies.length)) last = ChessCore.make(last, ChessCore.findMove(last, u));
+    const ev = (await Promise.all(plies.map(p => p.fen).concat(ChessCore.toFEN(last)).map(f => sfFor(f)))).map(r => r.score);
+    mistakesSave(pl, rec.id, { v: MK_V, lv, t: Date.now(), x, ok, tr, ev });
     if (App.mistakes) App.mistakes.addGame(pl, rec, x, lv);   // and into «Ошибки» (app/mistakes.js)
     return x;
   }
@@ -237,15 +241,15 @@
         <span class="pav" aria-hidden="true">${pl.avatar}</span>
         <div class="ptrack"><div class="ptxt"><b></b><span></span></div></div>
       </header>
+      <div class="gvinfo"><div><small class="gvi-vs" hidden></small><p class="gvdesc"></p></div><button class="linkbtn" data-info></button></div>
       <div class="arena">
-        <div id="board"></div>
+        <div class="gvboard"><div class="gvtherm" hidden><i></i></div><div id="board"></div></div>
         <div class="side">
           <div class="card gvcard">
             <div class="gvnav">${[[1, '◀'], [2, '▶']].map(([i, x]) => `<button class="btn ghost small" data-nav="${i}" aria-label="${esc(nav[i])}">${x}</button>`).join('')}</div>
             <div class="gvmoves" role="list"></div>
           </div>
           <div class="card gvmk" hidden></div>
-          <div class="card gvinfo"><small class="gvi-vs" hidden></small><p class="gvdesc"></p><button class="linkbtn" data-info></button></div>
           <div class="card gvan">
             <div class="gvan-h"><b></b><button class="btn small" data-analyse></button></div>
             <label class="gvlvl"><span></span><input type="number" data-level min="600" max="2600" step="50" inputmode="numeric"></label>
@@ -293,16 +297,32 @@
     const pawns = cp => { const v = Math.round(cp / 10) / 10; return v ? `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}` : '0.0'; };
     /** The marks of move k (the position after it): a mistake, a tricky move, a good move — each a part of the box
         (the board's mark — the first of them), the arrows of the good answers / of Stockfish's best. */
+    // Stockfish's thermometer: the position's chances (Win%) from the child's side — its colour from below
+    const therm = el.querySelector('.gvtherm');
+    therm.classList.add(rec.c === 'w' ? 'w' : 'b');
+    const ours = sc => { const w = 50 + 50 * (sc.mate != null ? (sc.win === 'w' ? 1 : -1) : 2 / (1 + Math.exp(-0.00368208 * Math.max(-1000, Math.min(1000, sc.cp)))) - 1); return rec.c === 'w' ? w : 100 - w; };
+    /** A judgement in words, from the child's side: +1.2, −0.4, #3 (we mate), #−2 (we are mated). */
+    const evText = sc => (sc.mate != null ? `#${(sc.win === rec.c) ? '' : '−'}${sc.mate}` : pawns((rec.c === 'w' ? 1 : -1) * sc.cp));
+    const thermo = k => {
+      const ev = (mistakesOf(Progress.current(), rec.id) || {}).ev;
+      therm.hidden = !ev || !ev[k];
+      if (!therm.hidden) { therm.querySelector('i').style.height = `${ours(ev[k]).toFixed(1)}%`; therm.title = evText(ev[k]); }
+    };
+    /** Move k (the position after it): its name and how the thermometer moved; its marks — a mistake, a tricky move, a
+        good move, each a part of the box (the board's mark — the first of them), the arrows of the good answers / of
+        Stockfish's best; «Разобрать подробнее» — what the level plays there. */
     const showMistake = k => {
       const x = k ? view.mk.get(k - 1) : null, tr = k ? view.tr.get(k - 1) : null, ok = k ? view.ok.get(k - 1) : null;
-      mkBox.hidden = !x && !tr && !ok;
-      if (mkBox.hidden) return;
-      const m = moves[k - 1], lv = (mistakesOf(Progress.current(), rec.id) || {}).lv, parts = [];
+      mkBox.hidden = !k;
+      if (!k) return;
+      const got = mistakesOf(Progress.current(), rec.id) || {}, m = moves[k - 1], lv = got.lv, parts = [];
       const proof = g => `<small class="mkshare">${esc(T.t('gvProof', pawns(g.playedCp), pawns(g.mean), lv))}</small>`;
+      const ev = got.ev && got.ev[k - 1] && got.ev[k] ? ` <span class="gvdelta">${esc(evText(got.ev[k - 1]))} → ${esc(evText(got.ev[k]))}</span>` : '';
+      parts.push(`<p class="gvmhead"><b>${esc(moveNo(k - 1))}${esc(fig(sans[k - 1]))}</b>${ev}</p>`);
       if (x) {
         const mark = MARKS_OF(x);
         board.showGlyph(m.to, mark, SEV_COL[x.cls]);
-        for (const a of x.alts) { const am = ChessCore.findMove(states[k - 1], a.uci); if (am) board.showArrow(am.from, am.to, 'alt'); }
+        for (const a of (x.col === 'g' && x.up ? x.up.alts : x.alts)) { const am = ChessCore.findMove(states[k - 1], a.uci); if (am) board.showArrow(am.from, am.to, 'alt'); }
         const alts = x.alts.map(a => {
           const extra = a.mate ? ` (${T.t('mkMate', a.mate)})` : a.tactic ? ` (${lineSan(k - 1, a.tactic)})` : '';
           return `<b>${esc(sanAt(k - 1, a.uci))}</b>${esc(extra)} <small>${esc(pcText(a.p))}</small>`;
@@ -312,7 +332,7 @@
         parts.push(`<div class="mkh"><i style="background:${MK_COL[x.col]}"></i><b>${esc(T.t('mkThemes')[x.theme])}</b></div>
           ${value ? `<p class="mkvalue">${esc(value)}</p>` : ''}
           <p class="mkmove">${esc(moveNo(x.ply))}${esc(sanAt(k - 1, x.uci))}${esc(mark)}</p>`
-          + (x.theme === 9 ? `<small class="mkshare">${esc(T.t('mkIdle'))}</small>` : x.alts.length ? `<p class="mkalts">${esc(T.t(x.col === 'g' ? 'mkBetter' : 'mkNeed'))}: ${alts}</p>
+          + (x.theme === 9 ? `<small class="mkshare">${esc(T.t('mkIdle'))}</small>` : x.col === 'g' && x.up ? upText(x, k) : x.alts.length ? `<p class="mkalts">${esc(T.t(x.col === 'g' ? 'mkBetter' : 'mkNeed'))}: ${alts}</p>
           <small class="mkshare">${esc(T.t('mkShare', pcText(x.share), lv))}</small>` : `<small class="mkshare">${esc(T.t('mkNone', lv))}</small>`));
       }
       if (tr) {   // a tricky move: Stockfish's best beside it (an arrow), what each gives after the common replies
@@ -330,12 +350,52 @@
           <p class="mkmove">${esc(moveNo(ok.ply))}${esc(sanAt(k - 1, ok.uci))}${esc(GOOD_OF(ok))}</p>
           <small class="mkshare">${esc(T.t('gvGoodShare', pcText(ok.share), lv))}</small>${ok.mean != null ? proof(ok) : ''}`);
       }
-      mkBox.innerHTML = parts.join('<hr class="mksep">');
+      mkBox.innerHTML = parts.join('<hr class="mksep">')
+        + `<button class="linkbtn gvmore-b" data-more>🔎 ${esc(T.t('gvMore'))}</button><div class="gvmore" hidden></div>`;
+      mkBox.querySelector('[data-more]').onclick = () => { more.open = !more.open; drawMore(k); };
+      if (more.open) drawMore(k);
+    };
+    /** «Не ошибка на нашем уровне», tried higher: from which level it is one, and what is played there. */
+    const upText = (x, k) => {
+      const alts = x.up.alts.map(a => `<b>${esc(sanAt(k - 1, a.uci))}</b> <small>${esc(pcText(a.p))}</small>`).join(', ');
+      return `<p class="mkalts">${esc(x.up.lv ? T.t('mkUp', x.up.lv, pcText(x.up.share)) : T.t('mkUpNone', 2600, pcText(x.up.share)))}</p>`
+        + (alts ? `<p class="mkalts">${esc(T.t('mkUpAlts', x.up.lv || 2600))}: ${alts}</p>` : '')
+        + `<small class="mkshare">${esc(T.t('mkShare', pcText(x.share), lv0()))}</small>`;
+    };
+    const lv0 = () => (mistakesOf(Progress.current(), rec.id) || {}).lv || MK_LEVEL;
+    // «Разобрать подробнее»: the half-move the move was made from — what players of a level (ours by default) play there,
+    // how often, how good (the colour of its class, Stockfish's judgement from the child's side); the move played marked
+    const more = { open: false, lv: null, run: 0 };
+    const drawMore = async k => {
+      const box = mkBox.querySelector('.gvmore');
+      if (!box) return;
+      box.hidden = !more.open;
+      if (!more.open) return;
+      const lv = more.lv || lv0();
+      const opts = []; for (let l = 600; l <= 2600; l += 100) opts.push(l);
+      if (!opts.includes(lv)) opts.push(lv);
+      box.innerHTML = `<label class="gvmore-l"><span>${esc(T.t('gvMoreLevel'))}</span><select data-mlv>${opts.sort((a, b) => a - b).map(l => `<option value="${l}"${l === lv ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <p class="muted gvmore-now">${esc(T.t('gvMoreCounting'))}</p>`;
+      box.querySelector('[data-mlv]').onchange = e => { more.lv = +e.target.value; drawMore(k); };
+      const run = ++more.run;
+      try {
+        const M = await Engines.mistakes();
+        await Engines.loadMaia();
+        const plies = pliesOf(rec), p = plies[k - 1];
+        const got = await M.investigate({ core: ChessCore, sf: sfFor, maia: inputs => Engines.predictBatch(inputs), fen: p.fen, prior: p.prior, level: lv, played: p.uci });
+        if (run !== more.run || !box.isConnected) return;
+        const names = T.t('gvClasses');
+        box.querySelector('.gvmore-now').outerHTML = `<p class="muted gvmore-now">${esc(T.t('gvMoreHead', moveNo(k - 1) + fig(sans[k - 1]), lv))}</p><ul class="gvmore-list">${got.moves.map(mv => `<li${mv.uci === p.uci ? ' class="on"' : ''}><i style="background:${SEV_COL[mv.cls]}"></i><b>${esc(sanAt(k - 1, mv.uci))}</b> <span>${esc(pcText(mv.p))}</span> <small>${esc(names[mv.cls])} (${esc(evText(mv.sc))})</small>${mv.uci === p.uci ? ` <em>← ${esc(T.t('gvMorePlayed'))}</em>` : ''}</li>`).join('')}</ul>`;
+      } catch (e) {
+        console.warn('investigate:', e);
+        if (run === more.run && box.isConnected) box.querySelector('.gvmore-now').textContent = T.t('gLvFail');
+      }
     };
     const show = k => {
       view.k = k = Math.max(0, Math.min(states.length - 1, k));
       board.setPosition(states[k], rec.c);
       if (k) board.setLastMove(moves[k - 1]);
+      thermo(k);
       showMistake(k);
       list.querySelectorAll('.gvm').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
       const on = list.querySelector('.gvm.on'); if (on) on.scrollIntoView({ block: 'nearest' });
