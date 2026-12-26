@@ -9,10 +9,11 @@
    The rules:
    1. How much a move loses — of the mover's winning chances (Win%, as Lichess), the position before it against the
       position after it; the classes by the centipawns lost: 15 / 30 / 60 / 100 / 150 / 300 (MAXES; as on Lichess, by the winning chances).
-   2. A move of the yellow-green class or worse is a mistake by Stockfish. For each, Maia at the level names the moves
-      the players of that level play here (the most common, together COVER of all) and Stockfish judges them. A good
-      answer is two classes better than the move played: yellow-green — dark green; yellow — light or dark green;
-      orange and worse — yellow-green or better.
+   2. A move of the yellow-green class or worse is a mistake by Stockfish — unless it is Stockfish's best move there
+      (its «loss» is only two judgements apart). For each, Maia at the level names the moves the players of that level
+      play here (the most common, together COVER of all; Stockfish's best one too, with its own share, if it is rarer)
+      and Stockfish judges them. A good answer is two classes better than the move played: yellow-green — dark green;
+      yellow — light or dark green; orange and worse — yellow-green or better; Stockfish's best move — always (exact).
    2a. Still IDLE centipawns or more for us after it (a mate for us too) — «праздная ошибка» (green): won so much it does
       not matter; not looked at further (no Maia, no themes).
    3. The good answers played by no more than AVOID of the level — «не ошибка на нашем уровне» (green), no themes.
@@ -66,6 +67,14 @@ export const goodTo = k => (k < 2 ? null : MAXES[Math.min(k - 2, 2)]);
 const cpFor = (sc, c) => (c === 'w' ? 1 : -1) * (sc.mate != null ? (sc.win === 'w' ? Infinity : -Infinity) : sc.cp);
 /** A judgement in centipawns for colour c within ±1000 (a mate — ±1000): what averages are taken of. */
 const cpOf = (sc, c) => (c === 'w' ? 1 : -1) * (sc.mate != null ? (sc.win === 'w' ? 1000 : -1000) : Math.max(-1000, Math.min(1000, sc.cp)));
+/** The moves looked at in a position: the most common up to COVER, and Stockfish's best move too, with its own share,
+    if the level plays it more rarely (else a position where only the best move holds would say «0% find a good move»,
+    while «Разобрать подробнее» shows it): [[uci, share]]. */
+function withBest(moves, best) {
+  const exp = cut(moves);
+  if (best && !exp.some(([u]) => u === best)) { const q = new Map(moves).get(best); if (q != null) exp.push([best, q]); }
+  return exp;
+}
 /** The most common moves (Maia's list) up to COVER: [[uci, share]]. */
 function cut(moves) {
   const exp = [];
@@ -185,22 +194,19 @@ export async function findMistakes({ core, sf, maia, plies, colour, level, oppo,
   // 1. the moves played (≈ half of the work)
   let done = 0;
   const all = mine.length * 2;
-  const evs = await Promise.all(mine.flatMap(x => [x.p.fen, x.after]).map(f => sf(f).then(r => { tick(0.5 * ++done / all); return r.score; })));
+  const evs = await Promise.all(mine.flatMap(x => [x.p.fen, x.after]).map(f => sf(f).then(r => { tick(0.5 * ++done / all); return r; })));
   const bad = [], idle = [];
   mine.forEach((x, i) => {
-    x.ref = evs[2 * i]; x.aft = evs[2 * i + 1];
+    x.ref = evs[2 * i].score; x.aft = evs[2 * i + 1].score; x.best = evs[2 * i].best;
     x.loss = lossOf(x.ref, x.aft, colour); x.cls = classOf(x.loss);
-    if (goodTo(x.cls) != null) (cpFor(x.aft, colour) >= IDLE_CP ? idle : bad).push(x);
+    // Stockfish's best move is not a mistake: a «loss» there is only the judgements of two positions apart
+    if (goodTo(x.cls) != null && x.p.uci !== x.best) (cpFor(x.aft, colour) >= IDLE_CP ? idle : bad).push(x);
   });
   const idles = idle.map(x => ({ ply: x.p.ply, uci: x.p.uci, cls: x.cls, loss: x.loss, theme: IDLE, share: 0, avoid: 0, pPlayed: null, col: 'i', alts: [] }));
   if (!bad.length) { tick(1); return idles; }
   // 2. Maia at the level; 3. Stockfish on the moves expected
   const res = await maia(bad.map(x => ({ fen: x.p.fen, priorFens: x.p.prior, selfElo: level, oppoElo: oppo || level })));
-  bad.forEach((x, i) => {
-    let cum = 0;
-    x.exp = [];
-    for (const [u, q] of res[i].moves) { if (cum >= COVER) break; x.exp.push([u, q]); cum += q; }
-  });
+  bad.forEach((x, i) => { x.exp = withBest(res[i].moves, x.best); });
   const kids = bad.flatMap(x => x.exp.filter(([u]) => u !== x.p.uci).map(([u]) => core.toFEN(core.make(x.state, core.findMove(x.state, u)))));
   done = 0;
   const kidEv = new Map();
@@ -212,7 +218,7 @@ export async function findMistakes({ core, sf, maia, plies, colour, level, oppo,
     for (const [u, q] of x.exp) {
       if (u === x.p.uci) continue;
       const sc = kidEv.get(core.toFEN(core.make(x.state, core.findMove(x.state, u)))), l = lossOf(x.ref, sc, colour);
-      if (l <= lim) good.push({ uci: u, p: q, cls: classOf(l), loss: l, sc });
+      if (l <= lim || u === x.best) good.push({ uci: u, p: q, cls: u === x.best ? 0 : classOf(l), loss: l, sc });   // the best — exact
     }
     const avoid = good.reduce((a, g) => a + g.p, 0);
     const pPlayed = (x.exp.find(([u]) => u === x.p.uci) || [])[1] ?? null;
@@ -258,9 +264,9 @@ export async function findMistakes({ core, sf, maia, plies, colour, level, oppo,
     const r = await maia(left.map(([, x]) => ({ fen: x.p.fen, priorFens: x.p.prior, selfElo: lv, oppoElo: lv })));
     await Promise.all(left.map(async ([o, x], i) => {
       const lim = goodTo(x.cls);
-      const good = (await Promise.all(cut(r[i].moves).filter(([u]) => u !== x.p.uci).map(async ([u, q]) => {
+      const good = (await Promise.all(withBest(r[i].moves, x.best).filter(([u]) => u !== x.p.uci).map(async ([u, q]) => {
         const l = lossOf(x.ref, (await sf(core.toFEN(core.make(x.state, core.findMove(x.state, u))))).score, colour);
-        return l <= lim ? { uci: u, p: q, cls: classOf(l), loss: l } : null;
+        return l <= lim || u === x.best ? { uci: u, p: q, cls: u === x.best ? 0 : classOf(l), loss: l } : null;
       }))).filter(Boolean);
       const share = good.reduce((a, g) => a + g.p, 0);
       if (share > AVOID || lv >= UP_TOP) o.up = { lv: share > AVOID ? lv : null, share, alts: good };
@@ -299,9 +305,7 @@ export async function findGood({ core, sf, maia, plies, colour, level, oppo, onT
   const res = await maia(cand.map(x => ({ fen: x.p.fen, priorFens: x.p.prior, selfElo: level, oppoElo: oppo || level })));
   done = 0;
   const out = await Promise.all(cand.map(async (x, i) => {
-    const exp = [];
-    let cum = 0;
-    for (const [u, q] of res[i].moves) { if (cum >= COVER) break; exp.push([u, q]); cum += q; }
+    const exp = withBest(res[i].moves, (await sf(x.p.fen)).best);
     x.exp = exp;
     const pPlayed = (exp.find(([u]) => u === x.p.uci) || [])[1] ?? null;
     let good = pPlayed || 0, rest = exp.reduce((a, [u, q]) => a + (u === x.p.uci ? 0 : q), 0);
@@ -398,7 +402,7 @@ export async function investigate({ core, sf, maia, fen, prior, level, played })
   if (top.best && !exp.some(([u]) => u === top.best) && core.findMove(state, top.best)) exp.push([top.best, all.get(top.best) || 0]);
   const moves = await Promise.all(exp.map(async ([u, q]) => {
     const sc = (await sf(core.toFEN(core.make(state, core.findMove(state, u))))).score, loss = lossOf(ref, sc, mover);
-    return { uci: u, p: q, sc, loss, cls: classOf(loss), best: u === top.best };
+    return { uci: u, p: q, sc, loss, cls: u === top.best ? 0 : classOf(loss), best: u === top.best };   // the best — exact by definition
   }));
   return { ref, moves: moves.sort((a, b) => b.p - a.p) };
 }

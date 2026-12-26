@@ -117,11 +117,12 @@ const App = (function () {
     screen = Progress.current() ? 'home' : 'players';
     render();
     Progress.initCloud();
-    // index.html#games — straight to the games (the old analyser's address maia-level.html leads here: the app's tile
-    // «Анализ партии» opens it; «📂 Открыть PGN» is there)
-    if (location.hash === '#games') {
+    // index.html#games — straight to the games with Maia; #analysis — to «Анализ партий» (the old analyser's address
+    // maia-level.html leads there: the app's tile «Анализ партии» opens it)
+    if (location.hash === '#games' || location.hash === '#analysis') {
+      const to = location.hash;
       history.replaceState(null, '', location.pathname + location.search);
-      if (Progress.current() && gameAvailable()) openGame();
+      if (Progress.current() && gameAvailable()) (to === '#games' ? openGame() : openAnalysis());
     }
     let lastW = window.innerWidth;
     window.addEventListener('resize', () => { if ((screen === 'home' || screen === 'shelf') && Math.abs(window.innerWidth - lastW) > 30) { lastW = window.innerWidth; render(); } });
@@ -161,7 +162,11 @@ const App = (function () {
   function openMistakes() {
     return loadGame().then(() => go('mistakes'), e => { console.warn('game:', e); UI.toast(T.t('gameLoadFail')); });
   }
-  /** «Анализ партии»: the games' list with the file picker (app/game.js openPgn). */
+  /** «Анализ партий»: the games from elsewhere (app/game.js 'analysis'). */
+  function openAnalysis() {
+    return loadGame().then(() => App.game.openAnalysis(), e => { console.warn('game:', e); UI.toast(T.t('gameLoadFail')); });
+  }
+  /** «Анализ партии» on the home page: that page with the file picker (app/game.js openPgn). */
   function openPgn() {
     return loadGame().then(() => App.game.openPgn(), e => { console.warn('game:', e); UI.toast(T.t('gameLoadFail')); });
   }
@@ -170,7 +175,7 @@ const App = (function () {
   }
 
   return {
-    screen: register, go, show, render, refresh, applyLang, boot, isPapakot, gameAvailable, loadGame, openGame, viewGame, openMistakes, openPgn,
+    screen: register, go, show, render, refresh, applyLang, boot, isPapakot, gameAvailable, loadGame, openGame, viewGame, openMistakes, openPgn, openAnalysis,
     current: () => screen,
     GOAL, bookColor, spineInk, lessonView, allBooks, pauseSecOf, resultMark, showPause, hidePause,
     debug: () => ({ screen, session: App.play && App.play.session() }),

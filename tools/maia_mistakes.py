@@ -270,20 +270,24 @@ def stockfish_cmd(arg):
 
 
 # ------------------------------------------------- Maia: the moves expected at the level
-def expected(session, items, level, oppo, cover, store):
+def expected(session, items, level, oppo, cover, store, best=None):
     """For each (tokens, legal indices, legal ucis): the most common moves at the level up to `cover` — [(uci, p)]
-    (from the cache when this position, with its history, was asked at these levels before)."""
-    keys = [f"{hashlib.sha1(t.tobytes()).hexdigest()}|{level}|{oppo}|{cover}" for t, _, _ in items]
+    (from the cache when this position, with its history, was asked at these levels before). With `best` (Stockfish's
+    best move in each position, or None): that move too, with its own share, if the level plays it more rarely — else a
+    position where only the best move holds would say «0% find a good move»."""
+    best = best or [None] * len(items)
+    keys = [f"{hashlib.sha1(t.tobytes()).hexdigest()}|{level}|{oppo}|{cover}" + (f"|+{b}" if b else "")
+            for (t, _, _), b in zip(items, best)]
     saved = store.get("maia", keys)
     todo = [j for j, k in enumerate(keys) if k not in saved]
-    for j, lst in zip(todo, _expected(session, [items[j] for j in todo], level, oppo, cover)):
+    for j, lst in zip(todo, _expected(session, [items[j] for j in todo], level, oppo, cover, [best[j] for j in todo])):
         saved[keys[j]] = lst
     if todo:
         store.put("maia", [(keys[j], saved[keys[j]]) for j in todo])
     return [[tuple(x) for x in saved[k]] for k in keys]
 
 
-def _expected(session, items, level, oppo, cover):
+def _expected(session, items, level, oppo, cover, best):
     if not items:
         return []
     out = []
@@ -295,7 +299,7 @@ def _expected(session, items, level, oppo, cover):
             "self_elo": np.full(n, level, dtype=np.int64),
             "oppo_elo": np.full(n, oppo, dtype=np.int64),
         })[0]
-        for row, (_, idx, ucis) in zip(logits, part):
+        for row, (_, idx, ucis), bst in zip(logits, part, best[a:a + 32]):
             z = row[idx].astype(np.float64)
             z -= z.max()
             pr = np.exp(z)
@@ -306,6 +310,8 @@ def _expected(session, items, level, oppo, cover):
                     break
                 lst.append((ucis[j], float(pr[j])))
                 cum += float(pr[j])
+            if bst and bst in ucis and all(u != bst for u, _ in lst):
+                lst.append((bst, float(pr[ucis.index(bst)])))
             out.append(lst)
     return out
 
@@ -548,11 +554,13 @@ def analyse_game(game, colour, a, session, judge):
         fens += [b.fen(), after.fen()]
     evs = judge.judge(fens, lambda k, n: print(f"\r  Stockfish: ходы партии {k}/{n}", end="", file=sys.stderr))
     print(file=sys.stderr)
+    bests = judge.reply(fens[0::2])
     bad, found = [], []
     for j, p in enumerate(plies):
         ref, after = evs[2 * j], evs[2 * j + 1]
         loss = loss_of(ref, after, colour)
-        if good_to_of(class_of(loss)) is None:
+        # Stockfish's best move is not a mistake: a «loss» there is only the judgements of two positions apart
+        if good_to_of(class_of(loss)) is None or p[2].uci() == bests[j]:
             continue
         if cp_for(after, colour) >= a.idle:   # an idle mistake: still won by so much — nothing more to look at
             found.append(dict(ply=p[0], board=p[1], played=p[2], ref=ref, after=after, loss=loss, p_played=None, avoid=0,
@@ -563,7 +571,8 @@ def analyse_game(game, colour, a, session, judge):
         return found, len(plies)
 
     # 2. Maia at the level, 3. Stockfish on the moves expected
-    exps = expected(session, [(p[3], p[4], p[5]) for p, *_ in bad], a.level, a.oppo or a.level, a.cover, judge.store)
+    best = judge.reply([p[1].fen() for p, *_ in bad])
+    exps = expected(session, [(p[3], p[4], p[5]) for p, *_ in bad], a.level, a.oppo or a.level, a.cover, judge.store, best)
     child = {}
     for (p, *_), lst in zip(bad, exps):
         for uci, _ in lst:
@@ -573,7 +582,7 @@ def analyse_game(game, colour, a, session, judge):
     judge.judge(list(child.values()), lambda k, n: print(f"\r  Stockfish: ожидаемые ходы {k}/{n}", end="", file=sys.stderr))
     print(file=sys.stderr)
 
-    for (p, ref, after, loss), lst in zip(bad, exps):
+    for (p, ref, after, loss), lst, bst in zip(bad, exps, best):
         ply, b, move = p[0], p[1], p[2]
         good = []
         for uci, q in lst:
@@ -581,7 +590,7 @@ def analyse_game(game, colour, a, session, judge):
                 continue
             ev = judge.cache[child[(ply, uci)]]
             l2 = loss_of(ref, ev, colour)
-            if l2 <= good_to_of(class_of(loss)):
+            if l2 <= good_to_of(class_of(loss)) or uci == bst:   # Stockfish's best move — always a good answer
                 good.append((uci, q, ev, l2))
         avoid = sum(q for _, q, _, _ in good)
         p_played = next((q for u, q in lst if u == move.uci()), None)

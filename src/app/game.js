@@ -19,8 +19,15 @@
   const GOOD_OF = g => (g.very ? '!!' : '!');   // a good move's mark (level/mistakes.js GOOD_MARKS)
   const GOOD_KIND = g => 2 * g.cls + (g.very ? 0 : 1);   // very exact, exact, very good, good (gvGoodKinds)
   const GOOD_COL = '#1B8A2E', TRICK_COL = '#9B59D0';   // a good move, a tricky one (!?)
+  /** The tricky and the good moves as shown: one mark a move — a mistake first, then !?, then ! / !! (so the counts
+      say what the moves show). */
+  function shown(got) {
+    const x = new Set((got.x || []).map(e => e.ply)), tr = (got.tr || []).filter(t => !x.has(t.ply)), t = new Set(tr.map(e => e.ply));
+    return { tr, ok: (got.ok || []).filter(g => !x.has(g.ply) && !t.has(g.ply)) };
+  }
   const moveNo = ply => `${Math.floor(ply / 2) + 1}${ply % 2 ? '…' : '.'}`;
-  const pcText = q => `${(100 * q).toLocaleString(T.locale(), { maximumFractionDigits: q < 0.1 ? 1 : 0 })}%`;
+  const pcText = q => (q > 0 && q < 0.0005 ? '<' + (0.1).toLocaleString(T.locale()) + '%'   // not «0%» for a move some do find
+    : `${(100 * q).toLocaleString(T.locale(), { maximumFractionDigits: q < 0.1 ? 1 : 0 })}%`);
   const fullMoves = g => Math.ceil(Progress.gameMoves(g).length / 2);
   const RES_ICON = { win: '🏆', loss: '🙀', draw: '🤝' };
   // how it ended, as a small mark on the result's icon (the words — only in its hint: the list has no words for it)
@@ -157,7 +164,7 @@
       </div>
       <div class="card glvall" hidden></div>
       <h2 class="gh gh-now"></h2><div class="card glist" data-list="now"></div>
-      <div class="gh-row"><h2 class="gh gh-done"></h2><span class="gh-btns"><button class="btn ghost small" data-open-pgn></button><button class="btn ghost small" data-an-all hidden></button><button class="btn ghost small" data-pgn-all hidden></button></span></div>
+      <div class="gh-row"><h2 class="gh gh-done"></h2><span class="gh-btns"><button class="btn ghost small" data-an-all hidden></button><button class="btn ghost small" data-pgn-all hidden></button></span></div>
       <div class="card gallprog" hidden><span class="gall-now"></span><span class="gbar gall-bar"><i></i></span></div>
       <div class="card glist" data-list="done"></div>
       <small class="gcredits"></small>
@@ -179,9 +186,6 @@
     el.querySelector('.gh-done').textContent = T.t('gamesDone');
     el.querySelector('[data-pgn-all]').textContent = `⬇ ${T.t('gamesPgnAll')}`;
     el.querySelector('[data-pgn-all]').onclick = () => downloadAll(Progress.current());
-    el.querySelector('[data-open-pgn]').textContent = `📂 ${T.t('impOpen')}`;
-    el.querySelector('[data-open-pgn]').onclick = () => openPgn(el);
-    if (wantOpen) { wantOpen = false; setTimeout(() => openPgn(el), 0); }
     el.querySelector('[data-an-all]').onclick = () => (allRun ? (allRun.stop = true) : analyseAll(el));
     el.querySelector('.gcredits').innerHTML = credits();
     const range = el.querySelector('input[type="range"]'), num = el.querySelector('.glv-n');
@@ -194,6 +198,33 @@
       const g = Progress.startGame(Progress.current(), { color: b.dataset.color, elo: +range.value, me: Progress.gameLevel(Progress.current()) });
       App.go('game', g.id);
     });
+    fill(el, pl);
+    return el;
+  }
+
+  /** «Анализ партий»: games from elsewhere (PGN) — the same viewer and analysis as the games with Maia, but a page of
+      their own: kept on this device only, both sides looked at, and nothing from them goes to «Ошибки» or the lessons
+      (the mistakes to learn come from the games with Maia only). */
+  function analysisScreen() {
+    const pl = Progress.current();
+    const el = h(`<section class="page games imports" data-mode="imp"><h1></h1>
+      <div class="card gnew">
+        <p class="gabout"></p>
+        <button class="btn big" data-open-pgn></button>
+      </div>
+      <div class="gh-row"><h2 class="gh gh-done"></h2><span class="gh-btns"><button class="btn ghost small" data-an-all hidden></button></span></div>
+      <div class="card gallprog" hidden><span class="gall-now"></span><span class="gbar gall-bar"><i></i></span></div>
+      <div class="card glist" data-list="done"></div>
+      <small class="gcredits"></small>
+    </section>`);
+    el.querySelector('h1').textContent = T.t('levelTile');
+    el.querySelector('.gabout').textContent = T.t('impAbout');
+    el.querySelector('.gh-done').textContent = T.t('impList');
+    el.querySelector('[data-open-pgn]').textContent = `📂 ${T.t('impOpen')}`;
+    el.querySelector('[data-open-pgn]').onclick = () => openPgn(el);
+    if (wantOpen) { wantOpen = false; setTimeout(() => openPgn(el), 0); }
+    el.querySelector('[data-an-all]').onclick = () => (allRun ? (allRun.stop = true) : analyseAll(el));
+    el.querySelector('.gcredits').innerHTML = credits();
     fill(el, pl);
     return el;
   }
@@ -234,7 +265,7 @@
   // the analysis's version: one kept from an earlier version (v: none — 1) counts as not analysed in the list — its
   // «Анализировать» comes back (and «Анализировать все» takes it), so new rules reach the games analysed before
   // (2 — «зевок фигуры», the good moves ! !!; 3 — idle mistakes)
-  const MK_V = 7;   // 7 — up: both sides at the level tried (as investigate)   // 6 — the thermometer (ev), «не ошибка на нашем уровне» tried at higher levels (up)   // earlier: 3 — idle mistakes; 4 — tricky (!?), good ones not where too good anyway; 5 — tricky: +60 own, +10 over the best
+  const MK_V = 8;   // 8 — Stockfish's best move: among the moves looked at, always a good answer, never a mistake itself   // 7 — up: both sides at the level tried (as investigate)   // 6 — the thermometer (ev), «не ошибка на нашем уровне» tried at higher levels (up)   // earlier: 3 — idle mistakes; 4 — tricky (!?), good ones not where too good anyway; 5 — tricky: +60 own, +10 over the best
   const fresh = r => !!r && r.v === MK_V;
   // Two things about a mistake, two colours (v129):
   //  - how bad it is — SEV_COL by its class (level/mistakes.js classOf): the mark on the board and
@@ -347,7 +378,7 @@
   // one picked — its mark on the board, the arrows of the good answers and a line on what it was. PGN — from here too.
   let view = null;   // { board, k, states, moves, key }
   function viewScreen(arg) {   // the game's id, or { id, back } (App.viewGame: ✕ goes back there, e.g. the history)
-    const id = arg && typeof arg === 'object' ? arg.id : arg, back = (arg && arg.back) || 'games';
+    const id = arg && typeof arg === 'object' ? arg.id : arg, back = (arg && arg.back) || ((recOf(Progress.current(), id) || {}).imp ? 'analysis' : 'games');
     endView();
     const pl = Progress.current(), rec = recOf(pl, id);
     if (!rec) { setTimeout(() => App.show('games'), 0); return h('<section></section>'); }
@@ -519,7 +550,7 @@
       // first how it is at our level, then from which level it is a mistake and what is found there
       return `<p class="mkalts">${esc(T.t('mkUpOurs', lvAt(x.ply), pcText(x.share)))}</p>`
         + `<p class="mkalts">${esc(x.up.lv ? T.t('mkUp', x.up.lv, pcText(x.up.share)) : T.t('mkUpNone', 2600, pcText(x.up.share)))}</p>`
-        + (alts ? `<p class="mkalts">${esc(T.t('mkUpAlts', x.up.lv || 2600))}: ${alts}</p>` : '');
+        + (alts ? `<p class="mkalts">${esc(x.up.lv ? T.t('mkUpAlts', x.up.lv) : T.t('mkUpBest', 2600))}: ${alts}</p>` : '');
     };
     /** The level a ply's side was looked at (each side its own: lvs), else the one level of the analysis. */
     const lvAt = ply => { const got = mistakesOf(Progress.current(), rec.id) || {}; return (got.lvs && got.lvs[ply % 2 ? 'b' : 'w']) || got.lv || MK_LEVEL; };
@@ -626,11 +657,12 @@
       const n = { r: 0, y: 0, n: 0, g: 0, i: 0 }; for (const x of got.x) n[x.col]++;
       const words = T.t('mkCols');
       sum.hidden = false;
+      const { tr: trs, ok: oks } = shown(got);
       const lvs = sides.map(c => (got.lvs && got.lvs[c]) || got.lv).join(' / ');
       sum.innerHTML = `<b>${esc(got.x.length ? T.t('gvMistakes', got.x.length, lvs) : T.t('gvNoMistakes', lvs))}</b>`
         + (got.x.length ? `<div class="mkchips">${['r', 'y', 'n', 'g', 'i'].filter(c => c !== 'i' || n.i).map((c, i) => `<span><i style="background:${MK_COL[c]}"></i>${n[c]} ${esc(words[i])}</span>`).join('')}</div>` : '')
-        + (got.ok && got.ok.length ? `<div class="mkchips"><span><i style="background:${GOOD_COL}"></i>${esc(T.t('gvGoodSum', got.ok.filter(g => g.very).length, got.ok.filter(g => !g.very).length))}</span></div>` : '')
-        + (got.tr && got.tr.length ? `<div class="mkchips"><span><i style="background:${TRICK_COL}"></i>${esc(T.t('gvTrickSum', got.tr.length))}</span></div>` : '');
+        + (oks.length ? `<div class="mkchips"><span><i style="background:${GOOD_COL}"></i>${esc(T.t('gvGoodSum', oks.filter(g => g.very).length, oks.filter(g => !g.very).length))}</span></div>` : '')
+        + (trs.length ? `<div class="mkchips"><span><i style="background:${TRICK_COL}"></i>${esc(T.t('gvTrickSum', trs.length))}</span></div>` : '');
       if (view) { showMistake(view.k); thermo(view.k); graph(view.k); }
     };
     // «История партии»: the game told — from the analysis kept (so the same each time): who played whom and how it
@@ -704,7 +736,7 @@
         const xs = (got.x || []).filter(x => side(x.ply) === c), n = k => xs.filter(x => MARKS_OF(x) === k).length;
         const marks = xs.length ? T.t('stMarks', `?? ${n('??')} · ? ${n('?')} · ?! ${n('?!')}`, xs.filter(x => x.col === 'r' || x.col === 'y').length) : T.t('stNoMarks');
         return `<p>${esc(T.t('stSum', nameOf(P, rec, c), avg, exact, marks,
-          (got.ok || []).filter(g => side(g.ply) === c).length, (got.tr || []).filter(t => side(t.ply) === c).length))}</p>`;
+          shown(got).ok.filter(g => side(g.ply) === c).length, shown(got).tr.filter(t => side(t.ply) === c).length))}</p>`;
       }).join(''));
       storyBox.querySelector('.gvst').innerHTML = out.join('');
       storyBox.hidden = false;
@@ -745,16 +777,16 @@
     const df = new Intl.DateTimeFormat(T.locale(), { weekday: 'short', day: 'numeric', month: 'long' });
     const today = new Date().toDateString(), yest = new Date(Date.now() - 864e5).toDateString();
     const dayName = t => { const d = new Date(t).toDateString(); return d === today ? T.t('today') : d === yest ? T.t('yesterday') : df.format(new Date(t)); };
-    const games = (pl.games || []).concat(importsOf(pl));
-    drawAll(el, pl);
-    el.querySelector('[data-pgn-all]').hidden = !games.some(g => g.res);
-    const allBtn = el.querySelector('[data-an-all]'), left = toAnalyse(pl);
+    const imp = el.dataset.mode === 'imp', games = imp ? importsOf(pl) : pl.games || [];   // two pages: one list each
+    if (!imp) { drawAll(el, pl); el.querySelector('[data-pgn-all]').hidden = !games.some(g => g.res); }
+    const allBtn = el.querySelector('[data-an-all]'), left = toAnalyse(pl, imp);
     allBtn.hidden = !allRun && !left.length;
     allBtn.textContent = allRun ? `⏹ ${T.t('gStop')}` : `🔍 ${T.t('gAnalyseAll', left.length)}`;
     for (const [key, list] of [['now', games.filter(g => !g.res && !g.imp)], ['done', games.filter(g => g.res || g.imp)]]) {
       const box = el.querySelector(`[data-list="${key}"]`);
+      if (!box) continue;   // «Анализ партий»: no games going
       box.innerHTML = '';
-      if (!list.length) { box.append(h(`<p class="muted gempty">${esc(T.t(key === 'now' ? 'gamesNoneNow' : 'gamesNoneDone'))}</p>`)); continue; }
+      if (!list.length) { box.append(h(`<p class="muted gempty">${esc(T.t(imp ? 'impEmpty' : key === 'now' ? 'gamesNoneNow' : 'gamesNoneDone'))}</p>`)); continue; }
       let day = null;
       for (const g of list.slice().sort((x, y) => y.t - x.t)) {
         const d = new Date(g.t).toDateString();
@@ -812,7 +844,7 @@
 
   /* ---- «Анализировать» from the list: one game, or all not yet analysed (the level, then the mistakes at MK_LEVEL) ---- */
   let allRun = null;   // { stop, n, k, t0 } while «Анализировать все» goes
-  const toAnalyse = pl => (pl.games || []).concat(importsOf(pl)).filter(g => (g.res || g.imp) && fullMoves(g) > 3 && !fresh(mistakesOf(pl, g.id)));
+  const toAnalyse = (pl, imp) => (imp ? importsOf(pl) : pl.games || []).filter(g => (g.res || g.imp) && fullMoves(g) > 3 && !fresh(mistakesOf(pl, g.id)));
   /** One game: its row's button turns into a bar while it goes; then the list again (the button gone, the levels in). */
   async function analyseGame(el, g, onFrac) {
     const row = el.querySelector(`.grow[data-gid="${CSS.escape(g.id)}"]`), btn = row && row.querySelector('[data-an]');
@@ -836,7 +868,7 @@
   /** All not yet analysed, one after another (the newest first): the bar over the list — how many of how many, and
       about how long still (by the time the ones done took); ⏹ stops after the game going now. */
   async function analyseAll(el) {
-    const list = toAnalyse(Progress.current()).sort((x, y) => y.t - x.t);
+    const list = toAnalyse(Progress.current(), el.dataset.mode === 'imp').sort((x, y) => y.t - x.t);
     if (!list.length || counting) return;
     const run = allRun = { stop: false, n: list.length, k: 0, t0: Date.now() };
     const box = el.querySelector('.gallprog'), now = box.querySelector('.gall-now'), bar = box.querySelector('.gall-bar i');
@@ -1118,8 +1150,11 @@
   }
 
   App.screen('games', gamesScreen);
+  App.screen('analysis', analysisScreen);
   App.screen('game', gameScreen, end);
   App.screen('gameview', viewScreen, endView);
   App.game = { now: () => g, pgn: pgnOf, fileName: fileOf, allPgn, allFileName: allFileOf, myLevel, levelsOf, LEVELS_KEY, MISTAKES_KEY, mistakesOf, sfFor, SF_KEY, IMPORTS_KEY, importsOf, readPgn, recOf,
-    openPgn: () => { wantOpen = true; App.go('games'); } };
+    openPgn: () => { wantOpen = true; App.go('analysis'); },
+    // «Анализ партий»; the file picker at once if no game is there yet (nothing else to do there then)
+    openAnalysis: () => { wantOpen = !importsOf(Progress.current()).length; App.go('analysis'); } };
 })();

@@ -1,10 +1,12 @@
-/* «Анализ партии» on the site (app/game.js openPgn, v136): a PGN opened into the games' list, analysed both sides
+/* «Анализ партии» on the site (app/game.js 'analysis', openPgn): a page of its own for games from elsewhere (PGN) —
+   the games with Maia stay apart (their list has no imports; only theirs give «Ошибки»), analysed both sides
    (when it is not known whose), with «История партии»:
    - the file read: the comments and clocks out, the moves by SAN; whose moves — asked (both, or a player by name);
    - the game in the list (📄, the names, the result as in the PGN), kept on this device only (not in the progress);
    - the viewer: both sides' levels, a level for each side, the analysis of both; the story: the intro, the moves as
      links, each side in numbers; ⇅ by ✏️ at the top;
-   - the home tile opens the picker; deleting the game — gone from its store; maia-level.html leads to the games. */
+   - ✕ of the viewer — back to that page; the games with Maia — no PGN button, no imported games there;
+   - the home tile opens the page; deleting the game — gone from its store; maia-level.html leads to that page. */
 const path = require('path');
 const { openApp, onePlayer, assert, shot } = require('./helpers');
 
@@ -13,7 +15,7 @@ module.exports = {
   browser: true,
   async run(browser) {
     const p = await openApp(browser, { width: 900, height: 1300, storage: onePlayer({ lang: 'ru', rating: 900 }) });
-    await p.evaluate(() => App.openGame()); await p.waitForSelector('.games [data-open-pgn]');
+    await p.evaluate(() => App.loadGame().then(() => App.go('analysis'))); await p.waitForSelector('.imports [data-open-pgn]');
     // a file with two games: the sample and one that can't be read
     const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-open-pgn]')]);
     const fs = require('fs'), os = require('os'), file = path.join(os.tmpdir(), 'two-games.pgn');
@@ -51,17 +53,20 @@ module.exports = {
     const k = await p.evaluate(() => { const a = document.querySelector('.gvst .mref'); a.click(); return +a.dataset.k; });
     assert(await p.evaluate(k => document.querySelector('.gvm.on') && +document.querySelector('.gvm.on').dataset.k === k, k), 'a move of the story — its position');
 
-    // the home tile: the picker over the games; deleting — gone from the store
+    // ✕ — back to «Анализ партии»; the games with Maia: apart (no PGN button there, no imported games)
+    await p.click('[data-quit]'); await p.waitForSelector('.imports .grow[data-gid^="i"]');
+    await p.evaluate(() => App.openGame()); await p.waitForSelector('.games:not(.imports)');
+    assert(await p.evaluate(() => !document.querySelector('.games [data-open-pgn]') && !document.querySelector('.grow[data-gid^="i"]')), 'the games with Maia: no imports');
+    // the home tile: the page (a game there already — no picker); deleting — gone from the store
     await p.evaluate(() => App.go('home'));
-    const [fc2] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-level]')]);
-    await fc2.setFiles([]);
-    await p.waitForSelector('.games');
+    await p.click('[data-level]');
+    await p.waitForSelector('.imports .grow[data-gid^="i"]');
     await p.click(`.grow[data-gid="${row.gid}"] [data-del]`); await p.click('[data-yes]');
     assert(await p.evaluate(() => App.game.importsOf(Progress.current()).length === 0 && !document.querySelector('.grow[data-gid^="i"]')), 'deleted');
-    // the old analyser's address (the app's tile opens it): straight to the games
+    // the old analyser's address (the app's tile opens it): straight to «Анализ партии»
     await p.evaluate(() => { location.href = 'maia-level.html'; });
-    await p.waitForSelector('.games [data-open-pgn]', { timeout: 30000 });
-    assert(await p.evaluate(() => !location.hash && /index\.html|\/$/.test(location.pathname)), 'maia-level.html leads to the games');
+    await p.waitForSelector('.imports [data-open-pgn]', { timeout: 30000 });
+    assert(await p.evaluate(() => !location.hash && /index\.html|\/$/.test(location.pathname)), 'maia-level.html leads to «Анализ партии»');
     await p.close();
   },
 };
