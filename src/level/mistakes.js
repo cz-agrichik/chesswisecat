@@ -8,7 +8,7 @@
 
    The rules:
    1. How much a move loses — of the mover's winning chances (Win%, as Lichess), the position before it against the
-      position after it; the classes — as the analyser's (src/level/annotate.js CLASSES: 15 / 30 / 60 / 100 / 150 / 300).
+      position after it; the classes by the centipawns lost: 15 / 30 / 60 / 100 / 150 / 300 (MAXES; as on Lichess, by the winning chances).
    2. A move of the yellow-green class or worse is a mistake by Stockfish. For each, Maia at the level names the moves
       the players of that level play here (the most common, together COVER of all) and Stockfish judges them. A good
       answer is two classes better than the move played: yellow-green — dark green; yellow — light or dark green;

@@ -64,7 +64,7 @@ const KEYS = [
   'drillRoute', 'drillReached', 'drillWrongRoute', 'drillRouteFail', 'drillLevel', 'quitConfirm', 'quit',
   // the bookcase
   'soon', 'soonBook', 'bookAria',
-  // the home tiles (app/home.js), the analyser's tile (it opens maia-level.html on the site)
+  // the home tiles (app/home.js), the analyser's tile (it opens maia-level.html on the site: since v137 it leads to the games, «Открыть PGN»)
   'tileOpeningsSub', 'shelfSub', 'tileHistoryIdle', 'levelTile', 'levelTileSub', 'home',
   // the player's form (a sheet): «✓ Saved» after each change
   'saved',

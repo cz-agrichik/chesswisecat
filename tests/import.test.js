@@ -4,7 +4,7 @@
    - the game in the list (📄, the names, the result as in the PGN), kept on this device only (not in the progress);
    - the viewer: both sides' levels, a level for each side, the analysis of both; the story: the intro, the moves as
      links, each side in numbers; ⇅ by ✏️ at the top;
-   - the home tile opens the picker; deleting the game — gone from its store. */
+   - the home tile opens the picker; deleting the game — gone from its store; maia-level.html leads to the games. */
 const path = require('path');
 const { openApp, onePlayer, assert, shot } = require('./helpers');
 
@@ -45,7 +45,6 @@ module.exports = {
     assert(st.lvs && st.lvs.w >= 600 && st.lvs.b >= 600 && /^Тёма — Maia-3 600: победили белые, 9 ходов\. По ходам белые играли на уровне/.test(st.intro)
       && st.refs > 0 && st.sums.length === 2 && /^Тёма: в среднем ход терял \d+ сантипешек, точных ходов \d+%/.test(st.sums[0]) && /^Maia-3 600:/.test(st.sums[1]),
       'both sides analysed, the story: ' + JSON.stringify(st));
-    console.log(await p.evaluate(() => document.querySelector('.gvst').innerText));
     await p.evaluate(() => document.querySelector('.gvstory').scrollIntoView());
     await shot(p, 'import-story');
     // a move in the story — that position
@@ -59,6 +58,10 @@ module.exports = {
     await p.waitForSelector('.games');
     await p.click(`.grow[data-gid="${row.gid}"] [data-del]`); await p.click('[data-yes]');
     assert(await p.evaluate(() => App.game.importsOf(Progress.current()).length === 0 && !document.querySelector('.grow[data-gid^="i"]')), 'deleted');
+    // the old analyser's address (the app's tile opens it): straight to the games
+    await p.evaluate(() => { location.href = 'maia-level.html'; });
+    await p.waitForSelector('.games [data-open-pgn]', { timeout: 30000 });
+    assert(await p.evaluate(() => !location.hash && /index\.html|\/$/.test(location.pathname)), 'maia-level.html leads to the games');
     await p.close();
   },
 };

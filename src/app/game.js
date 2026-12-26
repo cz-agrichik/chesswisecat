@@ -237,7 +237,7 @@
   const MK_V = 7;   // 7 — up: both sides at the level tried (as investigate)   // 6 — the thermometer (ev), «не ошибка на нашем уровне» tried at higher levels (up)   // earlier: 3 — idle mistakes; 4 — tricky (!?), good ones not where too good anyway; 5 — tricky: +60 own, +10 over the best
   const fresh = r => !!r && r.v === MK_V;
   // Two things about a mistake, two colours (v129):
-  //  - how bad it is — SEV_COL by its class (as the analysis page: level/annotate.js CLASSES): the mark on the board and
+  //  - how bad it is — SEV_COL by its class (level/mistakes.js classOf): the mark on the board and
   //    in the list (?! ? ??) — a blunder is dark red even if nobody of the level would have seen it;
   //  - what it teaches — MK_COL by its col: the frame (the bar in the list, the dot of the box, the chips): easy to
   //    avoid — red, could avoid — yellow, no theme — slate, expected at the level — grey (nothing to say), idle — green.

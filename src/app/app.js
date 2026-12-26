@@ -117,6 +117,12 @@ const App = (function () {
     screen = Progress.current() ? 'home' : 'players';
     render();
     Progress.initCloud();
+    // index.html#games — straight to the games (the old analyser's address maia-level.html leads here: the app's tile
+    // «Анализ партии» opens it; «📂 Открыть PGN» is there)
+    if (location.hash === '#games') {
+      history.replaceState(null, '', location.pathname + location.search);
+      if (Progress.current() && gameAvailable()) openGame();
+    }
     let lastW = window.innerWidth;
     window.addEventListener('resize', () => { if ((screen === 'home' || screen === 'shelf') && Math.abs(window.innerWidth - lastW) > 30) { lastW = window.innerWidth; render(); } });
   }
