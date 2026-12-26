@@ -1,7 +1,9 @@
 /* app/play.js — a lesson: the board, the cat's lines, hearts, the think-pause
    after a mistake and the result sheet after each card. A card is a puzzle
    (PuzzleController) or, with the player's share, an opening card (DrillController,
-   game/drill.js) — while the checked openings have moves to learn. Opening cards and the books
+   game/drill.js) — while the checked openings have moves to learn — or, with its own share, a mistake of the
+   player's games (app/mistakes.js inLesson: the «Ошибки» book). The two shares together above 100% — no puzzles,
+   openings and mistakes in proportion (pickKind). Opening cards and the books
    marked «more often» / «off» (PuzzleSource.pickLesson) are only for the main Solve (all books);
    a book chosen on the shelf gives its own puzzles and nothing else. Owns no chess logic. */
 (function () {
@@ -13,6 +15,7 @@
     const pl = Progress.current();
     end();
     session = { vol, board: null, puzzle: null, z: null };
+    if (vol.mixed && (pl.mistakeShare || 0) > 0 && !App.mistakes) App.loadGame().catch(e => console.warn('mistakes:', e));   // the mistakes' code, for the next cards
     Progress.markBusy(pl.id, true);
     App.show('play');
     loadPuzzle();
@@ -20,6 +23,7 @@
   function end() {
     if (!session) return;
     App.hidePause();
+    if (App.mistakes && App.mistakes.session() && App.mistakes.session().lesson) App.mistakes.end();
     if (session.puzzle) session.puzzle.dispose();
     if (session.board) session.board.destroy();
     session.puzzle = null; session.board = null;
@@ -38,6 +42,7 @@
         <div id="board"></div>
         <div class="side">
           <div class="study">${UI.cat()}<div class="bubble" id="say" aria-live="polite"></div></div>
+          <p class="mkfrom" hidden><b></b><span class="muted"></span></p>
           <div class="tools" id="tools"><span></span><div class="score" aria-label="${esc(T.t('ratingCap'))}">🏅 <b id="rating"></b></div></div>
           <div class="sheet card" id="sheet" hidden></div>
         </div>
@@ -63,10 +68,31 @@
     if (animate) { const s = el.querySelectorAll('svg')[left]; if (s) s.classList.add('lose'); }
   }
 
-  function loadPuzzle() {
+  /** The next card's kind in the main lesson by the player's shares (%): 'mistake', 'opening' or 'puzzle'; together
+      above 100 — no puzzles, the two in proportion. A kind with nothing to play gives way to the next. */
+  const sharesOf = pl => [Number.isFinite(pl.openingShare) ? pl.openingShare : CONFIG.drill.defaultShare, pl.mistakeShare || 0];
+  function pickKind(pl) {
+    const [o, m] = sharesOf(pl);
+    const r = Math.random() * Math.max(100, o + m);
+    return r < m ? 'mistake' : r < m + o ? 'opening' : 'puzzle';
+  }
+  function loadPuzzle(L) {
+    if (L) return finishLesson(L);   // a mistake card ended the lesson
     App.hidePause();
     const pl = Progress.current(), lesson = !!session.vol.mixed;   // the main Solve; else one book from the shelf
-    const card = lesson ? Drill.maybe(pl) : null;
+    // no mistakes' share — as before: an opening card by its share (Drill.maybe), else a puzzle
+    if (lesson && !(pl.mistakeShare > 0)) { const c = Drill.maybe(pl); if (c) return loadCard(c); }
+    const kind = lesson && pl.mistakeShare > 0 ? pickKind(pl) : 'puzzle';
+    const from = $('.mkfrom'); if (from) from.hidden = true;
+    if (kind === 'mistake' && App.mistakes) {
+      if (session.puzzle) { session.puzzle.dispose(); session.puzzle = null; }
+      session.z = null; session.card = null;
+      $('#sheet').hidden = true; $('#tools').hidden = false;
+      updateHeader();
+      if (App.mistakes.inLesson(session.board, loadPuzzle)) return;
+    }
+    // a mistake with none to play: an opening card if puzzles are off (the shares together 100 or more)
+    const card = kind === 'opening' || (kind === 'mistake' && sharesOf(pl)[0] + sharesOf(pl)[1] >= 100) ? Drill.pick(pl) : null;
     if (card) return loadCard(card);
     session.card = null;
     $('.hearts').hidden = false;
@@ -195,5 +221,5 @@
   }
 
   App.screen('play', playScreen, end);
-  App.play = { start, end, session: () => session };
+  App.play = { start, end, session: () => session, pickKind };
 })();

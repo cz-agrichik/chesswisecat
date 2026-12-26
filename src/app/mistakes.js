@@ -185,7 +185,21 @@
   function themeLeave() { if (look) { look.destroy(); look = null; } }
 
   /* ---------- playing ---------- */
-  let session = null;   // { theme, board, it, lastId, M (level/mistakes.js), timers }
+  let session = null;   // { theme, board, it, lastId, M (level/mistakes.js), timers, lesson? }
+  // lesson — a mistake played inside the main lesson (app/play.js, the player's share): its board and screen are the
+  // lesson's; { onNext } — the lesson's next card; the board is not ours to destroy
+  let lastInLesson = null;   // the last mistake played in lessons: not twice in a row
+  /** One mistake as a card of the main lesson, on its board: false — none to play (the lesson plays something else). */
+  function inLesson(board, onNext) {
+    const pl = Progress.current();
+    if (!itemsOf(pl).length) return false;
+    end();
+    session = { theme: null, board, it: null, lastId: lastInLesson, M: null, timers: new Set(), lesson: { onNext } };
+    say(T.t('mkPrep'));
+    const s = session;
+    Engines.mistakes().then(M => { if (session === s) { s.M = M; next(); } }, e => { console.warn('mistakes:', e); if (session === s) { end(); onNext(); } });
+    return true;
+  }
   function start(theme) {
     end();
     session = { theme, board: null, it: null, lastId: null, M: null, timers: new Set() };
@@ -197,8 +211,12 @@
     if (!session) return;
     App.hidePause();
     for (const t of session.timers) clearTimeout(t);
-    if (session.board) { session.board.setInteractive(null); session.board.onAttempt = () => {}; session.board.destroy(); }
-    const pl = Progress.current(); if (pl) Progress.markBusy(pl.id, false);
+    if (session.board) {
+      session.board.setInteractive(null); session.board.onAttempt = () => {};
+      if (session.lesson) { session.board.clearHints(); session.board.clearGlyphs(); } else session.board.destroy();
+    }
+    const from = $('.mkfrom'); if (session.lesson && from) from.hidden = true;
+    if (!session.lesson) { const pl = Progress.current(); if (pl) Progress.markBusy(pl.id, false); }
     session = null;
   }
   const later = (ms, fn) => { const s = session; const t = setTimeout(() => { if (session === s) { s.timers.delete(t); fn(); } }, ms); s.timers.add(t); };
@@ -248,6 +266,11 @@
     $('#sheet').hidden = true;
     if (!it) { say(T.t('mkEmpty')); return; }
     s.lastId = it.id; s.left = LIVES; s.slips = 0; s.guided = false; s.phase = 'intro';
+    if (s.lesson) lastInLesson = it.id;
+    $('#tools') && ($('#tools').hidden = false);
+    const from = $('.mkfrom'); if (from) from.hidden = false;
+    const hs = $('.hearts'); if (hs) hs.hidden = false;
+    s.board.clearHints(); s.board.clearGlyphs();
     lessonBar(Progress.lessonOf(pl));   // the lesson of the puzzles: the same 40 stars
     const g = (pl.games || []).find(x => x.id === it.gid);
     $('.mkfrom b').textContent = T.t('mkThemes')[it.theme];
@@ -348,6 +371,7 @@
     sh.querySelectorAll('.starrow .on').forEach((x, i) => { x.style.animationDelay = (i * 0.18) + 's'; });
     sh.hidden = false;
     sh.querySelector('[data-next]').onclick = () => {
+      if (s.lesson) { end(); return rec.lessonDone ? s.lesson.onNext(rec.lessonDone) : s.lesson.onNext(); }   // the main lesson goes on
       if (!rec.lessonDone) return next();
       end(); App.show('results', Object.assign({ vol: PuzzleSource.getMixed() }, rec.lessonDone)); UI.sound.big(); UI.confetti(150);
     };
@@ -357,5 +381,5 @@
   App.screen('mistakes', pageScreen);
   App.screen('mktheme', themeScreen, themeLeave);
   App.screen('mkplay', playScreen, end);
-  App.mistakes = { addGame, removeGame, itemsOf, KEY: MKBOOK_KEY, session: () => session, COL, weight, pick };
+  App.mistakes = { addGame, removeGame, itemsOf, KEY: MKBOOK_KEY, session: () => session, COL, weight, pick, inLesson, end };
 })();

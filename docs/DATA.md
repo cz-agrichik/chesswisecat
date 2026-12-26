@@ -120,8 +120,11 @@ white2000 — 17 глав → 14, ходы те же).
   JSON: `{ "players": [player…] }`.
 - Игрок (`v: 2`): `id, v, name, avatar, rating, bestRating, points, played, clean, lessonsDone, lesson,
   best { puzzleId: 0|1|2 }, recent [puzzleId], pauseSec, lang, gender ('n'|'m'|'f'), level (null | число),
-  history [entry], openings { id: { n, best, t0, got } }, openingShare, drill { on {id: true},
+  history [entry], openings { id: { n, best, t0, got } }, openingShare, mistakeShare, drill { on {id: true},
   fam? {id: true}, mv { moveKey: level }, lv? }, books { bookId: 'p'|'off' }, bookFlow, games? [game], gameRating, ratedGames, createdAt, updatedAt`.
+  `mistakeShare` (с v132, сайт) — % карточек урока из книги «Ошибки» (шкала как у openingShare; нет — 0); вместе с
+  openingShare больше 100 — задач нет, ошибки и дебюты пропорционально. ⚠️ совместимость: приложение поля не знает —
+  оставляет как было, но ошибок в уроки не даёт (книга «Ошибки» — только на этом устройстве сайта).
   `gameRating` (с v124, сайт) — игровой рейтинг: Эло по партиям с Майей «▶ Играть» (целое, не ниже 100; поля нет — 600).
   `ratedGames` (с v124, сайт) — id партий на рейтинг, которые ещё идут (до 20): когда партия кончилась, сайт меняет
   `gameRating` и убирает её отсюда (Progress.settleRated — и при открытии раздела игр, если её доиграли в приложении).

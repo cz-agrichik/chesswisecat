@@ -167,6 +167,8 @@ Texts.add('en', { name: "English", locale: 'en-GB',
   accToastOut: 'Signed out. The progress stays on this device.', accToastCancel: 'Not signed in — everything stays as it was.',
   accToastLater: 'OK, we\'ll ask next time.', accToastLocal: 'The account now has the same as this device.', accToastRemote: 'This device now has the same as the account.',
   // openings in lessons (game/drill.js) and the openings screen
+  mkShareLabel: 'Repeat mistakes in lessons', mkShares: ['Off', 'A little', 'Some', 'Faster', 'A lot', 'Only mistakes'],
+  mkShareOver: n => `With the openings it is ${n}% — no usual puzzles, only openings and mistakes (in proportion).`,
   drillShareLabel: 'Learn openings in lessons', drillShares: ['Don\'t', 'A little', 'Medium', 'Faster', 'A lot', 'Only openings'],
   opLearnInLessons: 'Learn in lessons', opView: 'Moves', opRun: 'Go through',
   opMastery: (l, n, s, g) => `Moves learned: ${l} of ${n}` + (g ? `, for sure: ${g}` : '') + (s ? ` · learning: ${s}` : ''),

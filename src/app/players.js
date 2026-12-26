@@ -30,7 +30,7 @@
       Editing saves every change at once (a quiet «Saved» in the header) — «Done» only closes. Creating keeps a
       draft until «Done». Changing the language redraws the form in that language straight away. */
   function playerModal(p, draft) {
-    const d = draft || { name: p ? p.name : '', av: p ? Progress.AVATARS.indexOf(p.avatar) : 0, ps: App.pauseSecOf(p), lang: p ? p.lang : T.lang(), gender: p ? p.gender : 'n', lv: p && p.level != null ? p.level : '', sh: p && Number.isFinite(p.openingShare) ? p.openingShare : CONFIG.drill.defaultShare, bf: PuzzleSource.flowWeight(p) };
+    const d = draft || { name: p ? p.name : '', av: p ? Progress.AVATARS.indexOf(p.avatar) : 0, ps: App.pauseSecOf(p), lang: p ? p.lang : T.lang(), gender: p ? p.gender : 'n', lv: p && p.level != null ? p.level : '', sh: p && Number.isFinite(p.openingShare) ? p.openingShare : CONFIG.drill.defaultShare, mk: p && Number.isFinite(p.mistakeShare) ? p.mistakeShare : 0, bf: PuzzleSource.flowWeight(p) };
     if (d.av < 0) d.av = 0;
     T.setLang(d.lang); T.setGender(d.gender);
     const SH = CONFIG.drill.shares, BF = CONFIG.bookPick.max;
@@ -54,6 +54,9 @@
             <div class="seg ps" role="radiogroup" aria-label="${esc(T.t('pauseLabel'))}">${CONFIG.pauseOptions.map(x => `<button type="button" class="segb" data-s="${x}" role="radio">${esc(x ? T.t('sec', x) : T.t('none'))}</button>`).join('')}</div></div>
           <div class="pf-row"><span class="pf-lbl">♞ ${esc(T.t('drillShareLabel'))}<b class="pf-val sh-val"></b></span>
             <input class="pf-range sh" name="sh" type="range" min="0" max="${SH.length - 1}" step="1" aria-label="${esc(T.t('drillShareLabel'))}"></div>
+          <div class="pf-row"><span class="pf-lbl">💡 ${esc(T.t('mkShareLabel'))}<b class="pf-val mk-val"></b></span>
+            <input class="pf-range mk" name="mk" type="range" min="0" max="${SH.length - 1}" step="1" aria-label="${esc(T.t('mkShareLabel'))}">
+            <small class="muted fieldhint mk-hint"></small></div>
           <div class="pf-row"><span class="pf-lbl">📚 ${esc(T.t('bookFlowLabel'))}<b class="pf-val bf-val"></b></span>
             <input class="pf-range bf" name="bf" type="range" min="0" max="${BF}" step="1" aria-label="${esc(T.t('bookFlowLabel'))}">
             <small class="muted fieldhint bf-hint"></small></div>
@@ -65,14 +68,19 @@
       </div></form>`);
     const mark = (sel, attr, val) => el.querySelectorAll(sel).forEach(x => { const on = x.dataset[attr] === String(val); x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
     const showAv = () => { el.querySelector('.pf-av').textContent = Progress.AVATARS[d.av]; mark('.avb', 'i', d.av); };
-    const showSh = () => { const i = Math.max(0, SH.indexOf(d.sh)); el.sh.value = i; el.querySelector('.sh-val').textContent = `${T.t('drillShares')[i]} · ${SH[i]}%`; el.sh.style.setProperty('--p', `${i / (SH.length - 1) * 100}%`); };
+    // the mistakes' share: as the openings'; together above 100% — no puzzles (the hint says so)
+    const showMk = () => {
+      const i = Math.max(0, SH.indexOf(d.mk)); el.mk.value = i; el.querySelector('.mk-val').textContent = `${T.t('mkShares')[i]} · ${SH[i]}%`; el.mk.style.setProperty('--p', `${i / (SH.length - 1) * 100}%`);
+      const hint = el.querySelector('.mk-hint'); hint.textContent = d.sh + d.mk > 100 ? T.t('mkShareOver', d.sh + d.mk) : ''; hint.hidden = !hint.textContent;
+    };
+    const showSh = () => { const i = Math.max(0, SH.indexOf(d.sh)); el.sh.value = i; el.querySelector('.sh-val').textContent = `${T.t('drillShares')[i]} · ${SH[i]}%`; el.sh.style.setProperty('--p', `${i / (SH.length - 1) * 100}%`); if (el.mk) showMk(); };
     // the weight of the normal flow beside the ⭐ books (CONFIG.bookPick): the hint counts this player's ⭐ books
     const showBf = () => {
       const probe = { books: p ? p.books : {}, bookFlow: d.bf }, n = PuzzleSource.lessonBooks(probe).more.length;
       el.bf.value = d.bf; el.querySelector('.bf-val').textContent = String(d.bf); el.bf.style.setProperty('--p', `${d.bf / BF * 100}%`);
       el.querySelector('.bf-hint').textContent = T.t('bookFlowHint', d.bf, n, Math.round(PuzzleSource.flowShare(probe) * 100), Math.round(PuzzleSource.moreShare(probe) * 100));
     };
-    showAv(); showSh(); showBf();
+    showAv(); showSh(); showMk(); showBf();
     mark('.ps .segb', 's', d.ps); mark('.lang .segb', 'l', d.lang); mark('.gen .segb', 'g', d.gender);
     el.nm.value = d.name; el.lv.value = d.lv;
 
@@ -84,7 +92,7 @@
       if (!p) return;
       clearTimeout(timer);
       const go = () => {
-        Progress.updatePlayer(p.id, { name: d.name, avatarIdx: d.av, pauseSec: d.ps, lang: d.lang, gender: d.gender, level: levelOf(), openingShare: d.sh, bookFlow: d.bf });
+        Progress.updatePlayer(p.id, { name: d.name, avatarIdx: d.av, pauseSec: d.ps, lang: d.lang, gender: d.gender, level: levelOf(), openingShare: d.sh, bookFlow: d.bf, mistakeShare: d.mk });
         saved.textContent = '✓ ' + T.t('saved'); saved.classList.add('on');
         clearTimeout(savedTimer); savedTimer = setTimeout(() => saved.classList.remove('on'), 1400);
       };
@@ -96,6 +104,7 @@
     el.querySelectorAll('.gen .segb').forEach(b => b.onclick = () => { d.gender = b.dataset.g; T.setGender(d.gender); mark('.gen .segb', 'g', d.gender); save(true); });
     el.querySelectorAll('.ps .segb').forEach(b => b.onclick = () => { d.ps = +b.dataset.s; mark('.ps .segb', 's', d.ps); save(true); });
     el.sh.oninput = () => { d.sh = SH[+el.sh.value]; showSh(); save(); };
+    el.mk.oninput = () => { d.mk = SH[+el.mk.value]; showMk(); save(); };
     el.bf.oninput = () => { d.bf = +el.bf.value; showBf(); save(); };
     el.nm.oninput = () => { d.name = el.nm.value; save(); };
     el.lv.oninput = () => { d.lv = el.lv.value; save(); };
@@ -111,7 +120,7 @@
     el.onsubmit = e => {
       e.preventDefault();
       if (p) { save(true); close(true); App.render(); }
-      else { Progress.addPlayer(d.name, d.av, d.ps, d.lang, d.gender, levelOf(), d.sh, d.bf); close(true); App.go('home'); }
+      else { Progress.addPlayer(d.name, d.av, d.ps, d.lang, d.gender, levelOf(), d.sh, d.bf, d.mk); close(true); App.go('home'); }
     };
     el.nm.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); el.nm.blur(); } };   // Enter on a phone keyboard: just hide it
     if (!p) setTimeout(() => el.nm.focus(), 60);

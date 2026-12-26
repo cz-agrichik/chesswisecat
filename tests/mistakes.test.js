@@ -127,6 +127,29 @@ module.exports = {
       return { w: [W({ lrn: 0 }), W({ lrn: 1 }), W({ lrn: 2 })], share: n.b / 3000, notLast: App.mistakes.pick(items, 'a').id };
     });
     assert(w.w.join() === [1, 1 / 3, 1 / 9].join() && w.share > 0.06 && w.share < 0.16 && w.notLast === 'b', 'the weights: ' + JSON.stringify(w));
+    // in the main lesson too, with the player's share (like the openings'): «Только ошибки» — the first card is a mistake
+    // of the book on the lesson's board (where it came from under the cat); solved — its sheet, «Дальше» — the next card
+    await p.evaluate(() => { Progress.updatePlayer(Progress.current().id, { mistakeShare: 100, openingShare: 0 }); App.play.start(PuzzleSource.getMixed()); });
+    await p.waitForSelector('.play .mkfrom:not([hidden])', { timeout: 60000 });
+    await p.waitForFunction(() => App.mistakes.session() && App.mistakes.session().phase === 'player', null, { timeout: 60000 });
+    const inl = await p.evaluate(() => ({ from: document.querySelector('.play .mkfrom b').textContent, lesson: /^Урок \d+$/.test(document.querySelector('.ptxt b').textContent), hearts: document.querySelectorAll('.hearts svg').length }));
+    assert(inl.from === 'Не воспользовались висячей фигурой' && inl.lesson && inl.hearts === 2, 'a mistake card in the lesson: ' + JSON.stringify(inl));
+    await shot(p, 'lesson-mistake');
+    await p.evaluate(() => { const b = App.play.session().board, m = ChessCore.findMove(b.state, 'f3h4'); b.onAttempt(m); });
+    await p.waitForSelector('#sheet:not([hidden]) [data-next]', { timeout: 60000 });
+    await p.click('#sheet [data-next]');
+    await p.waitForFunction(() => App.mistakes.session() && App.mistakes.session().lesson && document.querySelector('#sheet').hidden, null, { timeout: 60000 });
+    // the shares: both 100 — no puzzles, half and half; 20 and 0 — a fifth mistakes, the rest puzzles
+    const kinds = await p.evaluate(() => {
+      const r = Math.random, out = [];
+      for (const [o, m, x] of [[100, 100, 0.4], [100, 100, 0.6], [0, 20, 0.1], [0, 20, 0.3]]) { Math.random = () => x; out.push(App.play.pickKind({ openingShare: o, mistakeShare: m })); }
+      Math.random = r; App.play.end(); return out;
+    });
+    assert(kinds.join() === 'mistake,opening,mistake,puzzle', 'the kinds by the shares: ' + kinds);
+    // the setting: a slider beside the openings'; together above 100 — the hint
+    await p.evaluate(() => App.go('home'));
+    const kept = await p.evaluate(() => { const pl = Progress.current(); return [pl.mistakeShare, Progress._sync.sanitize(pl.id, JSON.parse(JSON.stringify(pl))).mistakeShare]; });
+    assert(kept.join() === '100,100', 'the share kept and synced: ' + kept);
     // the game deleted — its mistakes go too
     await p.evaluate(id => { App.mistakes.removeGame(Progress.current(), id); }, gid);
     assert(await p.evaluate(() => !Object.keys(JSON.parse(localStorage.getItem(App.mistakes.KEY))[Progress.current().id]).length), 'gone with the game');

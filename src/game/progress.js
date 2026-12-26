@@ -39,6 +39,7 @@ const Progress = (function () {
       pauseSec: CONFIG.mistakePauseSec, lang: 'en', gender: 'n', history: [], openings: {},
       level: null,   // the puzzle level set by a grown-up (null — by the rating); the rating itself is never edited
       openingShare: CONFIG.drill.defaultShare,   // % of a lesson's cards that are opening cards (game/drill.js)
+      mistakeShare: 0,   // % of a lesson's cards that are the player's mistakes (app/mistakes.js; with openings above 100 — no puzzles)
       drill: { on: {}, mv: {} },   // openings studied in lessons (on[id]) and the level of each learned move (mv['<position> <uci>'])
       books: {},   // a book in lessons (the main Solve): 'p' — more often, 'off' — never; not there — as usual (CONFIG.bookPick)
       bookFlow: CONFIG.bookPick.main,   // the weight of the normal flow beside the books marked «more often» (0…CONFIG.bookPick.max)
@@ -58,6 +59,7 @@ const Progress = (function () {
     if (Texts.isGender(v.gender)) p.gender = v.gender;
     p.level = cleanLevel(v.level);
     if (CONFIG.drill.shares.includes(+v.openingShare)) p.openingShare = +v.openingShare;
+    if (CONFIG.drill.shares.includes(+v.mistakeShare)) p.mistakeShare = +v.mistakeShare;
     if (validFlow(v.bookFlow)) p.bookFlow = v.bookFlow;
     if (v.books && typeof v.books === 'object') {
       for (const k of Object.keys(v.books).slice(0, 200)) if (BOOK_MODES.includes(v.books[k])) p.books[String(k).slice(0, 40)] = v.books[k];
@@ -174,7 +176,7 @@ const Progress = (function () {
   function ensureCurrent() { if (!S.players.find(p => p.id === S.currentId)) S.currentId = S.players[0] ? S.players[0].id : null; }
   const current = () => S.players.find(p => p.id === S.currentId) || null;
   function setCurrent(id) { S.currentId = id; const p = current(); if (p) S.lang = p.lang; save(); }
-  function addPlayer(name, avatarIdx, pauseSec, lang, gender, level, openingShare, bookFlow) {
+  function addPlayer(name, avatarIdx, pauseSec, lang, gender, level, openingShare, bookFlow, mistakeShare) {
     const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const p = fresh(id, cleanName(name) || Texts.avName(avatarIdx), AVATARS[avatarIdx]);
     if (pauseSec !== undefined) p.pauseSec = Math.min(30, int(pauseSec));
@@ -182,6 +184,7 @@ const Progress = (function () {
     if (Texts.isGender(gender)) p.gender = gender;
     if (level !== undefined) p.level = cleanLevel(level);
     if (CONFIG.drill.shares.includes(+openingShare)) p.openingShare = +openingShare;
+    if (CONFIG.drill.shares.includes(+mistakeShare)) p.mistakeShare = +mistakeShare;
     if (validFlow(bookFlow)) p.bookFlow = bookFlow;
     p.synced = false;
     S.players.push(p); S.currentId = p.id; save(); Cloud.push(p, 50);
@@ -189,7 +192,7 @@ const Progress = (function () {
   }
   /** Rename / change avatar / settings. Progress stays attached to the id. */
   /** level: a number — puzzles of that level; null — by the rating; undefined — leave as is. */
-  function updatePlayer(id, { name, avatarIdx, pauseSec, lang, gender, level, openingShare, bookFlow }) {
+  function updatePlayer(id, { name, avatarIdx, pauseSec, lang, gender, level, openingShare, bookFlow, mistakeShare }) {
     const p = S.players.find(x => x.id === id); if (!p) return null;
     if (name !== undefined) p.name = cleanName(name) || p.name;
     if (avatarIdx !== undefined && AVATARS[avatarIdx]) p.avatar = AVATARS[avatarIdx];
@@ -198,6 +201,7 @@ const Progress = (function () {
     if (Texts.isGender(gender)) p.gender = gender;
     if (level !== undefined) p.level = cleanLevel(level);
     if (openingShare !== undefined && CONFIG.drill.shares.includes(+openingShare)) p.openingShare = +openingShare;
+    if (mistakeShare !== undefined && CONFIG.drill.shares.includes(+mistakeShare)) p.mistakeShare = +mistakeShare;
     if (validFlow(bookFlow)) p.bookFlow = bookFlow;
     touch(p);
     return p;

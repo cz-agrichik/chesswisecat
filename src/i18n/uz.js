@@ -171,6 +171,8 @@ Texts.add('uz', { name: "Oʻzbekcha", locale: 'uz-UZ',
   accToastOut: 'Chiqdingiz. Natijalar shu qurilmada qoldi.', accToastCancel: 'Kirilmadi — hammasi avvalgidek qoldi.',
   accToastLater: 'Yaxshi, keyingi safar soʻraymiz.', accToastLocal: 'Akkauntda endi — bu qurilmadagidek.', accToastRemote: 'Bu qurilmada endi — akkauntdagidek.',
   // openings in lessons (game/drill.js) and the openings screen
+  mkShareLabel: 'Darslarda xatolarni takrorlash', mkShares: ['Takrorlamaslik', 'Asta-sekin', 'Oʻrtacha', 'Tezlashtirilgan', 'Zich', 'Faqat xatolar'],
+  mkShareOver: n => `Debyutlar bilan birga ${n}% — oddiy masalalar boʻlmaydi, faqat debyutlar va xatolar (mutanosib).`,
   drillShareLabel: 'Darslarda debyut oʻrganish', drillShares: ['Oʻrganmaslik', 'Sekin-asta', 'Oʻrtacha', 'Tezroq', 'Koʻp', 'Faqat debyutlar'],
   opLearnInLessons: 'Darslarda oʻrganish', opView: 'Yurishlar', opRun: 'Toʻliq oʻtish',
   opMastery: (l, n, s, g) => `Oʻrganilgan yurishlar: ${l} / ${n}` + (g ? `, puxta: ${g}` : '') + (s ? ` · oʻrganilmoqda: ${s}` : ''),
