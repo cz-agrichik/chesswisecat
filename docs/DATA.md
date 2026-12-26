@@ -151,9 +151,11 @@ white2000 — 17 глав → 14, ходы те же).
   ok: [удачные ходы — findGood: { ply, uci, cls, loss, share, very, pPlayed, mean, playedCp }],
   tr: [хитрые ходы — findTricky: { ply, uci, best, objA, objB, avgA, avgB, gain, mean, replies }],
   ev: [оценка Stockfish каждой позиции партии, с начальной: { cp } | { mate, win }] } } }`; у «не ошибки на нашем
-  уровне» (col 'g') — `up: { lv (null — и на 2600 нет), share, alts }` (с v131). (v — версия разбора: с v125 — 2, с v127 — 3, с v128 — 4, с v129 — 5, с v131 — 6;
+  уровне» (col 'g') — `up: { lv (null — и на 2600 нет), share, alts }` (с v131). (v — версия разбора: с v125 — 2, с v127 — 3, с v128 — 4, с v129 — 5, с v131 — 6, с v133 — 7;
   другая или нет — такая партия считается неразобранной). Номера тем (`theme`, и в «Ошибках», и в истории — `r` записи `k: 'm'`)
   не меняются: 0…5 — темы, 6 — без темы, 7 — не ошибка на нашем уровне, 8 — «зевок фигуры» (с v125; в списках первым), 9 — «праздная ошибка» (с v127; col 'i', зелёная; не в «Ошибках»).
+  Оценки Stockfish (с v134, только сайт, не синхронизируются): localStorage `chesswisecat.sfcache.v1`:
+  `{ "позиция сторона рокировки взятие_на_проходе": [{ cp } | { mate, win }, лучший ход uci | null] }` — последние 6000.
   И раздел «Ошибки» (с v119, только сайт; src/app/mistakes.js; только ошибки тем 8, 0…5): localStorage `chesswisecat.mistakebook.v1`:
   `{ playerId: { "gameId:ply": { id, gid, ply, fen0, opp, fen, uci, cls, theme, col, alts, lv, t, n, ok, lrn, s, last } } }`
   (lv — уровень разбора, lrn — сколько раз подряд решена сразу: вес в выборе 3^−lrn).

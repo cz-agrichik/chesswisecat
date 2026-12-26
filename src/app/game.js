@@ -142,7 +142,7 @@
   // the analysis's version: one kept from an earlier version (v: none — 1) counts as not analysed in the list — its
   // «Анализировать» comes back (and «Анализировать все» takes it), so new rules reach the games analysed before
   // (2 — «зевок фигуры», the good moves ! !!; 3 — idle mistakes)
-  const MK_V = 6;   // 6 — the thermometer (ev), «не ошибка на нашем уровне» tried at higher levels (up)   // earlier: 3 — idle mistakes; 4 — tricky (!?), good ones not where too good anyway; 5 — tricky: +60 own, +10 over the best
+  const MK_V = 7;   // 7 — up: both sides at the level tried (as investigate)   // 6 — the thermometer (ev), «не ошибка на нашем уровне» tried at higher levels (up)   // earlier: 3 — idle mistakes; 4 — tricky (!?), good ones not where too good anyway; 5 — tricky: +60 own, +10 over the best
   const fresh = r => !!r && r.v === MK_V;
   // Two things about a mistake, two colours (v129):
   //  - how bad it is — SEV_COL by its class (as the analysis page: level/annotate.js CLASSES): the mark on the board and
@@ -151,16 +151,36 @@
   //    avoid — red, could avoid — yellow, no theme — slate, expected at the level — grey (nothing to say), idle — green.
   const MK_COL = { r: '#DF5353', y: '#E8B10C', n: '#7C8DB5', g: '#9AA0A6', i: '#22AC38' };
   const SEV_COL = ['#16723A', '#7CC46A', '#B5C934', '#F2C230', '#F08A24', '#D9343B', '#7A1428'];
-  // Stockfish for the analysis: the same position asked once (the moves of a game repeat little, its lines often)
+  // Stockfish for the analysis: the same position asked once — and its answer kept on this device (SF_KEY, the last
+  // SF_MAX positions), so the analysis, «Разобрать подробнее» and playing the mistakes (app/mistakes.js) judge a
+  // position alike even on another day: Stockfish with a time limit answers a little differently each time, and at
+  // a few centipawns that changes a move's class. The key — the position, the side, castling, en passant (no clocks).
+  const SF_KEY = 'chesswisecat.sfcache.v1', SF_MAX = 6000;
   const sfMemo = new Map();
+  let sfStore = null, sfTimer = 0;
+  const sfKey = fen => fen.split(' ').slice(0, 4).join(' ');
+  function sfLoad() {
+    if (sfStore) return sfStore;
+    try { sfStore = new Map(Object.entries(JSON.parse(localStorage.getItem(SF_KEY)) || {})); } catch (e) { sfStore = new Map(); }
+    return sfStore;
+  }
+  function sfKeep(key, r) {
+    const st = sfLoad();
+    st.delete(key); st.set(key, [r.score, r.best || null]);
+    while (st.size > SF_MAX) st.delete(st.keys().next().value);   // the oldest first
+    clearTimeout(sfTimer);
+    sfTimer = setTimeout(() => { try { localStorage.setItem(SF_KEY, JSON.stringify(Object.fromEntries(sfStore))); } catch (e) { /* full: kept for this visit */ } }, 800);
+  }
   function sfFor(fen) {
-    if (!sfMemo.has(fen)) {
-      const s = ChessCore.parseFEN(fen), st = ChessCore.status(s);
-      sfMemo.set(fen, st === 'mate' ? Promise.resolve({ score: { mate: 0, win: ChessCore.other(s.turn) }, best: null })
+    const key = sfKey(fen);
+    if (!sfMemo.has(key)) {
+      const s = ChessCore.parseFEN(fen), st = ChessCore.status(s), kept = sfLoad().get(key);
+      sfMemo.set(key, st === 'mate' ? Promise.resolve({ score: { mate: 0, win: ChessCore.other(s.turn) }, best: null })
         : st === 'stalemate' ? Promise.resolve({ score: { cp: 0 }, best: null })
-        : Engines.analyse(fen).catch(e => { sfMemo.delete(fen); throw e; }));
+        : kept ? Promise.resolve({ score: kept[0], best: kept[1] })
+        : Engines.analyse(fen).then(r => { sfKeep(key, r); return r; }, e => { sfMemo.delete(key); throw e; }));
     }
-    return sfMemo.get(fen);
+    return sfMemo.get(key);
   }
   /** Find the child's mistakes and good moves in a game at `lv` (Maia loaded if needed); kept on this device.
       onTick(text, 0…1). */
@@ -358,9 +378,10 @@
     /** «Не ошибка на нашем уровне», tried higher: from which level it is one, and what is played there. */
     const upText = (x, k) => {
       const alts = x.up.alts.map(a => `<b>${esc(sanAt(k - 1, a.uci))}</b> <small>${esc(pcText(a.p))}</small>`).join(', ');
-      return `<p class="mkalts">${esc(x.up.lv ? T.t('mkUp', x.up.lv, pcText(x.up.share)) : T.t('mkUpNone', 2600, pcText(x.up.share)))}</p>`
-        + (alts ? `<p class="mkalts">${esc(T.t('mkUpAlts', x.up.lv || 2600))}: ${alts}</p>` : '')
-        + `<small class="mkshare">${esc(T.t('mkShare', pcText(x.share), lv0()))}</small>`;
+      // first how it is at our level, then from which level it is a mistake and what is found there
+      return `<p class="mkalts">${esc(T.t('mkUpOurs', lv0(), pcText(x.share)))}</p>`
+        + `<p class="mkalts">${esc(x.up.lv ? T.t('mkUp', x.up.lv, pcText(x.up.share)) : T.t('mkUpNone', 2600, pcText(x.up.share)))}</p>`
+        + (alts ? `<p class="mkalts">${esc(T.t('mkUpAlts', x.up.lv || 2600))}: ${alts}</p>` : '');
     };
     const lv0 = () => (mistakesOf(Progress.current(), rec.id) || {}).lv || MK_LEVEL;
     // «Разобрать подробнее»: the half-move the move was made from — what players of a level (ours by default) play there,
@@ -836,5 +857,5 @@
   App.screen('games', gamesScreen);
   App.screen('game', gameScreen, end);
   App.screen('gameview', viewScreen, endView);
-  App.game = { now: () => g, pgn: pgnOf, fileName: fileOf, allPgn, allFileName: allFileOf, myLevel, levelsOf, LEVELS_KEY, MISTAKES_KEY, mistakesOf };
+  App.game = { now: () => g, pgn: pgnOf, fileName: fileOf, allPgn, allFileName: allFileOf, myLevel, levelsOf, LEVELS_KEY, MISTAKES_KEY, mistakesOf, sfFor, SF_KEY };
 })();

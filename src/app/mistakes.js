@@ -226,7 +226,8 @@
     el.innerHTML = Array.from({ length: LIVES }, (_, i) => UI.heart(i < left ? 'full' : 'lost')).join('');
     if (animate) { const s = el.querySelectorAll('svg')[left]; if (s) s.classList.add('lose'); }
   }
-  const sf = fen => Engines.analyse(fen);
+  // Stockfish as the analysis asked it (app/game.js sfFor: kept on this device) — the same judgement of a position
+  const sf = fen => (App.game && App.game.sfFor ? App.game.sfFor(fen) : Engines.analyse(fen));
 
 
   function playScreen() {

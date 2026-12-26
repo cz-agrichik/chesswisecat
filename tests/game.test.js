@@ -222,7 +222,7 @@ module.exports = {
     const mk = await p.evaluate(id => ({ sum: document.querySelector('.gvmsum').innerText.replace(/\s+/g, ' ').trim(), marked: document.querySelectorAll('.gvm.mk').length, good: [...document.querySelectorAll('.gvm.ok .mkm')].map(i => i.textContent),
       stored: JSON.parse(localStorage.getItem(App.game.MISTAKES_KEY))[Progress.current().id][id], inProgress: JSON.stringify(Progress.current()).includes('"col"') }), gid);
     // and the good moves (! — exact or good, !! — very): marked too, counted under the mistakes
-    assert(mk.stored.v === 6 && Array.isArray(mk.stored.ev) && mk.stored.ev.length === 25 && mk.stored.x.filter(x => x.col === 'g').every(x => x.up && (x.up.lv === null || x.up.lv > 800) && Array.isArray(x.up.alts)) && Array.isArray(mk.stored.tr) && mk.stored.tr.every(t => t.gain >= 60 && t.avgB - t.objB >= 60 && t.avgB - t.avgA >= 10 && t.best !== t.uci && t.mean < 600) && mk.stored.ok.every(g => g.mean < 600 && typeof g.playedCp === 'number') && Array.isArray(mk.stored.ok) && mk.good.join() === mk.stored.ok.filter(g => !mk.stored.x.some(e => e.ply === g.ply) && !mk.stored.tr.some(e => e.ply === g.ply)).map(g => (g.very ? '!!' : '!')).join()
+    assert(mk.stored.v === 7 && Array.isArray(mk.stored.ev) && mk.stored.ev.length === 25 && mk.stored.x.filter(x => x.col === 'g').every(x => x.up && (x.up.lv === null || x.up.lv > 800) && Array.isArray(x.up.alts)) && Array.isArray(mk.stored.tr) && mk.stored.tr.every(t => t.gain >= 60 && t.avgB - t.objB >= 60 && t.avgB - t.avgA >= 10 && t.best !== t.uci && t.mean < 600) && mk.stored.ok.every(g => g.mean < 600 && typeof g.playedCp === 'number') && Array.isArray(mk.stored.ok) && mk.good.join() === mk.stored.ok.filter(g => !mk.stored.x.some(e => e.ply === g.ply) && !mk.stored.tr.some(e => e.ply === g.ply)).map(g => (g.very ? '!!' : '!')).join()
       && mk.stored.ok.every(g => g.cls <= 1 && g.share < 0.3) && (!mk.stored.ok.length || /Удачные ходы: !! — \d+, ! — \d+/.test(mk.sum)),
       'the good moves: ' + JSON.stringify([mk.good, mk.sum, mk.stored.v, (mk.stored.ev || []).length, mk.stored.x.map(x => [x.col, x.up])]));
     if (mk.stored.ok.length) {   // a good move picked: its mark on the board, what kind, how few play as good
@@ -298,6 +298,10 @@ module.exports = {
     const mo = await p.evaluate(() => ({ lv: document.querySelector('[data-mlv]').value, rows: [...document.querySelectorAll('.gvmore-list li')].map(li => li.innerText.replace(/\s+/g, ' ')), on: document.querySelector('.gvmore-list li.on') && document.querySelector('.gvmore-list li.on').innerText }));
     assert(mo.lv === '800' && mo.rows.length >= 2 && mo.rows.every(r => /^\S+ [\d.,]+% (точный ход|хороший ход|сомнительный ход|неточность|ошибка|серьёзная ошибка|зевок) \(/.test(r)) && /^d3 .*← в партии$/.test(mo.on.replace(/\s+/g, ' ')),
       'investigate more: ' + JSON.stringify(mo));
+    // the same Stockfish as the analysis (kept on this device): the move played judged here as in the move's line above
+    const same = await p.evaluate(() => [document.querySelector('.gvmhead .gvdelta').textContent.split('→')[1].trim(), /\(([^)]+)\)/.exec(document.querySelector('.gvmore-list li.on small').textContent)[1],
+      Object.keys(JSON.parse(localStorage.getItem(App.game.SF_KEY)) || {}).length]);
+    assert(same[0] === same[1] && same[2] > 10, 'the same judgement as the analysis, kept: ' + same);
     await shot(p, 'game-view-more');
     await p.selectOption('[data-mlv]', '1500');
     await p.waitForFunction(() => /игроки 1500/.test(document.querySelector('.gvmore-now').textContent), null, { timeout: 120000 });
@@ -311,7 +315,7 @@ module.exports = {
     }, gid2);
     await p.waitForSelector('.gview'); await p.click('.gvm[data-k="5"]');
     const upt = await p.evaluate(() => [document.querySelector('.gvmk').innerText.replace(/\s+/g, ' '), document.querySelectorAll('#board .arrow.alt').length]);
-    assert(up && /🤷 Ожидаемая ошибка.*Ошибкой это становится с уровня 1200: там хороший ход находят 34% игроков\. Игроки 1200 нашли бы: ♘xh4 34%/.test(upt[0]) && upt[1] === 1, 'not ours, tried higher: ' + JSON.stringify(upt));
+    assert(up && /🤷 Ожидаемая ошибка.*На уровне 800 хороший ход здесь находят только \d+% игроков\. Ошибкой это становится с уровня 1200: там хороший ход находят 34% игроков\. Игроки 1200 нашли бы: ♘xh4 34%/.test(upt[0]) && upt[1] === 1, 'not ours, tried higher: ' + JSON.stringify(upt));
     // another move — Maia's: its name and the thermometer's change; nothing of a mistake; the section kept open there
     await p.click('.gvm[data-k="2"]');
     const op = await p.evaluate(() => ({ head: document.querySelector('.gvmhead').innerText.replace(/\s+/g, ' '), glyph: !!document.querySelector('#board .glyph'), mk: !!document.querySelector('.gvmk .mkh') }));

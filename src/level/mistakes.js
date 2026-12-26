@@ -254,7 +254,8 @@ export async function findMistakes({ core, sf, maia, plies, colour, level, oppo,
   let left = out.map((o, i) => [o, bad[i]]).filter(([o]) => o.theme === NOT_OURS);
   for (let L = level + UP_STEP; left.length; L += UP_STEP) {
     const lv = Math.min(L, UP_TOP), next = [];
-    const r = await maia(left.map(([, x]) => ({ fen: x.p.fen, priorFens: x.p.prior, selfElo: lv, oppoElo: oppo || level })));
+    // both sides at that level — as «Разобрать подробнее» (investigate) asks Maia, so the two give the same numbers
+    const r = await maia(left.map(([, x]) => ({ fen: x.p.fen, priorFens: x.p.prior, selfElo: lv, oppoElo: lv })));
     await Promise.all(left.map(async ([o, x], i) => {
       const lim = goodTo(x.cls);
       const good = (await Promise.all(cut(r[i].moves).filter(([u]) => u !== x.p.uci).map(async ([u, q]) => {
