@@ -4,9 +4,11 @@
      at a time, each game with whom / when / which speed / how it went; ticked by hand; an aborted or Chess960 one —
      not shown; opened ones — «уже открыта», not again; the login's side — the child's;
    - the player's nicknames (players.js, kept in the progress: Progress.cleanNicks);
-   - «В мои игры» in the viewer: the side by a nickname (else the side it was opened as, else asked); the game leaves
-     «Анализ партии» for «Мои игры» (the child's result there); an analysis already there — the child's side of it into
-     «Ошибки» («Из партии с <the other side>, …»).
+   - «В мои игры» in the viewer: the side by a nickname (else the side it was opened as, else asked); the game becomes a
+     game of «Мои игры» (Progress.addOuterGame: in the progress, synced; its id 'g_…', whom with, the Elo, where from,
+     how it ended), by when it was played; it leaves «Анализ партии»; an analysis already there goes with it, the
+     child's side of it into «Ошибки» («Из партии с <the opponent>, …»); its PGN — the people as they were;
+   - a game moved by v140 (kept among the opened ones) — carried over.
    - the section's name: «Мои игры». */
 const fs = require('fs'), path = require('path');
 const { openApp, onePlayer, assert, shot } = require('./helpers');
@@ -115,16 +117,23 @@ module.exports = {
     await p.waitForSelector('.gvstory:not([hidden])', { timeout: 600000 });
     assert(await p.evaluate(id => !App.mistakes.itemsOf(Progress.current()).some(it => it.gid === id), mineId), 'not in «Ошибки» while in «Анализ партии»');
     await p.click('[data-mine]');
-    await p.waitForFunction(() => document.querySelector('[data-mine]').hidden);
-    const moved = await p.evaluate(id => {
-      const pl = Progress.current(), g = App.game.importsOf(pl).find(x => x.id === id), book = App.mistakes.itemsOf(pl).filter(it => it.gid === id);
-      return { mine: g.mine, c: g.c, t: g.t === g.t0, book: book.map(it => it.ply % 2), n: book.length };
+    // the viewer shows it again — now a game of «Мои игры» (its id 'g_…', no «В мои игры» any more)
+    await p.waitForFunction(() => document.querySelector('.gview') && document.querySelector('[data-mine]').hidden && (Progress.current().games || []).length === 1);
+    const moved = await p.evaluate(old => {
+      const pl = Progress.current(), g = pl.games[0], book = App.mistakes.itemsOf(pl).filter(it => it.gid === g.id);
+      return { g, outer: Progress.isOuterGame(g), left: App.game.importsOf(pl).some(x => x.id === old), an: !!App.game.mistakesOf(pl, g.id) && !App.game.mistakesOf(pl, old),
+        book: book.map(it => it.ply % 2), n: book.length, synced: Progress._sync.sanitize(pl.id, JSON.parse(JSON.stringify(pl))).games[0] };
     }, mineId);
-    assert(moved.mine === 1 && moved.c === 'w' && moved.t && moved.n > 0 && moved.book.every(x => x === 0), 'moved, white by the nickname, its white mistakes in «Ошибки»: ' + JSON.stringify(moved));
-    // ✕ — «Мои игры»: there, with the child's result; not in «Анализ партии» any more
+    const g1 = moved.g;
+    assert(moved.outer && /^g_/.test(g1.id) && g1.c === 'w' && g1.res === 'loss' && g1.why === 'resign' && g1.op === 'Opp' && g1.src === 'pgn' && !g1.oe && g1.e === 1500
+      && g1.t0 === g1.t && g1.m.split(' ').length === 10 && !moved.left && moved.an, 'moved into the games: ' + JSON.stringify(moved).slice(0, 400));
+    assert(moved.n > 0 && moved.book.every(x => x === 0), 'its white mistakes in «Ошибки»: ' + JSON.stringify(moved.book));
+    assert(JSON.stringify(moved.synced) === JSON.stringify(g1), 'kept as is by the progress (synced): ' + JSON.stringify(moved.synced));
+    // ✕ — «Мои игры»: there, with the child's result and whom with; not in «Анализ партии» any more
     await p.click('[data-quit]'); await p.waitForSelector('.games:not(.imports)');
-    const mg = await p.evaluate(id => { const r = document.querySelector(`.grow[data-gid="${id}"]`); return r && r.querySelector('.gres').textContent; }, mineId);
-    assert(mg === '🙀', 'in «Мои игры», lost as white: ' + mg);
+    const mg = await p.evaluate(id => { const r = document.querySelector(`.grow[data-gid="${id}"]`); return r && [r.querySelector('.gres').textContent, r.querySelector('b').textContent, r.querySelector('small:not(.gtime)').textContent]; }, g1.id);
+    assert(mg && mg[0] === '🙀🏳' && mg[1] === 'Club' && /^📄 · с Opp · белыми/.test(mg[2]), 'in «Мои игры»: ' + JSON.stringify(mg));
+    await shot(p, 'import-mine-list');
     await p.evaluate(() => App.go('analysis')); await p.waitForSelector('.imports');
     assert(await p.evaluate(id => !document.querySelector(`.grow[data-gid="${id}"]`) && !!document.querySelector('.grow[data-gid^="i"]'), mineId), 'gone from «Анализ партии»');
     // «Ошибки»: where it came from
@@ -134,11 +143,25 @@ module.exports = {
     assert(from.some(t => /^Из партии с Opp, /.test(t)), 'where it came from: ' + JSON.stringify(from));
     await shot(p, 'import-mine-mistakes');
 
-    // the Lichess one (opened as the login's side, no nickname for it): «В мои игры» — that side, not asked
+    // the Lichess one (opened as the login's side, no nickname for it): «В мои игры» — that side, not asked; its PGN
     await p.evaluate(id => App.viewGame(id), lg.id); await p.waitForSelector('.gview');
     await p.click('[data-mine]');
-    await p.waitForFunction(() => document.querySelector('[data-mine]').hidden);
-    assert(await p.evaluate(id => { const g = App.game.importsOf(Progress.current()).find(x => x.id === id); return g.mine === 1 && g.c === 'w' && !document.querySelector('.impask'); }, lg.id), 'the Lichess game: white, not asked');
+    await p.waitForFunction(() => (Progress.current().games || []).length === 2);
+    const g2 = await p.evaluate(() => Progress.current().games.find(g => g.src));
+    assert(g2.c === 'w' && g2.res === 'win' && g2.why === 'mate' && g2.op === 'Opp1' && g2.oe === 1480 && g2.ye === 1500 && g2.e === 1480 && g2.me === 1500
+      && g2.src === 'lichess:abcd1234' && g2.t0 === Date.UTC(2026, 11, 20, 10) && !(await p.evaluate(() => !!document.querySelector('.impask'))), 'the Lichess game: ' + JSON.stringify(g2));
+    // newest first by when played: the Lichess game (20 Dec) before the club one (1 Dec)
+    assert(await p.evaluate(() => Progress.current().games.map(g => g.src).join() === 'lichess:abcd1234,pgn'), 'by when played');
+    const pgn = await p.evaluate(() => App.game.pgn(Progress.current(), Progress.current().games[0]));
+    assert(/\[Site "https:\/\/lichess\.org\/abcd1234"\]/.test(pgn) && /\[White "Тёма"\]/.test(pgn) && /\[Black "Opp1"\]/.test(pgn) && /\[WhiteElo "1500"\]/.test(pgn)
+      && /\[BlackElo "1480"\]/.test(pgn) && /\[BlackType "human"\]/.test(pgn) && /\[EndReason "Checkmate"\]/.test(pgn) && !/Maia/.test(pgn), 'its PGN: ' + pgn);
+    // v140 kept a moved game among the opened ones (mine: 1): now — a game of «Мои игры»
+    await p.evaluate(() => { const pl = Progress.current(), all = JSON.parse(localStorage.getItem(App.game.IMPORTS_KEY));
+      all[pl.id].push({ id: 'iold1', imp: 1, mine: 1, t0: Date.UTC(2026, 10, 1), t: Date.UTC(2026, 10, 1), c: 'b', m: 'e2e4 e7e5', R: '0-1', W: 'X', B: 'Тёма2', WE: '', BE: '', nm: '', ds: '', pgn: '' });
+      localStorage.setItem(App.game.IMPORTS_KEY, JSON.stringify(all)); });
+    await p.evaluate(() => App.go('games')); await p.waitForSelector('.games:not(.imports)');
+    const mig = await p.evaluate(() => [Progress.current().games.length, App.game.importsOf(Progress.current()).some(x => x.mine), Progress.current().games[2] && [Progress.current().games[2].op, Progress.current().games[2].res, Progress.current().games[2].c]]);
+    assert(mig[0] === 3 && !mig[1] && JSON.stringify(mig[2]) === '["X","win","b"]', 'the v140 one carried over: ' + JSON.stringify(mig));
     await p.close();
   },
 };

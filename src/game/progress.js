@@ -14,9 +14,15 @@ const Progress = (function () {
   const NAME_MAX = 14;
   const HISTORY_MAX = 1500;   // last entries kept per player for the history screen (puzzles, openings, games; 400 before v96)
   const LEVEL_MAX = 3000;   // the puzzle level set by hand: 0 … LEVEL_MAX
-  const GAMES_MAX = 100;    // finished games with Maia kept per player (the oldest go); games being played — up to 20
+  const GAMES_MAX = 100;    // finished games kept per player (the oldest go); games being played (with Maia) — up to 20
   const GAME_NAME_MAX = 80, GAME_DESC_MAX = 1000;   // a game's name (one line) and description (lines), as the child typed them
-  const GAME_ENDS = ['mate', 'stalemate', 'repetition', 'fifty', 'material', 'resign'];
+  // how a game ended; 'time' (lost on time) and 'agreed' (a draw agreed) — only games played elsewhere (with v141)
+  const GAME_ENDS = ['mate', 'stalemate', 'repetition', 'fifty', 'material', 'resign', 'time', 'agreed'];
+  /** A game the child played elsewhere (Lichess, a club, a PGN — «В мои игры», app/game.js), not with Maia: its id
+      'g_…' (a game with Maia — 'g' and the time in base 36, never «_»); e — the opponent's Elo, me — the child's
+      (600…2600, as Maia's levels: the analysis counts with them), op — the opponent's name, oe / ye — the Elo as
+      written (none — not known), src — where from ('pgn' | 'lichess:<id>'). */
+  const isOuterGame = g => !!g && typeof g.id === 'string' && g.id.startsWith('g_');
   const BOOK_MODES = ['p', 'off'];   // a book in lessons: more often / switched off (player.books)
   const validFlow = x => Number.isInteger(x) && x >= 0 && x <= CONFIG.bookPick.max;   // player.bookFlow
   const S = { players: [], currentId: null, muted: !CONFIG.soundOnByDefault, lang: 'en', deleted: {} };
@@ -400,7 +406,26 @@ const Progress = (function () {
     // the description: its lines kept (no more than one empty line in a row), the spaces at their ends dropped
     const ds = typeof g.ds === 'string' ? g.ds.replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, GAME_DESC_MAX).trim() : '';
     if (ds) out.ds = ds;
+    // a game played elsewhere: whom with, their Elo and the child's as written, where from
+    const op = typeof g.op === 'string' ? g.op.replace(/\s+/g, ' ').trim().slice(0, 60).trim() : '';
+    if (op) out.op = op;
+    for (const k of ['oe', 'ye']) { const v = int(g[k], 0); if (v > 0 && v <= 4000) out[k] = v; }
+    if (typeof g.src === 'string' && /^(pgn|lichess:[A-Za-z0-9]{8})$/.test(g.src)) out.src = g.src;
     return out;
+  }
+  /** «В мои игры»: a game the child played elsewhere, finished (res, why), into the games — by when it was played
+      (the list: newest first); no history entry, no game rating (not played here). Kept as the finished games are:
+      the newest GAMES_MAX — an older one may not stay (then null). x: { t0, c, m, res, why, nm?, ds?, op?, oe?, ye?, src?, me }. */
+  function addOuterGame(p, x) {
+    const id = 'g_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const lv = v => (v > 0 ? v : 0);
+    const g = cleanGame(Object.assign({}, x, { id, t: x.t0, e: lv(x.oe) || 1500, me: lv(x.ye) || x.me }));
+    if (!g || !g.res) return null;
+    const all = (p.games || []).slice(), at = all.findIndex(y => y.res && y.t < g.t);
+    all.splice(at < 0 ? all.length : at, 0, g);
+    p.games = all.filter(y => !y.res).slice(0, 20).concat(all.filter(y => y.res).slice(0, GAMES_MAX));
+    touch(p);
+    return gameOf(p, id);
   }
   const gameMoves = g => (g.m ? g.m.split(' ') : []);
   const gameOf = (p, id) => (p && p.games || []).find(g => g.id === id) || null;
@@ -490,6 +515,7 @@ const Progress = (function () {
     AVATARS, NAME_MAX, HISTORY_MAX, cleanNicks, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
     record, recordMistake, recordOpening, openingWindow, setDrillOn, setDrillFam, recordDrill, pointsFor, expected, lessonOf, volumeStats, bookMode, setBookMode,
     startGame, gameMove, endGame, gameLevel, settleRated, isRated, deleteGame, setGameInfo, gameOf, gameMoves, GAMES_MAX, GAME_NAME_MAX, GAME_DESC_MAX,
+    addOuterGame, isOuterGame, GAME_ENDS,
     family, normFamily, familyEmpty, applyFamily, canon, hasProgress,
     initCloud: () => Cloud.init(), markBusy: (id, on) => Cloud.markBusy(id, on),
     onChange: fn => listeners.add(fn),

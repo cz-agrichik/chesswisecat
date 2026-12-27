@@ -31,14 +31,12 @@
   const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
   const COL = { r: '#DF5353', y: '#E8B10C', n: '#9AA0A6', g: '#22AC38' };   // as the game viewer (app/game.js MK_COL)
 
-  /** Where a mistake came from: «Из партии с Майей 800, 27 дек.» — or, a game of the child's from elsewhere («В мои
-      игры», app/game.js: in chesswisecat.imports.v1 with mine), «Из партии с <the other side>, …». */
+  /** Where a mistake came from: «Из партии с Майей 800, 27 дек.» — or, a game the child played elsewhere («В мои
+      игры», Progress.isOuterGame), «Из партии с <the opponent>, …». */
   function fromText(pl, it, fmt) {
     const g = (pl.games || []).find(x => x.id === it.gid);
-    if (g) return T.t('mkFrom', g.e, fmt(new Date(g.t0)));
-    let x = null;
-    try { x = ((JSON.parse(localStorage.getItem('chesswisecat.imports.v1') || '{}') || {})[pl.id] || []).find(y => y.id === it.gid); } catch (e) { /* none */ }
-    return x ? T.t('mkFromImp', x.c === 'b' ? x.W : x.B, fmt(new Date(x.t0))) : '';
+    if (!g) return '';
+    return Progress.isOuterGame(g) ? T.t('mkFromImp', g.op || T.t('outerOpp'), fmt(new Date(g.t0))) : T.t('mkFrom', g.e, fmt(new Date(g.t0)));
   }
 
   /* ---------- the book ---------- */

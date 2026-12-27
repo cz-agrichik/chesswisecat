@@ -31,14 +31,20 @@
   const fullMoves = g => Math.ceil(Progress.gameMoves(g).length / 2);
   const RES_ICON = { win: '🏆', loss: '🙀', draw: '🤝' };
   // how it ended, as a small mark on the result's icon (the words — only in its hint: the list has no words for it)
-  const WHY_MARK = { mate: '#', stalemate: '=', repetition: '↻', fifty: '50', material: '½', resign: '🏳' };
+  const WHY_MARK = { mate: '#', stalemate: '=', repetition: '↻', fifty: '50', material: '½', resign: '🏳', time: '⏱', agreed: '½' };
   const resText = g => (g.imp ? T.t('impResult')[g.R] || g.R : `${T.t('gameResult')[g.res]} · ${T.t('gameEnd')[g.why]}`);
   /** Who played whom, White first: «Тёма — Майя 900» — a game's name until it is given its own; an imported one — the
       names of its PGN. */
-  const vsTitle = (pl, g) => (g.imp ? `${g.W} — ${g.B}` : (g.c === 'b' ? [T.t('gamesVs', g.e), pl.name] : [pl.name, T.t('gamesVs', g.e)]).join(' — '));
+  const vsTitle = (pl, g) => (g.imp ? `${g.W} — ${g.B}` : (g.c === 'b' ? [oppName(g), pl.name] : [pl.name, oppName(g)]).join(' — '));
+  /** A game of «Мои игры» played elsewhere (Progress.isOuterGame: «В мои игры»), not with Maia. */
+  const outer = g => Progress.isOuterGame(g);
+  /** The child's opponent in a game of theirs: «Майя 900», or the name of the one played elsewhere. */
+  const oppName = g => (outer(g) ? g.op || T.t('outerOpp') : T.t('gamesVs', g.e));
+  /** «с Майей 900» — or, played elsewhere, «с Opp1 (1480)». */
+  const vsLabel = g => (outer(g) ? T.t('outerVs', g.op || T.t('outerOpp'), g.oe || '') : T.t('gamesVs', g.e));
   /** The sides a game's analysis looks at: the child's; an imported game whose side is not known — both. */
   const sidesOf = g => (g.c ? [g.c] : ['w', 'b']);
-  const nameOf = (pl, g, c) => (g.imp ? (c === 'w' ? g.W : g.B) : c === g.c ? pl.name : T.t('gamesVs', g.e));
+  const nameOf = (pl, g, c) => (g.imp ? (c === 'w' ? g.W : g.B) : c === g.c ? pl.name : oppName(g));
 
   /* ================= games from a PGN file («Открыть PGN»): on this device only ================= */
   // { playerId: [game] } — not in the progress (not synced: the account keeps the games with Maia, the app knows only
@@ -54,11 +60,9 @@
     if (!all[pl.id].length) delete all[pl.id];
     try { localStorage.setItem(IMPORTS_KEY, JSON.stringify(all)); } catch (e) { UI.toast(T.t('impFull')); }
   }
-  /** The games of a page: «Анализ партии» (imp) — the ones opened, not the child's own; «Мои игры» — the games with Maia
-      and the ones moved there («В мои игры»). */
-  const listOf = (pl, imp) => (imp ? importsOf(pl).filter(g => !g.mine) : (pl.games || []).concat(importsOf(pl).filter(g => g.mine)));
-  /** The child's result in a game of theirs from elsewhere: 'win' | 'loss' | 'draw' | null. */
-  const myRes = g => (g.c && g.R !== '*' ? (g.R === '1/2-1/2' ? 'draw' : (g.R === '1-0') === (g.c === 'w') ? 'win' : 'loss') : null);
+  /** The games of a page: «Анализ партии» (imp) — the ones opened; «Мои игры» — the child's games (with Maia, and the
+      ones played elsewhere, moved there: «В мои игры»). */
+  const listOf = (pl, imp) => (imp ? importsOf(pl).filter(g => !g.mine) : pl.games || []);
   /** A game by its id: one played with Maia, or one opened from a PGN. */
   const recOf = (pl, id) => Progress.gameOf(pl, id) || importsOf(pl).find(g => g.id === id) || null;
   /** A file's text → its games: [{ tags, ucis, pgn }]; a game whose moves can't be read — dropped (bad — how many). */
@@ -470,7 +474,7 @@
     for (const u of Progress.gameMoves(rec).slice(0, plies.length)) last = ChessCore.make(last, ChessCore.findMove(last, u));
     const ev = (await Promise.all(plies.map(p => p.fen).concat(ChessCore.toFEN(last)).map(f => sfFor(f)))).map(r => r.score);
     mistakesSave(pl, rec.id, { v: MK_V, lv, lvs, t: Date.now(), x, ok, tr, ev });
-    if (App.mistakes && (!rec.imp || rec.mine)) App.mistakes.addGame(pl, rec, x, lv);   // and into «Ошибки» (app/mistakes.js) — the child's games
+    if (App.mistakes && !rec.imp) App.mistakes.addGame(pl, rec, x, lv);   // and into «Ошибки» (app/mistakes.js) — the child's games
     return x;
   }
 
@@ -483,6 +487,7 @@
     const plies = pliesOf(rec), maiaC = rec.c === 'w' ? 'b' : 'w';
     const elo = x => Math.min(2600, Math.max(600, Math.round((+x || 1500) / 50) * 50));
     const oppo = rec.imp ? { w: elo(rec.BE), b: elo(rec.WE) }   // an imported game: the other side's Elo of the PGN (none — 1500)
+      : outer(rec) ? { [rec.c]: elo(rec.e), [maiaC]: elo(rec.me) }   // played elsewhere: the Elo as written (on Maia's step)
       : { [rec.c]: rec.e, [maiaC]: rec.me || rec.e };   // the opponent of each side, as the game was played
     const n = Math.max(1, plies.filter(p => p.ply >= L.SKIP).length * 9);   // positions, about (5 coarse + some finer levels)
     let done = 0;
@@ -517,24 +522,58 @@
   // the level of White and Black by the moves (countLevel, once) and the child's mistakes at the level typed
   // (countMistakes; both kept on this device only): each marked in the list (?! ? ??, coloured by its kind), and the
   // one picked — its mark on the board, the arrows of the good answers and a line on what it was. PGN — from here too.
-  /** «В мои игры»: a game from elsewhere becomes the child's own (stays on this device): its side — by the nicknames of
-      the player (players.js), else asked; listed in «Мои игры» (by when it was played), its mistakes of that side —
-      into «Ошибки» (an analysis already there: its part of that side; else when analysed). done() — after. */
-  function toMine(rec, done) {
+  /** How a game from elsewhere ended (Progress.GAME_ENDS): by its last position (mate, stalemate, too little material,
+      a threefold repetition, fifty moves) — else by its PGN: lost on time («Termination» says so: Lichess's «Time
+      forfeit»), else a win or a loss — resigned, a draw — agreed. */
+  function whyOf(rec) {
+    let st = ChessCore.parseFEN(GameController.START);
+    const states = [st];
+    for (const u of Progress.gameMoves(rec)) { const m = ChessCore.findMove(st, u); if (!m) break; st = ChessCore.make(st, m); states.push(st); }
+    const end = GameController.outcome(states, states.map(GameController.key));
+    if (end) return end.reason;
+    const term = (/\[Termination "([^"]*)"\]/.exec(rec.pgn || '') || [])[1] || '';
+    if (rec.R !== '1/2-1/2' && /time|forfeit/i.test(term)) return 'time';
+    return rec.R === '1/2-1/2' ? 'agreed' : 'resign';
+  }
+  /** An opened game → the child's own (side c): into «Мои игры» (Progress.addOuterGame: synced, as any game of theirs),
+      out of «Анализ партии»; its analysis goes with it, the child's side of it — into «Ошибки». The new game, or null
+      (not finished; or older than the GAMES_MAX newest — not kept). */
+  function outerFrom(pl, rec, c) {
+    if (!['1-0', '0-1', '1/2-1/2'].includes(rec.R)) return null;
+    const elo = x => (/^\d{3,4}$/.test(String(x || '').trim()) ? +x : 0);
+    const res = rec.R === '1/2-1/2' ? 'draw' : (rec.R === '1-0') === (c === 'w') ? 'win' : 'loss';
+    const g = Progress.addOuterGame(pl, { t0: rec.t0, c, m: rec.m, res, why: whyOf(rec), nm: rec.nm, ds: rec.ds,
+      op: c === 'w' ? rec.B : rec.W, oe: elo(c === 'w' ? rec.BE : rec.WE), ye: elo(c === 'w' ? rec.WE : rec.BE), me: Progress.gameLevel(pl),
+      src: rec.src || 'pgn' });
+    if (!g) return null;
+    importsSave(pl, importsOf(pl).filter(y => y.id !== rec.id));
+    const got = mistakesOf(pl, rec.id), lv = levelsOf(pl)[rec.id];
+    if (got) { mistakesSave(pl, g.id, Object.assign({}, got)); mistakesSave(pl, rec.id, null); }
+    if (lv) levelsSave(pl, g.id, Object.assign({}, lv, { c }));
+    if (got && fresh(got) && App.mistakes) {
+      const side = e => (e.ply % 2 ? 'b' : 'w') === c;
+      App.mistakes.addGame(pl, g, got.x.filter(side), (got.lvs && got.lvs[c]) || got.lv);
+    }
+    return g;
+  }
+  /** v140 kept the games moved «В мои игры» among the opened ones (mine: 1) — now they are games of «Мои игры». */
+  function migrateMine(pl) {
+    for (const r of importsOf(pl).filter(y => y.mine && y.c)) {
+      if (App.mistakes) App.mistakes.removeGame(pl, r.id);   // its mistakes come back under the new game's id
+      outerFrom(pl, r, r.c);
+    }
+  }
+  /** «В мои игры»: the child's side — by the nicknames of the player (players.js), else the side it was opened as, else
+      asked; then outerFrom, and the viewer shows the game as one of «Мои игры». */
+  function toMine(rec) {
     const pl = Progress.current(), nk = (pl.nicks || []).map(x => x.toLowerCase());
+    if (!['1-0', '0-1', '1/2-1/2'].includes(rec.R)) { UI.toast(T.t('toMineUnfinished')); return; }
     const hit = ['w', 'b'].filter(c => nk.includes(String(c === 'w' ? rec.W : rec.B).trim().toLowerCase()));
     const go = c => {
-      const list = importsOf(pl), x = list.find(y => y.id === rec.id); if (!x) return;
-      x.mine = 1; x.c = c; x.t = x.t0 || x.t;
-      Object.assign(rec, { mine: 1, c, t: x.t });
-      importsSave(pl, list);
-      const got = mistakesOf(pl, rec.id);
-      if (got && fresh(got) && App.mistakes) {
-        const side = e => (e.ply % 2 ? 'b' : 'w') === c;
-        App.mistakes.addGame(pl, rec, got.x.filter(side), (got.lvs && got.lvs[c]) || got.lv);
-      }
+      const g = outerFrom(pl, rec, c);
+      if (!g) { UI.toast(T.t('toMineOld')); return; }
       UI.toast(T.t('toMineDone'));
-      if (done) done();
+      App.viewGame(g.id, 'games');
     };
     if (rec.c && !hit.length) return go(rec.c);   // opened as one side's (a Lichess login, a name picked) — that side
     if (hit.length === 1) return go(hit[0]);
@@ -552,7 +591,7 @@
 
   let view = null;   // { board, k, states, moves, key }
   function viewScreen(arg) {   // the game's id, or { id, back } (App.viewGame: ✕ goes back there, e.g. the history)
-    const id = arg && typeof arg === 'object' ? arg.id : arg, back = (arg && arg.back) || (((r0 => r0 && r0.imp && !r0.mine)(recOf(Progress.current(), id))) ? 'analysis' : 'games');
+    const id = arg && typeof arg === 'object' ? arg.id : arg, back = (arg && arg.back) || ((recOf(Progress.current(), id) || {}).imp ? 'analysis' : 'games');
     endView();
     const pl = Progress.current(), rec = recOf(pl, id);
     if (!rec) { setTimeout(() => App.show('games'), 0); return h('<section></section>'); }
@@ -609,12 +648,12 @@
     el.querySelector('[data-analyse]').textContent = `🔍 ${T.t('gvAnalyse')}`;
     el.querySelector('[data-pgn]').textContent = `⬇ ${T.t('gamesPgn')}`;
     el.querySelector('[data-pgn]').onclick = () => download(Progress.current(), rec);
-    el.querySelector('[data-quit]').onclick = () => App.go(rec.mine && back === 'analysis' ? 'games' : back);
+    el.querySelector('[data-quit]').onclick = () => App.go(back);
     // a game from elsewhere: «В мои игры» — the child's side by the player's nicknames, else asked
     const mineBtn = el.querySelector('[data-mine]');
-    mineBtn.hidden = !rec.imp || !!rec.mine;
+    mineBtn.hidden = !rec.imp;
     mineBtn.textContent = `➕ ${T.t('toMine')}`;
-    mineBtn.onclick = () => toMine(rec, () => { mineBtn.hidden = true; });
+    mineBtn.onclick = () => toMine(rec);
 
     // the moves: «1. e4 e5», each a button (its position); the start — before them
     const list = el.querySelector('.gvmoves');
@@ -959,6 +998,7 @@
     const df = new Intl.DateTimeFormat(T.locale(), { weekday: 'short', day: 'numeric', month: 'long' });
     const today = new Date().toDateString(), yest = new Date(Date.now() - 864e5).toDateString();
     const dayName = t => { const d = new Date(t).toDateString(); return d === today ? T.t('today') : d === yest ? T.t('yesterday') : df.format(new Date(t)); };
+    migrateMine(pl);
     const imp = el.dataset.mode === 'imp', games = listOf(pl, imp);   // two pages: one list each
     if (!imp) { drawAll(el, pl); el.querySelector('[data-pgn-all]').hidden = !games.some(g => g.res); }
     const allBtn = el.querySelector('[data-an-all]'), left = toAnalyse(pl, imp);
@@ -977,14 +1017,15 @@
         const row = h(`<div class="grow" data-gid="${esc(g.id)}"><span class="gic"><span class="gres" aria-hidden="true"></span><small class="gtime"></small></span>
           <span class="gbody"><span class="gname"><b></b></span><small></small></span></div>`);
         row.querySelector('.gtime').textContent = tf.format(new Date(g.t));
-        row.querySelector('b').textContent = g.nm || (g.imp ? vsTitle(pl, g) : T.t('gamesVs', g.e));
+        row.querySelector('b').textContent = g.nm || (g.imp ? vsTitle(pl, g) : vsLabel(g));
         row.querySelector('.gname').append(infoBtn(el, g));   // ✏️ — by the name, nowhere else
-        row.querySelector('small:not(.gtime)').textContent = (g.imp ? `📄 ${g.nm ? vsTitle(pl, g) + ' · ' : ''}${g.R} · ` : g.nm ? `${T.t('gamesVs', g.e)} · ` : '') + `${side} · ${n}`;
+        const from = outer(g) ? `${String(g.src || '').startsWith('lichess:') ? '♞ Lichess' : '📄'} · ` : '';   // played elsewhere: where
+        row.querySelector('small:not(.gtime)').textContent = (g.imp ? `📄 ${g.nm ? vsTitle(pl, g) + ' · ' : ''}${g.R} · ` : from + (g.nm || outer(g) ? `${vsLabel(g)} · ` : '')) + `${side} · ${n}`;
         if (g.ds) { const dd = h('<span class="gdesc"></span>'); dd.textContent = g.ds; row.querySelector('.gbody').append(dd); }
         const ic = row.querySelector('.gres');
-        if (g.imp) {   // an imported game: as a finished one, its result as in the PGN (the child's own — as theirs)
+        if (g.imp) {   // an imported game: as a finished one, its result as in the PGN
           row.classList.add('done');
-          if (g.mine && myRes(g)) ic.innerHTML = RES_ICON[myRes(g)]; else ic.textContent = '📄';
+          ic.textContent = '📄';
           row.querySelector('.gic').title = resText(g);
           const lvl = levelText(pl, g); if (lvl) row.querySelector('.gbody').append(lvl);
           const look = h(`<button class="btn small" data-view>👁</button>`);
@@ -1143,20 +1184,23 @@
     const d = new Date(g.t0), p2 = x => String(x).padStart(2, '0');
     const date = x => `${x.getFullYear()}.${p2(x.getMonth() + 1)}.${p2(x.getDate())}`, time = x => `${p2(x.getHours())}:${p2(x.getMinutes())}:${p2(x.getSeconds())}`;
     const udate = `${d.getUTCFullYear()}.${p2(d.getUTCMonth() + 1)}.${p2(d.getUTCDate())}`, utime = `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}:${p2(d.getUTCSeconds())}`;
-    const me = pl.name || T.t('gameYou'), maia = `Maia ${g.e}`, mine = g.c === 'w';
+    const far = outer(g);   // played elsewhere: whom with as written, both people; with Maia — a program, her level
+    const me = pl.name || T.t('gameYou'), maia = far ? g.op || '?' : `Maia ${g.e}`, mine = g.c === 'w';
     const result = !g.res ? '*' : g.res === 'draw' ? '1/2-1/2' : (g.res === 'win') === mine ? '1-0' : '0-1';
-    const TERM = { resign: 'Resignation', mate: 'Checkmate', stalemate: 'Stalemate', repetition: 'Threefold repetition', fifty: 'Fifty-move rule', material: 'Insufficient material' };
+    const TERM = { resign: 'Resignation', mate: 'Checkmate', stalemate: 'Stalemate', repetition: 'Threefold repetition', fifty: 'Fifty-move rule', material: 'Insufficient material',
+      time: 'Time forfeit', agreed: 'Draw agreed' };
+    const lid = far && /^lichess:/.test(g.src || '') ? g.src.slice(8) : '';
     const tag = (k, v) => `[${k} "${String(v).replace(/["\\]/g, '')}"]`;
     const side = (c, k) => (c === g.c ? k.me : k.maia);
     const head = [
-      tag('Event', g.nm || `${T.t('appName')}: ${T.t('gamesVs', g.e)}`), tag('Site', 'https://wisecatchess.com'), tag('Date', date(d)), tag('Round', '-'),
+      tag('Event', g.nm || `${T.t('appName')}: ${vsLabel(g)}`), tag('Site', lid ? `https://lichess.org/${lid}` : 'https://wisecatchess.com'), tag('Date', date(d)), tag('Round', '-'),
       tag('White', mine ? me : maia), tag('Black', mine ? maia : me), tag('Result', result),
-      tag('WhiteElo', side('w', { me: g.me || '', maia: g.e })), tag('BlackElo', side('b', { me: g.me || '', maia: g.e })),
-      tag('WhiteType', side('w', { me: 'human', maia: 'program' })), tag('BlackType', side('b', { me: 'human', maia: 'program' })),
+      tag('WhiteElo', side('w', far ? { me: g.ye || '', maia: g.oe || '' } : { me: g.me || '', maia: g.e })), tag('BlackElo', side('b', far ? { me: g.ye || '', maia: g.oe || '' } : { me: g.me || '', maia: g.e })),
+      tag('WhiteType', side('w', { me: 'human', maia: far ? 'human' : 'program' })), tag('BlackType', side('b', { me: 'human', maia: far ? 'human' : 'program' })),
       tag('UTCDate', udate), tag('UTCTime', utime), tag('StartTime', time(d)), tag('TimeControl', '-'),
-      tag('Termination', g.res ? (g.why === 'resign' ? 'Resignation' : 'Normal') : 'Unterminated'),
+      tag('Termination', g.res ? (g.why === 'resign' ? 'Resignation' : g.why === 'time' ? 'Time forfeit' : 'Normal') : 'Unterminated'),
       ...(g.res ? [tag('EndReason', TERM[g.why] || g.why)] : []), tag('PlyCount', sans.length),
-      tag('Annotator', 'Maia-3 (CSSLab) · wisecatchess.com'),
+      tag('Annotator', far ? 'wisecatchess.com' : 'Maia-3 (CSSLab) · wisecatchess.com'),
     ].filter(x => !/ ""\]$/.test(x));   // a tag with no value — left out (the child's level of an old game)
     // the description — a comment before the moves (on one line: PGN's comment can't hold «}»)
     const note = g.ds ? `{${g.ds.replace(/[{}]/g, c => (c === '{' ? '(' : ')')).replace(/\s+/g, ' ').trim()}} ` : '';
@@ -1175,7 +1219,8 @@
     const safe = x => String(x || '').replace(/[\\/:*?"<>|#&'%]+/g, '').replace(/\s+/g, ' ').trim();
     if (g.imp) return `${safe(g.nm) ? safe(g.nm) + ' - ' : ''}${safe(g.W) || 'White'} vs ${safe(g.B) || 'Black'} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.pgn`;
     const who = safe(pl.name) || 'player';
-    const [w, b] = g.c === 'w' ? [who, `Maia ${g.e}`] : [`Maia ${g.e}`, who];
+    const opp = outer(g) ? safe(g.op) || 'opponent' : `Maia ${g.e}`;
+    const [w, b] = g.c === 'w' ? [who, opp] : [opp, who];
     return `${safe(g.nm) ? safe(g.nm) + ' - ' : ''}${w} vs ${b} ${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}-${p2(d.getMinutes())}.pgn`;
   }
   function download(pl, g) { saveFile(fileOf(pl, g), pgnOf(pl, g)); }
