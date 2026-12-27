@@ -26,6 +26,18 @@ const Progress = (function () {
   /* ---------- player records ---------- */
   const int = (x, min = 0) => (Number.isFinite(+x) ? Math.max(min, Math.round(+x)) : min);
   const cleanName = s => String(s || '').trim().slice(0, NAME_MAX);
+  /** The player's nicknames on chess sites (Lichess, Chess.com…): by them a game from elsewhere knows the child's side
+      (app/game.js «В мои игры»). Up to NICKS_MAX, each up to NICK_MAX letters, no repeats (letter case aside). */
+  const NICKS_MAX = 10, NICK_MAX = 40;
+  function cleanNicks(v) {
+    const out = [], seen = new Set();
+    for (const x of Array.isArray(v) ? v : typeof v === 'string' ? v.split(/[,;\n]/) : []) {
+      const n = String(x || '').replace(/\s+/g, ' ').trim().slice(0, NICK_MAX).trim();
+      if (n && !seen.has(n.toLowerCase())) { seen.add(n.toLowerCase()); out.push(n); }
+      if (out.length >= NICKS_MAX) break;
+    }
+    return out;
+  }
   /** The puzzle level: a whole number 0 … LEVEL_MAX, or null (by the rating). */
   const cleanLevel = x => (x === null || x === undefined || x === '' || !Number.isFinite(+x) ? null : Math.min(LEVEL_MAX, Math.max(0, Math.round(+x))));
   /** What the puzzles are picked by: the level set by hand, else the rating. */
@@ -61,6 +73,7 @@ const Progress = (function () {
     if (CONFIG.drill.shares.includes(+v.openingShare)) p.openingShare = +v.openingShare;
     if (CONFIG.drill.shares.includes(+v.mistakeShare)) p.mistakeShare = +v.mistakeShare;
     if (validFlow(v.bookFlow)) p.bookFlow = v.bookFlow;
+    const nicks = cleanNicks(v.nicks); if (nicks.length) p.nicks = nicks;
     if (v.books && typeof v.books === 'object') {
       for (const k of Object.keys(v.books).slice(0, 200)) if (BOOK_MODES.includes(v.books[k])) p.books[String(k).slice(0, 40)] = v.books[k];
     }
@@ -192,7 +205,7 @@ const Progress = (function () {
   }
   /** Rename / change avatar / settings. Progress stays attached to the id. */
   /** level: a number — puzzles of that level; null — by the rating; undefined — leave as is. */
-  function updatePlayer(id, { name, avatarIdx, pauseSec, lang, gender, level, openingShare, bookFlow, mistakeShare }) {
+  function updatePlayer(id, { name, avatarIdx, pauseSec, lang, gender, level, openingShare, bookFlow, mistakeShare, nicks }) {
     const p = S.players.find(x => x.id === id); if (!p) return null;
     if (name !== undefined) p.name = cleanName(name) || p.name;
     if (avatarIdx !== undefined && AVATARS[avatarIdx]) p.avatar = AVATARS[avatarIdx];
@@ -203,6 +216,7 @@ const Progress = (function () {
     if (openingShare !== undefined && CONFIG.drill.shares.includes(+openingShare)) p.openingShare = +openingShare;
     if (mistakeShare !== undefined && CONFIG.drill.shares.includes(+mistakeShare)) p.mistakeShare = +mistakeShare;
     if (validFlow(bookFlow)) p.bookFlow = bookFlow;
+    if (nicks !== undefined) { const n = cleanNicks(nicks); if (n.length) p.nicks = n; else delete p.nicks; }
     touch(p);
     return p;
   }
@@ -473,7 +487,7 @@ const Progress = (function () {
   }
 
   return {
-    AVATARS, NAME_MAX, HISTORY_MAX, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
+    AVATARS, NAME_MAX, HISTORY_MAX, cleanNicks, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
     record, recordMistake, recordOpening, openingWindow, setDrillOn, setDrillFam, recordDrill, pointsFor, expected, lessonOf, volumeStats, bookMode, setBookMode,
     startGame, gameMove, endGame, gameLevel, settleRated, isRated, deleteGame, setGameInfo, gameOf, gameMoves, GAMES_MAX, GAME_NAME_MAX, GAME_DESC_MAX,
     family, normFamily, familyEmpty, applyFamily, canon, hasProgress,

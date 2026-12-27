@@ -44,7 +44,8 @@
   // { playerId: [game] } — not in the progress (not synced: the account keeps the games with Maia, the app knows only
   // those): { id 'i…', imp: 1, t0 (its Date, else when opened), t, c ('w' | 'b' — the child's side; none — both looked
   // at), m (the moves, UCI), R ('1-0' | '0-1' | '1/2-1/2' | '*'), W, B (the names), WE, BE (Elo, if written), nm, ds,
-  // pgn (the text as it came, for ⬇) }
+  // pgn (the text as it came, for ⬇), src? ('lichess:<id>' — from Lichess: «уже открыта» there), mine? (1 — moved to
+  // «Мои игры» («В мои игры»): the child's side c; listed there, not in «Анализ партии»; its mistakes go to «Ошибки») }
   const IMPORTS_KEY = 'chesswisecat.imports.v1', IMPORTS_MAX = 300;
   const importsAll = () => { try { return JSON.parse(localStorage.getItem(IMPORTS_KEY) || '{}') || {}; } catch (e) { return {}; } };
   const importsOf = pl => (pl && importsAll()[pl.id]) || [];
@@ -53,6 +54,11 @@
     if (!all[pl.id].length) delete all[pl.id];
     try { localStorage.setItem(IMPORTS_KEY, JSON.stringify(all)); } catch (e) { UI.toast(T.t('impFull')); }
   }
+  /** The games of a page: «Анализ партии» (imp) — the ones opened, not the child's own; «Мои игры» — the games with Maia
+      and the ones moved there («В мои игры»). */
+  const listOf = (pl, imp) => (imp ? importsOf(pl).filter(g => !g.mine) : (pl.games || []).concat(importsOf(pl).filter(g => g.mine)));
+  /** The child's result in a game of theirs from elsewhere: 'win' | 'loss' | 'draw' | null. */
+  const myRes = g => (g.c && g.R !== '*' ? (g.R === '1/2-1/2' ? 'draw' : (g.R === '1-0') === (g.c === 'w') ? 'win' : 'loss') : null);
   /** A game by its id: one played with Maia, or one opened from a PGN. */
   const recOf = (pl, id) => Progress.gameOf(pl, id) || importsOf(pl).find(g => g.id === id) || null;
   /** A file's text → its games: [{ tags, ucis, pgn }]; a game whose moves can't be read — dropped (bad — how many). */
@@ -81,8 +87,45 @@
     }
     return { games, bad };
   }
-  /** «Открыть PGN»: the files picked → their games; whose moves to look at — asked (both sides, or a player of the file
-      by name: in each game that player's side, the games without them — both); then into the list. */
+  /** A game read (readPgn) → a record of the store: c — the child's side (null — both); more — fields to add. */
+  function impRec(g, c, now, i, more) {
+    const W = (g.tags.White || '?').trim() || '?', B = (g.tags.Black || '?').trim() || '?';
+    const d = /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(g.tags.Date || ''), t0 = d ? new Date(+d[1], +d[2] - 1, +d[3], 12).getTime() : now;
+    const ev = (g.tags.Event || '').trim();
+    return Object.assign({ id: 'i' + (now + i).toString(36) + Math.random().toString(36).slice(2, 5), imp: 1, t0, t: now - i, c, m: g.ucis.join(' '),
+      R: ['1-0', '0-1', '1/2-1/2'].includes(g.tags.Result) ? g.tags.Result : '*', W, B, WE: g.tags.WhiteElo || '', BE: g.tags.BlackElo || '',
+      nm: ev && ev !== '?' ? ev.slice(0, Progress.GAME_NAME_MAX) : '', ds: '', pgn: g.pgn.slice(0, 20000) }, more || {});
+  }
+  /** Into «Анализ партии»: the records, newest first; the list redrawn. */
+  function addImports(el, recs) {
+    const pl = Progress.current();
+    importsSave(pl, recs.concat(importsOf(pl)));
+    UI.toast(T.t('impAdded', recs.length));
+    if (el && el.isConnected) fill(el, Progress.current());
+  }
+  /** The games read (a file, the text pasted): whose moves to look at — asked (both sides, or a player of the games by
+      name: in each game that player's side, the games without them — both); then into the list. */
+  function askAndAdd(el, games, bad, found) {
+    if (!games.length) { UI.toast(T.t('impNone')); return; }
+    // the names met, the most frequent first
+    const count = {};
+    for (const g of games) for (const k of ['White', 'Black']) { const n = (g.tags[k] || '').trim(); if (n && n !== '?') count[n] = (count[n] || 0) + 1; }
+    const names = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 6);
+    const form = h(`<div class="impask"><h2></h2><p class="muted"></p><div class="impopts"></div></div>`);
+    form.querySelector('h2').textContent = T.t(found || 'impFound', games.length) + (bad ? ` ${T.t('impBad', bad)}` : '');
+    form.querySelector('p').textContent = T.t('impWhose');
+    const close = UI.modal(form);
+    const add = who => {
+      close();
+      const now = Date.now();
+      addImports(el, games.map((g, i) => impRec(g, who == null ? null : (g.tags.White || '').trim() === who ? 'w' : (g.tags.Black || '').trim() === who ? 'b' : null, now, i)));
+    };
+    const opts = form.querySelector('.impopts');
+    const btn = (text, who) => { const b = h('<button class="btn ghost"></button>'); b.textContent = text; b.onclick = () => add(who); opts.append(b); };
+    btn(`♔♚ ${T.t('impBoth')}`, null);
+    for (const n of names) btn(`👤 ${n}`, n);
+  }
+  /** «Открыть файл PGN»: the files picked → their games → askAndAdd. */
   function openPgn(el) {
     const inp = h('<input type="file" accept=".pgn,text/plain,application/x-chess-pgn" multiple hidden>');
     document.body.append(inp);
@@ -91,37 +134,126 @@
       if (!files.length) return;
       let games = [], bad = 0;
       for (const f of files) { const r = readPgn(await f.text()); games = games.concat(r.games); bad += r.bad; }
-      if (!games.length) { UI.toast(T.t('impNone')); return; }
-      // the names met, the most frequent first
-      const count = {};
-      for (const g of games) for (const k of ['White', 'Black']) { const n = (g.tags[k] || '').trim(); if (n && n !== '?') count[n] = (count[n] || 0) + 1; }
-      const names = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 6);
-      const form = h(`<div class="impask"><h2></h2><p class="muted"></p><div class="impopts"></div></div>`);
-      form.querySelector('h2').textContent = T.t('impFound', games.length) + (bad ? ` ${T.t('impBad', bad)}` : '');
-      form.querySelector('p').textContent = T.t('impWhose');
-      const close = UI.modal(form);
-      const add = who => {
-        close();
-        const pl = Progress.current(), list = importsOf(pl), now = Date.now();
-        games.forEach((g, i) => {
-          const W = (g.tags.White || '?').trim() || '?', B = (g.tags.Black || '?').trim() || '?';
-          const d = /^(\d{4})\.(\d{2})\.(\d{2})$/.exec(g.tags.Date || ''), t0 = d ? new Date(+d[1], +d[2] - 1, +d[3], 12).getTime() : now;
-          const c = who == null ? null : W === who ? 'w' : B === who ? 'b' : null;
-          const ev = (g.tags.Event || '').trim();
-          list.unshift({ id: 'i' + (now + i).toString(36) + Math.random().toString(36).slice(2, 5), imp: 1, t0, t: now - i, c, m: g.ucis.join(' '),
-            R: ['1-0', '0-1', '1/2-1/2'].includes(g.tags.Result) ? g.tags.Result : '*', W, B, WE: g.tags.WhiteElo || '', BE: g.tags.BlackElo || '',
-            nm: ev && ev !== '?' ? ev.slice(0, Progress.GAME_NAME_MAX) : '', ds: '', pgn: g.pgn.slice(0, 20000) });
-        });
-        importsSave(pl, list);
-        UI.toast(T.t('impAdded', games.length));
-        if (el.isConnected) fill(el, Progress.current());
-      };
-      const opts = form.querySelector('.impopts');
-      const btn = (text, who) => { const b = h('<button class="btn ghost"></button>'); b.textContent = text; b.onclick = () => add(who); opts.append(b); };
-      btn(`♔♚ ${T.t('impBoth')}`, null);
-      for (const n of names) btn(`👤 ${n}`, n);
+      askAndAdd(el, games, bad);
     };
     inp.click();
+  }
+  /** «Вставить PGN»: the text of one game or more → askAndAdd. */
+  function pastePgn(el) {
+    const form = h(`<form class="impask imppaste"><h2></h2><textarea name="t" rows="9" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+      <div class="row2"><button class="btn" type="submit"></button></div></form>`);
+    form.querySelector('h2').textContent = T.t('impPasteH');
+    form.t.placeholder = T.t('impPastePh');
+    form.querySelector('[type=submit]').textContent = T.t('impPasteGo');
+    const close = UI.modal(form);
+    setTimeout(() => form.t.focus(), 60);
+    form.onsubmit = e => {
+      e.preventDefault();
+      const text = form.t.value.trim(); if (!text) return;
+      const r = readPgn(text);
+      if (!r.games.length) { UI.toast(T.t('impNoneText')); return; }
+      close(); askAndAdd(el, r.games, r.bad, 'impFoundText');
+    };
+  }
+
+  /* ---- «Партии с Lichess»: a player's games by the login (public — no sign-in), a page at a time, picked by hand ---- */
+  const LI = 'https://lichess.org', LI_KEY = 'chesswisecat.lichess.v1';   // { playerId: the last login asked }
+  const LI_PAGE = 20, LI_PERFS = ['bullet', 'blitz', 'rapid', 'classical', 'correspondence'];
+  const liLast = pl => { try { return (JSON.parse(localStorage.getItem(LI_KEY) || '{}') || {})[pl.id] || ''; } catch (e) { return ''; } };
+  function liKeep(pl, u) { try { const a = JSON.parse(localStorage.getItem(LI_KEY) || '{}') || {}; a[pl.id] = u; localStorage.setItem(LI_KEY, JSON.stringify(a)); } catch (e) { /* not kept */ } }
+  async function liUser(u) {
+    const r = await fetch(`${LI}/api/user/${encodeURIComponent(u)}`, { headers: { Accept: 'application/json' } });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('lichess ' + r.status);
+    const j = await r.json();
+    return j && j.id && !j.disabled ? j : null;
+  }
+  /** The player's finished games, newest first: up to LI_PAGE before `until` (ms; none — now), of one speed or all. */
+  async function liGames(u, perf, until) {
+    const q = new URLSearchParams({ max: LI_PAGE, moves: 'true', pgnInJson: 'true', opening: 'true', perfType: perf || ['ultraBullet'].concat(LI_PERFS).join(',') });
+    if (until) q.set('until', String(until));
+    const r = await fetch(`${LI}/api/games/user/${encodeURIComponent(u)}?${q}`, { headers: { Accept: 'application/x-ndjson' } });
+    if (!r.ok) throw new Error('lichess ' + r.status);
+    return (await r.text()).split('\n').filter(x => x.trim()).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(Boolean);
+  }
+  const liName = p => (p && p.user && p.user.name) || (p && p.aiLevel ? `Stockfish ${p.aiLevel}` : '?');
+  /** The games of a login: the count by speed, a page at a time (newest first), each with what it was (whom, when, which
+      speed, how it went for them, how long); the ones opened before — marked, not picked again; «Открыть выбранные». */
+  async function lichessPick(el, login) {
+    const pl = Progress.current();
+    const form = h(`<div class="impask lipick"><h2></h2><p class="muted lisum"></p><div class="seg liperf" role="radiogroup"></div>
+      <div class="lilist" role="list"></div>
+      <div class="lifoot"><button class="btn ghost small" data-more hidden></button><button class="btn" data-open disabled></button></div></div>`);
+    form.querySelector('h2').textContent = T.t('liTitle', login);
+    const sum = form.querySelector('.lisum'), list = form.querySelector('.lilist'), more = form.querySelector('[data-more]'), open = form.querySelector('[data-open]');
+    sum.textContent = T.t('liLoading');
+    const close = UI.modal(form);
+    let user;
+    try { user = await liUser(login); } catch (e) { sum.textContent = T.t('liFail'); return; }
+    if (!user) { sum.textContent = T.t('liNoUser', login); return; }
+    liKeep(pl, user.username);
+    form.querySelector('h2').textContent = T.t('liTitle', user.username);
+    const had = new Set(importsOf(pl).map(g => g.src).filter(Boolean));
+    const st = { perf: '', until: 0, shown: [], picked: new Map(), end: false, busy: false };
+    const perfs = user.perfs || {}, total = (user.count && user.count.all) || 0;
+    const seg = form.querySelector('.liperf');
+    for (const k of [''].concat(LI_PERFS)) {
+      const n = k ? (perfs[k] && perfs[k].games) || 0 : total;
+      if (k && !n) continue;
+      const b = h(`<button type="button" class="segb" role="radio"></button>`);
+      b.dataset.perf = k; b.textContent = `${k ? T.t('liPerf')[k] : T.t('liAll')} · ${n}`;
+      b.onclick = () => { if (st.busy || st.perf === k) return; st.perf = k; st.until = 0; st.shown = []; st.end = false; list.innerHTML = ''; mark(); page(); };
+      seg.append(b);
+    }
+    const mark = () => seg.querySelectorAll('.segb').forEach(b => { const on = b.dataset.perf === st.perf; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    const df = new Intl.DateTimeFormat(T.locale(), { day: 'numeric', month: 'short', year: 'numeric' });
+    const foot = () => {
+      sum.textContent = T.t('liTotal', total, st.shown.length);
+      more.hidden = st.end; more.textContent = T.t('liMore', LI_PAGE);
+      open.disabled = !st.picked.size; open.textContent = T.t('liOpen', st.picked.size);
+    };
+    const row = g => {
+      const me = (g.players.white.user && g.players.white.user.id) === user.id ? 'w' : 'b', opp = g.players[me === 'w' ? 'black' : 'white'];
+      const res = !g.winner ? 'draw' : (g.winner === 'white') === (me === 'w') ? 'win' : 'loss';
+      const it = h(`<label class="liitem" role="listitem"><input type="checkbox"><span class="lires" aria-hidden="true"></span><span class="limain"><b></b><small></small></span><span class="lihad"></span></label>`);
+      it.querySelector('.lires').textContent = `${me === 'w' ? '♔' : '♚'}${RES_ICON[res]}`;
+      it.querySelector('b').textContent = T.t('liVs', liName(opp), opp.rating || '');
+      const cl = g.clock ? ` ${Math.round(g.clock.initial / 60 * 10) / 10}+${g.clock.increment}` : '';
+      const n = Math.ceil(String(g.moves || '').split(' ').filter(Boolean).length / 2);
+      it.querySelector('small').textContent = [df.format(new Date(g.createdAt)), `${T.t('liPerf')[g.speed] || g.speed}${cl}`, T.t('liRes')[res], T.t('gamesMoves', n), g.opening && g.opening.name].filter(Boolean).join(' · ');
+      const box = it.querySelector('input'), was = had.has('lichess:' + g.id);
+      if (was) { it.classList.add('had'); box.disabled = true; box.checked = true; it.querySelector('.lihad').textContent = `✓ ${T.t('liHad')}`; }
+      box.onchange = () => { if (box.checked) st.picked.set(g.id, g); else st.picked.delete(g.id); foot(); };
+      return it;
+    };
+    async function page() {
+      st.busy = true; more.disabled = true; sum.textContent = T.t('liLoading');
+      try {
+        const gs = await liGames(user.username, st.perf, st.until);
+        if (!form.isConnected) return;
+        if (gs.length < LI_PAGE) st.end = true;
+        if (gs.length) st.until = gs[gs.length - 1].createdAt - 1;
+        // a game of the standard start, with moves (an aborted one, Chess960 and the like — not here)
+        for (const g of gs.filter(x => x.variant === 'standard' && x.moves && x.pgn && !['aborted', 'noStart', 'created'].includes(x.status))) { st.shown.push(g); list.append(row(g)); }
+        if (!st.shown.length && st.end) list.append(Object.assign(h('<p class="muted"></p>'), { textContent: T.t('liNone') }));
+        foot();
+      } catch (e) { console.warn('lichess:', e); sum.textContent = T.t('liFail'); }
+      finally { st.busy = false; more.disabled = false; }
+    }
+    more.onclick = () => { if (!st.busy) page(); };
+    open.onclick = () => {
+      const now = Date.now(), recs = [];
+      [...st.picked.values()].sort((a, b) => b.createdAt - a.createdAt).forEach((g, i) => {
+        const r = readPgn(g.pgn).games[0]; if (!r) return;
+        const me = (g.players.white.user && g.players.white.user.id) === user.id ? 'w' : 'b';
+        recs.push(impRec(r, me, now, i, { t0: g.createdAt, src: 'lichess:' + g.id, nm: '',
+          W: liName(g.players.white), B: liName(g.players.black), WE: String(g.players.white.rating || ''), BE: String(g.players.black.rating || ''),
+          R: g.winner === 'white' ? '1-0' : g.winner === 'black' ? '0-1' : '1/2-1/2' }));
+      });
+      close();
+      if (recs.length) addImports(el, recs);
+    };
+    mark(); page();
   }
 
   /** The child's level for games: the Lichess rapid its puzzle rating means (game/levels.js), on the step. */
@@ -202,15 +334,16 @@
     return el;
   }
 
-  /** «Анализ партий»: games from elsewhere (PGN) — the same viewer and analysis as the games with Maia, but a page of
-      their own: kept on this device only, both sides looked at, and nothing from them goes to «Ошибки» or the lessons
-      (the mistakes to learn come from the games with Maia only). */
+  /** «Анализ партии»: games from elsewhere — the same viewer and analysis as «Мои игры», but a page of their own: kept on
+      this device only, both sides looked at (or the side asked), nothing from them goes to «Ошибки» or the lessons —
+      until the child's own one goes «В мои игры» (the viewer). Three ways in: a PGN file, a PGN pasted, a Lichess login. */
   function analysisScreen() {
     const pl = Progress.current();
     const el = h(`<section class="page games imports" data-mode="imp"><h1></h1>
-      <div class="card gnew">
+      <div class="card gnew impadd">
         <p class="gabout"></p>
-        <button class="btn big" data-open-pgn></button>
+        <div class="impways"><button class="btn big" data-open-pgn></button><button class="btn ghost" data-paste-pgn></button></div>
+        <form class="imli"><span class="imli-l"></span><input name="u" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="search"><button class="btn ghost" type="submit"></button></form>
       </div>
       <div class="gh-row"><h2 class="gh gh-done"></h2><span class="gh-btns"><button class="btn ghost small" data-an-all hidden></button></span></div>
       <div class="card gallprog" hidden><span class="gall-now"></span><span class="gbar gall-bar"><i></i></span></div>
@@ -222,6 +355,14 @@
     el.querySelector('.gh-done').textContent = T.t('impList');
     el.querySelector('[data-open-pgn]').textContent = `📂 ${T.t('impOpen')}`;
     el.querySelector('[data-open-pgn]').onclick = () => openPgn(el);
+    el.querySelector('[data-paste-pgn]').textContent = `📋 ${T.t('impPaste')}`;
+    el.querySelector('[data-paste-pgn]').onclick = () => pastePgn(el);
+    const li = el.querySelector('.imli');
+    li.querySelector('.imli-l').textContent = `♞ ${T.t('liLabel')}`;
+    li.u.placeholder = T.t('liPh');
+    li.u.value = liLast(pl) || (pl.nicks && pl.nicks[0]) || '';
+    li.querySelector('[type=submit]').textContent = T.t('liShow');
+    li.onsubmit = e => { e.preventDefault(); const u = li.u.value.trim(); if (/^[\w-]{2,30}$/.test(u)) lichessPick(el, u); else UI.toast(T.t('liBad')); };
     if (wantOpen) { wantOpen = false; setTimeout(() => openPgn(el), 0); }
     el.querySelector('[data-an-all]').onclick = () => (allRun ? (allRun.stop = true) : analyseAll(el));
     el.querySelector('.gcredits').innerHTML = credits();
@@ -329,7 +470,7 @@
     for (const u of Progress.gameMoves(rec).slice(0, plies.length)) last = ChessCore.make(last, ChessCore.findMove(last, u));
     const ev = (await Promise.all(plies.map(p => p.fen).concat(ChessCore.toFEN(last)).map(f => sfFor(f)))).map(r => r.score);
     mistakesSave(pl, rec.id, { v: MK_V, lv, lvs, t: Date.now(), x, ok, tr, ev });
-    if (App.mistakes && !rec.imp) App.mistakes.addGame(pl, rec, x, lv);   // and into «Ошибки» (app/mistakes.js) — the games with Maia
+    if (App.mistakes && (!rec.imp || rec.mine)) App.mistakes.addGame(pl, rec, x, lv);   // and into «Ошибки» (app/mistakes.js) — the child's games
     return x;
   }
 
@@ -376,9 +517,42 @@
   // the level of White and Black by the moves (countLevel, once) and the child's mistakes at the level typed
   // (countMistakes; both kept on this device only): each marked in the list (?! ? ??, coloured by its kind), and the
   // one picked — its mark on the board, the arrows of the good answers and a line on what it was. PGN — from here too.
+  /** «В мои игры»: a game from elsewhere becomes the child's own (stays on this device): its side — by the nicknames of
+      the player (players.js), else asked; listed in «Мои игры» (by when it was played), its mistakes of that side —
+      into «Ошибки» (an analysis already there: its part of that side; else when analysed). done() — after. */
+  function toMine(rec, done) {
+    const pl = Progress.current(), nk = (pl.nicks || []).map(x => x.toLowerCase());
+    const hit = ['w', 'b'].filter(c => nk.includes(String(c === 'w' ? rec.W : rec.B).trim().toLowerCase()));
+    const go = c => {
+      const list = importsOf(pl), x = list.find(y => y.id === rec.id); if (!x) return;
+      x.mine = 1; x.c = c; x.t = x.t0 || x.t;
+      Object.assign(rec, { mine: 1, c, t: x.t });
+      importsSave(pl, list);
+      const got = mistakesOf(pl, rec.id);
+      if (got && fresh(got) && App.mistakes) {
+        const side = e => (e.ply % 2 ? 'b' : 'w') === c;
+        App.mistakes.addGame(pl, rec, got.x.filter(side), (got.lvs && got.lvs[c]) || got.lv);
+      }
+      UI.toast(T.t('toMineDone'));
+      if (done) done();
+    };
+    if (rec.c && !hit.length) return go(rec.c);   // opened as one side's (a Lichess login, a name picked) — that side
+    if (hit.length === 1) return go(hit[0]);
+    const form = h(`<div class="impask"><h2></h2><p class="muted"></p><div class="impopts"></div></div>`);
+    form.querySelector('h2').textContent = T.t('toMineQ');
+    form.querySelector('p').textContent = T.t('toMineHint');
+    const close = UI.modal(form), opts = form.querySelector('.impopts');
+    for (const c of ['w', 'b']) {
+      const b = h('<button class="btn ghost"></button>');
+      b.textContent = `${c === 'w' ? '♔' : '♚'} ${c === 'w' ? rec.W : rec.B}`;
+      b.onclick = () => { close(); go(c); };
+      opts.append(b);
+    }
+  }
+
   let view = null;   // { board, k, states, moves, key }
   function viewScreen(arg) {   // the game's id, or { id, back } (App.viewGame: ✕ goes back there, e.g. the history)
-    const id = arg && typeof arg === 'object' ? arg.id : arg, back = (arg && arg.back) || ((recOf(Progress.current(), id) || {}).imp ? 'analysis' : 'games');
+    const id = arg && typeof arg === 'object' ? arg.id : arg, back = (arg && arg.back) || (((r0 => r0 && r0.imp && !r0.mine)(recOf(Progress.current(), id))) ? 'analysis' : 'games');
     endView();
     const pl = Progress.current(), rec = recOf(pl, id);
     if (!rec) { setTimeout(() => App.show('games'), 0); return h('<section></section>'); }
@@ -395,7 +569,7 @@
         <span class="pav" aria-hidden="true">${pl.avatar}</span>
         <div class="ptrack"><div class="ptxt"><b></b><span></span></div></div>
       </header>
-      <div class="gvinfo"><div><small class="gvi-vs" hidden></small><p class="gvdesc"></p></div><span class="gvi-btns"><button class="btn ghost small" data-flip title="${esc(T.t('gvFlip'))}" aria-label="${esc(T.t('gvFlip'))}">⇅</button><button class="linkbtn" data-info></button></span></div>
+      <div class="gvinfo"><div><small class="gvi-vs" hidden></small><p class="gvdesc"></p></div><span class="gvi-btns"><button class="btn small" data-mine hidden></button><button class="btn ghost small" data-flip title="${esc(T.t('gvFlip'))}" aria-label="${esc(T.t('gvFlip'))}">⇅</button><button class="linkbtn" data-info></button></span></div>
       <div class="arena">
         <div class="gvleft">
           <div class="gvboard"><div class="gvtherm" hidden><i></i></div><div id="board"></div></div>
@@ -435,7 +609,12 @@
     el.querySelector('[data-analyse]').textContent = `🔍 ${T.t('gvAnalyse')}`;
     el.querySelector('[data-pgn]').textContent = `⬇ ${T.t('gamesPgn')}`;
     el.querySelector('[data-pgn]').onclick = () => download(Progress.current(), rec);
-    el.querySelector('[data-quit]').onclick = () => App.go(back);
+    el.querySelector('[data-quit]').onclick = () => App.go(rec.mine && back === 'analysis' ? 'games' : back);
+    // a game from elsewhere: «В мои игры» — the child's side by the player's nicknames, else asked
+    const mineBtn = el.querySelector('[data-mine]');
+    mineBtn.hidden = !rec.imp || !!rec.mine;
+    mineBtn.textContent = `➕ ${T.t('toMine')}`;
+    mineBtn.onclick = () => toMine(rec, () => { mineBtn.hidden = true; });
 
     // the moves: «1. e4 e5», each a button (its position); the start — before them
     const list = el.querySelector('.gvmoves');
@@ -780,7 +959,7 @@
     const df = new Intl.DateTimeFormat(T.locale(), { weekday: 'short', day: 'numeric', month: 'long' });
     const today = new Date().toDateString(), yest = new Date(Date.now() - 864e5).toDateString();
     const dayName = t => { const d = new Date(t).toDateString(); return d === today ? T.t('today') : d === yest ? T.t('yesterday') : df.format(new Date(t)); };
-    const imp = el.dataset.mode === 'imp', games = imp ? importsOf(pl) : pl.games || [];   // two pages: one list each
+    const imp = el.dataset.mode === 'imp', games = listOf(pl, imp);   // two pages: one list each
     if (!imp) { drawAll(el, pl); el.querySelector('[data-pgn-all]').hidden = !games.some(g => g.res); }
     const allBtn = el.querySelector('[data-an-all]'), left = toAnalyse(pl, imp);
     allBtn.hidden = !allRun && !left.length;
@@ -803,9 +982,9 @@
         row.querySelector('small:not(.gtime)').textContent = (g.imp ? `📄 ${g.nm ? vsTitle(pl, g) + ' · ' : ''}${g.R} · ` : g.nm ? `${T.t('gamesVs', g.e)} · ` : '') + `${side} · ${n}`;
         if (g.ds) { const dd = h('<span class="gdesc"></span>'); dd.textContent = g.ds; row.querySelector('.gbody').append(dd); }
         const ic = row.querySelector('.gres');
-        if (g.imp) {   // an imported game: as a finished one, its result as in the PGN
+        if (g.imp) {   // an imported game: as a finished one, its result as in the PGN (the child's own — as theirs)
           row.classList.add('done');
-          ic.textContent = '📄';
+          if (g.mine && myRes(g)) ic.innerHTML = RES_ICON[myRes(g)]; else ic.textContent = '📄';
           row.querySelector('.gic').title = resText(g);
           const lvl = levelText(pl, g); if (lvl) row.querySelector('.gbody').append(lvl);
           const look = h(`<button class="btn small" data-view>👁</button>`);
@@ -847,7 +1026,7 @@
 
   /* ---- «Анализировать» from the list: one game, or all not yet analysed (the level, then the mistakes at MK_LEVEL) ---- */
   let allRun = null;   // { stop, n, k, t0 } while «Анализировать все» goes
-  const toAnalyse = (pl, imp) => (imp ? importsOf(pl) : pl.games || []).filter(g => (g.res || g.imp) && fullMoves(g) > 3 && !fresh(mistakesOf(pl, g.id)));
+  const toAnalyse = (pl, imp) => listOf(pl, imp).filter(g => (g.res || g.imp) && fullMoves(g) > 3 && !fresh(mistakesOf(pl, g.id)));
   /** One game: its row's button turns into a bar while it goes; then the list again (the button gone, the levels in). */
   async function analyseGame(el, g, onFrac) {
     const row = el.querySelector(`.grow[data-gid="${CSS.escape(g.id)}"]`), btn = row && row.querySelector('[data-an]');

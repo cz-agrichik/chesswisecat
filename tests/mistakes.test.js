@@ -12,7 +12,7 @@ module.exports = {
   async run(browser) {
     const p = await openApp(browser, { width: 420, height: 900, storage: onePlayer({ lang: 'ru', rating: 900 }) });
     // no games analysed: the tile says where they come from; the page — empty, how to fill it
-    assert(await p.$eval('[data-mistakes] small', e => e.textContent === 'Из твоих партий с Майей'), 'the tile, nothing yet');
+    assert(await p.$eval('[data-mistakes] small', e => e.textContent === 'Из твоих игр'), 'the tile, nothing yet');
     await p.click('[data-mistakes]');
     await p.waitForSelector('.mkpage');
     assert(await p.evaluate(() => document.querySelector('[data-all]').disabled && /Просмотр.*Анализировать/.test(document.querySelector('.mkempty').textContent)), 'the page, empty');

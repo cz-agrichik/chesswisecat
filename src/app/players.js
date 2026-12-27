@@ -1,6 +1,7 @@
 /* app/players.js — choosing, creating, editing and deleting players. Settings per
    player: name, avatar, language, gender, pause after a mistake, the puzzle level (empty —
-   by the rating; a number — puzzles of that level). The rating itself can't be edited:
+   by the rating; a number — puzzles of that level), the nicknames on chess sites (by them a game from elsewhere knows
+   the child's side: app/game.js «В мои игры»). The rating itself can't be edited:
    it only says how the child plays, the level only says which puzzles to give. */
 (function () {
   const { h, esc } = UI;
@@ -30,7 +31,7 @@
       Editing saves every change at once (a quiet «Saved» in the header) — «Done» only closes. Creating keeps a
       draft until «Done». Changing the language redraws the form in that language straight away. */
   function playerModal(p, draft) {
-    const d = draft || { name: p ? p.name : '', av: p ? Progress.AVATARS.indexOf(p.avatar) : 0, ps: App.pauseSecOf(p), lang: p ? p.lang : T.lang(), gender: p ? p.gender : 'n', lv: p && p.level != null ? p.level : '', sh: p && Number.isFinite(p.openingShare) ? p.openingShare : CONFIG.drill.defaultShare, mk: p && Number.isFinite(p.mistakeShare) ? p.mistakeShare : 0, bf: PuzzleSource.flowWeight(p) };
+    const d = draft || { name: p ? p.name : '', av: p ? Progress.AVATARS.indexOf(p.avatar) : 0, ps: App.pauseSecOf(p), lang: p ? p.lang : T.lang(), gender: p ? p.gender : 'n', lv: p && p.level != null ? p.level : '', sh: p && Number.isFinite(p.openingShare) ? p.openingShare : CONFIG.drill.defaultShare, mk: p && Number.isFinite(p.mistakeShare) ? p.mistakeShare : 0, bf: PuzzleSource.flowWeight(p), nk: p && p.nicks ? p.nicks.join(', ') : '' };
     if (d.av < 0) d.av = 0;
     T.setLang(d.lang); T.setGender(d.gender);
     const SH = CONFIG.drill.shares, BF = CONFIG.bookPick.max;
@@ -64,6 +65,11 @@
             <input name="lv" type="number" inputmode="numeric" min="0" max="${Progress.LEVEL_MAX}" step="50" placeholder="${esc(T.t('levelAuto'))}">
             <small class="muted fieldhint">${esc(T.t('levelHint', p ? p.rating : CONFIG.rating.start))}</small></label>
         </div>
+        <div class="pf-group">
+          <label class="pf-row"><span class="pf-lbl">♟ ${esc(T.t('nicksLabel'))}</span>
+            <input name="nk" maxlength="400" placeholder="${esc(T.t('nicksPh'))}" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+            <small class="muted fieldhint">${esc(T.t('nicksHint'))}</small></label>
+        </div>
         ${p ? `<button type="button" class="linkbtn danger" data-del>🗑 ${esc(T.t('delPlayer'))}</button>` : ''}
       </div></form>`);
     const mark = (sel, attr, val) => el.querySelectorAll(sel).forEach(x => { const on = x.dataset[attr] === String(val); x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
@@ -82,7 +88,7 @@
     };
     showAv(); showSh(); showMk(); showBf();
     mark('.ps .segb', 's', d.ps); mark('.lang .segb', 'l', d.lang); mark('.gen .segb', 'g', d.gender);
-    el.nm.value = d.name; el.lv.value = d.lv;
+    el.nm.value = d.name; el.lv.value = d.lv; el.nk.value = d.nk;
 
     // editing: every change is saved straight away (typing — a moment after the last key)
     const levelOf = () => (String(d.lv).trim() === '' || !Number.isFinite(+d.lv) ? null : +d.lv);   // empty — by the rating
@@ -92,7 +98,7 @@
       if (!p) return;
       clearTimeout(timer);
       const go = () => {
-        Progress.updatePlayer(p.id, { name: d.name, avatarIdx: d.av, pauseSec: d.ps, lang: d.lang, gender: d.gender, level: levelOf(), openingShare: d.sh, bookFlow: d.bf, mistakeShare: d.mk });
+        Progress.updatePlayer(p.id, { name: d.name, avatarIdx: d.av, pauseSec: d.ps, lang: d.lang, gender: d.gender, level: levelOf(), openingShare: d.sh, bookFlow: d.bf, mistakeShare: d.mk, nicks: d.nk });
         saved.textContent = '✓ ' + T.t('saved'); saved.classList.add('on');
         clearTimeout(savedTimer); savedTimer = setTimeout(() => saved.classList.remove('on'), 1400);
       };
@@ -108,6 +114,8 @@
     el.bf.oninput = () => { d.bf = +el.bf.value; showBf(); save(); };
     el.nm.oninput = () => { d.name = el.nm.value; save(); };
     el.lv.oninput = () => { d.lv = el.lv.value; save(); };
+    el.nk.oninput = () => { d.nk = el.nk.value; save(); };
+    el.nk.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); el.nk.blur(); } };
 
     const close = UI.modal(el, () => { flush(); App.render(); });
     const box = el.closest('.modal'); box.classList.add('psheet'); box.parentNode.classList.add('sheet-bd');
@@ -120,7 +128,7 @@
     el.onsubmit = e => {
       e.preventDefault();
       if (p) { save(true); close(true); App.render(); }
-      else { Progress.addPlayer(d.name, d.av, d.ps, d.lang, d.gender, levelOf(), d.sh, d.bf, d.mk); close(true); App.go('home'); }
+      else { const np = Progress.addPlayer(d.name, d.av, d.ps, d.lang, d.gender, levelOf(), d.sh, d.bf, d.mk); if (d.nk.trim()) Progress.updatePlayer(np.id, { nicks: d.nk }); close(true); App.go('home'); }
     };
     el.nm.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); el.nm.blur(); } };   // Enter on a phone keyboard: just hide it
     if (!p) setTimeout(() => el.nm.focus(), 60);

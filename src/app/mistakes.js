@@ -31,6 +31,16 @@
   const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
   const COL = { r: '#DF5353', y: '#E8B10C', n: '#9AA0A6', g: '#22AC38' };   // as the game viewer (app/game.js MK_COL)
 
+  /** Where a mistake came from: «Из партии с Майей 800, 27 дек.» — or, a game of the child's from elsewhere («В мои
+      игры», app/game.js: in chesswisecat.imports.v1 with mine), «Из партии с <the other side>, …». */
+  function fromText(pl, it, fmt) {
+    const g = (pl.games || []).find(x => x.id === it.gid);
+    if (g) return T.t('mkFrom', g.e, fmt(new Date(g.t0)));
+    let x = null;
+    try { x = ((JSON.parse(localStorage.getItem('chesswisecat.imports.v1') || '{}') || {})[pl.id] || []).find(y => y.id === it.gid); } catch (e) { /* none */ }
+    return x ? T.t('mkFromImp', x.c === 'b' ? x.W : x.B, fmt(new Date(x.t0))) : '';
+  }
+
   /* ---------- the book ---------- */
   const all = () => { try { return JSON.parse(localStorage.getItem(MKBOOK_KEY) || '{}') || {}; } catch (e) { return {}; } };
   const save = a => { try { localStorage.setItem(MKBOOK_KEY, JSON.stringify(a)); } catch (e) { /* storage full or unavailable */ } };
@@ -168,14 +178,14 @@
       list.querySelectorAll('.mkitem').forEach(r => r.classList.toggle('on', r.dataset.id === it.id));
     };
     for (const it of items) {
-      const st = ChessCore.parseFEN(it.fen), g = (pl.games || []).find(x => x.id === it.gid);
+      const st = ChessCore.parseFEN(it.fen);
       const no = `${Math.floor(it.ply / 2) + 1}${it.ply % 2 ? '…' : '.'}`, mark = ['', '', '?!', '?!', '?', '?', '??'][it.cls] || '?';
       const row = h(`<button class="mkitem" data-id="${esc(it.id)}"><span class="mkmv"><b></b><i></i></span><span class="mkgood"></span><small></small>${lvDots(it)}</button>`);
       row.querySelector('.mkmv b').textContent = `${no}${sanOf(st, it.uci)}`;
       row.querySelector('.mkmv i').textContent = mark;
       row.querySelector('.mkmv i').style.color = COL[it.col] || COL.y;
       row.querySelector('.mkgood').textContent = it.alts.length ? `${T.t('mkBetter')}: ${it.alts.map(u => sanOf(st, u)).join(', ')}` : '';
-      row.querySelector('small').textContent = g ? T.t('mkFrom', g.e, df.format(new Date(g.t0))) : '';
+      row.querySelector('small').textContent = fromText(pl, it, d => df.format(d));
       row.onclick = () => show(it);
       list.append(row);
     }
@@ -273,9 +283,8 @@
     const hs = $('.hearts'); if (hs) hs.hidden = false;
     s.board.clearHints(); s.board.clearGlyphs();
     lessonBar(Progress.lessonOf(pl));   // the lesson of the puzzles: the same 40 stars
-    const g = (pl.games || []).find(x => x.id === it.gid);
     $('.mkfrom b').textContent = T.t('mkThemes')[it.theme];
-    $('.mkfrom span').textContent = g ? T.t('mkFrom', g.e, new Date(g.t0).toLocaleDateString(T.locale(), { day: 'numeric', month: 'short' })) : '';
+    $('.mkfrom span').textContent = fromText(pl, it, d => d.toLocaleDateString(T.locale(), { day: 'numeric', month: 'short' }));
     hearts(LIVES);
     const board = s.board, st = ChessCore.parseFEN(it.fen);
     s.player = st.turn;
