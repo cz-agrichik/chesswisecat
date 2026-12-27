@@ -106,6 +106,19 @@ module.exports = {
       assert(st.pts === 2 && st.stars === 2, 'two stars, into the lesson: ' + JSON.stringify(st));
       await shot(p, 'mistakes-solved');
     }
+    // a good answer shown with the mistake — always right, even where Stockfish (now) would not say so: here a2a3 put
+    // among the answers kept
+    await p.evaluate(id => { const all = JSON.parse(localStorage.getItem(App.mistakes.KEY)), x = all[Progress.current().id][id];
+      x.alts = x.alts.concat('a2a3'); localStorage.setItem(App.mistakes.KEY, JSON.stringify(all)); }, it.id);
+    await p.evaluate(() => App.go('mktheme', 3)); await p.waitForSelector('.mktheme [data-play]');
+    await p.click('[data-play]');
+    await p.waitForFunction(() => App.mistakes.session() && App.mistakes.session().phase === 'player', null, { timeout: 60000 });
+    if (await p.evaluate(id => App.mistakes.session().it.id === id, it.id)) {
+      await tryMove('a2a3');
+      await p.waitForSelector('#sheet:not([hidden]) [data-next]');
+      const alt = await p.evaluate(id => [App.mistakes.session().left, JSON.parse(localStorage.getItem(App.mistakes.KEY))[Progress.current().id][id].s], it.id);
+      assert(alt[0] === 2 && alt[1] === 'clean', 'an answer shown — taken: ' + JSON.stringify(alt));
+    }
     // the history: each one played — k 'm' (its theme, the move of the game, how it went, the stars); kept on reload;
     // the history page — its rows and the day's «Ошибки» line
     const hist = await p.evaluate(() => Progress.current().history.filter(e => e.k === 'm').map(e => [e.id, e.r, e.m, e.x, e.s]));

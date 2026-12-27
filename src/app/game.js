@@ -786,7 +786,10 @@
       const lv = more.lv || lvAt(k - 1);
       const opts = []; for (let l = 600; l <= 2600; l += 100) opts.push(l);
       if (!opts.includes(lv)) opts.push(lv);
+      // and the same position on Lichess's analysis board (from the side that moved), to look there too
+      const li = `https://lichess.org/analysis/standard/${encodeURI(ChessCore.toFEN(states[k - 1]).replace(/ /g, '_'))}?color=${states[k - 1].turn === 'w' ? 'white' : 'black'}`;
       box.innerHTML = `<label class="gvmore-l"><span>${esc(T.t('gvMoreLevel'))}</span><select data-mlv>${opts.sort((a, b) => a - b).map(l => `<option value="${l}"${l === lv ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <a class="gvmore-li" href="${esc(li)}" target="_blank" rel="noopener">♞ ${esc(T.t('gvLichess'))} ↗</a>
         <p class="muted gvmore-now">${esc(T.t('gvMoreCounting'))}</p>`;
       box.querySelector('[data-mlv]').onchange = e => { more.lv = +e.target.value; drawMore(k); };
       const run = ++more.run;

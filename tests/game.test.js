@@ -310,6 +310,10 @@ module.exports = {
     const mo = await p.evaluate(() => ({ lv: document.querySelector('[data-mlv]').value, rows: [...document.querySelectorAll('.gvmore-list li')].map(li => li.innerText.replace(/\s+/g, ' ')), on: document.querySelector('.gvmore-list li.on') && document.querySelector('.gvmore-list li.on').innerText }));
     assert(mo.lv === '800' && mo.rows.length >= 2 && mo.rows.every(r => /^\S+ [\d.,]+% (точный ход|хороший ход|сомнительный ход|неточность|ошибка|серьёзная ошибка|зевок) \(/.test(r)) && /^d3 .*← в партии$/.test(mo.on.replace(/\s+/g, ' ')),
       'investigate more: ' + JSON.stringify(mo));
+    // and the same position on Lichess (the analysis board, from the side that moved), in a new tab
+    const li = await p.evaluate(() => { const a = document.querySelector('.gvmore-li'); return a && [a.href, a.target, a.textContent]; });
+    assert(li && li[0] === 'https://lichess.org/analysis/standard/rnb1kbnr/pppp1ppp/8/4p3/4P2q/5N2/PPPP1PPP/RNBQKB1R_w_KQkq_-_2_3?color=white' && li[1] === '_blank' && /Эта позиция на Lichess/.test(li[2]),
+      'the position on Lichess: ' + JSON.stringify(li));
     // the same Stockfish as the analysis (kept on this device): the move played judged here as in the move's line above
     const same = await p.evaluate(() => [document.querySelector('.gvmhead .gvdelta').textContent.split('→')[1].trim(), /\(([^)]+)\)/.exec(document.querySelector('.gvmore-list li.on small').textContent)[1],
       Object.keys(JSON.parse(localStorage.getItem(App.game.SF_KEY)) || {}).length]);

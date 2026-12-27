@@ -326,12 +326,15 @@
     const status = s.board.playMove(m);
     say(T.t('mkChecking'));
     let good;
-    if (status === 'mate') good = true;
+    // a good answer shown with the mistake (its arrows, «Лучше было: …») — always right, whatever Stockfish says now
+    // (its judgements jitter between runs); a mate — too; else Stockfish judges it: its best move, or a move that
+    // loses no more than a good answer may (two classes better than the mistake)
+    if (status === 'mate' || it.alts.includes(u)) good = true;
     else {
       try {
         const [ref, after] = await Promise.all([s.ref, sf(ChessCore.toFEN(s.board.state))]);
-        good = s.M.lossOf(ref.score, after.score, s.player) <= s.M.goodTo(it.cls);
-      } catch (e) { console.warn('mistakes:', e); good = it.alts.includes(u); }   // no Stockfish: the answers kept
+        good = u === ref.best || s.M.lossOf(ref.score, after.score, s.player) <= s.M.goodTo(it.cls);
+      } catch (e) { console.warn('mistakes:', e); good = false; }   // no Stockfish: only the answers kept
     }
     if (session !== s) return;
     if (good) { UI.sound.good(); return done(s.slips ? 'mistakes' : 'clean', u); }
