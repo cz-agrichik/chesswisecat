@@ -32,6 +32,30 @@ const Progress = (function () {
   /* ---------- player records ---------- */
   const int = (x, min = 0) => (Number.isFinite(+x) ? Math.max(min, Math.round(+x)) : min);
   const cleanName = s => String(s || '').trim().slice(0, NAME_MAX);
+  /** «Ошибки» (app/mistakes.js): the child's mistakes taken from the analyses of their games, to play again — with the
+      good answers and how each went; in the progress (synced, with v143), the analysis itself stays on the device.
+      [{ id: gameId:ply, gid, ply, fen0 (null — the first move), opp (the opponent's move before; null), fen, uci —
+      the mistake, cls, theme, col, alts — the good answers (UCI), lv, t, n, ok, lrn, s ('clean'|'mistakes'|'shown'|
+      null), last }], newest first, up to MBOOK_MAX (the oldest go). */
+  const MBOOK_MAX = 400, MB_THEMES = [8, 0, 1, 2, 3, 4, 5], MB_S = ['clean', 'mistakes', 'shown'];
+  const UCI_RE = /^[a-h][1-8][a-h][1-8][qrbn]?$/, FEN_RE = /^[1-8pnbrqkPNBRQK/]{15,71} [wb] (-|[KQkq]{1,4}) (-|[a-h][36]) \d{1,4} \d{1,4}$/;
+  function cleanMbookItem(x) {
+    if (!x || typeof x !== 'object') return null;
+    const id = String(x.id || ''), gid = String(x.gid || '');
+    if (!/^g\w{1,23}:\d{1,4}$/.test(id) || !/^g\w{1,23}$/.test(gid) || !id.startsWith(gid + ':')) return null;
+    if (!FEN_RE.test(String(x.fen || '')) || !UCI_RE.test(String(x.uci || '')) || !MB_THEMES.includes(+x.theme)) return null;
+    const out = { id, gid, ply: int(x.ply), fen0: FEN_RE.test(String(x.fen0 || '')) ? x.fen0 : null, opp: UCI_RE.test(String(x.opp || '')) ? x.opp : null,
+      fen: x.fen, uci: x.uci, cls: Math.min(6, int(x.cls)), theme: +x.theme, col: ['r', 'y', 'n', 'g', 'i'].includes(x.col) ? x.col : 'n',
+      alts: (Array.isArray(x.alts) ? x.alts : []).filter(u => UCI_RE.test(String(u))).slice(0, 12),
+      lv: Math.min(3000, int(x.lv)) || null, t: int(x.t), n: int(x.n), ok: int(x.ok), lrn: int(x.lrn), s: MB_S.includes(x.s) ? x.s : null, last: int(x.last) };
+    if (!out.fen0) out.opp = null;
+    return out;
+  }
+  function cleanMbook(v) {
+    const out = [], seen = new Set();
+    for (const x of Array.isArray(v) ? v : []) { const c = cleanMbookItem(x); if (c && !seen.has(c.id)) { seen.add(c.id); out.push(c); } }
+    return out.sort((a, b) => b.t - a.t).slice(0, MBOOK_MAX);
+  }
   /** The player's nicknames on chess sites (Lichess, Chess.com…): by them a game from elsewhere knows the child's side
       (app/game.js «В мои игры»). Up to NICKS_MAX, each up to NICK_MAX letters, no repeats (letter case aside). */
   const NICKS_MAX = 10, NICK_MAX = 40;
@@ -80,6 +104,7 @@ const Progress = (function () {
     if (CONFIG.drill.shares.includes(+v.mistakeShare)) p.mistakeShare = +v.mistakeShare;
     if (validFlow(v.bookFlow)) p.bookFlow = v.bookFlow;
     const nicks = cleanNicks(v.nicks); if (nicks.length) p.nicks = nicks;
+    const mbook = cleanMbook(v.mbook); if (mbook.length) p.mbook = mbook;
     if (v.books && typeof v.books === 'object') {
       for (const k of Object.keys(v.books).slice(0, 200)) if (BOOK_MODES.includes(v.books[k])) p.books[String(k).slice(0, 40)] = v.books[k];
     }
@@ -485,6 +510,12 @@ const Progress = (function () {
     return settleRated(p).find(x => x.id === id) || null;
   }
   /** A game's name and description (either empty — none): cleaned as when loaded, saved and sent to the account. */
+  /** «Ошибки»: the book as it is now (app/mistakes.js), cleaned, newest first, kept and synced. */
+  function setMistakeBook(p, list) {
+    const b = cleanMbook(list);
+    if (b.length) p.mbook = b; else delete p.mbook;
+    touch(p);
+  }
   function setGameInfo(p, id, { nm, ds }) {
     const g = gameOf(p, id); if (!g) return null;
     const c = cleanGame(Object.assign({}, g, { nm, ds }));
@@ -515,7 +546,7 @@ const Progress = (function () {
     AVATARS, NAME_MAX, HISTORY_MAX, cleanNicks, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
     record, recordMistake, recordOpening, openingWindow, setDrillOn, setDrillFam, recordDrill, pointsFor, expected, lessonOf, volumeStats, bookMode, setBookMode,
     startGame, gameMove, endGame, gameLevel, settleRated, isRated, deleteGame, setGameInfo, gameOf, gameMoves, GAMES_MAX, GAME_NAME_MAX, GAME_DESC_MAX,
-    addOuterGame, isOuterGame, GAME_ENDS,
+    addOuterGame, isOuterGame, GAME_ENDS, setMistakeBook, MBOOK_MAX,
     family, normFamily, familyEmpty, applyFamily, canon, hasProgress,
     initCloud: () => Cloud.init(), markBusy: (id, on) => Cloud.markBusy(id, on),
     onChange: fn => listeners.add(fn),

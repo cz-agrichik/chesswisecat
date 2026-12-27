@@ -1,13 +1,15 @@
-/* app/mistakes.js — «Ошибки»: the child's own mistakes from the games with Maia, to play again (comes with the games'
+/* app/mistakes.js — «Ошибки»: the child's own mistakes from their games («Мои игры»), to play again (comes with the games'
    code: app.js GAME_FILES — it needs Stockfish, game/engines.js).
 
-   The book (on this device only, like the analysis — localStorage MKBOOK_KEY, not in the progress, not synced):
-   every mistake of our themes the analysis of a game finds (app/game.js «Анализировать» → level/mistakes.js) goes in
-   at once (not «без темы», not «не ошибка на нашем уровне» — this book is the themes) —
-   { playerId: { id: { id: gameId:ply, gid, ply, fen0 — the position before the opponent's last move (null: the
+   The book (in the progress — the player's mbook, synced with the account, with v143; the analysis itself stays on the
+   device; till v142 it was localStorage MKBOOK_KEY — moved into the progress when first read): every mistake of our
+   themes the analysis of a game finds (app/game.js «Анализировать» → level/mistakes.js) goes in at once (not «без
+   темы», not «не ошибка на нашем уровне» — this book is the themes) — [{ id: gameId:ply, gid, ply, fen0 — the
+   position before the opponent's last move (null: the
    child's first move of the game), opp — that move, fen — the position before the mistake, uci — the mistake,
    cls — its class (how bad: what a good move must beat), theme, col, alts — the good answers, lv — the level of the
-   analysis, t; and how it went: n — times played, ok — solved without a slip, s — the last result, last } } }.
+   analysis, t; and how it went: n — times played, ok — solved without a slip, s — the last result, last }]
+   (Progress.setMistakeBook: cleaned, newest first, up to Progress.MBOOK_MAX).
    lrn — how well it is learned: solved at once lrn times in a row). A game analysed again — its mistakes replaced (how
    each went kept); a game deleted — its mistakes go too. Games analysed before the book existed come in when the page
    opens (from the analysis kept, MISTAKES_KEY).
@@ -40,8 +42,21 @@
   }
 
   /* ---------- the book ---------- */
-  const all = () => { try { return JSON.parse(localStorage.getItem(MKBOOK_KEY) || '{}') || {}; } catch (e) { return {}; } };
-  const save = a => { try { localStorage.setItem(MKBOOK_KEY, JSON.stringify(a)); } catch (e) { /* storage full or unavailable */ } };
+  /** The player's book by id (copies: changed, then kept by keep()); the one of this device till v142 — moved in once. */
+  function bookOf(pl) {
+    if (!pl.mbook) {
+      let local = null;
+      try { local = (JSON.parse(localStorage.getItem(MKBOOK_KEY) || '{}') || {})[pl.id]; } catch (e) { /* none */ }
+      if (local && Object.keys(local).length) {
+        Progress.setMistakeBook(pl, Object.values(local));
+        try { const a = JSON.parse(localStorage.getItem(MKBOOK_KEY) || '{}') || {}; delete a[pl.id]; localStorage.setItem(MKBOOK_KEY, JSON.stringify(a)); } catch (e) { /* kept */ }
+      }
+    }
+    const o = {};
+    for (const it of pl.mbook || []) o[it.id] = Object.assign({}, it, { alts: (it.alts || []).slice() });
+    return o;
+  }
+  const keep = (pl, o) => Progress.setMistakeBook(pl, Object.values(o));
   // only the mistakes of our themes, in the order of the list (level/mistakes.js ORDER: 8 — a blunder, 0…5 — activity,
   // poor development, a hanging piece, a tactic, a mate); «без темы» (6) and «не ошибка на нашем уровне» (7) are not for this book
   const ORDER = [8, 0, 1, 2, 3, 4, 5];
@@ -52,11 +67,11 @@
     const m = ChessCore.findMove(state, u); if (!m) return u;
     return GameController.san(state, m).replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
   };
-  const itemsOf = pl => Object.values(all()[pl.id] || {}).filter(it => themed(it.theme));
+  const itemsOf = pl => Object.values(bookOf(pl)).filter(it => themed(it.theme));
 
   /** A game's mistakes into the book (those of an earlier analysis of it replaced; how each went — kept). */
   function addGame(pl, rec, x, lv) {
-    const a = all(), mine = a[pl.id] || (a[pl.id] = {});
+    const mine = bookOf(pl);
     const old = {};
     for (const [id, it] of Object.entries(mine)) if (it.gid === rec.id) { old[id] = it; delete mine[id]; }
     const ms = String(rec.m || '').split(' ').filter(Boolean), fens = [START];
@@ -69,12 +84,13 @@
         uci: e.uci, cls: e.cls, theme: e.theme, col: e.col, alts: e.alts.map(a => a.uci), lv, t: was.t || Date.now(),
         n: was.n || 0, ok: was.ok || 0, lrn: was.lrn || 0, s: was.s || null, last: was.last || 0 };
     }
-    save(a);
+    keep(pl, mine);
   }
   function removeGame(pl, gid) {
-    const a = all(), mine = a[pl.id]; if (!mine) return;
-    for (const [id, it] of Object.entries(mine)) if (it.gid === gid) delete mine[id];
-    save(a);
+    const mine = bookOf(pl), ids = Object.keys(mine).filter(id => mine[id].gid === gid);
+    if (!ids.length) return;
+    for (const id of ids) delete mine[id];
+    keep(pl, mine);
   }
   /** Games analysed before the book: their mistakes in (once — a game already there is not touched). */
   function importOld(pl) {
@@ -87,10 +103,10 @@
   }
   /** How it went: at once — one step more learned (its weight a third), else back to not learned (weight 1). */
   function record(pl, id, kind) {
-    const a = all(), it = (a[pl.id] || {})[id]; if (!it) return;
+    const mine = bookOf(pl), it = mine[id]; if (!it) return;
     it.n++; it.last = Date.now(); it.s = kind;
     if (kind === 'clean') { it.ok++; it.lrn = (it.lrn || 0) + 1; } else it.lrn = 0;
-    save(a);
+    keep(pl, mine);
   }
   const weight = it => Math.pow(3, -(it.lrn || 0));
   /** The next one: at random by weight (1, 1/3, 1/9 … by how well learned), never the one just played. */

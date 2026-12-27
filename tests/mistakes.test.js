@@ -26,11 +26,13 @@ module.exports = {
     await p.waitForSelector('.gview');
     await p.click('[data-analyse]');
     await p.waitForFunction(() => !document.querySelector('.gvmsum').hidden && !document.querySelector('[data-analyse]').disabled, null, { timeout: 300000 });
-    const book = await p.evaluate(() => Object.values(JSON.parse(localStorage.getItem(App.mistakes.KEY))[Progress.current().id]));
+    const book = await p.evaluate(() => Progress.current().mbook || []);
     const it = book.find(x => x.ply === 4);
     assert(book.length && it && it.id === `${gid}:4` && it.opp === 'd8h4' && it.uci === 'd2d3' && it.theme === 3 && it.alts.includes('f3h4') && it.n === 0
       && it.fen0 === 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2', 'the book: the position before Maia\'s move, her move, the mistake, the answers: ' + JSON.stringify(it));
-    assert(await p.evaluate(() => !JSON.stringify(Progress.current()).includes('"alts"')), 'not in the progress (not synced)');
+    // the book — in the progress (synced with the account), as it is: the analysis itself — not (this device only)
+    const syn = await p.evaluate(() => { const pl = Progress.current(); return [JSON.stringify(Progress._sync.sanitize(pl.id, JSON.parse(JSON.stringify(pl))).mbook) === JSON.stringify(pl.mbook), JSON.stringify(pl).includes('"x":[')]; });
+    assert(syn[0] && !syn[1], 'the book in the progress, kept as is; the analysis not: ' + syn);
     assert(book.every(x => x.theme < 6), 'only our themes — not «без темы», not «не ошибка на нашем уровне»: ' + book.map(x => x.theme));
 
     // home: the tile counts; the page: all + a volume per theme
@@ -78,7 +80,7 @@ module.exports = {
     assert(await p.evaluate(() => App.mistakes.session().phase === 'player'), 'another move — not taken');
     await tryMove('f3h4');
     await p.waitForSelector('#sheet:not([hidden]) [data-next]');
-    const done = await p.evaluate(id => ({ sheet: document.querySelector('#sheet').innerText.replace(/\s+/g, ' '), it: JSON.parse(localStorage.getItem(App.mistakes.KEY))[Progress.current().id][id] }), it.id);
+    const done = await p.evaluate(id => ({ sheet: document.querySelector('#sheet').innerText.replace(/\s+/g, ' '), it: (Progress.current().mbook || []).find(x => x.id === id) }), it.id);
     assert(done.it.n === 1 && done.it.s === 'shown' && done.it.ok === 0 && done.it.lrn === 0 && /В партии было d3/.test(done.sheet), 'shown — kept: ' + JSON.stringify(done));
     assert(await p.evaluate(p0 => Progress.lessonOf(Progress.current()).pts === p0 && /^Урок \d+$/.test(document.querySelector('.ptxt b').textContent), pts0), 'shown — no stars; the lesson in the header');
     // on the board: the move found — «!»; the move of the game (3.d3?? — it loses the knight) — a red arrow and «??»
@@ -100,7 +102,7 @@ module.exports = {
     if (id2 === it.id) {
       await tryMove('f3h4');
       await p.waitForSelector('#sheet:not([hidden]) [data-next]');
-      const again = await p.evaluate(id => JSON.parse(localStorage.getItem(App.mistakes.KEY))[Progress.current().id][id], it.id);
+      const again = await p.evaluate(id => (Progress.current().mbook || []).find(x => x.id === id), it.id);
       assert(again.n === 2 && again.ok === 1 && again.lrn === 1 && again.lv === 800 && again.s === 'clean', 'solved at once — one step learned: ' + JSON.stringify(again));
       const st = await p.evaluate(p0 => ({ pts: Progress.lessonOf(Progress.current()).pts - p0, stars: document.querySelectorAll('#sheet .starrow .on').length }), pts0);
       assert(st.pts === 2 && st.stars === 2, 'two stars, into the lesson: ' + JSON.stringify(st));
@@ -108,15 +110,15 @@ module.exports = {
     }
     // a good answer shown with the mistake — always right, even where Stockfish (now) would not say so: here a2a3 put
     // among the answers kept
-    await p.evaluate(id => { const all = JSON.parse(localStorage.getItem(App.mistakes.KEY)), x = all[Progress.current().id][id];
-      x.alts = x.alts.concat('a2a3'); localStorage.setItem(App.mistakes.KEY, JSON.stringify(all)); }, it.id);
+    await p.evaluate(id => { const pl = Progress.current(), b = JSON.parse(JSON.stringify(pl.mbook)), x = b.find(y => y.id === id);
+      x.alts = x.alts.concat('a2a3'); Progress.setMistakeBook(pl, b); }, it.id);
     await p.evaluate(() => App.go('mktheme', 3)); await p.waitForSelector('.mktheme [data-play]');
     await p.click('[data-play]');
     await p.waitForFunction(() => App.mistakes.session() && App.mistakes.session().phase === 'player', null, { timeout: 60000 });
     if (await p.evaluate(id => App.mistakes.session().it.id === id, it.id)) {
       await tryMove('a2a3');
       await p.waitForSelector('#sheet:not([hidden]) [data-next]');
-      const alt = await p.evaluate(id => [App.mistakes.session().left, JSON.parse(localStorage.getItem(App.mistakes.KEY))[Progress.current().id][id].s], it.id);
+      const alt = await p.evaluate(id => [App.mistakes.session().left, (Progress.current().mbook || []).find(x => x.id === id).s], it.id);
       assert(alt[0] === 2 && alt[1] === 'clean', 'an answer shown — taken: ' + JSON.stringify(alt));
     }
     // the history: each one played — k 'm' (its theme, the move of the game, how it went, the stars); kept on reload;
@@ -165,7 +167,11 @@ module.exports = {
     assert(kept.join() === '100,100', 'the share kept and synced: ' + kept);
     // the game deleted — its mistakes go too
     await p.evaluate(id => { App.mistakes.removeGame(Progress.current(), id); }, gid);
-    assert(await p.evaluate(() => !Object.keys(JSON.parse(localStorage.getItem(App.mistakes.KEY))[Progress.current().id]).length), 'gone with the game');
+    assert(await p.evaluate(() => !Progress.current().mbook), 'gone with the game');
+    // a book kept on this device before v143 (localStorage): moved into the progress when first read, gone from there
+    await p.evaluate(it => { const pl = Progress.current(); localStorage.setItem(App.mistakes.KEY, JSON.stringify({ [pl.id]: { [it.id]: Object.assign({}, it, { n: 3, ok: 2, lrn: 1 }) } })); }, it);
+    const mv = await p.evaluate(() => [App.mistakes.itemsOf(Progress.current()).map(x => [x.id, x.n, x.lrn]), (Progress.current().mbook || []).length, JSON.parse(localStorage.getItem(App.mistakes.KEY))[Progress.current().id]]);
+    assert(JSON.stringify(mv[0]) === JSON.stringify([[it.id, 3, 1]]) && mv[1] === 1 && mv[2] === undefined, 'the old book moved in: ' + JSON.stringify(mv));
     await p.close();
   },
 };
