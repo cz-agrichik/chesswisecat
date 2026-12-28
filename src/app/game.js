@@ -616,7 +616,7 @@
   }
   /** «В мои игры»: the child's side — by the nicknames of the player (players.js), else the side it was opened as, else
       asked; then outerFrom, and the viewer shows the game as one of «Мои игры». */
-  function toMine(rec) {
+  function toMine(rec, after) {
     const pl = Progress.current(), nk = (pl.nicks || []).map(x => x.toLowerCase());
     if (!['1-0', '0-1', '1/2-1/2'].includes(rec.R)) { UI.toast(T.t('toMineUnfinished')); return; }
     const hit = ['w', 'b'].filter(c => nk.includes(String(c === 'w' ? rec.W : rec.B).trim().toLowerCase()));
@@ -624,7 +624,7 @@
       const g = outerFrom(pl, rec, c);
       if (!g) { UI.toast(T.t('toMineOld')); return; }
       UI.toast(T.t('toMineDone'));
-      App.viewGame(g.id, 'games');
+      if (after) after(g); else App.viewGame(g.id, 'games');
     };
     if (rec.c && !hit.length) return go(rec.c);   // opened as one side's (a Lichess login, a name picked) — that side
     if (hit.length === 1) return go(hit[0]);
@@ -1019,7 +1019,7 @@
     levels(); marks(); story();
     if (sans.length <= 6) { btn.hidden = true; lvBox.hidden = true; res.innerHTML = `<p class="muted">${esc(T.t('gLvFew'))}</p>`; }
     else btn.onclick = async () => {
-      if (counting) return;
+      if (counting) { UI.toast(T.t('gAllBusy')); return; }   // a run of the list goes (one game at a time)
       counting = rec.id; btn.disabled = true; lvIns().forEach(i => { i.disabled = true; });
       const bar = h('<div class="gvnow"><span class="glv-now"></span><span class="gbar glv-bar"><i></i></span></div>');
       res.after(bar);
@@ -1056,8 +1056,10 @@
     const imp = el.dataset.mode === 'imp', games = listOf(pl, imp);   // two pages: one list each
     if (!imp) { drawAll(el, pl); el.querySelector('[data-pgn-all]').hidden = !games.some(g => g.res); }
     const allBtn = el.querySelector('[data-an-all]'), left = toAnalyse(pl, imp);
-    allBtn.hidden = !allRun && !left.length;
-    allBtn.textContent = allRun ? `⏹ ${T.t('gStop')}` : `🔍 ${T.t('gAnalyseAll', left.length)}`;
+    const all = allRun && !allRun.one && allRun.imp === imp;   // «Анализировать все» going for this page
+    allBtn.hidden = !all && !left.length;
+    allBtn.textContent = all ? `⏹ ${T.t('gStop')}` : `🔍 ${T.t('gAnalyseAll', left.length)}`;
+    allBtn.disabled = !!allRun && !all;
     for (const [key, list] of [['now', games.filter(g => !g.res && !g.imp)], ['done', games.filter(g => g.res || g.imp)]]) {
       const box = el.querySelector(`[data-list="${key}"]`);
       if (!box) continue;   // «Анализ партий»: no games going
@@ -1091,6 +1093,12 @@
             an.onclick = () => { if (!counting && !allRun) analyseOne(el, g); };
             row.append(an);
           }
+          // «В мои игры» — right here (a finished game; not while it is being analysed: its analysis goes with it)
+          if (['1-0', '0-1', '1/2-1/2'].includes(g.R)) {
+            const mine = h(`<button class="btn ghost small" data-mine>➕ ${esc(T.t('toMine'))}</button>`);
+            mine.onclick = () => { if (counting === g.id) { UI.toast(T.t('gAllBusy')); return; } toMine(g, () => fill(el, Progress.current())); };
+            row.append(mine);
+          }
           row.append(pgnBtn(g), delBtn(el, g));
         } else if (!g.res) {
           ic.textContent = g.c === 'w' ? '♔' : '♚';
@@ -1117,54 +1125,68 @@
         box.append(row);
       }
     }
+    if (allRun && allRun.imp === imp) paintRun(el);   // a run going: drawn in (the page may be new — back from a game)
   }
 
-  /* ---- «Анализировать» from the list: one game, or all not yet analysed (the level, then the mistakes at MK_LEVEL) ---- */
-  let allRun = null;   // { stop, n, k, t0 } while «Анализировать все» goes
+  /* ---- «Анализировать» from the list: one game, or all not yet analysed (the level, then the mistakes at MK_LEVEL) ----
+     A run goes on by itself, whatever page is open: a list page shows it when it is there (built again on the way
+     back — the run found and drawn in: the bar over the list, the bar in the row of the game going now). */
+  let allRun = null;   // { one, imp, stop, n, k, t0, cur: the game going now, f: how far in it } while a run goes
   const toAnalyse = (pl, imp) => listOf(pl, imp).filter(g => (g.res || g.imp) && fullMoves(g) > 3 && !fresh(mistakesOf(pl, g.id)));
-  /** One game: its row's button turns into a bar while it goes; then the list again (the button gone, the levels in). */
-  async function analyseGame(el, g, onFrac) {
-    const row = el.querySelector(`.grow[data-gid="${CSS.escape(g.id)}"]`), btn = row && row.querySelector('[data-an]');
-    const bar = h('<span class="gan"><span class="gbar glv-bar"><i></i></span></span>');
-    if (btn) btn.replaceWith(bar);
-    const say = (t, f) => { if (f != null) { bar.querySelector('i').style.width = Math.round(100 * f) + '%'; if (onFrac) onFrac(f); } bar.title = t; };
+  /** The list page of a run, if open now («Мои игры» or «Анализ партии»). */
+  const livePage = imp => [...document.querySelectorAll('section.games')].find(e => (e.dataset.mode === 'imp') === !!imp) || null;
+  /** The run on its page: the bar over the list (all: how many of how many, about how long still) and the row's. */
+  function paintRun(page) {   // page: the one being built (not in the document yet), else the one open
+    const run = allRun, el = run && (page || livePage(run.imp)); if (!el) return;
+    const box = el.querySelector('.gallprog');
+    if (!run.one) {
+      const done = run.k + run.f, left = run.n - done, per = run.k ? (Date.now() - run.t0) / done : 0;
+      box.hidden = false;
+      box.querySelector('.gall-now').textContent = T.t('gAllProgress', run.k, run.n) + (per ? ` · ${T.t('gAllEta', Math.max(1, Math.round(left * per / 60000)))}` : '');
+      box.querySelector('.gall-bar i').style.width = Math.round(100 * done / run.n) + '%';
+    }
+    const row = run.cur && el.querySelector(`.grow[data-gid="${CSS.escape(run.cur)}"]`);
+    if (!row) return;
+    let bar = row.querySelector('.gan');
+    if (!bar) {
+      bar = h('<span class="gan"><span class="gbar glv-bar"><i></i></span></span>');
+      const btn = row.querySelector('[data-an]');
+      if (btn) btn.replaceWith(bar); else row.append(bar);
+    }
+    bar.querySelector('i').style.width = Math.round(100 * run.f) + '%';
+  }
+  /** One game: the level (if not counted yet), then the mistakes; onFrac — how far (0…1). */
+  async function analyseGame(g, onFrac) {
     counting = g.id;
     try {
       const pl = Progress.current();
-      if (!levelsOf(pl)[g.id]) await countLevel(pl, g, (t, f) => say(t, f == null ? null : f * 0.3));
+      if (!levelsOf(pl)[g.id]) await countLevel(pl, g, (t, f) => { if (f != null) onFrac(f * 0.3); });
       // the levels: the child's — MK_LEVEL; an imported game's sides — their levels by the moves
       const r = levelsOf(pl)[g.id], lvs = {};
       for (const c of sidesOf(g)) lvs[c] = g.imp && r && r[c] && r[c].n ? Math.round(r[c].best / 50) * 50 : MK_LEVEL;
-      await countMistakes(pl, g, lvs, (t, f) => say(t, f == null ? null : 0.3 + f * 0.7));
+      await countMistakes(pl, g, lvs, (t, f) => { if (f != null) onFrac(0.3 + f * 0.7); });
     } finally { counting = null; }
   }
-  async function analyseOne(el, g) {
-    try { await analyseGame(el, g); } catch (e) { console.warn('analysis:', e); UI.toast(T.t('gLvFail')); }
-    if (el.isConnected) fill(el, Progress.current());
-  }
-  /** All not yet analysed, one after another (the newest first): the bar over the list — how many of how many, and
-      about how long still (by the time the ones done took); ⏹ stops after the game going now. */
-  async function analyseAll(el) {
-    const list = toAnalyse(Progress.current(), el.dataset.mode === 'imp').sort((x, y) => y.t - x.t);
-    if (!list.length || counting) return;
-    const run = allRun = { stop: false, n: list.length, k: 0, t0: Date.now() };
-    const box = el.querySelector('.gallprog'), now = box.querySelector('.gall-now'), bar = box.querySelector('.gall-bar i');
-    const show = f => {
-      if (!box.isConnected) return;
-      const done = run.k + f, left = run.n - done, per = run.k ? (Date.now() - run.t0) / done : 0;
-      now.textContent = T.t('gAllProgress', run.k, run.n) + (per ? ` · ${T.t('gAllEta', Math.max(1, Math.round(left * per / 60000)))}` : '');
-      bar.style.width = Math.round(100 * done / run.n) + '%';
-    };
-    box.hidden = false; fill(el, Progress.current()); show(0);
+  /** A run: the games one after another; ⏹ (all) stops after the game going now. Then the list again, if open. */
+  async function runAnalysis(list, imp, one) {
+    if (!list.length || counting || allRun) return;
+    const run = allRun = { one, imp, stop: false, n: list.length, k: 0, t0: Date.now(), cur: null, f: 0 };
+    const refill = () => { const el = livePage(imp); if (el) { fill(el, Progress.current()); } };
+    refill();
     for (const g of list) {
-      if (run.stop || !el.isConnected) break;
-      try { await analyseGame(el, g, show); } catch (e) { console.warn('analysis:', e); UI.toast(T.t('gLvFail')); break; }
-      run.k++; show(0);
-      if (el.isConnected) fill(el, Progress.current());
+      if (run.stop) break;
+      run.cur = g.id; run.f = 0; paintRun();
+      try { await analyseGame(g, f => { run.f = f; paintRun(); }); } catch (e) { console.warn('analysis:', e); UI.toast(T.t('gLvFail')); break; }
+      run.k++; run.cur = null; run.f = 0;
+      refill();
     }
     allRun = null;
-    if (el.isConnected) { box.hidden = true; fill(el, Progress.current()); }
+    const el = livePage(imp);
+    if (el) { el.querySelector('.gallprog').hidden = true; fill(el, Progress.current()); }
   }
+  const analyseOne = (el, g) => runAnalysis([g], el.dataset.mode === 'imp', true);
+  /** All not yet analysed (the newest first). */
+  const analyseAll = el => { const imp = el.dataset.mode === 'imp'; return runAnalysis(toAnalyse(Progress.current(), imp).sort((x, y) => y.t - x.t), imp, false); };
 
   /** ⬇ — the game's PGN, straight from the list (the same file as «Скачать PGN» of the view). */
   function pgnBtn(g) {
