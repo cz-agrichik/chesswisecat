@@ -293,8 +293,8 @@ module.exports = {
     assert(th.shown && th.w && th.h > 0 && th.h < before, 'the thermometer after 3.d3 — down: ' + JSON.stringify([th, before]));
     await shot(p, 'game-view-mistakes');
     // the graph of the whole game: shown, a dot for 3.d3 (its colour — how bad); a click on its left end — the start
-    const gr = await p.evaluate(() => ({ shown: !document.querySelector('.gvgraph').hasAttribute('hidden'), dots: [...document.querySelectorAll('.gvgraph circle')].map(c => c.getAttribute('fill')) }));
-    assert(gr.shown && gr.dots.includes('#7A1428'), 'the graph with the marks: ' + JSON.stringify(gr));
+    const gr = await p.evaluate(() => ({ shown: !document.querySelector('.gvgraph').hasAttribute('hidden'), dots: [...document.querySelectorAll('.gvgraph circle')].map(c => getComputedStyle(c).fill) }));
+    assert(gr.shown && gr.dots.includes('rgb(122, 20, 40)'), 'the graph with the marks (the skin\'s --mark-sev6): ' + JSON.stringify(gr));
     const gb = await p.$eval('.gvgraph', g => { const r = g.getBoundingClientRect(); return [r.left + 2, r.top + r.height / 2]; });
     await p.mouse.click(gb[0], gb[1]);
     const gStart = await p.evaluate(() => [document.querySelector('.gvm.on') && document.querySelector('.gvm.on').dataset.k]);

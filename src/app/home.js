@@ -119,8 +119,8 @@
     const day = new Date().toDateString();
     const stars = (pl.history || []).filter(e => new Date(e.t).toDateString() === day && e.k !== 'r' && e.k !== 'g').reduce((a, e) => a + (e.s || 0), 0);
     add(tile('history', T.t('history'), stars ? `${T.t('today')}: ⭐ ${stars}` : T.t('tileHistoryIdle'), 'data-history'), () => App.go('history'));
-    // «Анализ партии»: games from elsewhere (PGN) on a page of their own (app/game.js 'analysis'; the file picker at once if
-    // there are none yet) — the viewer and the analysis as the games with Maia, but nothing from them goes to «Ошибки»
+    // «Анализ партии»: games from elsewhere (a PGN, Lichess, Chess.com) on a page of their own (app/game.js 'analysis') —
+    // the viewer and the analysis as «Мои игры», but nothing from them goes to «Ошибки» till moved there
     if (App.gameAvailable()) add(tile('level', T.t('levelTile'), T.t('levelTileSub'), 'data-level'), () => App.openAnalysis());
     if (tiles.children.length % 2) tiles.lastElementChild.classList.add('wide');
     return el;

@@ -48,6 +48,18 @@ module.exports = {
     await p.click('details.opfolder >> nth=1 >> summary'); await p.waitForTimeout(150);
     assert((await p.$$('.opsec')).length === 30 && (await p.innerText('details.opfolder >> nth=1')).includes('Лондонская система'), 'the second folder: the London System and the rest');
 
+    // the arrows: each kind its own colour, as on the children's board — the move of the game (red) and a good answer
+    // (green) of «Ошибки» and the game viewer told apart, a hint (orange) — the grown-up board's
+    const fills = await p.evaluate(() => {
+      const d = document.createElement('div'); d.className = 'board'; d.style.cssText = 'width:200px;height:200px;position:fixed;left:0;top:0'; document.body.append(d);
+      const b = new BoardController(d); b.setPosition(ChessCore.parseFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'), 'w');
+      const sq = s => ChessCore.findMove(b.state, s).from, mv = u => ChessCore.findMove(b.state, u);
+      for (const [u, k] of [['e2e4', 'bad'], ['e2e3', 'alt'], ['g1f3', 'solution']]) { const m = mv(u); b.showArrow(m.from, m.to, k); }
+      const out = [...d.querySelectorAll('polygon.arrow')].map(x => getComputedStyle(x).fill);
+      b.destroy(); d.remove(); return out;
+    });
+    assert(new Set(fills).size === 3 && /rgba?\(214, 48, 49/.test(fills[0]) && /rgba?\(46, 160, 67/.test(fills[1]), 'three kinds of arrows, three colours: ' + JSON.stringify(fills));
+
     // another name: no button, the children's board
     await p.evaluate(() => { Progress.updatePlayer(Progress.current().id, { name: 'Тёма' }); App.go('home'); });
     await p.waitForTimeout(150);

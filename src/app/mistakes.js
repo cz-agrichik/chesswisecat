@@ -31,7 +31,7 @@
   const MKBOOK_KEY = 'chesswisecat.mistakebook.v1';
   const LIVES = 2;
   const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-  const COL = { r: '#DF5353', y: '#E8B10C', n: '#9AA0A6', g: '#22AC38' };   // as the game viewer (app/game.js MK_COL)
+  const COL = c => `var(--mk-${['r', 'y', 'n', 'g', 'i'].includes(c) ? c : 'y'})`;   // the skin's, as the game viewer (styles.css --mk-…)
 
   /** Where a mistake came from: «Из партии с Майей 800, 27 дек.» — or, a game the child played elsewhere («В мои
       игры», Progress.isOuterGame), «Из партии с <the opponent>, …». */
@@ -197,7 +197,7 @@
       const row = h(`<button class="mkitem" data-id="${esc(it.id)}"><span class="mkmv"><b></b><i></i></span><span class="mkgood"></span><small></small>${lvDots(it)}</button>`);
       row.querySelector('.mkmv b').textContent = `${no}${sanOf(st, it.uci)}`;
       row.querySelector('.mkmv i').textContent = mark;
-      row.querySelector('.mkmv i').style.color = COL[it.col] || COL.y;
+      row.querySelector('.mkmv i').style.color = COL(it.col);
       row.querySelector('.mkgood').textContent = it.alts.length ? `${T.t('mkBetter')}: ${it.alts.map(u => sanOf(st, u)).join(', ')}` : '';
       row.querySelector('small').textContent = fromText(pl, it, d => df.format(d));
       row.onclick = () => show(it);
@@ -389,7 +389,7 @@
     if (was) s.board.showArrow(was.from, was.to, 'bad');
     if (mine) s.board.showGlyph(mine.to, '!');
     // the colour — how bad it was (as the analysis page: level/annotate.js CLASSES)
-    if (was) s.board.showGlyph(was.to, ['', '', '?!', '?!', '?', '?', '??'][it.cls] || '?', ['#16723A', '#7CC46A', '#B5C934', '#F2C230', '#F08A24', '#D9343B', '#7A1428'][it.cls], !!mine && mine.to === was.to);
+    if (was) s.board.showGlyph(was.to, ['', '', '?!', '?!', '?', '?', '??'][it.cls] || '?', `sev${it.cls}`, !!mine && mine.to === was.to);
     const sh = $('#sheet');
     const badge = kind === 'shown' ? '<span class="sprout" aria-hidden="true">🌱</span>' : Array.from({ length: rec.points }, () => UI.star('on')).join('');
     sh.innerHTML = `<div class="res-row"><div class="starrow ${kind}" role="img" aria-label="${esc(kind === 'shown' ? T.t('solutionShown') : '+' + T.points(rec.points))}">${badge}</div>

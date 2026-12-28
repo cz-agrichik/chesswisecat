@@ -22,6 +22,22 @@
   --coord-d: #FFF3C8;
   --dot: rgba(35, 38, 74, .3);
   --wood: #C98A55; --wood-dark: #A86B3C; --wood-back: #8A5934;
+  /* the board's skin (ui/board.js draws the meaning — a class of each kind — the skin gives the colours): every skin
+     gives all of these (the children's here, the dark one below, the grown-up — .adult); tests/board-skins.test.js
+     checks each one has them all and tells the kinds apart */
+  --sq-last: rgba(255, 200, 61, .5); --sq-sel: rgba(255, 200, 61, .85); --sq-bad: rgba(255, 92, 122, .75); --sq-hover: rgba(255, 255, 255, .95);
+  --sq-check: radial-gradient(circle, rgba(255, 92, 122, 1) 0, rgba(255, 92, 122, .65) 42%, rgba(255, 92, 122, 0) 74%);
+  --dot-size: 30%; --cap-inset: 5%; --cap-w: 5px;
+  --arrow-hint: #5CC181; --arrow-good: #5CC181; --arrow-bad: #DF5353;   /* a hint, a good move, the move of a game that was a mistake */
+  --arrow-stroke: #23264A; --arrow-hint-stroke-w: 5px; --arrow-stroke-w: 5px; --arrow-op: .95;
+  /* the marks' colours — one set for the board's badges and the lists, chips, graph around it (app/game.js,
+     app/mistakes.js): a mistake's class sev0…6 (how bad), a good move, a tricky one; what a mistake teaches (mk-r…i:
+     the frame); a study's marks by their sign (nag-…); the badge's ring and sign */
+  --mark-sev0: #16723A; --mark-sev1: #7CC46A; --mark-sev2: #B5C934; --mark-sev3: #F2C230; --mark-sev4: #F08A24; --mark-sev5: #D9343B; --mark-sev6: #7A1428;
+  --mark-good: #1B8A2E; --mark-trick: #9B59D0;
+  --mk-r: #DF5353; --mk-y: #E8B10C; --mk-n: #7C8DB5; --mk-g: #9AA0A6; --mk-i: #22AC38;
+  --mark-nag-good: #22AC38; --mark-nag-best: #168226; --mark-nag-interesting: #22AC38; --mark-nag-dubious: #56B4E9; --mark-nag-mistake: #E69F00; --mark-nag-blunder: #DF5353;
+  --mark-ring: #fff; --mark-sign: #fff;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -275,19 +291,19 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .sq.l { background-color: var(--sq-l); }
 .sq.d { background-color: var(--sq-d); }
 .sq::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
-.sq.last::after { background: rgba(255, 200, 61, .5); }
-.sq.sel::after { background: rgba(255, 200, 61, .85); }
-.sq.check { background-image: radial-gradient(circle, rgba(255, 92, 122, 1) 0, rgba(255, 92, 122, .65) 42%, rgba(255, 92, 122, 0) 74%); }
+.sq.last::after { background: var(--sq-last); }
+.sq.sel::after { background: var(--sq-sel); }
+.sq.check { background-image: var(--sq-check); }
 .sq.dot::before {
-  content: ""; position: absolute; left: 50%; top: 50%; width: 30%; height: 30%;
+  content: ""; position: absolute; left: 50%; top: 50%; width: var(--dot-size); height: var(--dot-size);
   transform: translate(-50%, -50%); border-radius: 50%; background: var(--dot); z-index: 3;
 }
 .sq.cap::before {
-  content: ""; position: absolute; inset: 5%; border-radius: 50%;
-  border: 5px solid var(--dot); z-index: 3;
+  content: ""; position: absolute; inset: var(--cap-inset); border-radius: 50%;
+  border: var(--cap-w) solid var(--dot); z-index: 3;
 }
-.sq.hover { box-shadow: inset 0 0 0 5px rgba(255, 255, 255, .95); }
-.sq.bad::after { background: rgba(255, 92, 122, .75); animation: fade 0.7s ease-out forwards; }
+.sq.hover { box-shadow: inset 0 0 0 5px var(--sq-hover); }
+.sq.bad::after { background: var(--sq-bad); animation: fade 0.7s ease-out forwards; }
 @keyframes fade { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
 .coord { position: absolute; font-size: clamp(9px, 2.3vw, 13px); font-weight: 800; line-height: 1; pointer-events: none; z-index: 1; }
 .sq.l .coord { color: var(--coord-l); }
@@ -307,6 +323,12 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .pc.shake svg { animation: shake .4s; }
 @keyframes shake { 20% { transform: translateX(-10%); } 40% { transform: translateX(10%); } 60% { transform: translateX(-7%); } 80% { transform: translateX(5%); } }
 .arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+/* the arrows and badges by their kind (ui/board.js ARROW_KINDS, MARK_KINDS) — the colours, the skin's */
+.arrows polygon.arrow { fill: var(--arrow-hint); stroke: var(--arrow-stroke); stroke-width: var(--arrow-hint-stroke-w); stroke-linejoin: round; opacity: var(--arrow-op); }
+.arrows polygon.arrow.alt { fill: var(--arrow-good); stroke-width: var(--arrow-stroke-w); }
+.arrows polygon.arrow.bad { fill: var(--arrow-bad); stroke-width: var(--arrow-stroke-w); }
+.arrows .glyph circle { stroke: var(--mark-ring); stroke-width: 4px; }
+.arrows .glyph text { fill: var(--mark-sign); }
 
 .promo { position: absolute; inset: 0; border-radius: 14px; z-index: 20; display: grid; place-items: center; background: rgba(10, 12, 36, .45); }
 .promo-card { background: var(--paper); border: 3px solid var(--ink); border-radius: 22px; padding: 14px; box-shadow: 0 5px 0 var(--ink); text-align: center; }
@@ -728,17 +750,17 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 
 /* ---------- the grown-up board (App.isPapakot → <html class="adult">): classic pieces and colours ---------- */
 .adult #board, .adult .board { --sq-l: #EBECD0; --sq-d: #739552; --coord-l: #739552; --coord-d: #EBECD0; --dot: rgba(0, 0, 0, .14);
+  --sq-last: rgba(255, 255, 51, .42); --sq-sel: rgba(255, 255, 51, .6);
+  --sq-check: radial-gradient(circle, #f00 0, rgba(231, 0, 0, .65) 38%, rgba(231, 0, 0, 0) 72%);
+  --dot-size: 32%; --cap-inset: 3%; --cap-w: 6px;
+  /* the arrows flat: a hint orange (no edge), a good move green, the game's mistake red */
+  --arrow-hint: rgba(255, 170, 0, .82); --arrow-good: rgba(46, 160, 67, .88); --arrow-bad: rgba(214, 48, 49, .86);
+  --arrow-stroke: rgba(0, 0, 0, .35); --arrow-hint-stroke-w: 0px; --arrow-stroke-w: 3px; --arrow-op: 1;
   background: #739552; border: 0; border-radius: 3px; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
 .adult .board .sqs { border-radius: 3px; }
-.adult .sq.last::after { background: rgba(255, 255, 51, .42); }
-.adult .sq.sel::after { background: rgba(255, 255, 51, .6); }
-.adult .sq.check { background-image: radial-gradient(circle, #f00 0, rgba(231, 0, 0, .65) 38%, rgba(231, 0, 0, 0) 72%); }
-.adult .sq.dot::before { width: 32%; height: 32%; }
-.adult .sq.cap::before { inset: 3%; border-width: 6px; }
 .adult .coord { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 700; }
 .pc img.piece-img { width: 112%; height: 112%; margin: -6%; max-width: none; display: block; transition: transform .12s; -webkit-user-drag: none; user-select: none; }
 .pc.drag img.piece-img { transform: scale(1.18) translateY(-10%); filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .3)); }
-.adult .arrows polygon.arrow { fill: rgba(255, 170, 0, .82); stroke: none; }
 .adult .board.paused .sqs, .adult .board.paused .pcs { filter: grayscale(.6); opacity: .7; }
 .adult .promo-btn { background: #EBECD0; border-radius: 6px; }
 .adult .opking { background: #EBECD0; }
@@ -993,9 +1015,17 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .impopts { display: grid; gap: 8px; margin-top: 10px; }
 /* «Анализ партии»: the ways in — a file, a text, a Lichess login */
 .impways { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.imli { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.imli-l { font-weight: 800; }
-.imli input { flex: 1 1 160px; min-width: 0; font: inherit; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; }
+/* the logins: one grid for both sites — the names, the boxes, the buttons in their own columns (a phone: the name
+   above, the box and the button beside each other) */
+.imlis { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px 10px; align-items: center; }
+.imli { display: contents; }
+.imli-l { font-weight: 800; white-space: nowrap; }
+.imli input { min-width: 0; font: inherit; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 12px; }
+.imli .btn { white-space: nowrap; }
+@media (max-width: 560px) {
+  .imlis { grid-template-columns: minmax(0, 1fr) auto; }
+  .imli-l { grid-column: 1 / -1; margin-bottom: -4px; }
+}
 .imppaste textarea { width: 100%; box-sizing: border-box; font: .9rem/1.35 ui-monospace, Consolas, monospace; padding: 10px; border: 2px solid var(--ink); border-radius: 12px; resize: vertical; }
 .imppaste .row2 { margin-top: 10px; }
 /* the Lichess games: a page at a time, ticked by hand */

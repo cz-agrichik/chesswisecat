@@ -18,7 +18,8 @@
   const MARKS_OF = x => ['', '', '?!', '?!', '?', '?', '??'][x.cls] || '?';   // a mistake's mark (level/mistakes.js MARKS)
   const GOOD_OF = g => (g.very ? '!!' : '!');   // a good move's mark (level/mistakes.js GOOD_MARKS)
   const GOOD_KIND = g => 2 * g.cls + (g.very ? 0 : 1);   // very exact, exact, very good, good (gvGoodKinds)
-  const GOOD_COL = '#1B8A2E', TRICK_COL = '#9B59D0';   // a good move, a tricky one (!?)
+  // the marks' colours — the board skin's (styles.css --mark-…, --mk-…): one set for the board, the lists, the graph
+  const GOOD_COL = 'var(--mark-good)', TRICK_COL = 'var(--mark-trick)';   // a good move, a tricky one (!?)
   /** The tricky and the good moves as shown: one mark a move — a mistake first, then !?, then ! / !! (so the counts
       say what the moves show). */
   function shown(got) {
@@ -394,8 +395,10 @@
       <div class="card gnew impadd">
         <p class="gabout"></p>
         <div class="impways"><button class="btn big" data-open-pgn></button><button class="btn ghost" data-paste-pgn></button></div>
-        <form class="imli" data-site="li"><span class="imli-l"></span><input name="u" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="search"><button class="btn ghost" type="submit"></button></form>
-        <form class="imli" data-site="cc"><span class="imli-l"></span><input name="u" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="search"><button class="btn ghost" type="submit"></button></form>
+        <div class="imlis">
+        <form class="imli" data-site="li"><span class="imli-l"></span><input name="u" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="search"><button class="btn ghost small" type="submit"></button></form>
+        <form class="imli" data-site="cc"><span class="imli-l"></span><input name="u" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="search"><button class="btn ghost small" type="submit"></button></form>
+        </div>
       </div>
       <div class="gh-row"><h2 class="gh gh-done"></h2><span class="gh-btns"><button class="btn ghost small" data-an-all hidden></button></span></div>
       <div class="card gallprog" hidden><span class="gall-now"></span><span class="gbar gall-bar"><i></i></span></div>
@@ -468,8 +471,8 @@
   //    in the list (?! ? ??) — a blunder is dark red even if nobody of the level would have seen it;
   //  - what it teaches — MK_COL by its col: the frame (the bar in the list, the dot of the box, the chips): easy to
   //    avoid — red, could avoid — yellow, no theme — slate, expected at the level — grey (nothing to say), idle — green.
-  const MK_COL = { r: '#DF5353', y: '#E8B10C', n: '#7C8DB5', g: '#9AA0A6', i: '#22AC38' };
-  const SEV_COL = ['#16723A', '#7CC46A', '#B5C934', '#F2C230', '#F08A24', '#D9343B', '#7A1428'];
+  const MK_COL = { r: 'var(--mk-r)', y: 'var(--mk-y)', n: 'var(--mk-n)', g: 'var(--mk-g)', i: 'var(--mk-i)' };
+  const SEV_COL = [0, 1, 2, 3, 4, 5, 6].map(i => `var(--mark-sev${i})`);
   // Stockfish for the analysis: the same position asked once — and its answer kept on this device (SF_KEY, the last
   // SF_MAX positions), so the analysis, «Разобрать подробнее» and playing the mistakes (app/mistakes.js) judge a
   // position alike even on another day: Stockfish with a time limit answers a little differently each time, and at
@@ -750,9 +753,9 @@
       const W = 600, H = 90, n = ev.length - 1, X = i => (i / n) * W, Y = sc => H - (ours(sc) / 100) * H;
       const pts = ev.map((sc, i) => `${X(i).toFixed(1)},${Y(sc).toFixed(1)}`);
       const dots = [];
-      for (const x of got.x || []) dots.push(`<circle cx="${X(x.ply + 1).toFixed(1)}" cy="${Y(ev[x.ply + 1]).toFixed(1)}" r="5" fill="${SEV_COL[x.cls]}" stroke="#fff" stroke-width="1.5"/>`);
-      for (const t of got.tr || []) if (!(got.x || []).some(x => x.ply === t.ply)) dots.push(`<circle cx="${X(t.ply + 1).toFixed(1)}" cy="${Y(ev[t.ply + 1]).toFixed(1)}" r="5" fill="${TRICK_COL}" stroke="#fff" stroke-width="1.5"/>`);
-      for (const g of got.ok || []) if (!(got.x || []).some(x => x.ply === g.ply) && !(got.tr || []).some(t => t.ply === g.ply)) dots.push(`<circle cx="${X(g.ply + 1).toFixed(1)}" cy="${Y(ev[g.ply + 1]).toFixed(1)}" r="4.5" fill="${GOOD_COL}" stroke="#fff" stroke-width="1.5"/>`);
+      for (const x of got.x || []) dots.push(`<circle cx="${X(x.ply + 1).toFixed(1)}" cy="${Y(ev[x.ply + 1]).toFixed(1)}" r="5" style="fill: ${SEV_COL[x.cls]}" stroke="#fff" stroke-width="1.5"/>`);
+      for (const t of got.tr || []) if (!(got.x || []).some(x => x.ply === t.ply)) dots.push(`<circle cx="${X(t.ply + 1).toFixed(1)}" cy="${Y(ev[t.ply + 1]).toFixed(1)}" r="5" style="fill: ${TRICK_COL}" stroke="#fff" stroke-width="1.5"/>`);
+      for (const g of got.ok || []) if (!(got.x || []).some(x => x.ply === g.ply) && !(got.tr || []).some(t => t.ply === g.ply)) dots.push(`<circle cx="${X(g.ply + 1).toFixed(1)}" cy="${Y(ev[g.ply + 1]).toFixed(1)}" r="4.5" style="fill: ${GOOD_COL}" stroke="#fff" stroke-width="1.5"/>`);
       const fillOurs = view.side === 'w' ? '#F7F4EC' : '#3A3A44', fillThem = view.side === 'w' ? '#3A3A44' : '#F7F4EC';
       gsvg.innerHTML = `<rect x="0" y="0" width="${W}" height="${H}" fill="${fillThem}"/>`
         + `<polygon points="0,${H} ${pts.join(' ')} ${W},${H}" fill="${fillOurs}"/>`
@@ -782,7 +785,7 @@
       parts.push(`<p class="gvmhead"><b>${esc(moveNo(k - 1))}${esc(fig(sans[k - 1]))}</b>${ev}</p>`);
       if (x) {
         const mark = MARKS_OF(x);
-        board.showGlyph(m.to, mark, SEV_COL[x.cls]);
+        board.showGlyph(m.to, mark, `sev${x.cls}`);
         for (const a of (x.col === 'g' && x.up ? x.up.alts : x.alts)) { const am = ChessCore.findMove(states[k - 1], a.uci); if (am) board.showArrow(am.from, am.to, 'alt'); }
         const alts = x.alts.map(a => {
           const extra = a.mate ? ` (${T.t('mkMate', a.mate)})` : a.tactic ? ` (${lineSan(k - 1, a.tactic)})` : '';
@@ -797,7 +800,7 @@
           <small class="mkshare">${esc(T.t('mkShare', pcText(x.share), lv))}</small>` : `<small class="mkshare">${esc(T.t('mkNone', lv))}</small>`));
       }
       if (tr) {   // a tricky move: Stockfish's best beside it (an arrow), what each gives after the common replies
-        board.showGlyph(m.to, '!?', TRICK_COL);
+        board.showGlyph(m.to, '!?', 'trick');
         const bm = ChessCore.findMove(states[k - 1], tr.best); if (bm) board.showArrow(bm.from, bm.to, 'alt');
         const reps = tr.replies.map(([u, q, v]) => `${sanAt(k, u)} ${pcText(q)} (${wp(v)})`).join(', ');
         parts.push(`<div class="mkh"><i style="background:${TRICK_COL}"></i><b>${esc(T.t('gvTrick'))}</b></div>
@@ -806,7 +809,7 @@
           <small class="mkshare">${esc(T.t('gvTrickReplies', reps))}</small>${proof(tr)}`);
       }
       if (ok) {   // a good move: its mark, what kind, how few of the level play as good
-        board.showGlyph(m.to, GOOD_OF(ok), GOOD_COL);
+        board.showGlyph(m.to, GOOD_OF(ok), 'good');
         parts.push(`<div class="mkh"><i style="background:${GOOD_COL}"></i><b>${esc(T.t('gvGoodKinds')[GOOD_KIND(ok)])}</b></div>
           <p class="mkmove">${esc(moveNo(ok.ply))}${esc(sanAt(k - 1, ok.uci))}${esc(GOOD_OF(ok))}</p>
           <small class="mkshare">${esc(T.t('gvGoodShare', pcText(ok.share), lv))}</small>${ok.mean != null ? proof(ok) : ''}`);
@@ -1095,7 +1098,8 @@
           }
           // «В мои игры» — right here (a finished game; not while it is being analysed: its analysis goes with it)
           if (['1-0', '0-1', '1/2-1/2'].includes(g.R)) {
-            const mine = h(`<button class="btn ghost small" data-mine>➕ ${esc(T.t('toMine'))}</button>`);
+            const mine = h(`<button class="btn ghost small" data-mine>➕</button>`);   // the sign alone (the row is full), the words — for the reader and on hover
+            mine.setAttribute('aria-label', T.t('toMine')); mine.title = T.t('toMine');
             mine.onclick = () => { if (counting === g.id) { UI.toast(T.t('gAllBusy')); return; } toMine(g, () => fill(el, Progress.current())); };
             row.append(mine);
           }
@@ -1459,6 +1463,6 @@
   App.screen('gameview', viewScreen, endView);
   App.game = { now: () => g, pgn: pgnOf, fileName: fileOf, allPgn, allFileName: allFileOf, myLevel, levelsOf, LEVELS_KEY, MISTAKES_KEY, mistakesOf, sfFor, SF_KEY, IMPORTS_KEY, importsOf, readPgn, recOf,
     openPgn: () => { wantOpen = true; App.go('analysis'); },
-    // «Анализ партий»; the file picker at once if no game is there yet (nothing else to do there then)
-    openAnalysis: () => { wantOpen = !importsOf(Progress.current()).length; App.go('analysis'); } };
+    // «Анализ партии»: the page as it is — the ways in are on it (a file is only one of them: no picker by itself)
+    openAnalysis: () => { wantOpen = false; App.go('analysis'); } };
 })();

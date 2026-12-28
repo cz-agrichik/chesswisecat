@@ -1,7 +1,20 @@
 /* ui/board.js — BoardController: draws a position, animates moves, shows marks
    (last move, check, legal targets, arrows) and turns drag/tap into move
    attempts. It knows chess rules only through ChessCore; it knows nothing about
-   puzzles — whoever owns it decides what a move attempt means via onAttempt(move). */
+   puzzles — whoever owns it decides what a move attempt means via onAttempt(move).
+
+   The board draws the meaning, never a colour: every mark is a class of its kind (a square: last, sel, check, bad,
+   dot, cap, hover; an arrow: ARROW_KINDS; a badge: MARK_KINDS), and the skin — styles.css, «the board's skin»: the
+   children's (:root), the dark one, the grown-up (.adult) — gives each kind its colour, through CSS variables. So
+   every look has every kind, told apart (tests/board-skins.test.js). */
+/** The arrows' kinds: a hint (the move to play: puzzles, openings, «Ошибки» after two slips), a good move (the
+    answers of «Ошибки», the viewer's), the move of a game that was a mistake. */
+const ARROW_KINDS = ['solution', 'alt', 'bad'];
+/** The badges' kinds (a move's mark in the corner of its square): the mistake's class sev0…sev6 (how bad, as
+    level/mistakes.js classOf), a good move, a tricky one, and a study's marks by their sign (nag-…). */
+const MARK_KINDS = ['sev0', 'sev1', 'sev2', 'sev3', 'sev4', 'sev5', 'sev6', 'good', 'trick',
+  'nag-good', 'nag-best', 'nag-interesting', 'nag-dubious', 'nag-mistake', 'nag-blunder'];
+const NAG_KIND = { '!': 'nag-good', '!!': 'nag-best', '!?': 'nag-interesting', '?!': 'nag-dubious', '?': 'nag-mistake', '??': 'nag-blunder' };
 class BoardController {
   constructor(el, { onAttempt } = {}) {
     this.el = el;
@@ -107,18 +120,19 @@ class BoardController {
     const len = Math.hypot(x2 - x1, y2 - y1) - 14, ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
     const hw = 9, hl = 38, hh = 28;
     const pts = `0,${-hw} ${len - hl},${-hw} ${len - hl},${-hh} ${len},0 ${len - hl},${hh} ${len - hl},${hw} 0,${hw}`;
-    const fill = kind === 'bad' ? '#DF5353' : '#5CC181';   // 'bad' — the move that was a mistake («Ошибки»)
-    this.arrows.insertAdjacentHTML('beforeend', `<polygon class="arrow ${kind}" points="${pts}" transform="translate(${x1} ${y1}) rotate(${ang})" fill="${fill}" stroke="#23264A" stroke-width="5" stroke-linejoin="round" opacity=".95"/>`);
+    const k = ARROW_KINDS.includes(kind) ? kind : 'solution';   // its colour — the skin's (styles.css: --arrow-…)
+    this.arrows.insertAdjacentHTML('beforeend', `<polygon class="arrow ${k}" points="${pts}" transform="translate(${x1} ${y1}) rotate(${ang})"/>`);
   }
 
-  /** A move mark from the study (!, !?, !! …) as a round badge in the corner of a square; `fill` — its own colour
-      (the game viewer: by the kind of the mistake), else the mark's; left — in the left corner (two marks on one square). */
-  showGlyph(sq, glyph, fill, left) {
+  /** A move's mark (!, !?, ?? …) as a round badge in the corner of a square; `kind` — what it means (MARK_KINDS: the
+      game viewer — the mistake's class, a good move, a tricky one), else by the sign (a study's mark); its colour —
+      the skin's (--mark-…); left — in the left corner (two marks on one square). */
+  showGlyph(sq, glyph, kind, left) {
     if (!this.arrows || !glyph) return;
     const [r, c] = this.rc(sq);
-    const color = fill || { '!': '#22AC38', '!!': '#168226', '!?': '#22AC38', '?!': '#56B4E9', '?': '#E69F00', '??': '#DF5353' }[glyph] || '#22AC38';
+    const k = MARK_KINDS.includes(kind) ? kind : NAG_KIND[glyph] || 'nag-good';
     const x = c * 100 + (left ? 18 : 82), y = r * 100 + 18, fs = glyph.length > 1 ? 30 : 38;
-    this.arrows.insertAdjacentHTML('beforeend', `<g class="glyph"><circle cx="${x}" cy="${y}" r="24" fill="${color}" stroke="#fff" stroke-width="4"/><text x="${x}" y="${y + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="800" font-family="system-ui, sans-serif" fill="#fff">${glyph}</text></g>`);
+    this.arrows.insertAdjacentHTML('beforeend', `<g class="glyph ${k}"><circle cx="${x}" cy="${y}" r="24" style="fill: var(--mark-${k})"/><text x="${x}" y="${y + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="800" font-family="system-ui, sans-serif">${UI.esc(glyph)}</text></g>`);
   }
 
   /** Take a move back, animated: `prev` is the position before the move. */
