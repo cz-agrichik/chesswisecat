@@ -33,6 +33,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.wisecatchess.core.Chess
+import com.wisecatchess.core.GameRules
+import com.wisecatchess.core.MbookItem
+import com.wisecatchess.core.Mistakes
+import com.wisecatchess.core.PuzzleResult
+import com.wisecatchess.core.Status
+import com.wisecatchess.core.Sf
+import com.wisecatchess.core.SfResult
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import com.wisecatchess.core.Config
 import com.wisecatchess.core.Drill
 import com.wisecatchess.core.DrillCard
@@ -52,7 +64,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 
-private enum class Phase { INTRO, PLAYER, OPPONENT, PAUSED, DONE, REPLAY }
+private enum class Phase { INTRO, PLAYER, OPPONENT, PAUSED, DONE, REPLAY, CHECKING }
 
 /**
  * One puzzle on the screen: the session (the rules) + what the screen shows, as state. The board's taps
@@ -197,10 +209,136 @@ private class PuzzleGame(val puzzle: Puzzle, val bookId: String, val player: Pla
     }
 }
 
-/** What a lesson gives next: a puzzle (and its book) or an opening card. */
+/** What a lesson gives next: a puzzle (and its book), an opening card or a mistake of the child's own («Ошибки»). */
 sealed interface LessonItem {
     data class Z(val puzzle: Puzzle, val bookId: String) : LessonItem
     data class Card(val card: DrillCard) : LessonItem
+    data class Mistake(val item: MbookItem) : LessonItem
+}
+
+/**
+ * A mistake of the child's own played again (the site's app/mistakes.js playing): the opponent's last move of the game
+ * first, then the child's turn, two hearts. A good move — one of the good answers the analysis kept, a mate, or a move
+ * Stockfish finds good (its best, or losing no more than a good answer to that mistake may — Sf.goodAnswer; the
+ * position before is judged while the opponent moves); no Stockfish — the kept answers and a mate only. A wrong one — a
+ * heart and the think-pause; both gone — the arrows of the good answers (none kept — Stockfish's best), one to play.
+ * Done: the points into the lesson as a puzzle's (2 / 1 / 0, Progress.recordMistake, no rating), how it went into the
+ * book (Mistakes.record); on the board the other good answers (green), the move found «!», the move of the game (red,
+ * its mark coloured by how bad it was).
+ */
+private class MistakeGame(val item: MbookItem, val player: Player, val w: Words, val onRecorded: () -> Unit) {
+    val start: Position = Chess.parseFEN(item.fen)
+    private val before: Position? = item.fen0?.let(Chess::parseFEN)
+    private val oppMove: Move? = before?.let { b -> item.opp?.let { Chess.findMove(b, it) } }
+    val side: Char = start.turn
+    val tap = TapMove()
+    var position by mutableStateOf(if (oppMove != null) before!! else start)
+    var lastMove by mutableStateOf<Move?>(null)
+    /** The last move slides in (false — the position set back after a move found wrong). */
+    var slide by mutableStateOf(true)
+    var phase by mutableStateOf(Phase.INTRO)
+    var say by mutableStateOf(w.t("opponent"))
+    var left by mutableStateOf(Mistakes.LIVES)
+    var pause by mutableStateOf<Pause?>(null)
+    var arrows by mutableStateOf<List<BoardArrow>>(emptyList())
+    var marks by mutableStateOf<List<BoardMark>>(emptyList())
+    var recorded by mutableStateOf<Progress.MistakeRecorded?>(null)
+    var kind by mutableStateOf("")
+    /** «В партии было ♘xe5», «Тоже хорошо: …» — after it. */
+    var was by mutableStateOf("")
+    var also by mutableStateOf("")
+    private var slips = 0
+    private var guided = false
+    private var guide: List<String> = emptyList()
+    /** Stockfish on the position before the mistake (the yardstick; null — no Stockfish on this phone). */
+    private var ref: Deferred<SfResult?>? = null
+    lateinit var scope: CoroutineScope
+
+    suspend fun intro() {
+        ref = scope.async { runCatching { Stockfish.judge(item.fen) }.getOrNull() }   // while the opponent moves
+        if (oppMove != null) { delay(900); position = start; lastMove = oppMove; delay(300) }
+        toPlayer()
+    }
+
+    private fun toPlayer() { phase = Phase.PLAYER; say = w.t(if (guided) "mkGuided" else "mkGoal") }
+    private val active: Boolean get() = phase == Phase.PLAYER
+    fun mover(): Char? = if (active) side else null
+    fun targets(): Set<Int> = tap.targets(position, active)
+    fun onTap(sq: Int) { if (!active) return; val m = tap.tap(position, side, sq) ?: return; play(m) }
+    fun onPromo(m: Move?) { val mv = tap.picked(m) ?: return; if (active) play(mv) }
+
+    private fun play(m: Move) {
+        val u = m.uci
+        if (guided) {   // the arrows: one of them, nothing else
+            if (u !in guide) { tap.reject(m); say = w.t("guideWrong"); Fx.vibrate(40); return }
+            move(m); done("shown", u); return
+        }
+        val after = Chess.make(start, m)
+        // a good answer shown with the mistake — always right, whatever Stockfish says now; a mate — too
+        if (u in item.alts || Chess.status(after) == Status.MATE) {
+            move(m); Fx.good(); done(if (slips > 0) "mistakes" else "clean", u); return
+        }
+        if (Stockfish.failed) { tap.reject(m); wrong(); return }   // no Stockfish here: only those
+        // else Stockfish judges it: the move stays on the board while it does
+        move(m); phase = Phase.CHECKING; say = w.t("mkChecking")
+        scope.launch {
+            val r = ref?.await()
+            val a = if (r == null) null else runCatching { Stockfish.judge(Chess.toFEN(after)) }.getOrNull()
+            if (r != null && a != null && Sf.goodAnswer(u, r, a.score, side, item.cls)) { Fx.good(); done(if (slips > 0) "mistakes" else "clean", u) }
+            else { slide = false; position = start; lastMove = oppMove; tap.reject(m); wrong() }   // back, its square flashes
+        }
+    }
+
+    /** A wrong move: a heart, the think-pause (k × pauseSec after the k-th); both gone — the arrows. */
+    private fun wrong() {
+        Fx.bad(); Fx.vibrate(90)
+        slips++; left--
+        if (left <= 0) { say = w.t("guided"); phase = Phase.OPPONENT; scope.launch { delay(900); showGuide() }; return }
+        say = w.t("wrong", left)
+        val sec = slips * player.pauseSec
+        if (sec > 0) {
+            phase = Phase.PAUSED; pause = Pause(sec * 1000L)
+            scope.launch { delay(sec * 1000L); pause = null; if (phase == Phase.PAUSED) toPlayer() }
+        } else phase = Phase.PLAYER
+    }
+
+    private suspend fun showGuide() {
+        guided = true
+        guide = item.alts.filter { Chess.findMove(start, it) != null }
+        if (guide.isEmpty()) guide = listOfNotNull(ref?.await()?.best?.takeIf { Chess.findMove(start, it) != null })   // none kept: Stockfish's best
+        if (guide.isEmpty()) { done("shown", null); return }   // no Stockfish either: the move of the game shown
+        arrows = guide.mapNotNull { u -> Chess.findMove(start, u)?.let { BoardArrow(it.from, it.to, ArrowKind.HINT) } }
+        toPlayer()
+    }
+
+    private fun move(m: Move) { slide = true; position = Chess.make(start, m); lastMove = m }
+
+    private fun done(k: String, u: String?) {
+        phase = Phase.DONE; kind = k
+        Mistakes.record(player, item.id, k)
+        val game = Chess.findMove(start, item.uci)
+        val label = Mistakes.moveNo(item.ply) + (game?.let { GameRules.san(start, it) } ?: item.uci)
+        val r = Progress.recordMistake(player, item.id, item.fen, item.theme, label, PuzzleResult(if (k == "mistakes") 1 else 0, k == "shown"))
+        recorded = r
+        onRecorded()
+        if (k != "shown") scope.launch { delay(350); Fx.win(); Fx.confetti(if (k == "clean") 90 else 40); Fx.vibrate(40) }
+        say = when {
+            r.lessonDone != null -> w.t("lessonDone")
+            k == "shown" -> w.t("mkShownDone")
+            k == "clean" -> w.t("doneClean")
+            else -> w.t("doneMistakes")
+        }
+        val others = item.alts.filter { it != u }
+        val mine = u?.let { Chess.findMove(start, it) }
+        arrows = others.mapNotNull { a -> Chess.findMove(start, a)?.let { BoardArrow(it.from, it.to, ArrowKind.GOOD) } } +
+            listOfNotNull(game?.let { BoardArrow(it.from, it.to, ArrowKind.BAD) })
+        marks = listOfNotNull(
+            mine?.let { BoardMark(it.to, "!", MarkGood) },
+            game?.let { BoardMark(it.to, Mistakes.mark(item.cls), markOfClass(item.cls), left = mine != null && mine.to == it.to) },
+        )
+        was = w.t("mkWas", mkSan(start, item.uci))
+        also = if (others.isEmpty()) "" else w.t("mkAlso", others.joinToString(", ") { mkSan(start, it) })
+    }
 }
 
 /**
@@ -353,6 +491,11 @@ fun PuzzleScreen(
                 LaunchedEffect(game) { coroutineScope { game.scope = this; game.start(); awaitCancellation() } }
                 DrillBody(game, player, w, title, quit, goNext, onLessonDone)
             }
+            is LessonItem.Mistake -> {
+                val game = remember(round) { MistakeGame(item.item, player, w, onRecorded) }
+                LaunchedEffect(game) { coroutineScope { game.scope = this; game.intro(); awaitCancellation() } }
+                MistakeBody(game, player, w, title, quit, goNext, onLessonDone)
+            }
         }
     }
     if (quitting) ConfirmDialog(w.t("quitConfirm"), yes = w.t("quit"), no = w.t("stay"),
@@ -463,6 +606,60 @@ private fun DrillBody(game: DrillGame, player: Player, w: Words, title: String, 
                     if (!rec.routeFail) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(w.t("drillLevel"), color = Muted, fontSize = 13.sp)
                         LevelMark(rec.level, w)
+                    }
+                }
+                val done = rec.lessonDone
+                ChunkyButton(onClick = { if (done != null) onLessonDone(done) else onNext() }, modifier = Modifier.fillMaxWidth()) {
+                    Text(w.t(if (done != null) "lessonSummary" else "next"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun MistakeBody(game: MistakeGame, player: Player, w: Words, title: String, onBack: () -> Unit, onNext: () -> Unit, onLessonDone: (Lesson) -> Unit) {
+    PlayLayout(
+        header = { LessonHeader(player, w, title, onBack, tries = Mistakes.LIVES, left = game.left) },
+        cat = {
+            CatSays(game.say, minHeight = 64.dp)
+            // its theme and where it came from (the site's .mkfrom)
+            val from = mkFrom(w, player, game.item)
+            Text(buildAnnotatedString {
+                withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(w.map("mkThemes")[game.item.theme.toString()] ?: w.t("mkSection")) }
+                if (from.isNotEmpty()) withStyle(SpanStyle(color = Muted)) { append("  ·  $from") }
+            }, color = Ink, fontSize = 14.sp, lineHeight = 18.sp)
+        },
+        board = {
+            Board(
+                position = game.position,
+                flip = game.side == 'b',
+                selected = game.tap.selected,
+                targets = game.targets(),
+                lastMove = game.lastMove,
+                arrow = null,
+                arrowColor = ArrowGreen,
+                dimmed = game.phase == Phase.PAUSED,
+                onTap = game::onTap,
+                slideLast = game.slide,
+                mover = game.mover(),
+                promo = game.tap.promo,
+                onPromo = game::onPromo,
+                rejected = game.tap.rejected,
+                pause = game.pause,
+                arrows = game.arrows,
+                marks = game.marks,
+            )
+        },
+        below = {
+            val rec = game.recorded
+            if (game.phase == Phase.DONE && rec != null) {
+                // the site's sheet: stars (or a sprout), the move of the game and the other good answers
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text(if (game.kind != "shown") "⭐".repeat(rec.points) else "🌱", fontSize = 28.sp)
+                    Column(Modifier.weight(1f)) {
+                        Text(game.was, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                        if (game.also.isNotEmpty()) Text(game.also, color = Muted, fontSize = 14.sp)
                     }
                 }
                 val done = rec.lessonDone

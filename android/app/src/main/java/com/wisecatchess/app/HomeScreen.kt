@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import java.time.Instant
 import java.time.LocalDate
@@ -23,6 +22,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -39,6 +39,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -60,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import com.wisecatchess.core.BookMeta
 import com.wisecatchess.core.Config
 import com.wisecatchess.core.Content
+import com.wisecatchess.core.Mistakes
 import com.wisecatchess.core.Player
 import com.wisecatchess.core.Progress
 import kotlinx.coroutines.Dispatchers
@@ -69,18 +71,17 @@ import kotlin.math.roundToInt
 /**
  * The home screen, as the site's (app/home.js, v110): the player, the sound and ❓ on top; the Cat with a word; the
  * progress card (rating, points, lessons and the level they mean); the big "Solve" button; the tiles that open the
- * rest — the openings, the shelf (a screen of its own, BooksScreen), the history, the game analyser (the site's page
- * maia-level.html, in the browser). The app's name is not shown: the Cat says who we are. Lying (a phone on its side,
+ * rest — the openings, the games with Maia, the shelf (a screen of its own, BooksScreen), «Ошибки», the history,
+ * «Анализ партии» (ImportsScreen.kt). The app's name is not shown: the Cat says who we are. Lying (a phone on its side,
  * a tablet): the Cat and the progress on the left, "Solve" and the tiles on the right.
  */
 @Composable
 fun HomeScreen(
     content: Content, note: String?, player: Player, saved: Int,
     players: () -> Unit, history: () -> Unit, shelf: () -> Unit, openings: (String) -> Unit, solve: () -> Unit,
-    help: () -> Unit, games: () -> Unit,
+    help: () -> Unit, games: () -> Unit, mistakes: () -> Unit, analysis: () -> Unit,
 ) {
     val w = LocalWords.current
-    val uri = LocalUriHandler.current
     val books = content.index.books
     // all the books' "solved / all" for the shelf's tile (reading every book's file takes a moment — off the main thread)
     val shelfPct by produceState<Int?>(initialValue = null, player.id, saved) {
@@ -122,10 +123,13 @@ fun HomeScreen(
             // games with Maia (GamesScreen.kt; Maia comes the first time a game starts)
             TileSpec(R.drawable.tile_games, TileGames, w.t("gamesBtn"), w.t("tileGamesSub"), games),
             TileSpec(R.drawable.tile_shelf, TileShelf, w.t("shelf"), shelfPct?.let { w.t("shelfSub", books.size, it) } ?: "…", shelf),
-            TileSpec(R.drawable.tile_history, TileHistory, w.t("history"), if (todayStars > 0) "${w.t("today")}: ⭐ $todayStars" else w.t("tileHistoryIdle"), history),
-            TileSpec(R.drawable.tile_level, TileLevel, w.t("levelTile"), w.t("levelTileSub")) {
-                uri.openUri("https://wisecatchess.com/maia-level.html?lang=" + w.lang)
+            // «Ошибки»: the child's mistakes from the games (MistakesScreen.kt; the book comes from the account)
+            Mistakes.items(player).size.let { n ->
+                TileSpec(R.drawable.tile_mistakes, TileMistakes, w.t("mkSection"), if (n > 0) mkCount(w, "mkTileSub", n) else w.t("mkTileIdle"), mistakes)
             },
+            TileSpec(R.drawable.tile_history, TileHistory, w.t("history"), if (todayStars > 0) "${w.t("today")}: ⭐ $todayStars" else w.t("tileHistoryIdle"), history),
+            // «Анализ партии»: games from elsewhere, a PGN (ImportsScreen.kt)
+            TileSpec(R.drawable.tile_level, TileLevel, w.t("levelTile"), w.t("levelTileSub"), analysis),
         )
         Tiles(tiles)
         Spacer(Modifier.height(12.dp))
@@ -206,6 +210,7 @@ private val TileLevel = Color(0xFF9FE3D6)
 private val TileHistory = Color(0xFFFFC2CB)
 private val TileAdult = Color(0xFFE9D7B9)
 private val TileGames = Color(0xFFC9BCFF)
+private val TileMistakes = Color(0xFFFFD2B8)
 
 /** A tile: its picture (res/drawable/tile_*.xml — tools/export-art.js from the site's home.js), the picture's colour,
  *  the name and one line under it. */
@@ -281,28 +286,45 @@ fun BooksScreen(content: Content, player: Player, saved: Int, book: (BookMeta) -
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             PageBar(player, onPlayers, onHome = onBack)
-            if (Edition.adult) BookList(books, stats, w, book) else Bookcase(books, stats, w, book)
+            // a book in lessons (the site's v114): ⭐ more often, 🚫 off — on its spine, and what the marks mean under the shelf
+            val marks = remember(player.id, saved) { books.associate { it.id to Progress.bookMode(player, it.id) } }
+            if (Edition.adult) BookList(books, stats, marks, w, book) else Bookcase(books, stats, marks, w, book)
+            val used = listOf("p", "off").filter { m -> m in marks.values }
+            if (used.isNotEmpty()) {
+                val names = w.map("bookMarks")
+                Text(used.joinToString(" · ") { m -> "${BOOK_MARK.getValue(m)} ${names[m] ?: ""}" },
+                    color = Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 6.dp))
+            }
             Spacer(Modifier.height(12.dp))
         }
     }
 }
 
-/** The grown-up build's books: a quiet list — the book's colour, its title, how much is solved. */
+/** A book's mark on the shelf: in lessons more often / switched off (Progress.bookMode). */
+private val BOOK_MARK = mapOf("p" to "⭐", "off" to "🚫")
+/** The words a reader hears for a book: its title, how much is solved, and its mark. */
+private fun bookAria(w: Words, b: BookMeta, st: Progress.BookStats?, mark: String?) =
+    w.t("bookAria", b.title(w.lang), st?.solved ?: 0, st?.n ?: b.count) + (mark?.let { " · " + (w.map("bookMarks")[it] ?: "") } ?: "")
+
+/** The grown-up build's books: a quiet list — the book's colour, its title (its mark after it; switched off — faded),
+ *  how much is solved. */
 @Composable
-private fun BookList(books: List<BookMeta>, stats: Map<String, Progress.BookStats>, w: Words, open: (BookMeta) -> Unit) {
+private fun BookList(books: List<BookMeta>, stats: Map<String, Progress.BookStats>, marks: Map<String, String?>, w: Words, open: (BookMeta) -> Unit) {
     Column(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp)) {
         Text(w.t("shelf"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
         for (b in books) {
             val st = stats[b.id]
             val pct = if (st != null && st.n > 0) (st.solved * 100.0 / st.n).roundToInt() else null
             Box(Modifier.fillMaxWidth().height(1.dp).background(Grey))
+            val mark = marks[b.id]
             Row(
                 Modifier.fillMaxWidth().clickable { open(b) }.padding(horizontal = 16.dp, vertical = 10.dp)
-                    .semantics { contentDescription = w.t("bookAria", b.title(w.lang), st?.solved ?: 0, st?.n ?: b.count) },
+                    .semantics { contentDescription = bookAria(w, b, st, mark) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(10.dp, 30.dp).clip(RoundedCornerShape(2.dp)).background(bookColor(b)))
-                Text(b.title(w.lang), color = Ink, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                Box(Modifier.size(10.dp, 30.dp).clip(RoundedCornerShape(2.dp)).background(bookColor(b)).alpha(if (mark == "off") 0.55f else 1f))
+                Text(b.title(w.lang) + (mark?.let { " " + BOOK_MARK.getValue(it) } ?: ""), color = if (mark == "off") Muted else Ink,
+                    fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
                 Text(if (pct != null) "$pct%" else "…", color = Muted, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
@@ -312,7 +334,7 @@ private fun BookList(books: List<BookMeta>, stats: Map<String, Progress.BookStat
 
 /** The bookcase (the site's .bookcase): shelves of spines, as many per shelf as fit; a "soon" slot and a plant where there is room. */
 @Composable
-private fun Bookcase(books: List<BookMeta>, stats: Map<String, Progress.BookStats>, w: Words, open: (BookMeta) -> Unit) {
+private fun Bookcase(books: List<BookMeta>, stats: Map<String, Progress.BookStats>, marks: Map<String, String?>, w: Words, open: (BookMeta) -> Unit) {
     Column(Modifier.fillMaxWidth().chunky(WoodBack, radius = 22.dp, shadow = 6.dp, border = 4.dp)) {
         Text(
             w.t("shelf"), color = Cream, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
@@ -326,7 +348,7 @@ private fun Bookcase(books: List<BookMeta>, stats: Map<String, Progress.BookStat
             Column {
                 shelves.forEachIndexed { i, row ->
                     Shelf(row, plant = i == shelves.lastIndex && row.size < perShelf, last = i == shelves.lastIndex) { b ->
-                        if (b == null) SoonBook(w) else Tome(b, stats[b.id], w) { open(b) }
+                        if (b == null) SoonBook(w) else Tome(b, stats[b.id], marks[b.id], w) { open(b) }
                     }
                 }
             }
@@ -362,33 +384,38 @@ private fun Shelf(row: List<BookMeta?>, plant: Boolean, last: Boolean, item: @Co
     }
 }
 
-/** A book's spine: its colour, two bands, the title (read from the bottom up) and how much is solved. */
+/** A book's spine: its colour, two bands, the title (read from the bottom up) and how much is solved; its mark (⭐ / 🚫)
+ *  at the top corner — switched off, the spine faded (the site's .book.bm-off). */
 @Composable
-private fun Tome(b: BookMeta, st: Progress.BookStats?, w: Words, onClick: () -> Unit) {
+private fun Tome(b: BookMeta, st: Progress.BookStats?, mark: String?, w: Words, onClick: () -> Unit) {
     val c = bookColor(b)
     val ink = inkOn(c)
     val shape = RoundedCornerShape(9.dp, 9.dp, 4.dp, 4.dp)
     val pct = if (st != null && st.n > 0) (st.solved * 100.0 / st.n).roundToInt() else null
-    Box(
-        Modifier.size(50.dp, 178.dp).clip(shape).background(c)
-            .drawBehind { drawRect(Color(0x21000000), topLeft = Offset(size.width - 9.dp.toPx(), 0f)) }   // the spine's shade
-            .border(3.dp, Ink, shape)
-            .clickable(onClick = onClick)
-            .semantics { contentDescription = w.t("bookAria", b.title(w.lang), st?.solved ?: 0, st?.n ?: b.count) },
-    ) {
-        BookBand(Modifier.align(Alignment.TopCenter).padding(top = 14.dp))
-        BookBand(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
-        Column(Modifier.fillMaxSize().padding(top = 28.dp, bottom = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                b.spine(w.lang), color = ink, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).vertical(),
-            )
-            Text(
-                if (pct != null) "$pct%" else "…", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1,
-                modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xD9FFFFFF)).padding(horizontal = 4.dp, vertical = 1.dp),
-            )
+    Box(Modifier.size(50.dp, 178.dp)) {
+        Box(
+            Modifier.fillMaxSize().alpha(if (mark == "off") 0.55f else 1f).clip(shape).background(c)
+                .drawBehind { drawRect(Color(0x21000000), topLeft = Offset(size.width - 9.dp.toPx(), 0f)) }   // the spine's shade
+                .border(3.dp, Ink, shape)
+                .clickable(onClick = onClick)
+                .semantics { contentDescription = bookAria(w, b, st, mark) },
+        ) {
+            BookBand(Modifier.align(Alignment.TopCenter).padding(top = 14.dp))
+            BookBand(Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
+            Column(Modifier.fillMaxSize().padding(top = 28.dp, bottom = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    b.spine(w.lang), color = ink, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).vertical(),
+                )
+                Text(
+                    if (pct != null) "$pct%" else "…", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1,
+                    modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xD9FFFFFF)).padding(horizontal = 4.dp, vertical = 1.dp),
+                )
+            }
         }
+        // the mark — not faded, on the top corner
+        mark?.let { Text(BOOK_MARK.getValue(it), fontSize = 16.sp, modifier = Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-6).dp)) }
     }
 }
 

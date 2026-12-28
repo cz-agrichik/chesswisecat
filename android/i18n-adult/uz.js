@@ -56,4 +56,13 @@ Texts.add('uz', { name: "Oʻzbekcha" }, ({ plural, pick, pickG, g }) => ({
   resGood: ['Dars tugadi. Xatolar — mashgʻulotning bir qismi.', 'Yaxshi ish. Davom etamizmi?'],
   replay: 'Diqqat bilan qarang…', replayDone: ['Bu gʻoyani eslab qoling — hali asqotadi.', 'Endi bu usulni bilasiz.'],
   think: 'Oʻylab koʻring',
+  // «Мои игры»: the game rating (on «siz»)
+  gamesRating: 'Oʻyin reytingi:', gamesCustom: 'Oʻz rejimingiz',
+  gamesPlayHint: n => `Maia sizning darajangizda (${n}), rang — tasodifan. Gʻalaba reytingni oshiradi, magʻlubiyat — tushiradi.`,
+  gamesCustomHint: 'Maia darajasi va rangni oʻzingiz tanlaysiz. Reytingga taʼsir qilmaydi.',
+  // «Ошибки» (on «siz»)
+  mkTileSub: n => `Oʻyinlaringizdan ${n} ta xato`, mkTileIdle: 'Oʻyinlaringizdan',
+  mkGoal: 'Oʻyinda bu yerda xato boʻlgan. Yaxshi yurish toping.', mkGuided: 'Strelkalar — yaxshi yurishlar. Istalganini oʻynang.',
+  mkShownDone: 'Bu yurishni eslab qoling.',
+  mkEmpty: 'Bu yerda oʻyinlaringizdagi («Mening oʻyinlarim») xatolar boʻladi. Oʻyinni oching: «Koʻrish» → «Tahlil qilish».',
 }));

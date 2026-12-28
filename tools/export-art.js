@@ -208,8 +208,16 @@ for (const name of OA.names) {
   block = block.replace(/const pieceAt = [^\n]*\n/, 'const pieceAt = (p, x, y, size, side) => `<piece p="${p}" x="${x}" y="${y}" size="${size}" side="${side}"/>`;\n');
   const tctx = {}; vm.createContext(tctx);
   const PICS = vm.runInContext(`(function () { ${block}; return PICS; })()`, tctx);
+  // a «?» written as text (the «Ошибки» tile) — a vector drawable has no text: the hook as a stroke and the dot, in its
+  // fill colour, by its x (the middle: text-anchor middle), y (the baseline) and font-size
+  const question = (_, at) => {
+    const a = attrs(at), x = +a.x, b = +a.y, z = +a['font-size'], c = a.fill || '#000000', f = v => +v.toFixed(2);
+    return `<path d="M${f(x - 0.2 * z)} ${f(b - 0.54 * z)} C${f(x - 0.2 * z)} ${f(b - 0.8 * z)} ${f(x + 0.22 * z)} ${f(b - 0.8 * z)} ${f(x + 0.22 * z)} ${f(b - 0.54 * z)} `
+      + `C${f(x + 0.22 * z)} ${f(b - 0.38 * z)} ${f(x)} ${f(b - 0.36 * z)} ${f(x)} ${f(b - 0.2 * z)}" fill="none" stroke="${c}" stroke-width="${f(0.15 * z)}" stroke-linecap="round"/>`
+      + `<circle cx="${f(x)}" cy="${f(b - 0.04 * z)}" r="${f(0.085 * z)}" fill="${c}" stroke="none"/>`;
+  };
   for (const [name, fn] of Object.entries(PICS)) {
-    const svg = fn().trim(), vb = /viewBox="0 0 (\d+) (\d+)"/.exec(svg), body = svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+    const svg = fn().trim().replace(/<text ([^>]*)>\?<\/text>/g, question), vb = /viewBox="0 0 (\d+) (\d+)"/.exec(svg), body = svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
     fs.writeFileSync(path.join(OUT, `tile_${name}.xml`), vector(+vb[1], +vb[2], svgLines(body), +vb[2]).replace('src/ui/visuals.js', 'src/app/home.js (the tiles)').replace(`android:width="${vb[2]}dp"`, `android:width="${vb[1]}dp"`));
     count++;
   }

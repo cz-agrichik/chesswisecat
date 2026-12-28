@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Stockfish</title></head><body><script>
+/* The app's Stockfish (app/Stockfish.kt): the site's own build — stockfish-19-lite-single (.js + .wasm: the site's
+   vendor/stockfish-19.0.2, put beside this page in the APK's assets by app/build.gradle.kts) in Web Workers speaking UCI,
+   as on the site (src/game/engines.js: up to 3 workers — the cores but one, a search goes to the least busy).
+   A worker is made from a blob: its script and its wasm are fetched by this page (the app answers the page's requests
+   from its assets — a worker's own requests not every WebView lets it answer), the wasm's address in the worker's #.
+   SF.go(id, fen, depth, ms) → Android.done(id, the last exact score line + '\n' + the bestmove line), or
+   Android.fail(id, why) — the engine didn't start (then the next search tries again from the start). */
+'use strict';
+const SF = (() => {
+  const JS = 'stockfish-19-lite-single.js', WASM = 'stockfish-19-lite-single.wasm';
+  const N = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
+  let urls = null, pool = null;
+  const get = (f, how) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': HTTP ' + r.status); return r[how](); });
+  const files = () => urls || (urls = Promise.all([get(JS, 'blob'), get(WASM, 'arrayBuffer')]).then(([js, wasm]) => [
+    URL.createObjectURL(new Blob([js], { type: 'text/javascript' })),
+    URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' })),
+  ]));
+  /** A worker, ready for UCI: { send, until, chain }. */
+  const start = () => files().then(([js, wasm]) => new Promise((resolve, reject) => {
+    const w = new Worker(js + '#' + encodeURIComponent(wasm)), listeners = new Set();
+    const u = {
+      send: c => w.postMessage(c),
+      /** Lines until one matches `re` (each line to onLine first). */
+      until: (re, onLine) => new Promise(res => {
+        const f = l => { if (onLine) onLine(l); if (re.test(l)) { listeners.delete(f); res(l); } };
+        listeners.add(f);
+      }),
+      chain: Promise.resolve(),
+    };
+    w.onmessage = e => { for (const f of [...listeners]) f(String(e.data)); };
+    w.onerror = e => reject(new Error('stockfish: ' + (e.message || 'failed to start')));
+    const t = setTimeout(() => { w.terminate(); reject(new Error('stockfish: no answer')); }, 30000);
+    u.until(/^readyok/).then(() => { clearTimeout(t); resolve(u); });
+    u.send('uci'); u.send('isready');
+  }));
+  const workers = () => pool || (pool = Array.from({ length: N }, () => ({ u: start(), wait: 0 })));
+  /** One search on a worker, after its earlier ones: the last exact score line and the bestmove line. */
+  function search(u, fen, depth, ms) {
+    const job = u.chain.then(() => {
+      let score = '';
+      const done = u.until(/^bestmove/, l => { if (/ score (cp|mate) -?\d+/.test(l) && !/ (lower|upper)bound/.test(l)) score = l; });
+      u.send('position fen ' + fen);
+      u.send(`go depth ${depth} movetime ${ms}`);
+      return done.then(best => score + '\n' + best);
+    });
+    u.chain = job.catch(() => {});
+    return job;
+  }
+  async function go(id, fen, depth, ms) {
+    const w = workers().reduce((a, b) => (b.wait < a.wait ? b : a));
+    w.wait++;
+    try { Android.done(id, await search(await w.u, fen, depth, ms)); }
+    catch (e) { pool = null; urls = null; Android.fail(id, String((e && e.message) || e)); }
+    finally { w.wait--; }
+  }
+  return { go };
+})();
+</script></body></html>

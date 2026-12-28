@@ -53,6 +53,12 @@ android {
     }
 }
 
+// Stockfish — the site's own build (vendor/stockfish-19.0.2: stockfish-19-lite-single.js + .wasm, ≈ 2 MB, GPL-3.0 with its
+// Copying.txt) goes into the APK's assets as it is, beside assets/sf.html (app/Stockfish.kt): no copy in android/
+androidComponents {
+    onVariants { variant -> variant.sources.assets?.addStaticSourceDirectory("../../vendor/stockfish-19.0.2") }
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(libs.androidx.core.ktx)

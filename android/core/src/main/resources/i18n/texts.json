@@ -316,7 +316,9 @@
       "repetition": "επανάληψη",
       "fifty": "50 κινήσεις",
       "material": "λίγα κομμάτια",
-      "resign": "εγκατάλειψη"
+      "resign": "εγκατάλειψη",
+      "time": "χρόνος",
+      "agreed": "ισοπαλία με συμφωνία"
      }
     },
     "gamesAsW": {
@@ -351,13 +353,13 @@
      "t": "Κανένας γρίφος σε αυτό το διάστημα"
     },
     "gamesBtn": {
-     "t": "Παρτίδες με τη Μάια"
+     "t": "Οι παρτίδες μου"
     },
     "tileGamesSub": {
      "t": "Μια αληθινή παρτίδα"
     },
     "gamesTitle": {
-     "t": "Παρτίδες με τη Μάια"
+     "t": "Οι παρτίδες μου"
     },
     "gamesNew": {
      "t": "Νέα παρτίδα"
@@ -433,6 +435,631 @@
     "gDescPh": {
      "t": "Τι έγινε στην παρτίδα, τι να θυμάσαι…"
     },
+    "gamesRating": {
+     "t": "Η βαθμολογία σου στις παρτίδες:"
+    },
+    "gamesPlay": {
+     "t": "Παίξε"
+    },
+    "gamesPlayHint": {
+     "t": "Η Μάια στο επίπεδό σου ({0}), το χρώμα στην τύχη. Νίκη — η βαθμολογία ανεβαίνει, ήττα — πέφτει."
+    },
+    "gamesCustom": {
+     "t": "Δική σου παρτίδα"
+    },
+    "gamesCustomHint": {
+     "t": "Διαλέγεις μόνος σου το επίπεδο της Μάιας και το χρώμα. Δεν αλλάζει τη βαθμολογία."
+    },
+    "gameRated": {
+     "t": "για βαθμολογία"
+    },
+    "gameRatingChange": {
+     "t": "Βαθμολογία στις παρτίδες: {0} → {1} ({2})"
+    },
+    "gamesPgnAll": {
+     "t": "Λήψη όλων σε PGN"
+    },
+    "gEdit": {
+     "t": "Αλλαγή"
+    },
+    "gNoDesc": {
+     "t": "Δεν υπάρχει περιγραφή ακόμα"
+    },
+    "gvFlip": {
+     "t": "Γύρνα τη σκακιέρα (F)"
+    },
+    "bookModeQ": {
+     "t": "Στα μαθήματα"
+    },
+    "bookModes": {
+     "map": {
+      "0": "Κανονικά",
+      "1": "⭐ Συχνότερα",
+      "2": "🚫 Ποτέ"
+     }
+    },
+    "bookModeHint": {
+     "v": {
+      "": {
+       "t": "Οι γρίφοι αυτού του βιβλίου έρχονται στα μαθήματα μαζί με τους άλλους."
+      },
+      "p": {
+       "t": "Περίπου {1}% των γρίφων του μαθήματος θα είναι από αυτό το βιβλίο — ανακατεμένοι και κάθε δυσκολίας. Το ποσοστό αλλάζει στις ρυθμίσεις του παίκτη: ✏️ → «Βάρος κανονικών γρίφων»."
+      },
+      "off": {
+       "t": "Τα μαθήματα δεν θα δίνουν γρίφους από αυτό το βιβλίο. Μπορείς να το λύνεις εδώ, με το κουμπί από πάνω."
+      }
+     }
+    },
+    "bookMarks": {
+     "map": {
+      "p": "πιο συχνά στα μαθήματα",
+      "off": "εκτός μαθημάτων"
+     }
+    },
+    "bookFlowLabel": {
+     "t": "Βάρος κανονικών γρίφων"
+    },
+    "bookFlowHint": {
+     "v": {
+      "none": {
+       "t": "Απέναντι στα βιβλία ⭐ (βάρος 1 το καθένα). Τώρα κανένα βιβλίο δεν έχει ⭐ — όλοι οι γρίφοι του μαθήματος είναι κανονικοί, ανάλογα με το επίπεδο."
+      },
+      "zero": {
+       "t": "0 — μόνο τα βιβλία ⭐: το καθένα δίνει {3}% των γρίφων του μαθήματος."
+      },
+      "some": {
+       "t": "Κανονικοί γρίφοι (ανάλογα με το επίπεδο) — {2}% του μαθήματος, κάθε βιβλίο ⭐ — {3}% (βάρος 1)."
+      }
+     }
+    },
+    "outerOpp": {
+     "t": "αντίπαλος"
+    },
+    "outerVs": {
+     "v": {
+      "r": {
+       "t": "με {0} ({1})"
+      },
+      "n": {
+       "t": "με {0}"
+      }
+     }
+    },
+    "mkSection": {
+     "t": "Λάθη"
+    },
+    "mkThemes": {
+     "map": {
+      "0": "Δραστηριότητα κομματιών στο άνοιγμα",
+      "1": "Δραστηριότητα κομματιών",
+      "2": "Κακή ανάπτυξη κομματιών",
+      "3": "Δεν πήρε το απροστάτευτο κομμάτι",
+      "4": "Απλή υλική τακτική",
+      "5": "Δεν έκανε ματ",
+      "6": "Λάθος χωρίς θέμα",
+      "7": "Όχι λάθος στο επίπεδό μας",
+      "8": "Άφησε κομμάτι να χαθεί",
+      "9": "Αδιάφορο λάθος"
+     }
+    },
+    "histMkClean": {
+     "t": "στην παρτίδα ήταν {0} — βρήκε αμέσως καλή κίνηση"
+    },
+    "histMkSlip": {
+     "t": "στην παρτίδα ήταν {0} — με τη δεύτερη προσπάθεια"
+    },
+    "histMkShown": {
+     "t": "στην παρτίδα ήταν {0} — με τα βέλη"
+    },
+    "mkTileSub": {
+     "v": {
+      "1": {
+       "t": "1 λάθος από τις παρτίδες σου"
+      },
+      "n": {
+       "t": "{0} λάθη από τις παρτίδες σου"
+      }
+     }
+    },
+    "mkTileIdle": {
+     "t": "Από τις παρτίδες σου"
+    },
+    "mkPlayAll": {
+     "t": "Παίξε τα λάθη μου"
+    },
+    "mkNoneYet": {
+     "t": "Τίποτα ακόμη"
+    },
+    "mkEmpty": {
+     "t": "Εδώ θα είναι τα λάθη από τις παρτίδες σου («Οι παρτίδες μου»). Άνοιξε μια παρτίδα: «Προβολή» → «Ανάλυση»."
+    },
+    "mkCount": {
+     "v": {
+      "1": {
+       "t": "1 λάθος · διορθώθηκαν {1}"
+      },
+      "n": {
+       "t": "{0} λάθη · διορθώθηκαν {1}"
+      }
+     }
+    },
+    "mkVolCount": {
+     "t": "διορθώθηκαν {0} από {1}"
+    },
+    "mkFrom": {
+     "t": "Από την παρτίδα με τη Maia {0}, {1}"
+    },
+    "mkFromImp": {
+     "t": "Από την παρτίδα με {0}, {1}"
+    },
+    "mkGoal": {
+     "t": "Εδώ στην παρτίδα έγινε λάθος. Βρες μια καλή κίνηση!"
+    },
+    "mkChecking": {
+     "t": "Ελέγχω την κίνηση…"
+    },
+    "mkGuided": {
+     "t": "Τα βέλη είναι καλές κινήσεις. Παίξε όποια θέλεις!"
+    },
+    "mkShownDone": {
+     "t": "Έτσι. Την επόμενη φορά θα τη βρεις μόνος σου!"
+    },
+    "mkWas": {
+     "t": "Στην παρτίδα: {0}"
+    },
+    "mkAlso": {
+     "t": "Επίσης καλά: {0}"
+    },
+    "mkPlayTheme": {
+     "t": "Παίξε αυτό το θέμα"
+    },
+    "mkLookCap": {
+     "t": "Το κόκκινο βέλος είναι η κίνηση της παρτίδας, τα πράσινα — καλές κινήσεις"
+    },
+    "mkNotTried": {
+     "t": "δεν δοκιμάστηκε ακόμα"
+    },
+    "mkNotYet": {
+     "t": "δεν λύθηκε ακόμα — εδώ θέλει δουλειά"
+    },
+    "mkBadCount": {
+     "t": "δεν λύθηκαν {0}"
+    },
+    "mkLearn": {
+     "v": {
+      "0": {
+       "t": "Δεν λύθηκε ακόμη αμέσως"
+      },
+      "1": {
+       "t": "Λύθηκε αμέσως 1 φορές στη σειρά"
+      },
+      "n": {
+       "t": "Λύθηκε αμέσως {0} φορές στη σειρά"
+      }
+     }
+    },
+    "mkBetter": {
+     "t": "Καλύτερα ήταν"
+    },
+    "mkShareLabel": {
+     "t": "Επανάληψη λαθών στα μαθήματα"
+    },
+    "mkShares": {
+     "map": {
+      "0": "Όχι",
+      "1": "Λίγο-λίγο",
+      "2": "Μέτρια",
+      "3": "Γρήγορα",
+      "4": "Πολύ",
+      "5": "Μόνο λάθη"
+     }
+    },
+    "mkShareOver": {
+     "t": "Μαζί με τα ανοίγματα {0}% — καθόλου συνηθισμένοι γρίφοι, μόνο ανοίγματα και λάθη (αναλογικά)."
+    },
+    "gvMkCounting": {
+     "t": "Ψάχνω λάθη… {0}%"
+    },
+    "gvMistakes": {
+     "t": "Λάθη στο επίπεδο {1}: {0}"
+    },
+    "gvNoMistakes": {
+     "t": "Δεν βρέθηκαν λάθη στο επίπεδο {0}"
+    },
+    "mkCols": {
+     "map": {
+      "0": "εύκολα αποφεύγεται",
+      "1": "μπορούσε να αποφευχθεί",
+      "2": "χωρίς θέμα",
+      "3": "όχι λάθη στο επίπεδό μας",
+      "4": "αδιάφορα λάθη"
+     }
+    },
+    "gvGoodSum": {
+     "t": "Καλές κινήσεις: !! — {0}, ! — {1}"
+    },
+    "gvTrickSum": {
+     "t": "Πονηρές κινήσεις (!?): {0}"
+    },
+    "mkLearnable": {
+     "t": "Υπάρχει κάτι να μάθεις"
+    },
+    "mkExpected": {
+     "t": "Αναμενόμενο λάθος: σε αυτό το επίπεδο σχεδόν δεν αποφεύγεται"
+    },
+    "mkIdle": {
+     "t": "Και μετά από αυτή την κίνηση +6 ή περισσότερο — τόσο κερδισμένο που δεν έχει σημασία."
+    },
+    "mkNeed": {
+     "t": "Έπρεπε"
+    },
+    "mkShare": {
+     "t": "Έτσι θα έπαιζε το {0} των παικτών {1}"
+    },
+    "mkNone": {
+     "t": "Καμία καλή κίνηση ανάμεσα σε όσες παίζουν συνήθως οι παίκτες {0}"
+    },
+    "mkMate": {
+     "t": "ματ σε {0}"
+    },
+    "mkUpOurs": {
+     "t": "Στο επίπεδο {0} καλή κίνηση εδώ βρίσκει μόνο το {1} των παικτών."
+    },
+    "mkUp": {
+     "t": "Γίνεται λάθος από το επίπεδο {0}: εκεί καλή κίνηση βρίσκει το {1} των παικτών."
+    },
+    "mkUpNone": {
+     "t": "Δεν είναι λάθος ούτε στο επίπεδο {0} (καλή κίνηση εκεί βρίσκει το {1}) — το επίπεδο αυτού του λάθους είναι πάνω από {0}."
+    },
+    "mkUpAlts": {
+     "t": "Οι παίκτες {0} θα έβρισκαν"
+    },
+    "mkUpBest": {
+     "t": "Η καλή κίνηση εδώ (τόσοι τη βρίσκουν στο επίπεδο {0})"
+    },
+    "gvTrick": {
+     "t": "Πονηρή κίνηση"
+    },
+    "gvTrickWhy": {
+     "t": "Η πρώτη επιλογή του Stockfish είναι η {0} (μετά από αυτήν {1}, μετά από αυτή την κίνηση {2}), αλλά μετά τις συχνές απαντήσεις παικτών {3} αυτή η κίνηση πάει από {2} σε {4} κατά μέσο όρο, και η {0} — σε {5}."
+    },
+    "gvTrickReplies": {
+     "t": "Συχνές απαντήσεις: {0}"
+    },
+    "gvGoodKinds": {
+     "map": {
+      "0": "Πολύ ακριβής κίνηση",
+      "1": "Ακριβής κίνηση",
+      "2": "Πολύ καλή κίνηση",
+      "3": "Καλή κίνηση"
+     }
+    },
+    "gvGoodShare": {
+     "t": "Τόσο καλή κίνηση εδώ παίζει μόνο το {0} των παικτών του επιπέδου {1}."
+    },
+    "gvProof": {
+     "t": "Κατά το Stockfish {0} μετά την κίνηση της παρτίδας, ενώ η μέση κίνηση παικτών {2} εδώ δίνει {1}."
+    },
+    "gvGraph": {
+     "t": "Η εκτίμηση του Stockfish σε όλη την παρτίδα"
+    },
+    "gvMore": {
+     "t": "Ανάλυσε περισσότερο"
+    },
+    "gvMoreLevel": {
+     "t": "Επίπεδο"
+    },
+    "gvMoreCounting": {
+     "t": "Υπολογίζω…"
+    },
+    "gvMoreHead": {
+     "t": "Τι παίζουν εδώ (πριν το {0}) οι παίκτες {1}:"
+    },
+    "gvMorePlayed": {
+     "t": "στην παρτίδα"
+    },
+    "gvClasses": {
+     "map": {
+      "0": "ακριβής κίνηση",
+      "1": "καλή κίνηση",
+      "2": "αμφίβολη κίνηση",
+      "3": "ανακρίβεια",
+      "4": "λάθος",
+      "5": "σοβαρό λάθος",
+      "6": "χοντρό λάθος"
+     }
+    },
+    "gvLichess": {
+     "t": "Αυτή η θέση στο Lichess"
+    },
+    "gvLevel": {
+     "t": "Το επίπεδό μας"
+    },
+    "gvLevelHint": {
+     "t": "Το επίπεδο στο οποίο ψάχνουμε λάθη: τι θα έπαιζαν οι παίκτες του (Maia)"
+    },
+    "stTitle": {
+     "t": "Η ιστορία της παρτίδας"
+    },
+    "stTurn": {
+     "t": "Καμπή."
+    },
+    "stIntro": {
+     "t": "{0} — {1}: {2}, {3} κινήσεις."
+    },
+    "stLevels": {
+     "t": "Από τις κινήσεις, οι λευκοί έπαιξαν στο επίπεδο {0}, οι μαύροι — {1}."
+    },
+    "stExpected": {
+     "t": "🤷 αναμενόμενο λάθος στο επίπεδο {0}"
+    },
+    "stValue": {
+     "map": {
+      "r": "💡 ήταν εύκολο να αποφευχθεί",
+      "y": "💡 μπορούσε να αποφευχθεί",
+      "n": "δεν έχει σαφές θέμα",
+      "g": "🤷 αναμενόμενο λάθος σε αυτό το επίπεδο",
+      "i": "αδιάφορο — ήταν κερδισμένο ούτως ή άλλως"
+     }
+    },
+    "stUp": {
+     "t": "(λάθος από το επίπεδο {0})"
+    },
+    "stUpNone": {
+     "t": "(δεν είναι λάθος ούτε στο 2600)"
+    },
+    "stNeed": {
+     "t": "Καλύτερα ήταν: {0} — όπως θα έπαιζαν παίκτες {1}."
+    },
+    "stWas": {
+     "t": "Ήταν {0}, έγινε {1}."
+    },
+    "stMissedMate": {
+     "t": "Χάθηκε ματ σε {0}."
+    },
+    "stNowMate": {
+     "t": "Τώρα ματ σε {0} εναντίον."
+    },
+    "stReplyBad": {
+     "t": "Αλλά και η απάντηση ήταν λάθος: {0}."
+    },
+    "stReplyInacc": {
+     "t": "Η απάντηση ήταν ανακριβής: {0}."
+    },
+    "stReplyGood": {
+     "t": "Και η απάντηση το τιμώρησε: {0}."
+    },
+    "stTrick": {
+     "t": "πονηρή κίνηση: η πρώτη επιλογή του Stockfish είναι η {0} (μετά από αυτήν {1}, μετά από αυτή την κίνηση {2}), αλλά μετά τις συχνές απαντήσεις παικτών {3} αυτή δίνει κατά μέσο όρο {4}, η καλύτερη — {5}."
+    },
+    "stGood": {
+     "t": "{0}: μόνο το {1} των παικτών {2} θα έπαιζε τόσο καλά εδώ."
+    },
+    "stEndgame": {
+     "t": "Με το {0} αρχίζει το φινάλε."
+    },
+    "stNothing": {
+     "t": "Η ανάλυση δεν βρήκε λάθη ούτε ξεχωριστές κινήσεις."
+    },
+    "stSumH": {
+     "t": "Σε αριθμούς"
+    },
+    "stSum": {
+     "t": "{0}: κατά μέσο όρο μια κίνηση έχανε {1} εκατοστά πιονιού, ακριβείς κινήσεις {2}%· {3}· καλές κινήσεις {4}, πονηρές {5}."
+    },
+    "stMarks": {
+     "t": "λάθη {0} (💡 {1})"
+    },
+    "stNoMarks": {
+     "t": "κανένα λάθος"
+    },
+    "gAnalyseAll": {
+     "t": "Ανάλυση όλων ({0})"
+    },
+    "gStop": {
+     "t": "Διακοπή"
+    },
+    "gAllProgress": {
+     "t": "Αναλύθηκαν {0} από {1}"
+    },
+    "gAllEta": {
+     "t": "απομένουν ≈ {0} λεπτά"
+    },
+    "gAllBusy": {
+     "t": "Τώρα γίνεται ανάλυση — περίμενε να τελειώσει."
+    },
+    "impAbout": {
+     "t": "Άνοιξε οποιαδήποτε παρτίδα — αρχείο PGN, κείμενο PGN ή από το Lichess και το Chess.com με όνομα χρήστη — και ανάλυσέ τη: το επίπεδο κάθε πλευράς, τα λάθη, οι καλές κινήσεις, η ιστορία της παρτίδας. Αυτές οι παρτίδες είναι μόνο για ανάλυση. Στείλε τη δική σου παρτίδα «Στις παρτίδες μου» (κουμπί στη λίστα και στην προβολή) — τότε τα λάθη της πηγαίνουν στα «Λάθη» και στα μαθήματα."
+    },
+    "impList": {
+     "t": "Ανοιγμένες παρτίδες"
+    },
+    "impOpen": {
+     "t": "Άνοιξε PGN"
+    },
+    "impPaste": {
+     "t": "Επικόλληση PGN"
+    },
+    "impPasteH": {
+     "t": "Επικόλλησε ένα PGN — μία παρτίδα ή περισσότερες"
+    },
+    "impPastePh": {
+     "t": "[White \"…\"]\n[Black \"…\"]\n\n1. e4 e5 2. Nf3 Nc6 …"
+    },
+    "impPasteGo": {
+     "t": "Άνοιγμα"
+    },
+    "impFound": {
+     "t": "Παρτίδες στο αρχείο: {0}."
+    },
+    "impFoundText": {
+     "t": "Παρτίδες στο κείμενο: {0}."
+    },
+    "impBad": {
+     "t": "(άλλες {0} δεν διαβάστηκαν)"
+    },
+    "impWhose": {
+     "t": "Ποιανού τις κινήσεις να αναλύσουμε; Αν ο παίκτης δεν είναι στην παρτίδα — και των δύο."
+    },
+    "impBoth": {
+     "t": "Και οι δύο πλευρές"
+    },
+    "impBothShort": {
+     "t": "και οι δύο"
+    },
+    "impNone": {
+     "t": "Καμία παρτίδα στο αρχείο δεν διαβάστηκε"
+    },
+    "impNoneText": {
+     "t": "Δεν βρέθηκαν παρτίδες που να διαβάζονται στο κείμενο."
+    },
+    "impAdded": {
+     "t": "Προστέθηκαν παρτίδες: {0}"
+    },
+    "impEmpty": {
+     "t": "Καμία ακόμα — άνοιξε μια παρτίδα παραπάνω."
+    },
+    "impAs": {
+     "t": "ως {0}"
+    },
+    "impResult": {
+     "map": {
+      "1-0": "Νίκη των λευκών",
+      "0-1": "Νίκη των μαύρων",
+      "1/2-1/2": "Ισοπαλία",
+      "*": "Δεν τελείωσε"
+     }
+    },
+    "impAuto": {
+     "t": "από τις κινήσεις"
+    },
+    "stEndImp": {
+     "map": {
+      "1-0": "κέρδισαν οι λευκοί",
+      "0-1": "κέρδισαν οι μαύροι",
+      "1/2-1/2": "ισοπαλία",
+      "*": "δεν τελείωσε"
+     }
+    },
+    "toMine": {
+     "t": "Στις παρτίδες μου"
+    },
+    "toMineQ": {
+     "t": "Ποιος από τους δύο είσαι;"
+    },
+    "toMineHint": {
+     "t": "Για να σε αναγνωρίζει μόνος του ο ιστότοπος, γράψε τα ψευδώνυμά σου στις ρυθμίσεις του παίκτη."
+    },
+    "toMineDone": {
+     "t": "Η παρτίδα είναι τώρα στις «Οι παρτίδες μου»: τα λάθη της πηγαίνουν στα «Λάθη»."
+    },
+    "toMineOld": {
+     "t": "Η παρτίδα είναι παλαιότερη από τις εκατό τελευταίες τελειωμένες — δεν μπορεί να μείνει στις «Οι παρτίδες μου»."
+    },
+    "toMineUnfinished": {
+     "t": "Η παρτίδα δεν έχει τελειώσει: στις «Οι παρτίδες μου» πηγαίνουν μόνο τελειωμένες."
+    },
+    "nicksLabel": {
+     "t": "Ψευδώνυμα σε ιστότοπους σκακιού"
+    },
+    "nicksPh": {
+     "t": "π.χ. tema2015, Tema_chess"
+    },
+    "nicksHint": {
+     "t": "Με κόμματα. Με αυτά ο ιστότοπος σε αναγνωρίζει σε παρτίδες από το Lichess και από PGN."
+    },
+    "liLabel": {
+     "t": "Παρτίδες από το Lichess"
+    },
+    "liPh": {
+     "t": "όνομα χρήστη Lichess"
+    },
+    "liShow": {
+     "t": "Εμφάνιση παρτίδων"
+    },
+    "liBad": {
+     "t": "Γράψε ένα όνομα χρήστη Lichess: λατινικά γράμματα, ψηφία, _ και -."
+    },
+    "liTitle": {
+     "t": "Οι παρτίδες του {0} στο Lichess"
+    },
+    "liLoading": {
+     "t": "Φόρτωση από το Lichess…"
+    },
+    "liFail": {
+     "t": "Το Lichess δεν απάντησε. Δοκίμασε ξανά λίγο αργότερα."
+    },
+    "liNoUser": {
+     "t": "Δεν υπάρχει παίκτης «{0}» στο Lichess."
+    },
+    "liTotal": {
+     "t": "Παρτίδες συνολικά: {0}. Εμφανίζονται: {1}. Σημείωσε ποιες να ανοίξουν."
+    },
+    "liAll": {
+     "t": "Όλες"
+    },
+    "liPerf": {
+     "map": {
+      "ultraBullet": "UltraBullet",
+      "bullet": "Bullet",
+      "blitz": "Blitz",
+      "rapid": "Rapid",
+      "classical": "Κλασικό",
+      "correspondence": "Δι’ αλληλογραφίας",
+      "daily": "Δι’ αλληλογραφίας"
+     }
+    },
+    "liMore": {
+     "t": "Άλλες {0}"
+    },
+    "liOpen": {
+     "t": "Άνοιγμα των επιλεγμένων ({0})"
+    },
+    "liHad": {
+     "t": "ήδη ανοιχτή"
+    },
+    "liNone": {
+     "t": "Δεν υπάρχουν παρτίδες."
+    },
+    "liVs": {
+     "v": {
+      "r": {
+       "t": "κατά {0} ({1})"
+      },
+      "n": {
+       "t": "κατά {0}"
+      }
+     }
+    },
+    "liRes": {
+     "map": {
+      "win": "νίκη",
+      "loss": "ήττα",
+      "draw": "ισοπαλία"
+     }
+    },
+    "ccLabel": {
+     "t": "Παρτίδες από το Chess.com"
+    },
+    "ccPh": {
+     "t": "όνομα χρήστη Chess.com"
+    },
+    "ccBad": {
+     "t": "Γράψε ένα όνομα χρήστη Chess.com: λατινικά γράμματα, ψηφία, _ και -."
+    },
+    "ccTitle": {
+     "t": "Οι παρτίδες του {0} στο Chess.com"
+    },
+    "ccLoading": {
+     "t": "Φόρτωση από το Chess.com…"
+    },
+    "ccFail": {
+     "t": "Το Chess.com δεν απάντησε. Δοκίμασε ξανά λίγο αργότερα."
+    },
+    "ccNoUser": {
+     "t": "Δεν υπάρχει παίκτης «{0}» στο Chess.com."
+    },
     "gameLoading": {
      "t": "Η Μάια ετοιμάζεται… {0}% (την πρώτη φορά περίπου 40 MB)"
     },
@@ -491,7 +1118,9 @@
       "repetition": "Η ίδια θέση τρεις φορές.",
       "fifty": "50 κινήσεις χωρίς αιχμαλωσίες και κινήσεις πιονιών.",
       "material": "Δεν φτάνουν τα κομμάτια για ματ.",
-      "resign": "Η παρτίδα εγκαταλείφθηκε."
+      "resign": "Η παρτίδα εγκαταλείφθηκε.",
+      "time": "Τελείωσε ο χρόνος.",
+      "agreed": "Ισοπαλία με συμφωνία."
      }
     },
     "gameSayWon": {
@@ -577,6 +1206,9 @@
       },
       "b": {
        "t": "Επίπεδο: λευκά {0} · μαύρα {1} (εσύ)"
+      },
+      "n": {
+       "t": "Επίπεδο: λευκά {0} · μαύρα {1}"
       }
      }
     },
@@ -1657,7 +2289,9 @@
       "repetition": "repetition",
       "fifty": "50 moves",
       "material": "too few pieces",
-      "resign": "resigned"
+      "resign": "resigned",
+      "time": "time",
+      "agreed": "draw agreed"
      }
     },
     "gamesAsW": {
@@ -1692,13 +2326,13 @@
      "t": "No puzzles in this period"
     },
     "gamesBtn": {
-     "t": "Games with Maia"
+     "t": "My games"
     },
     "tileGamesSub": {
      "t": "A real game"
     },
     "gamesTitle": {
-     "t": "Games with Maia"
+     "t": "My games"
     },
     "gamesNew": {
      "t": "New game"
@@ -1774,6 +2408,631 @@
     "gDescPh": {
      "t": "What happened in the game, what to remember…"
     },
+    "gamesRating": {
+     "t": "Your game rating:"
+    },
+    "gamesPlay": {
+     "t": "Play"
+    },
+    "gamesPlayHint": {
+     "t": "Maia at your level ({0}), the colour by chance. Win — your rating goes up, lose — it goes down."
+    },
+    "gamesCustom": {
+     "t": "Custom game"
+    },
+    "gamesCustomHint": {
+     "t": "You choose Maia's level and your colour. It does not change your rating."
+    },
+    "gameRated": {
+     "t": "rated"
+    },
+    "gameRatingChange": {
+     "t": "Game rating: {0} → {1} ({2})"
+    },
+    "gamesPgnAll": {
+     "t": "Download all PGN"
+    },
+    "gEdit": {
+     "t": "Edit"
+    },
+    "gNoDesc": {
+     "t": "No description yet"
+    },
+    "gvFlip": {
+     "t": "Flip the board (F)"
+    },
+    "bookModeQ": {
+     "t": "In lessons"
+    },
+    "bookModes": {
+     "map": {
+      "0": "As usual",
+      "1": "⭐ More often",
+      "2": "🚫 Switch off"
+     }
+    },
+    "bookModeHint": {
+     "v": {
+      "": {
+       "t": "Puzzles from this book come in lessons along with the others."
+      },
+      "p": {
+       "t": "About {1}% of a lesson's puzzles come from this book — in any order and of any difficulty. The share is set in the player’s settings: ✏️ → “Weight of regular puzzles”."
+      },
+      "off": {
+       "t": "Lessons won’t give puzzles from this book. You can still solve it here, with the button above."
+      }
+     }
+    },
+    "bookMarks": {
+     "map": {
+      "p": "more often in lessons",
+      "off": "switched off in lessons"
+     }
+    },
+    "bookFlowLabel": {
+     "t": "Weight of regular puzzles"
+    },
+    "bookFlowHint": {
+     "v": {
+      "none": {
+       "t": "Against the ⭐ books (weight 1 each). No book has ⭐ now — every puzzle of a lesson is a regular one, by level."
+      },
+      "zero": {
+       "t": "0 — only the ⭐ books: each gives {3}% of a lesson’s puzzles."
+      },
+      "some": {
+       "t": "Regular puzzles (by level) — {2}% of a lesson, each ⭐ book — {3}% (its weight is 1)."
+      }
+     }
+    },
+    "outerOpp": {
+     "t": "opponent"
+    },
+    "outerVs": {
+     "v": {
+      "r": {
+       "t": "vs {0} ({1})"
+      },
+      "n": {
+       "t": "vs {0}"
+      }
+     }
+    },
+    "mkSection": {
+     "t": "Mistakes"
+    },
+    "mkThemes": {
+     "map": {
+      "0": "Piece activity in the opening",
+      "1": "Piece activity",
+      "2": "Poor development",
+      "3": "Missed a hanging piece",
+      "4": "Simple material tactic",
+      "5": "Missed a mate",
+      "6": "A mistake with no theme",
+      "7": "Not a mistake at our level",
+      "8": "Hung a piece",
+      "9": "Idle mistake"
+     }
+    },
+    "histMkClean": {
+     "t": "the game had {0} — found a good move at once"
+    },
+    "histMkSlip": {
+     "t": "the game had {0} — found it on the second try"
+    },
+    "histMkShown": {
+     "t": "the game had {0} — by the arrows"
+    },
+    "mkTileSub": {
+     "v": {
+      "1": {
+       "t": "1 mistake from your games"
+      },
+      "n": {
+       "t": "{0} mistakes from your games"
+      }
+     }
+    },
+    "mkTileIdle": {
+     "t": "From your games"
+    },
+    "mkPlayAll": {
+     "t": "Play my mistakes"
+    },
+    "mkNoneYet": {
+     "t": "Nothing yet"
+    },
+    "mkEmpty": {
+     "t": "Mistakes from your games («My games») will be here. Open a game: «View» → «Analyse»."
+    },
+    "mkCount": {
+     "v": {
+      "1": {
+       "t": "1 mistake · fixed {1}"
+      },
+      "n": {
+       "t": "{0} mistakes · fixed {1}"
+      }
+     }
+    },
+    "mkVolCount": {
+     "t": "fixed {0} of {1}"
+    },
+    "mkFrom": {
+     "t": "From the game with Maia {0}, {1}"
+    },
+    "mkFromImp": {
+     "t": "From the game with {0}, {1}"
+    },
+    "mkGoal": {
+     "t": "There was a mistake here in your game. Find a good move!"
+    },
+    "mkChecking": {
+     "t": "Checking the move…"
+    },
+    "mkGuided": {
+     "t": "The arrows are good moves. Play any of them!"
+    },
+    "mkShownDone": {
+     "t": "Like this. Next time you will find it yourself!"
+    },
+    "mkWas": {
+     "t": "In the game: {0}"
+    },
+    "mkAlso": {
+     "t": "Also good: {0}"
+    },
+    "mkPlayTheme": {
+     "t": "Play this theme"
+    },
+    "mkLookCap": {
+     "t": "The red arrow is the move of the game, the green ones are good moves"
+    },
+    "mkNotTried": {
+     "t": "not tried yet"
+    },
+    "mkNotYet": {
+     "t": "not solved yet — work to do here"
+    },
+    "mkBadCount": {
+     "t": "not solved {0}"
+    },
+    "mkLearn": {
+     "v": {
+      "0": {
+       "t": "Not solved at once yet"
+      },
+      "1": {
+       "t": "Solved at once 1 time in a row"
+      },
+      "n": {
+       "t": "Solved at once {0} times in a row"
+      }
+     }
+    },
+    "mkBetter": {
+     "t": "Better was"
+    },
+    "mkShareLabel": {
+     "t": "Repeat mistakes in lessons"
+    },
+    "mkShares": {
+     "map": {
+      "0": "Off",
+      "1": "A little",
+      "2": "Some",
+      "3": "Faster",
+      "4": "A lot",
+      "5": "Only mistakes"
+     }
+    },
+    "mkShareOver": {
+     "t": "With the openings it is {0}% — no usual puzzles, only openings and mistakes (in proportion)."
+    },
+    "gvMkCounting": {
+     "t": "Looking for mistakes… {0}%"
+    },
+    "gvMistakes": {
+     "t": "Mistakes at level {1}: {0}"
+    },
+    "gvNoMistakes": {
+     "t": "No mistakes at level {0}"
+    },
+    "mkCols": {
+     "map": {
+      "0": "easy to avoid",
+      "1": "could be avoided",
+      "2": "no theme",
+      "3": "not mistakes at our level",
+      "4": "idle mistakes"
+     }
+    },
+    "gvGoodSum": {
+     "t": "Good moves: !! — {0}, ! — {1}"
+    },
+    "gvTrickSum": {
+     "t": "Tricky moves (!?): {0}"
+    },
+    "mkLearnable": {
+     "t": "Something to learn here"
+    },
+    "mkExpected": {
+     "t": "Expected mistake: at this level it is hardly ever avoided"
+    },
+    "mkIdle": {
+     "t": "Still +6 or more after this move — won so clearly that it does not matter."
+    },
+    "mkNeed": {
+     "t": "Should have played"
+    },
+    "mkShare": {
+     "t": "{0} of players at {1} would play so"
+    },
+    "mkNone": {
+     "t": "No good moves among those players at {0} usually play"
+    },
+    "mkMate": {
+     "t": "mate in {0}"
+    },
+    "mkUpOurs": {
+     "t": "At level {0} only {1} of players find a good move here."
+    },
+    "mkUp": {
+     "t": "It becomes a mistake from level {0}: there {1} of players find a good move."
+    },
+    "mkUpNone": {
+     "t": "It is not a mistake even at level {0} (a good move is found by {1} there) — this mistake's level is above {0}."
+    },
+    "mkUpAlts": {
+     "t": "Players at {0} would find"
+    },
+    "mkUpBest": {
+     "t": "The good move here (this many find it at level {0})"
+    },
+    "gvTrick": {
+     "t": "Tricky move"
+    },
+    "gvTrickWhy": {
+     "t": "Stockfish's first choice is {0} (after it {1}, after this move {2}), but after the common replies of players at {3} this move goes from {2} to {4} on average, and {0} — to {5}."
+    },
+    "gvTrickReplies": {
+     "t": "Common replies: {0}"
+    },
+    "gvGoodKinds": {
+     "map": {
+      "0": "Very exact move",
+      "1": "Exact move",
+      "2": "Very good move",
+      "3": "Good move"
+     }
+    },
+    "gvGoodShare": {
+     "t": "Only {0} of players at {1} play as good a move here."
+    },
+    "gvProof": {
+     "t": "By Stockfish {0} after the move played, while the average move of players at {2} here gives {1}."
+    },
+    "gvGraph": {
+     "t": "Stockfish's evaluation along the game"
+    },
+    "gvMore": {
+     "t": "Investigate more"
+    },
+    "gvMoreLevel": {
+     "t": "Level"
+    },
+    "gvMoreCounting": {
+     "t": "Counting…"
+    },
+    "gvMoreHead": {
+     "t": "What players at {1} play here (before {0}):"
+    },
+    "gvMorePlayed": {
+     "t": "played"
+    },
+    "gvClasses": {
+     "map": {
+      "0": "exact move",
+      "1": "good move",
+      "2": "dubious move",
+      "3": "inaccuracy",
+      "4": "mistake",
+      "5": "serious mistake",
+      "6": "blunder"
+     }
+    },
+    "gvLichess": {
+     "t": "This position on Lichess"
+    },
+    "gvLevel": {
+     "t": "Our level"
+    },
+    "gvLevelHint": {
+     "t": "The level the mistakes are looked for at: what players of it would play (Maia)"
+    },
+    "stTitle": {
+     "t": "The story of the game"
+    },
+    "stTurn": {
+     "t": "Turning point."
+    },
+    "stIntro": {
+     "t": "{0} — {1}: {2}, {3} moves."
+    },
+    "stLevels": {
+     "t": "By the moves, White played at {0}, Black at {1}."
+    },
+    "stExpected": {
+     "t": "🤷 a mistake expected at level {0}"
+    },
+    "stValue": {
+     "map": {
+      "r": "💡 it was easy to avoid",
+      "y": "💡 it could be avoided",
+      "n": "it has no clear theme",
+      "g": "🤷 a mistake expected at this level",
+      "i": "idle — it was won anyway"
+     }
+    },
+    "stUp": {
+     "t": "(a mistake from level {0})"
+    },
+    "stUpNone": {
+     "t": "(not a mistake even at level 2600)"
+    },
+    "stNeed": {
+     "t": "Better was: {0} — as players at {1} would play."
+    },
+    "stWas": {
+     "t": "It was {0}, it became {1}."
+    },
+    "stMissedMate": {
+     "t": "A mate in {0} missed."
+    },
+    "stNowMate": {
+     "t": "Now mate in {0} against."
+    },
+    "stReplyBad": {
+     "t": "But the reply went wrong too: {0}."
+    },
+    "stReplyInacc": {
+     "t": "The reply was inaccurate: {0}."
+    },
+    "stReplyGood": {
+     "t": "And the reply punished it: {0}."
+    },
+    "stTrick": {
+     "t": "a tricky move: Stockfish's first choice is {0} (after it {1}, after this move {2}), but after the common replies of players at {3} this move gives {4} on average, the best one — {5}."
+    },
+    "stGood": {
+     "t": "{0}: only {1} of players at {2} would play as well here."
+    },
+    "stEndgame": {
+     "t": "The endgame begins with {0}."
+    },
+    "stNothing": {
+     "t": "The analysis found no mistakes and no special moves."
+    },
+    "stSumH": {
+     "t": "In numbers"
+    },
+    "stSum": {
+     "t": "{0}: a move lost {1} centipawns on average, exact moves {2}%; {3}; good moves {4}, tricky {5}."
+    },
+    "stMarks": {
+     "t": "mistakes {0} (💡 {1} of them)"
+    },
+    "stNoMarks": {
+     "t": "no mistakes"
+    },
+    "gAnalyseAll": {
+     "t": "Analyse all ({0})"
+    },
+    "gStop": {
+     "t": "Stop"
+    },
+    "gAllProgress": {
+     "t": "Analysed {0} of {1}"
+    },
+    "gAllEta": {
+     "t": "≈ {0} min left"
+    },
+    "gAllBusy": {
+     "t": "An analysis is going now — wait till it ends."
+    },
+    "impAbout": {
+     "t": "Open any game — a PGN file, PGN text or from Lichess and Chess.com by login — and go through it: each side's level, the mistakes, the good moves, the story of the game. These games are for analysis only. Send your own game «To my games» (a button in the list and in the view) — then its mistakes go to «Mistakes» and the lessons."
+    },
+    "impList": {
+     "t": "Opened games"
+    },
+    "impOpen": {
+     "t": "Open PGN"
+    },
+    "impPaste": {
+     "t": "Paste PGN"
+    },
+    "impPasteH": {
+     "t": "Paste a PGN — one game or several"
+    },
+    "impPastePh": {
+     "t": "[White \"…\"]\n[Black \"…\"]\n\n1. e4 e5 2. Nf3 Nc6 …"
+    },
+    "impPasteGo": {
+     "t": "Open"
+    },
+    "impFound": {
+     "t": "Games in the file: {0}."
+    },
+    "impFoundText": {
+     "t": "Games in the text: {0}."
+    },
+    "impBad": {
+     "t": "({0} more could not be read)"
+    },
+    "impWhose": {
+     "t": "Whose moves to look at? If the player is not in a game — both sides."
+    },
+    "impBoth": {
+     "t": "Both sides"
+    },
+    "impBothShort": {
+     "t": "both sides"
+    },
+    "impNone": {
+     "t": "No game in the file could be read"
+    },
+    "impNoneText": {
+     "t": "No readable games in the text."
+    },
+    "impAdded": {
+     "t": "Games added: {0}"
+    },
+    "impEmpty": {
+     "t": "None yet — open a game above."
+    },
+    "impAs": {
+     "t": "as {0}"
+    },
+    "impResult": {
+     "map": {
+      "1-0": "White won",
+      "0-1": "Black won",
+      "1/2-1/2": "Draw",
+      "*": "Not finished"
+     }
+    },
+    "impAuto": {
+     "t": "by the moves"
+    },
+    "stEndImp": {
+     "map": {
+      "1-0": "White won",
+      "0-1": "Black won",
+      "1/2-1/2": "a draw",
+      "*": "not finished"
+     }
+    },
+    "toMine": {
+     "t": "To my games"
+    },
+    "toMineQ": {
+     "t": "Which of them are you?"
+    },
+    "toMineHint": {
+     "t": "To be recognised by itself, the site needs your nicknames in the player's settings."
+    },
+    "toMineDone": {
+     "t": "The game is in «My games» now: its mistakes go to «Mistakes»."
+    },
+    "toMineOld": {
+     "t": "The game is older than the last hundred finished ones — «My games» can't keep it."
+    },
+    "toMineUnfinished": {
+     "t": "The game isn't finished: only finished games go to «My games»."
+    },
+    "nicksLabel": {
+     "t": "Nicknames on chess sites"
+    },
+    "nicksPh": {
+     "t": "e.g. tema2015, Tema_chess"
+    },
+    "nicksHint": {
+     "t": "Separated by commas. By them the site knows you in games from Lichess and PGN."
+    },
+    "liLabel": {
+     "t": "Games from Lichess"
+    },
+    "liPh": {
+     "t": "Lichess login"
+    },
+    "liShow": {
+     "t": "Show games"
+    },
+    "liBad": {
+     "t": "Type a Lichess login: Latin letters, digits, _ and -."
+    },
+    "liTitle": {
+     "t": "{0}'s games on Lichess"
+    },
+    "liLoading": {
+     "t": "Loading from Lichess…"
+    },
+    "liFail": {
+     "t": "Lichess didn't answer. Try again a bit later."
+    },
+    "liNoUser": {
+     "t": "There is no player «{0}» on Lichess."
+    },
+    "liTotal": {
+     "t": "Games in all: {0}. Shown: {1}. Tick the ones to open."
+    },
+    "liAll": {
+     "t": "All"
+    },
+    "liPerf": {
+     "map": {
+      "ultraBullet": "UltraBullet",
+      "bullet": "Bullet",
+      "blitz": "Blitz",
+      "rapid": "Rapid",
+      "classical": "Classical",
+      "correspondence": "Correspondence",
+      "daily": "Correspondence"
+     }
+    },
+    "liMore": {
+     "t": "{0} more"
+    },
+    "liOpen": {
+     "t": "Open the ones ticked ({0})"
+    },
+    "liHad": {
+     "t": "already open"
+    },
+    "liNone": {
+     "t": "No games."
+    },
+    "liVs": {
+     "v": {
+      "r": {
+       "t": "vs {0} ({1})"
+      },
+      "n": {
+       "t": "vs {0}"
+      }
+     }
+    },
+    "liRes": {
+     "map": {
+      "win": "win",
+      "loss": "loss",
+      "draw": "draw"
+     }
+    },
+    "ccLabel": {
+     "t": "Games from Chess.com"
+    },
+    "ccPh": {
+     "t": "Chess.com login"
+    },
+    "ccBad": {
+     "t": "Type a Chess.com login: Latin letters, digits, _ and -."
+    },
+    "ccTitle": {
+     "t": "{0}'s games on Chess.com"
+    },
+    "ccLoading": {
+     "t": "Loading from Chess.com…"
+    },
+    "ccFail": {
+     "t": "Chess.com didn’t answer. Try again a bit later."
+    },
+    "ccNoUser": {
+     "t": "There is no player «{0}» on Chess.com."
+    },
     "gameLoading": {
      "t": "Maia is getting ready… {0}% (about 40 MB the first time)"
     },
@@ -1832,7 +3091,9 @@
       "repetition": "The same position three times.",
       "fifty": "50 moves without captures or pawn moves.",
       "material": "Not enough pieces to checkmate.",
-      "resign": "The game was resigned."
+      "resign": "The game was resigned.",
+      "time": "Ran out of time.",
+      "agreed": "A draw agreed."
      }
     },
     "gameSayWon": {
@@ -1918,6 +3179,9 @@
       },
       "b": {
        "t": "Level: White {0} · Black {1} (you)"
+      },
+      "n": {
+       "t": "Level: White {0} · Black {1}"
       }
      }
     },
@@ -2968,7 +4232,9 @@
       "repetition": "қайталау",
       "fifty": "50 жүріс",
       "material": "фигура аз",
-      "resign": "берілу"
+      "resign": "берілу",
+      "time": "уақыт",
+      "agreed": "келісілген тең ойын"
      }
     },
     "gamesAsW": {
@@ -3003,13 +4269,13 @@
      "t": "Бұл кезеңде есеп болмады"
     },
     "gamesBtn": {
-     "t": "Майямен ойындар"
+     "t": "Менің ойындарым"
     },
     "tileGamesSub": {
      "t": "Нағыз партия"
     },
     "gamesTitle": {
-     "t": "Майямен ойындар"
+     "t": "Менің ойындарым"
     },
     "gamesNew": {
      "t": "Жаңа партия"
@@ -3085,6 +4351,631 @@
     "gDescPh": {
      "t": "Партияда не болды, нені есте сақтау керек…"
     },
+    "gamesRating": {
+     "t": "Ойын рейтингің:"
+    },
+    "gamesPlay": {
+     "t": "Ойнау"
+    },
+    "gamesPlayHint": {
+     "t": "Майя сенің деңгейіңде ({0}), түсі — кездейсоқ. Жеңсең — рейтинг өседі, жеңілсең — түседі."
+    },
+    "gamesCustom": {
+     "t": "Өз режимің"
+    },
+    "gamesCustomHint": {
+     "t": "Майяның деңгейі мен түсті өзің таңдайсың. Рейтингке әсер етпейді."
+    },
+    "gameRated": {
+     "t": "рейтингке"
+    },
+    "gameRatingChange": {
+     "t": "Ойын рейтингі: {0} → {1} ({2})"
+    },
+    "gamesPgnAll": {
+     "t": "Барлығын PGN жүктеп алу"
+    },
+    "gEdit": {
+     "t": "Өзгерту"
+    },
+    "gNoDesc": {
+     "t": "Сипаттама әлі жоқ"
+    },
+    "gvFlip": {
+     "t": "Тақтаны аудару (F)"
+    },
+    "bookModeQ": {
+     "t": "Сабақтарда"
+    },
+    "bookModes": {
+     "map": {
+      "0": "Әдеттегідей",
+      "1": "⭐ Жиірек",
+      "2": "🚫 Өшіру"
+     }
+    },
+    "bookModeHint": {
+     "v": {
+      "": {
+       "t": "Бұл кітаптың есептері сабақтарда басқалармен бірге кездеседі."
+      },
+      "p": {
+       "t": "Сабақ есептерінің шамамен {1}%-ы осы кітаптан — аралас және кез келген қиындықта. Үлесі ойыншы баптауларында өзгереді: ✏️ → «Әдеттегі есептердің салмағы»."
+      },
+      "off": {
+       "t": "Сабақтарда бұл кітаптың есептері болмайды. Оны осы жерде, жоғарыдағы батырмамен шешуге болады."
+      }
+     }
+    },
+    "bookMarks": {
+     "map": {
+      "p": "сабақтарда жиірек",
+      "off": "сабақтарда өшірулі"
+     }
+    },
+    "bookFlowLabel": {
+     "t": "Әдеттегі есептердің салмағы"
+    },
+    "bookFlowHint": {
+     "v": {
+      "none": {
+       "t": "⭐ кітаптарға қарсы (әрқайсысының салмағы 1). Қазір ⭐ кітап жоқ — сабақтың барлық есебі әдеттегідей, деңгейге қарай."
+      },
+      "zero": {
+       "t": "0 — тек ⭐ кітаптар: әрқайсысы сабақ есептерінің {3}%-ын береді."
+      },
+      "some": {
+       "t": "Әдеттегі есептер (деңгейге қарай) — сабақтың {2}%-ы, әр ⭐ кітап — {3}% (салмағы 1)."
+      }
+     }
+    },
+    "outerOpp": {
+     "t": "қарсылас"
+    },
+    "outerVs": {
+     "v": {
+      "r": {
+       "t": "{0} ({1}) ойыншысымен"
+      },
+      "n": {
+       "t": "{0} ойыншысымен"
+      }
+     }
+    },
+    "mkSection": {
+     "t": "Қателер"
+    },
+    "mkThemes": {
+     "map": {
+      "0": "Дебюттегі фигуралар белсенділігі",
+      "1": "Фигуралар белсенділігі",
+      "2": "Фигураларды сәтсіз дамыту",
+      "3": "Қорғаусыз фигураны алмады",
+      "4": "Қарапайым материалдық тактика",
+      "5": "Мат қоймады",
+      "6": "Тақырыпсыз қате",
+      "7": "Біздің деңгейде қате емес",
+      "8": "Фигураны қағып алдырды",
+      "9": "Бос қате"
+     }
+    },
+    "histMkClean": {
+     "t": "ойында {0} болған — бірден жақсы жүріс тапты"
+    },
+    "histMkSlip": {
+     "t": "ойында {0} болған — екінші әрекетте тапты"
+    },
+    "histMkShown": {
+     "t": "ойында {0} болған — бағыттауыштармен"
+    },
+    "mkTileSub": {
+     "v": {
+      "1": {
+       "t": "Ойындарыңнан 1 қате"
+      },
+      "n": {
+       "t": "Ойындарыңнан {0} қате"
+      }
+     }
+    },
+    "mkTileIdle": {
+     "t": "Ойындарыңнан"
+    },
+    "mkPlayAll": {
+     "t": "Қателерімді ойнау"
+    },
+    "mkNoneYet": {
+     "t": "Әзірге бос"
+    },
+    "mkEmpty": {
+     "t": "Мұнда ойындарыңдағы («Менің ойындарым») қателер болады. Ойынды аш: «Қарау» → «Талдау»."
+    },
+    "mkCount": {
+     "v": {
+      "1": {
+       "t": "1 қате · түзетілді {1}"
+      },
+      "n": {
+       "t": "{0} қате · түзетілді {1}"
+      }
+     }
+    },
+    "mkVolCount": {
+     "t": "{1} ішінен {0} түзетілді"
+    },
+    "mkFrom": {
+     "t": "Maia {0}-мен ойыннан, {1}"
+    },
+    "mkFromImp": {
+     "t": "{0} ойыншысымен партиядан, {1}"
+    },
+    "mkGoal": {
+     "t": "Ойында мұнда қате болған. Жақсы жүріс тап!"
+    },
+    "mkChecking": {
+     "t": "Жүрісті тексеріп жатырмын…"
+    },
+    "mkGuided": {
+     "t": "Бағыттауыштар — жақсы жүрістер. Кез келгенін ойна!"
+    },
+    "mkShownDone": {
+     "t": "Міне, осылай. Келесі жолы өзің табасың!"
+    },
+    "mkWas": {
+     "t": "Ойында: {0}"
+    },
+    "mkAlso": {
+     "t": "Бұл да жақсы: {0}"
+    },
+    "mkPlayTheme": {
+     "t": "Осы тақырыпты ойнау"
+    },
+    "mkLookCap": {
+     "t": "Қызыл бағыттауыш — ойындағы жүріс, жасылдары — жақсы жүрістер"
+    },
+    "mkNotTried": {
+     "t": "әлі көрілмеген"
+    },
+    "mkNotYet": {
+     "t": "әзірге шықпады — мұнда жұмыс бар"
+    },
+    "mkBadCount": {
+     "t": "шықпады {0}"
+    },
+    "mkLearn": {
+     "v": {
+      "0": {
+       "t": "Әлі бірден шешілмеген"
+      },
+      "1": {
+       "t": "Қатарынан 1 рет бірден шешілді"
+      },
+      "n": {
+       "t": "Қатарынан {0} рет бірден шешілді"
+      }
+     }
+    },
+    "mkBetter": {
+     "t": "Жақсырақ еді"
+    },
+    "mkShareLabel": {
+     "t": "Сабақтарда қателерді қайталау"
+    },
+    "mkShares": {
+     "map": {
+      "0": "Қайталамау",
+      "1": "Біртіндеп",
+      "2": "Орташа",
+      "3": "Жеделдетілген",
+      "4": "Тығыз",
+      "5": "Тек қателер"
+     }
+    },
+    "mkShareOver": {
+     "t": "Дебюттармен бірге {0}% — әдеттегі есептер болмайды, тек дебюттар мен қателер (пропорционалды)."
+    },
+    "gvMkCounting": {
+     "t": "Қателерді іздеп жатырмын… {0}%"
+    },
+    "gvMistakes": {
+     "t": "{1} деңгейіндегі қателер: {0}"
+    },
+    "gvNoMistakes": {
+     "t": "{0} деңгейінде қате табылмады"
+    },
+    "mkCols": {
+     "map": {
+      "0": "оңай болдырмауға болатын",
+      "1": "болдырмауға болатын",
+      "2": "тақырыпсыз",
+      "3": "біздің деңгейде қате емес",
+      "4": "бос қателер"
+     }
+    },
+    "gvGoodSum": {
+     "t": "Сәтті жүрістер: !! — {0}, ! — {1}"
+    },
+    "gvTrickSum": {
+     "t": "Айлалы жүрістер (!?): {0}"
+    },
+    "mkLearnable": {
+     "t": "Мұнда үйренетін нәрсе бар"
+    },
+    "mkExpected": {
+     "t": "Күтілген қате: бұл деңгейде одан әрең қашады"
+    },
+    "mkIdle": {
+     "t": "Бұл жүрістен кейін де +6 және одан көп — ұтыс сонша, бұл маңызды емес."
+    },
+    "mkNeed": {
+     "t": "Керек еді"
+    },
+    "mkShare": {
+     "t": "{1} деңгейіндегі ойыншылардың {0} осылай ойнар еді"
+    },
+    "mkNone": {
+     "t": "{0} деңгейіндегі ойыншылардың жиі жүрістері арасында жақсысы жоқ"
+    },
+    "mkMate": {
+     "t": "{0} жүрісте мат"
+    },
+    "mkUpOurs": {
+     "t": "{0} деңгейінде мұнда жақсы жүрісті ойыншылардың тек {1} табады."
+    },
+    "mkUp": {
+     "t": "Бұл {0} деңгейінен қатеге айналады: онда ойыншылардың {1} жақсы жүріс табады."
+    },
+    "mkUpNone": {
+     "t": "Бұл {0} деңгейінде де қате емес (онда жақсы жүрісті {1} табады) — бұл қатенің деңгейі {0}-ден жоғары."
+    },
+    "mkUpAlts": {
+     "t": "{0} ойыншылары табар еді"
+    },
+    "mkUpBest": {
+     "t": "Мұндағы жақсы жүріс ({0} деңгейінде оны осынша ойыншы табады)"
+    },
+    "gvTrick": {
+     "t": "Айлалы жүріс"
+    },
+    "gvTrickWhy": {
+     "t": "Stockfish-тің бірінші таңдауы — {0} (одан кейін {1}, бұл жүрістен кейін {2}), бірақ {3} деңгейіндегі ойыншылардың жиі жауаптарынан кейін бұл жүріс орташа {2}-тен {4}-ке дейін, ал {0} — {5}."
+    },
+    "gvTrickReplies": {
+     "t": "Жиі жауаптар: {0}"
+    },
+    "gvGoodKinds": {
+     "map": {
+      "0": "Өте дәл жүріс",
+      "1": "Дәл жүріс",
+      "2": "Өте жақсы жүріс",
+      "3": "Жақсы жүріс"
+     }
+    },
+    "gvGoodShare": {
+     "t": "{1} деңгейіндегі ойыншылардың тек {0} осындай жақсы жүріс жасайды."
+    },
+    "gvProof": {
+     "t": "Stockfish бойынша партиядағы жүрістен кейін {0}, ал {2} деңгейіндегі ойыншылардың орташа жүрісі мұнда — {1}."
+    },
+    "gvGraph": {
+     "t": "Бүкіл партия бойынша Stockfish бағасы"
+    },
+    "gvMore": {
+     "t": "Толығырақ талдау"
+    },
+    "gvMoreLevel": {
+     "t": "Деңгей"
+    },
+    "gvMoreCounting": {
+     "t": "Есептеп жатырмын…"
+    },
+    "gvMoreHead": {
+     "t": "{1} ойыншылары мұнда ({0} алдында) не ойнайды:"
+    },
+    "gvMorePlayed": {
+     "t": "партияда"
+    },
+    "gvClasses": {
+     "map": {
+      "0": "дәл жүріс",
+      "1": "жақсы жүріс",
+      "2": "күмәнді жүріс",
+      "3": "дәлсіздік",
+      "4": "қате",
+      "5": "елеулі қате",
+      "6": "өрескел қате"
+     }
+    },
+    "gvLichess": {
+     "t": "Бұл позиция Lichess-те"
+    },
+    "gvLevel": {
+     "t": "Біздің деңгей"
+    },
+    "gvLevelHint": {
+     "t": "Қателер қай деңгейде ізделеді: сол деңгейдегі ойыншылар не ойнар еді (Maia)"
+    },
+    "stTitle": {
+     "t": "Партия тарихы"
+    },
+    "stTurn": {
+     "t": "Бетбұрыс."
+    },
+    "stIntro": {
+     "t": "{0} — {1}: {2}, {3} жүріс."
+    },
+    "stLevels": {
+     "t": "Жүрістері бойынша ақтар {0} деңгейінде, қаралар — {1} деңгейінде ойнады."
+    },
+    "stExpected": {
+     "t": "🤷 {0} деңгейінде күтілген қате"
+    },
+    "stValue": {
+     "map": {
+      "r": "💡 одан оңай қашуға болатын еді",
+      "y": "💡 одан қашуға болатын еді",
+      "n": "анық тақырыбы жоқ",
+      "g": "🤷 бұл деңгейде күтілген қате",
+      "i": "бос — бәрібір ұтылған"
+     }
+    },
+    "stUp": {
+     "t": "({0} деңгейінен қате)"
+    },
+    "stUpNone": {
+     "t": "(2600-де де қате емес)"
+    },
+    "stNeed": {
+     "t": "Керек еді: {0} — {1} ойыншылары осылай ойнар еді."
+    },
+    "stWas": {
+     "t": "Болды {0}, болып қалды {1}."
+    },
+    "stMissedMate": {
+     "t": "{0} жүрісте мат жіберіп алынды."
+    },
+    "stNowMate": {
+     "t": "Енді {0} жүрісте қарсы мат."
+    },
+    "stReplyBad": {
+     "t": "Бірақ жауапта да қателесті: {0}."
+    },
+    "stReplyInacc": {
+     "t": "Жауап дәлсіз: {0}."
+    },
+    "stReplyGood": {
+     "t": "Және жауап мұны жазалады: {0}."
+    },
+    "stTrick": {
+     "t": "айлалы жүріс: Stockfish-тің бірінші таңдауы — {0} (одан кейін {1}, бұл жүрістен кейін {2}), бірақ {3} ойыншыларының жиі жауаптарынан кейін бұл жүріс орташа {4}, ең жақсысы — {5}."
+    },
+    "stGood": {
+     "t": "{0}: мұнда {2} ойыншыларының тек {1} осылай жақсы ойнар еді."
+    },
+    "stEndgame": {
+     "t": "{0} жүрісінен эндшпиль басталады."
+    },
+    "stNothing": {
+     "t": "Талдауда қателер де, ерекше жүрістер де табылмады."
+    },
+    "stSumH": {
+     "t": "Сандармен"
+    },
+    "stSum": {
+     "t": "{0}: жүріс орташа {1} центипешка жоғалтты, дәл жүрістер {2}%; {3}; сәтті жүрістер {4}, айлалы {5}."
+    },
+    "stMarks": {
+     "t": "қателер {0} (💡 {1})"
+    },
+    "stNoMarks": {
+     "t": "қате жоқ"
+    },
+    "gAnalyseAll": {
+     "t": "Барлығын талдау ({0})"
+    },
+    "gStop": {
+     "t": "Тоқтату"
+    },
+    "gAllProgress": {
+     "t": "{1} ішінен {0} талданды"
+    },
+    "gAllEta": {
+     "t": "≈ {0} мин қалды"
+    },
+    "gAllBusy": {
+     "t": "Қазір талдау жүріп жатыр — біткенін күт."
+    },
+    "impAbout": {
+     "t": "Кез келген партияны аш — PGN файлымен, PGN мәтінімен немесе Lichess пен Chess.com-нан логин бойынша — және оны талда: әр тараптың деңгейі, қателер, сәтті жүрістер, партия тарихы. Бұл партиялар тек талдауға арналған. Өз партияңды «Ойындарыма» жібер (тізімдегі және қараудағы батырма) — сонда оның қателері «Қателерге» және сабақтарға түседі."
+    },
+    "impList": {
+     "t": "Ашылған партиялар"
+    },
+    "impOpen": {
+     "t": "PGN ашу"
+    },
+    "impPaste": {
+     "t": "PGN қою"
+    },
+    "impPasteH": {
+     "t": "PGN қой — бір немесе бірнеше партия"
+    },
+    "impPastePh": {
+     "t": "[White \"…\"]\n[Black \"…\"]\n\n1. e4 e5 2. Nf3 Nc6 …"
+    },
+    "impPasteGo": {
+     "t": "Ашу"
+    },
+    "impFound": {
+     "t": "Файлдағы партиялар: {0}."
+    },
+    "impFoundText": {
+     "t": "Мәтіндегі партиялар: {0}."
+    },
+    "impBad": {
+     "t": "(тағы {0} оқылмады)"
+    },
+    "impWhose": {
+     "t": "Кімнің жүрістерін талдаймыз? Ойыншы партияда болмаса — екі жақ та."
+    },
+    "impBoth": {
+     "t": "Екі жақ та"
+    },
+    "impBothShort": {
+     "t": "екі жақ"
+    },
+    "impNone": {
+     "t": "Файлдан бірде-бір партия оқылмады"
+    },
+    "impNoneText": {
+     "t": "Мәтінде оқуға болатын партия табылмады."
+    },
+    "impAdded": {
+     "t": "Қосылған партиялар: {0}"
+    },
+    "impEmpty": {
+     "t": "Әзірге бірде-біреуі жоқ — жоғарыдан партия аш."
+    },
+    "impAs": {
+     "t": "{0} үшін"
+    },
+    "impResult": {
+     "map": {
+      "1-0": "Ақтар жеңді",
+      "0-1": "Қаралар жеңді",
+      "1/2-1/2": "Тең",
+      "*": "Аяқталмаған"
+     }
+    },
+    "impAuto": {
+     "t": "жүрістер бойынша"
+    },
+    "stEndImp": {
+     "map": {
+      "1-0": "ақтар жеңді",
+      "0-1": "қаралар жеңді",
+      "1/2-1/2": "тең",
+      "*": "партия аяқталмаған"
+     }
+    },
+    "toMine": {
+     "t": "Ойындарыма"
+    },
+    "toMineQ": {
+     "t": "Олардың қайсысы сенсің?"
+    },
+    "toMineHint": {
+     "t": "Сайт сені өзі танысын десең, ойыншы баптауларына лақап аттарыңды жаз."
+    },
+    "toMineDone": {
+     "t": "Партия енді «Менің ойындарымда»: оның қателері «Қателерге» түседі."
+    },
+    "toMineOld": {
+     "t": "Партия соңғы жүз аяқталған партиядан ескі — «Менің ойындарымда» сақталмайды."
+    },
+    "toMineUnfinished": {
+     "t": "Партия аяқталмаған: «Менің ойындарыма» тек аяқталған партиялар ауысады."
+    },
+    "nicksLabel": {
+     "t": "Шахмат сайттарындағы лақап аттар"
+    },
+    "nicksPh": {
+     "t": "мысалы: tema2015, Tema_chess"
+    },
+    "nicksHint": {
+     "t": "Үтір арқылы. Солар бойынша сайт сені Lichess пен PGN партияларында таниды."
+    },
+    "liLabel": {
+     "t": "Lichess-тегі партиялар"
+    },
+    "liPh": {
+     "t": "Lichess логині"
+    },
+    "liShow": {
+     "t": "Партияларды көрсету"
+    },
+    "liBad": {
+     "t": "Lichess логинін жаз: латын әріптері, сандар, _ және -."
+    },
+    "liTitle": {
+     "t": "{0} ойыншысының Lichess-тегі партиялары"
+    },
+    "liLoading": {
+     "t": "Lichess-тен жүктеп жатырмын…"
+    },
+    "liFail": {
+     "t": "Lichess жауап бермеді. Сәлден кейін қайта көр."
+    },
+    "liNoUser": {
+     "t": "Lichess-те «{0}» деген ойыншы жоқ."
+    },
+    "liTotal": {
+     "t": "Барлық партиялар: {0}. Көрсетілгені: {1}. Қайсысын ашуды белгіле."
+    },
+    "liAll": {
+     "t": "Барлығы"
+    },
+    "liPerf": {
+     "map": {
+      "ultraBullet": "Ультрабуллет",
+      "bullet": "Буллет",
+      "blitz": "Блиц",
+      "rapid": "Рапид",
+      "classical": "Классика",
+      "correspondence": "Хат арқылы",
+      "daily": "Хат арқылы"
+     }
+    },
+    "liMore": {
+     "t": "Тағы {0}"
+    },
+    "liOpen": {
+     "t": "Белгіленгендерді ашу ({0})"
+    },
+    "liHad": {
+     "t": "бұрын ашылған"
+    },
+    "liNone": {
+     "t": "Партиялар жоқ."
+    },
+    "liVs": {
+     "v": {
+      "r": {
+       "t": "{0} ({1}) қарсы"
+      },
+      "n": {
+       "t": "{0} қарсы"
+      }
+     }
+    },
+    "liRes": {
+     "map": {
+      "win": "жеңіс",
+      "loss": "жеңіліс",
+      "draw": "тең ойын"
+     }
+    },
+    "ccLabel": {
+     "t": "Chess.com-дағы партиялар"
+    },
+    "ccPh": {
+     "t": "Chess.com логині"
+    },
+    "ccBad": {
+     "t": "Chess.com логинін жаз: латын әріптері, сандар, _ және -."
+    },
+    "ccTitle": {
+     "t": "{0} ойыншысының Chess.com-дағы партиялары"
+    },
+    "ccLoading": {
+     "t": "Chess.com-нан жүктеп жатырмын…"
+    },
+    "ccFail": {
+     "t": "Chess.com жауап бермеді. Сәлден кейін қайта көр."
+    },
+    "ccNoUser": {
+     "t": "Chess.com-да «{0}» деген ойыншы жоқ."
+    },
     "gameLoading": {
      "t": "Майя дайындалып жатыр… {0}% (алғаш рет — шамамен 40 МБ)"
     },
@@ -3143,7 +5034,9 @@
       "repetition": "Бір позиция үш рет қайталанды.",
       "fifty": "Алусыз және пешка жүрісінсіз 50 жүріс.",
       "material": "Мат қоюға фигуралар жетпейді.",
-      "resign": "Партия берілді."
+      "resign": "Партия берілді.",
+      "time": "Уақыт бітті.",
+      "agreed": "Келісілген тең ойын."
      }
     },
     "gameSayWon": {
@@ -3229,6 +5122,9 @@
       },
       "b": {
        "t": "Деңгей: ақтар {0} · қаралар {1} (сен)"
+      },
+      "n": {
+       "t": "Деңгей: ақтар {0} · қаралар {1}"
       }
      }
     },
@@ -4281,7 +6177,9 @@
       "repetition": "повторение",
       "fifty": "50 ходов",
       "material": "мало фигур",
-      "resign": "сдача"
+      "resign": "сдача",
+      "time": "время",
+      "agreed": "ничья по согласию"
      }
     },
     "gamesAsW": {
@@ -4316,13 +6214,13 @@
      "t": "За это время задач не было"
     },
     "gamesBtn": {
-     "t": "Игры с Майей"
+     "t": "Мои игры"
     },
     "tileGamesSub": {
      "t": "Настоящая партия"
     },
     "gamesTitle": {
-     "t": "Игры с Майей"
+     "t": "Мои игры"
     },
     "gamesNew": {
      "t": "Новая партия"
@@ -4398,6 +6296,631 @@
     "gDescPh": {
      "t": "Что было в партии, что запомнить…"
     },
+    "gamesRating": {
+     "t": "Твой игровой рейтинг:"
+    },
+    "gamesPlay": {
+     "t": "Играть"
+    },
+    "gamesPlayHint": {
+     "t": "Майя на твоём уровне ({0}), цвет — случайно. Выиграл — рейтинг растёт, проиграл — падает."
+    },
+    "gamesCustom": {
+     "t": "Свой режим"
+    },
+    "gamesCustomHint": {
+     "t": "Уровень Майи и цвет выбираешь сам. На рейтинг не влияет."
+    },
+    "gameRated": {
+     "t": "на рейтинг"
+    },
+    "gameRatingChange": {
+     "t": "Игровой рейтинг: {0} → {1} ({2})"
+    },
+    "gamesPgnAll": {
+     "t": "Скачать все PGN"
+    },
+    "gEdit": {
+     "t": "Изменить"
+    },
+    "gNoDesc": {
+     "t": "Описания пока нет"
+    },
+    "gvFlip": {
+     "t": "Перевернуть доску (F)"
+    },
+    "bookModeQ": {
+     "t": "В обычных уроках"
+    },
+    "bookModes": {
+     "map": {
+      "0": "Как обычно",
+      "1": "⭐ Чаще",
+      "2": "🚫 Выключить"
+     }
+    },
+    "bookModeHint": {
+     "v": {
+      "": {
+       "t": "Задачи из этой книги попадаются в уроках наравне с остальными."
+      },
+      "p": {
+       "t": "Примерно {1}% задач урока — из этой книги, вперемешку и любой сложности. Долю меняют в настройках игрока: ✏️ → «Вес обычных задач»."
+      },
+      "off": {
+       "t": "В уроках задач из этой книги не будет. Решать её можно здесь, кнопкой выше."
+      }
+     }
+    },
+    "bookMarks": {
+     "map": {
+      "p": "чаще в уроках",
+      "off": "выключена в уроках"
+     }
+    },
+    "bookFlowLabel": {
+     "t": "Вес обычных задач"
+    },
+    "bookFlowHint": {
+     "v": {
+      "none": {
+       "t": "Против книг ⭐ (у каждой вес 1). Сейчас книг ⭐ нет — все задачи урока обычные, по уровню."
+      },
+      "zero": {
+       "t": "0 — только книги ⭐: каждая даёт {3}% задач урока."
+      },
+      "some": {
+       "t": "Обычные задачи (по уровню) — {2}% урока, каждая книга ⭐ — {3}% (у неё вес 1)."
+      }
+     }
+    },
+    "outerOpp": {
+     "t": "соперник"
+    },
+    "outerVs": {
+     "v": {
+      "r": {
+       "t": "с {0} ({1})"
+      },
+      "n": {
+       "t": "с {0}"
+      }
+     }
+    },
+    "mkSection": {
+     "t": "Ошибки"
+    },
+    "mkThemes": {
+     "map": {
+      "0": "Активность фигур в дебюте",
+      "1": "Активность фигур",
+      "2": "Неудачное развитие фигур",
+      "3": "Не воспользовались висячей фигурой",
+      "4": "Простая материальная тактика",
+      "5": "Не поставили мат",
+      "6": "Ошибка без темы",
+      "7": "Не ошибка на нашем уровне",
+      "8": "Зевок фигуры",
+      "9": "Праздная ошибка"
+     }
+    },
+    "histMkClean": {
+     "t": "в партии было {0} — сразу нашёл хороший ход"
+    },
+    "histMkSlip": {
+     "t": "в партии было {0} — нашёл со второй попытки"
+    },
+    "histMkShown": {
+     "t": "в партии было {0} — по стрелкам"
+    },
+    "mkTileSub": {
+     "v": {
+      "1": {
+       "t": "1 ошибка из твоих партий"
+      },
+      "n": {
+       "t": "{0} {P0:ошибка|ошибки|ошибок} из твоих партий"
+      }
+     }
+    },
+    "mkTileIdle": {
+     "t": "Из твоих игр"
+    },
+    "mkPlayAll": {
+     "t": "Играть мои ошибки"
+    },
+    "mkNoneYet": {
+     "t": "Пока пусто"
+    },
+    "mkEmpty": {
+     "t": "Здесь будут ошибки из твоих игр («Мои игры»). Открой партию: «Просмотр» → «Анализировать»."
+    },
+    "mkCount": {
+     "v": {
+      "1": {
+       "t": "1 ошибка · исправлено {1}"
+      },
+      "n": {
+       "t": "{0} {P0:ошибка|ошибки|ошибок} · исправлено {1}"
+      }
+     }
+    },
+    "mkVolCount": {
+     "t": "исправлено {0} из {1}"
+    },
+    "mkFrom": {
+     "t": "Из партии с Майей {0}, {1}"
+    },
+    "mkFromImp": {
+     "t": "Из партии с {0}, {1}"
+    },
+    "mkGoal": {
+     "t": "Здесь в партии была ошибка. Найди хороший ход!"
+    },
+    "mkChecking": {
+     "t": "Проверяю ход…"
+    },
+    "mkGuided": {
+     "t": "Стрелки — хорошие ходы. Сыграй любой!"
+    },
+    "mkShownDone": {
+     "t": "Вот так. В следующий раз найдёшь сам!"
+    },
+    "mkWas": {
+     "t": "В партии было {0}"
+    },
+    "mkAlso": {
+     "t": "Тоже хорошо: {0}"
+    },
+    "mkPlayTheme": {
+     "t": "Играть эту тему"
+    },
+    "mkLookCap": {
+     "t": "Красная стрелка — ход из партии, зелёные — хорошие ходы"
+    },
+    "mkNotTried": {
+     "t": "ещё не пробовали"
+    },
+    "mkNotYet": {
+     "t": "пока не получилось — тут есть над чем поработать"
+    },
+    "mkBadCount": {
+     "t": "не получилось {0}"
+    },
+    "mkLearn": {
+     "v": {
+      "0": {
+       "t": "Ещё не решено сразу"
+      },
+      "1": {
+       "t": "Решено сразу 1 раз подряд"
+      },
+      "n": {
+       "t": "Решено сразу {0} {P0:раз|раза|раз} подряд"
+      }
+     }
+    },
+    "mkBetter": {
+     "t": "Лучше было"
+    },
+    "mkShareLabel": {
+     "t": "Повторять ошибки в уроках"
+    },
+    "mkShares": {
+     "map": {
+      "0": "Не повторять",
+      "1": "Потихоньку",
+      "2": "Средне",
+      "3": "Ускоренно",
+      "4": "Плотно",
+      "5": "Только ошибки"
+     }
+    },
+    "mkShareOver": {
+     "t": "Вместе с дебютами {0}% — обычных задач не будет, только дебюты и ошибки (пропорционально)."
+    },
+    "gvMkCounting": {
+     "t": "Ищу ошибки… {0}%"
+    },
+    "gvMistakes": {
+     "t": "Ошибки на уровне {1}: {0}"
+    },
+    "gvNoMistakes": {
+     "t": "Ошибок на уровне {0} не нашлось"
+    },
+    "mkCols": {
+     "map": {
+      "0": "легко было избежать",
+      "1": "можно было избежать",
+      "2": "без темы",
+      "3": "не ошибки на нашем уровне",
+      "4": "праздные ошибки"
+     }
+    },
+    "gvGoodSum": {
+     "t": "Удачные ходы: !! — {0}, ! — {1}"
+    },
+    "gvTrickSum": {
+     "t": "Хитрые ходы (!?): {0}"
+    },
+    "mkLearnable": {
+     "t": "Есть чему научиться"
+    },
+    "mkExpected": {
+     "t": "Ожидаемая ошибка: на этом уровне её почти не избегают"
+    },
+    "mkIdle": {
+     "t": "После этого хода всё равно +6 и больше — выиграно так, что это не важно."
+    },
+    "mkNeed": {
+     "t": "Надо было"
+    },
+    "mkShare": {
+     "t": "Так сыграли бы {0} игроков {1}"
+    },
+    "mkNone": {
+     "t": "Хороших ходов среди частых ходов игроков {0} нет"
+    },
+    "mkMate": {
+     "t": "мат в {0}"
+    },
+    "mkUpOurs": {
+     "t": "На уровне {0} хороший ход здесь находят только {1} игроков."
+    },
+    "mkUp": {
+     "t": "Ошибкой это становится с уровня {0}: там хороший ход находят {1} игроков."
+    },
+    "mkUpNone": {
+     "t": "Ошибкой это не становится и на уровне {0} (хороший ход там находят {1}) — уровень этой ошибки выше {0}."
+    },
+    "mkUpAlts": {
+     "t": "Игроки {0} нашли бы"
+    },
+    "mkUpBest": {
+     "t": "Хороший ход здесь (столько его находят на уровне {0})"
+    },
+    "gvTrick": {
+     "t": "Хитрый ход"
+    },
+    "gvTrickWhy": {
+     "t": "Первый выбор Stockfish — {0} (после него {1}, после этого хода {2}), но после частых ответов игроков {3} он сам — с {2} до {4} в среднем, а {0} — {5}."
+    },
+    "gvTrickReplies": {
+     "t": "Частые ответы: {0}"
+    },
+    "gvGoodKinds": {
+     "map": {
+      "0": "Очень точный ход",
+      "1": "Точный ход",
+      "2": "Очень хороший ход",
+      "3": "Хороший ход"
+     }
+    },
+    "gvGoodShare": {
+     "t": "Такие же хорошие ходы на уровне {1} делают только {0} игроков."
+    },
+    "gvProof": {
+     "t": "По Stockfish после хода в партии {0}, а средний ход игроков {2} здесь — {1}."
+    },
+    "gvGraph": {
+     "t": "Оценка Stockfish по всей партии"
+    },
+    "gvMore": {
+     "t": "Разобрать подробнее"
+    },
+    "gvMoreLevel": {
+     "t": "Уровень"
+    },
+    "gvMoreCounting": {
+     "t": "Считаю…"
+    },
+    "gvMoreHead": {
+     "t": "Что здесь (перед {0}) играют игроки {1}:"
+    },
+    "gvMorePlayed": {
+     "t": "в партии"
+    },
+    "gvClasses": {
+     "map": {
+      "0": "точный ход",
+      "1": "хороший ход",
+      "2": "сомнительный ход",
+      "3": "неточность",
+      "4": "ошибка",
+      "5": "серьёзная ошибка",
+      "6": "зевок"
+     }
+    },
+    "gvLichess": {
+     "t": "Эта позиция на Lichess"
+    },
+    "gvLevel": {
+     "t": "Наш уровень"
+    },
+    "gvLevelHint": {
+     "t": "Уровень, на котором ищем ошибки: что на нём сыграли бы игроки (Майя)"
+    },
+    "stTitle": {
+     "t": "История партии"
+    },
+    "stTurn": {
+     "t": "Перелом."
+    },
+    "stIntro": {
+     "t": "{0} — {1}: {2}, {3} {P3:ход|хода|ходов}."
+    },
+    "stLevels": {
+     "t": "По ходам белые играли на уровне {0}, чёрные — {1}."
+    },
+    "stExpected": {
+     "t": "🤷 ошибка ожидаемая на уровне {0}"
+    },
+    "stValue": {
+     "map": {
+      "r": "💡 её было легко избежать",
+      "y": "💡 её можно было избежать",
+      "n": "ясной темы у неё нет",
+      "g": "🤷 ошибка ожидаемая на этом уровне",
+      "i": "праздная — и так всё выиграно"
+     }
+    },
+    "stUp": {
+     "t": "(ошибкой она становится с уровня {0})"
+    },
+    "stUpNone": {
+     "t": "(не ошибка даже на уровне 2600)"
+    },
+    "stNeed": {
+     "t": "Надо было: {0} — так сыграли бы игроки {1}."
+    },
+    "stWas": {
+     "t": "Было {0}, стало {1}."
+    },
+    "stMissedMate": {
+     "t": "Упущен мат в {0}."
+    },
+    "stNowMate": {
+     "t": "Теперь мат в {0} против."
+    },
+    "stReplyBad": {
+     "t": "Но в ответ ошиблись и там: {0}."
+    },
+    "stReplyInacc": {
+     "t": "Ответ — неточный: {0}."
+    },
+    "stReplyGood": {
+     "t": "И ответ это наказал: {0}."
+    },
+    "stTrick": {
+     "t": "хитрый ход: первый выбор Stockfish — {0} (после него {1}, после этого хода {2}), но после частых ответов игроков {3} этот ход даёт в среднем {4}, а лучший — {5}."
+    },
+    "stGood": {
+     "t": "{0}: так хорошо здесь сыграли бы только {1} игроков {2}."
+    },
+    "stEndgame": {
+     "t": "С {0} начинается эндшпиль."
+    },
+    "stNothing": {
+     "t": "Ни ошибок, ни особенных ходов в разборе не нашлось."
+    },
+    "stSumH": {
+     "t": "В цифрах"
+    },
+    "stSum": {
+     "t": "{0}: в среднем ход терял {1} сантипешек, точных ходов {2}%; {3}; удачных ходов {4}, хитрых {5}."
+    },
+    "stMarks": {
+     "t": "ошибки {0} (из них 💡 {1})"
+    },
+    "stNoMarks": {
+     "t": "ошибок нет"
+    },
+    "gAnalyseAll": {
+     "t": "Анализировать все ({0})"
+    },
+    "gStop": {
+     "t": "Остановить"
+    },
+    "gAllProgress": {
+     "t": "Разобрано {0} из {1}"
+    },
+    "gAllEta": {
+     "t": "осталось ≈ {0} мин"
+    },
+    "gAllBusy": {
+     "t": "Сейчас идёт анализ — подожди, пока он закончится."
+    },
+    "impAbout": {
+     "t": "Открой любую партию — файлом PGN, текстом PGN или с Lichess и Chess.com по логину — и разбери её: уровень каждой стороны, ошибки, удачные ходы, история партии. Эти партии только для разбора. Свою партию можно отправить «В мои игры» (кнопка в списке и в просмотре) — тогда её ошибки попадут в «Ошибки» и в уроки."
+    },
+    "impList": {
+     "t": "Открытые партии"
+    },
+    "impOpen": {
+     "t": "Открыть PGN"
+    },
+    "impPaste": {
+     "t": "Вставить PGN"
+    },
+    "impPasteH": {
+     "t": "Вставь PGN — одну партию или несколько"
+    },
+    "impPastePh": {
+     "t": "[White \"…\"]\n[Black \"…\"]\n\n1. e4 e5 2. Nf3 Nc6 …"
+    },
+    "impPasteGo": {
+     "t": "Открыть"
+    },
+    "impFound": {
+     "t": "В файле партий: {0}."
+    },
+    "impFoundText": {
+     "t": "Партий в тексте: {0}."
+    },
+    "impBad": {
+     "t": "(ещё {0} не прочитались)"
+    },
+    "impWhose": {
+     "t": "Чьи ходы разбирать? Если игрока нет в партии — обе стороны."
+    },
+    "impBoth": {
+     "t": "Обе стороны"
+    },
+    "impBothShort": {
+     "t": "обе стороны"
+    },
+    "impNone": {
+     "t": "В файле не нашлось партий, которые получилось прочитать"
+    },
+    "impNoneText": {
+     "t": "В тексте не нашлось партий, которые можно прочитать."
+    },
+    "impAdded": {
+     "t": "Добавлено партий: {0}"
+    },
+    "impEmpty": {
+     "t": "Пока ни одной — открой партию выше."
+    },
+    "impAs": {
+     "t": "за {0}"
+    },
+    "impResult": {
+     "map": {
+      "1-0": "Победа белых",
+      "0-1": "Победа чёрных",
+      "1/2-1/2": "Ничья",
+      "*": "Не закончена"
+     }
+    },
+    "impAuto": {
+     "t": "по ходам"
+    },
+    "stEndImp": {
+     "map": {
+      "1-0": "победили белые",
+      "0-1": "победили чёрные",
+      "1/2-1/2": "ничья",
+      "*": "партия не закончена"
+     }
+    },
+    "toMine": {
+     "t": "В мои игры"
+    },
+    "toMineQ": {
+     "t": "Кто из них ты?"
+    },
+    "toMineHint": {
+     "t": "Чтобы сайт узнавал тебя сам, впиши свои ники в настройках игрока."
+    },
+    "toMineDone": {
+     "t": "Партия теперь в «Моих играх»: её ошибки пойдут в «Ошибки»."
+    },
+    "toMineOld": {
+     "t": "Партия старше ста последних законченных — в «Моих играх» её не оставить."
+    },
+    "toMineUnfinished": {
+     "t": "Партия не закончена: в «Мои игры» переносятся только законченные."
+    },
+    "nicksLabel": {
+     "t": "Ники на шахматных сайтах"
+    },
+    "nicksPh": {
+     "t": "например: tema2015, Tema_chess"
+    },
+    "nicksHint": {
+     "t": "Через запятую. По ним сайт узнаёт тебя в партиях с Lichess и из PGN."
+    },
+    "liLabel": {
+     "t": "Партии с Lichess"
+    },
+    "liPh": {
+     "t": "логин на Lichess"
+    },
+    "liShow": {
+     "t": "Показать партии"
+    },
+    "liBad": {
+     "t": "Впиши логин Lichess: латиница, цифры, _ и -."
+    },
+    "liTitle": {
+     "t": "Партии {0} на Lichess"
+    },
+    "liLoading": {
+     "t": "Загружаю с Lichess…"
+    },
+    "liFail": {
+     "t": "Lichess не ответил. Попробуй ещё раз чуть позже."
+    },
+    "liNoUser": {
+     "t": "На Lichess нет игрока «{0}»."
+    },
+    "liTotal": {
+     "t": "Всего партий: {0}. Показано: {1}. Отметь, какие открыть."
+    },
+    "liAll": {
+     "t": "Все"
+    },
+    "liPerf": {
+     "map": {
+      "ultraBullet": "Ультрапуля",
+      "bullet": "Пуля",
+      "blitz": "Блиц",
+      "rapid": "Рапид",
+      "classical": "Классика",
+      "correspondence": "По переписке",
+      "daily": "По переписке"
+     }
+    },
+    "liMore": {
+     "t": "Ещё {0}"
+    },
+    "liOpen": {
+     "t": "Открыть выбранные ({0})"
+    },
+    "liHad": {
+     "t": "уже открыта"
+    },
+    "liNone": {
+     "t": "Партий нет."
+    },
+    "liVs": {
+     "v": {
+      "r": {
+       "t": "против {0} ({1})"
+      },
+      "n": {
+       "t": "против {0}"
+      }
+     }
+    },
+    "liRes": {
+     "map": {
+      "win": "победа",
+      "loss": "поражение",
+      "draw": "ничья"
+     }
+    },
+    "ccLabel": {
+     "t": "Партии с Chess.com"
+    },
+    "ccPh": {
+     "t": "логин на Chess.com"
+    },
+    "ccBad": {
+     "t": "Впиши логин Chess.com: латиница, цифры, _ и -."
+    },
+    "ccTitle": {
+     "t": "Партии {0} на Chess.com"
+    },
+    "ccLoading": {
+     "t": "Загружаю с Chess.com…"
+    },
+    "ccFail": {
+     "t": "Chess.com не ответил. Попробуй ещё раз чуть позже."
+    },
+    "ccNoUser": {
+     "t": "На Chess.com нет игрока «{0}»."
+    },
     "gameLoading": {
      "t": "Майя собирается… {0}% (в первый раз — около 40 МБ)"
     },
@@ -4456,7 +6979,9 @@
       "repetition": "Позиция повторилась три раза.",
       "fifty": "50 ходов без взятий и ходов пешками.",
       "material": "Фигур не хватает, чтобы поставить мат.",
-      "resign": "Партия сдана."
+      "resign": "Партия сдана.",
+      "time": "Время вышло.",
+      "agreed": "Ничья по согласию."
      }
     },
     "gameSayWon": {
@@ -4542,6 +7067,9 @@
       },
       "b": {
        "t": "Уровень: белые {0} · чёрные {1} (ты)"
+      },
+      "n": {
+       "t": "Уровень: белые {0} · чёрные {1}"
       }
      }
     },
@@ -5638,7 +8166,9 @@
       "repetition": "takrorlash",
       "fifty": "50 yurish",
       "material": "donalar kam",
-      "resign": "taslim"
+      "resign": "taslim",
+      "time": "vaqt",
+      "agreed": "kelishilgan durang"
      }
     },
     "gamesAsW": {
@@ -5673,13 +8203,13 @@
      "t": "Bu davrda masala boʻlmadi"
     },
     "gamesBtn": {
-     "t": "Maia bilan oʻyinlar"
+     "t": "Mening oʻyinlarim"
     },
     "tileGamesSub": {
      "t": "Haqiqiy oʻyin"
     },
     "gamesTitle": {
-     "t": "Maia bilan oʻyinlar"
+     "t": "Mening oʻyinlarim"
     },
     "gamesNew": {
      "t": "Yangi partiya"
@@ -5755,6 +8285,631 @@
     "gDescPh": {
      "t": "Partiyada nima boʻldi, nimani eslab qolish kerak…"
     },
+    "gamesRating": {
+     "t": "Oʻyin reytinging:"
+    },
+    "gamesPlay": {
+     "t": "Oʻynash"
+    },
+    "gamesPlayHint": {
+     "t": "Maia sening darajangda ({0}), rang — tasodifan. Yutsang — reyting oshadi, yutqazsang — tushadi."
+    },
+    "gamesCustom": {
+     "t": "Oʻz rejiming"
+    },
+    "gamesCustomHint": {
+     "t": "Maia darajasi va rangni oʻzing tanlaysan. Reytingga taʼsir qilmaydi."
+    },
+    "gameRated": {
+     "t": "reytingga"
+    },
+    "gameRatingChange": {
+     "t": "Oʻyin reytingi: {0} → {1} ({2})"
+    },
+    "gamesPgnAll": {
+     "t": "Hammasini PGN yuklab olish"
+    },
+    "gEdit": {
+     "t": "Oʻzgartirish"
+    },
+    "gNoDesc": {
+     "t": "Hali tavsif yoʻq"
+    },
+    "gvFlip": {
+     "t": "Taxtani aylantirish (F)"
+    },
+    "bookModeQ": {
+     "t": "Darslarda"
+    },
+    "bookModes": {
+     "map": {
+      "0": "Odatdagidek",
+      "1": "⭐ Koʻproq",
+      "2": "🚫 Oʻchirish"
+     }
+    },
+    "bookModeHint": {
+     "v": {
+      "": {
+       "t": "Bu kitob masalalari darslarda boshqalari bilan birga uchraydi."
+      },
+      "p": {
+       "t": "Dars masalalarining taxminan {1}% i shu kitobdan — aralash va har xil qiyinlikda. Ulushi oʻyinchi sozlamalarida oʻzgaradi: ✏️ → «Oddiy masalalar vazni»."
+      },
+      "off": {
+       "t": "Darslarda bu kitobdan masala berilmaydi. Uni shu yerda, yuqoridagi tugma bilan yechish mumkin."
+      }
+     }
+    },
+    "bookMarks": {
+     "map": {
+      "p": "darslarda koʻproq",
+      "off": "darslarda oʻchirilgan"
+     }
+    },
+    "bookFlowLabel": {
+     "t": "Oddiy masalalar vazni"
+    },
+    "bookFlowHint": {
+     "v": {
+      "none": {
+       "t": "⭐ kitoblarga nisbatan (har birining vazni 1). Hozir ⭐ kitob yoʻq — darsning hamma masalalari oddiy, darajaga qarab."
+      },
+      "zero": {
+       "t": "0 — faqat ⭐ kitoblar: har biri dars masalalarining {3}% ini beradi."
+      },
+      "some": {
+       "t": "Oddiy masalalar (darajaga qarab) — darsning {2}% i, har bir ⭐ kitob — {3}% (vazni 1)."
+      }
+     }
+    },
+    "outerOpp": {
+     "t": "raqib"
+    },
+    "outerVs": {
+     "v": {
+      "r": {
+       "t": "{0} ({1}) bilan"
+      },
+      "n": {
+       "t": "{0} bilan"
+      }
+     }
+    },
+    "mkSection": {
+     "t": "Xatolar"
+    },
+    "mkThemes": {
+     "map": {
+      "0": "Debyutda donalar faolligi",
+      "1": "Donalar faolligi",
+      "2": "Donalarni yomon rivojlantirish",
+      "3": "Himoyasiz donani olmadi",
+      "4": "Oddiy moddiy taktika",
+      "5": "Mat qilmadi",
+      "6": "Mavzusiz xato",
+      "7": "Bizning darajamizda xato emas",
+      "8": "Donani boy berdi",
+      "9": "Bekorchi xato"
+     }
+    },
+    "histMkClean": {
+     "t": "o‘yinda {0} edi — darhol yaxshi yurish topdi"
+    },
+    "histMkSlip": {
+     "t": "o‘yinda {0} edi — ikkinchi urinishda topdi"
+    },
+    "histMkShown": {
+     "t": "o‘yinda {0} edi — strelkalar bo‘yicha"
+    },
+    "mkTileSub": {
+     "v": {
+      "1": {
+       "t": "O‘yinlaringdan 1 ta xato"
+      },
+      "n": {
+       "t": "O‘yinlaringdan {0} ta xato"
+      }
+     }
+    },
+    "mkTileIdle": {
+     "t": "Oʻyinlaringdan"
+    },
+    "mkPlayAll": {
+     "t": "Xatolarimni o‘ynash"
+    },
+    "mkNoneYet": {
+     "t": "Hozircha bo‘sh"
+    },
+    "mkEmpty": {
+     "t": "Bu yerda oʻyinlaringdagi («Mening oʻyinlarim») xatolar boʻladi. Oʻyinni och: «Koʻrish» → «Tahlil qilish»."
+    },
+    "mkCount": {
+     "v": {
+      "1": {
+       "t": "1 ta xato · tuzatildi {1}"
+      },
+      "n": {
+       "t": "{0} ta xato · tuzatildi {1}"
+      }
+     }
+    },
+    "mkVolCount": {
+     "t": "{1} tadan {0} tasi tuzatildi"
+    },
+    "mkFrom": {
+     "t": "Maia {0} bilan o‘yindan, {1}"
+    },
+    "mkFromImp": {
+     "t": "{0} bilan partiyadan, {1}"
+    },
+    "mkGoal": {
+     "t": "O‘yinda bu yerda xato bo‘lgan. Yaxshi yurish top!"
+    },
+    "mkChecking": {
+     "t": "Yurishni tekshiryapman…"
+    },
+    "mkGuided": {
+     "t": "Strelkalar — yaxshi yurishlar. Istalganini o‘yna!"
+    },
+    "mkShownDone": {
+     "t": "Mana shunday. Keyingi safar o‘zing topasan!"
+    },
+    "mkWas": {
+     "t": "O‘yinda: {0}"
+    },
+    "mkAlso": {
+     "t": "Bu ham yaxshi: {0}"
+    },
+    "mkPlayTheme": {
+     "t": "Bu mavzuni o‘ynash"
+    },
+    "mkLookCap": {
+     "t": "Qizil strelka — o‘yindagi yurish, yashillari — yaxshi yurishlar"
+    },
+    "mkNotTried": {
+     "t": "hali urinib koʻrilmagan"
+    },
+    "mkNotYet": {
+     "t": "hali chiqmadi — bu yerda ishlash kerak"
+    },
+    "mkBadCount": {
+     "t": "chiqmadi {0}"
+    },
+    "mkLearn": {
+     "v": {
+      "0": {
+       "t": "Hali darhol yechilmagan"
+      },
+      "1": {
+       "t": "Ketma-ket 1 marta darhol yechildi"
+      },
+      "n": {
+       "t": "Ketma-ket {0} marta darhol yechildi"
+      }
+     }
+    },
+    "mkBetter": {
+     "t": "Yaxshiroq edi"
+    },
+    "mkShareLabel": {
+     "t": "Darslarda xatolarni takrorlash"
+    },
+    "mkShares": {
+     "map": {
+      "0": "Takrorlamaslik",
+      "1": "Asta-sekin",
+      "2": "Oʻrtacha",
+      "3": "Tezlashtirilgan",
+      "4": "Zich",
+      "5": "Faqat xatolar"
+     }
+    },
+    "mkShareOver": {
+     "t": "Debyutlar bilan birga {0}% — oddiy masalalar boʻlmaydi, faqat debyutlar va xatolar (mutanosib)."
+    },
+    "gvMkCounting": {
+     "t": "Xatolarni izlayapman… {0}%"
+    },
+    "gvMistakes": {
+     "t": "{1} darajasidagi xatolar: {0}"
+    },
+    "gvNoMistakes": {
+     "t": "{0} darajasida xato topilmadi"
+    },
+    "mkCols": {
+     "map": {
+      "0": "oson qochsa bo‘lardi",
+      "1": "qochsa bo‘lardi",
+      "2": "mavzusiz",
+      "3": "bizning darajamizda xato emas",
+      "4": "bekorchi xatolar"
+     }
+    },
+    "gvGoodSum": {
+     "t": "Muvaffaqiyatli yurishlar: !! — {0}, ! — {1}"
+    },
+    "gvTrickSum": {
+     "t": "Ayyorona yurishlar (!?): {0}"
+    },
+    "mkLearnable": {
+     "t": "Bu yerda oʻrganadigan narsa bor"
+    },
+    "mkExpected": {
+     "t": "Kutilgan xato: bu darajada undan deyarli qochilmaydi"
+    },
+    "mkIdle": {
+     "t": "Bu yurishdan keyin ham +6 va undan koʻp — shunchalik yutilganki, bu muhim emas."
+    },
+    "mkNeed": {
+     "t": "Kerak edi"
+    },
+    "mkShare": {
+     "t": "{1} darajasidagi o‘yinchilarning {0} i shunday o‘ynardi"
+    },
+    "mkNone": {
+     "t": "{0} darajasidagi o‘yinchilarning odatiy yurishlari orasida yaxshisi yo‘q"
+    },
+    "mkMate": {
+     "t": "{0} yurishda mat"
+    },
+    "mkUpOurs": {
+     "t": "{0} darajasida bu yerda yaxshi yurishni oʻyinchilarning faqat {1} qismi topadi."
+    },
+    "mkUp": {
+     "t": "Bu {0} darajasidan xatoga aylanadi: u yerda oʻyinchilarning {1} qismi yaxshi yurish topadi."
+    },
+    "mkUpNone": {
+     "t": "Bu {0} darajasida ham xato emas (u yerda yaxshi yurishni {1} topadi) — bu xatoning darajasi {0} dan yuqori."
+    },
+    "mkUpAlts": {
+     "t": "{0} oʻyinchilari topardi"
+    },
+    "mkUpBest": {
+     "t": "Bu yerdagi yaxshi yurish ({0} darajasida uni shuncha oʻyinchi topadi)"
+    },
+    "gvTrick": {
+     "t": "Ayyorona yurish"
+    },
+    "gvTrickWhy": {
+     "t": "Stockfishning birinchi tanlovi — {0} (undan keyin {1}, bu yurishdan keyin {2}), lekin {3} darajasidagi oʻyinchilarning tez-tez javoblaridan keyin bu yurish oʻrtacha {2} dan {4} gacha, {0} esa — {5}."
+    },
+    "gvTrickReplies": {
+     "t": "Tez-tez javoblar: {0}"
+    },
+    "gvGoodKinds": {
+     "map": {
+      "0": "Juda aniq yurish",
+      "1": "Aniq yurish",
+      "2": "Juda yaxshi yurish",
+      "3": "Yaxshi yurish"
+     }
+    },
+    "gvGoodShare": {
+     "t": "{1} darajasidagi oʻyinchilarning faqat {0} qismi bu yerda shunday yaxshi yuradi."
+    },
+    "gvProof": {
+     "t": "Stockfish boʻyicha partiyadagi yurishdan keyin {0}, {2} darajasidagi oʻyinchilarning oʻrtacha yurishi esa bu yerda {1}."
+    },
+    "gvGraph": {
+     "t": "Butun partiya boʻyicha Stockfish bahosi"
+    },
+    "gvMore": {
+     "t": "Batafsil tahlil"
+    },
+    "gvMoreLevel": {
+     "t": "Daraja"
+    },
+    "gvMoreCounting": {
+     "t": "Hisoblayapman…"
+    },
+    "gvMoreHead": {
+     "t": "{1} oʻyinchilari bu yerda ({0} oldidan) nima oʻynaydi:"
+    },
+    "gvMorePlayed": {
+     "t": "partiyada"
+    },
+    "gvClasses": {
+     "map": {
+      "0": "aniq yurish",
+      "1": "yaxshi yurish",
+      "2": "shubhali yurish",
+      "3": "noaniqlik",
+      "4": "xato",
+      "5": "jiddiy xato",
+      "6": "qoʻpol xato"
+     }
+    },
+    "gvLichess": {
+     "t": "Bu pozitsiya Lichess’da"
+    },
+    "gvLevel": {
+     "t": "Bizning darajamiz"
+    },
+    "gvLevelHint": {
+     "t": "Xatolar qaysi darajada izlanadi: shu darajadagi o‘yinchilar nima o‘ynardi (Maia)"
+    },
+    "stTitle": {
+     "t": "Partiya tarixi"
+    },
+    "stTurn": {
+     "t": "Burilish."
+    },
+    "stIntro": {
+     "t": "{0} — {1}: {2}, {3} yurish."
+    },
+    "stLevels": {
+     "t": "Yurishlarga koʻra oqlar {0} darajasida, qoralar — {1} darajasida oʻynadi."
+    },
+    "stExpected": {
+     "t": "🤷 {0} darajasida kutilgan xato"
+    },
+    "stValue": {
+     "map": {
+      "r": "💡 undan qochish oson edi",
+      "y": "💡 undan qochish mumkin edi",
+      "n": "aniq mavzusi yoʻq",
+      "g": "🤷 bu darajada kutilgan xato",
+      "i": "bekorchi — baribir yutilgan"
+     }
+    },
+    "stUp": {
+     "t": "({0} darajasidan xato)"
+    },
+    "stUpNone": {
+     "t": "(2600 da ham xato emas)"
+    },
+    "stNeed": {
+     "t": "Kerak edi: {0} — {1} oʻyinchilari shunday oʻynardi."
+    },
+    "stWas": {
+     "t": "Edi {0}, boʻldi {1}."
+    },
+    "stMissedMate": {
+     "t": "{0} yurishda mat oʻtkazib yuborildi."
+    },
+    "stNowMate": {
+     "t": "Endi {0} yurishda qarshi mat."
+    },
+    "stReplyBad": {
+     "t": "Lekin javobda ham xato qilindi: {0}."
+    },
+    "stReplyInacc": {
+     "t": "Javob noaniq: {0}."
+    },
+    "stReplyGood": {
+     "t": "Va javob buni jazoladi: {0}."
+    },
+    "stTrick": {
+     "t": "ayyorona yurish: Stockfishning birinchi tanlovi — {0} (undan keyin {1}, bu yurishdan keyin {2}), lekin {3} oʻyinchilarining tez-tez javoblaridan keyin bu yurish oʻrtacha {4}, eng yaxshisi — {5}."
+    },
+    "stGood": {
+     "t": "{0}: bu yerda {2} oʻyinchilarining faqat {1} qismi shunday yaxshi oʻynardi."
+    },
+    "stEndgame": {
+     "t": "{0} bilan endshpil boshlanadi."
+    },
+    "stNothing": {
+     "t": "Tahlilda xatolar ham, alohida yurishlar ham topilmadi."
+    },
+    "stSumH": {
+     "t": "Raqamlarda"
+    },
+    "stSum": {
+     "t": "{0}: yurish oʻrtacha {1} santipeshka yoʻqotdi, aniq yurishlar {2}%; {3}; muvaffaqiyatli yurishlar {4}, ayyoronalari {5}."
+    },
+    "stMarks": {
+     "t": "xatolar {0} (💡 {1})"
+    },
+    "stNoMarks": {
+     "t": "xatolar yoʻq"
+    },
+    "gAnalyseAll": {
+     "t": "Hammasini tahlil qilish ({0})"
+    },
+    "gStop": {
+     "t": "To‘xtatish"
+    },
+    "gAllProgress": {
+     "t": "{1} tadan {0} tasi tahlil qilindi"
+    },
+    "gAllEta": {
+     "t": "≈ {0} daqiqa qoldi"
+    },
+    "gAllBusy": {
+     "t": "Hozir tahlil ketmoqda — tugashini kuting."
+    },
+    "impAbout": {
+     "t": "Istalgan partiyani oching — PGN fayl, PGN matn yoki Lichess va Chess.com’dan login boʻyicha — va uni tahlil qiling: har bir tomonning darajasi, xatolar, yaxshi yurishlar, partiya tarixi. Bu partiyalar faqat tahlil uchun. Oʻz partiyangizni «Oʻyinlarimga» yuboring (roʻyxatdagi va koʻrishdagi tugma) — shunda uning xatolari «Xatolar»ga va darslarga tushadi."
+    },
+    "impList": {
+     "t": "Ochilgan partiyalar"
+    },
+    "impOpen": {
+     "t": "PGN ochish"
+    },
+    "impPaste": {
+     "t": "PGN qoʻyish"
+    },
+    "impPasteH": {
+     "t": "PGN qoʻying — bitta yoki bir nechta partiya"
+    },
+    "impPastePh": {
+     "t": "[White \"…\"]\n[Black \"…\"]\n\n1. e4 e5 2. Nf3 Nc6 …"
+    },
+    "impPasteGo": {
+     "t": "Ochish"
+    },
+    "impFound": {
+     "t": "Fayldagi partiyalar: {0}."
+    },
+    "impFoundText": {
+     "t": "Matndagi partiyalar: {0}."
+    },
+    "impBad": {
+     "t": "(yana {0} tasi oʻqilmadi)"
+    },
+    "impWhose": {
+     "t": "Kimning yurishlarini tahlil qilamiz? Oʻyinchi partiyada boʻlmasa — ikkala tomon."
+    },
+    "impBoth": {
+     "t": "Ikkala tomon"
+    },
+    "impBothShort": {
+     "t": "ikkala tomon"
+    },
+    "impNone": {
+     "t": "Fayldan birorta partiya oʻqilmadi"
+    },
+    "impNoneText": {
+     "t": "Matnda oʻqib boʻladigan partiya topilmadi."
+    },
+    "impAdded": {
+     "t": "Qoʻshilgan partiyalar: {0}"
+    },
+    "impEmpty": {
+     "t": "Hozircha birorta ham yoʻq — yuqoridan partiya oching."
+    },
+    "impAs": {
+     "t": "{0} uchun"
+    },
+    "impResult": {
+     "map": {
+      "1-0": "Oqlar yutdi",
+      "0-1": "Qoralar yutdi",
+      "1/2-1/2": "Durang",
+      "*": "Tugamagan"
+     }
+    },
+    "impAuto": {
+     "t": "yurishlarga koʻra"
+    },
+    "stEndImp": {
+     "map": {
+      "1-0": "oqlar yutdi",
+      "0-1": "qoralar yutdi",
+      "1/2-1/2": "durang",
+      "*": "partiya tugamagan"
+     }
+    },
+    "toMine": {
+     "t": "Oʻyinlarimga"
+    },
+    "toMineQ": {
+     "t": "Ulardan qaysi biri sizsiz?"
+    },
+    "toMineHint": {
+     "t": "Sayt sizni oʻzi tanishi uchun oʻyinchi sozlamalariga laqablaringizni yozing."
+    },
+    "toMineDone": {
+     "t": "Partiya endi «Mening oʻyinlarim»da: uning xatolari «Xatolar»ga tushadi."
+    },
+    "toMineOld": {
+     "t": "Partiya oxirgi yuzta tugagan partiyadan eskiroq — «Mening oʻyinlarim»da saqlanmaydi."
+    },
+    "toMineUnfinished": {
+     "t": "Partiya tugamagan: «Mening oʻyinlarim»ga faqat tugagan partiyalar oʻtadi."
+    },
+    "nicksLabel": {
+     "t": "Shaxmat saytlaridagi laqablar"
+    },
+    "nicksPh": {
+     "t": "masalan: tema2015, Tema_chess"
+    },
+    "nicksHint": {
+     "t": "Vergul bilan. Ular orqali sayt sizni Lichess va PGN partiyalarida taniydi."
+    },
+    "liLabel": {
+     "t": "Lichess’dagi partiyalar"
+    },
+    "liPh": {
+     "t": "Lichess logini"
+    },
+    "liShow": {
+     "t": "Partiyalarni koʻrsatish"
+    },
+    "liBad": {
+     "t": "Lichess loginini yozing: lotin harflari, raqamlar, _ va -."
+    },
+    "liTitle": {
+     "t": "{0} ning Lichess’dagi partiyalari"
+    },
+    "liLoading": {
+     "t": "Lichess’dan yuklanmoqda…"
+    },
+    "liFail": {
+     "t": "Lichess javob bermadi. Birozdan soʻng qayta urinib koʻring."
+    },
+    "liNoUser": {
+     "t": "Lichess’da «{0}» degan oʻyinchi yoʻq."
+    },
+    "liTotal": {
+     "t": "Jami partiyalar: {0}. Koʻrsatilgan: {1}. Qaysilarini ochishni belgilang."
+    },
+    "liAll": {
+     "t": "Hammasi"
+    },
+    "liPerf": {
+     "map": {
+      "ultraBullet": "Ultra-bullet",
+      "bullet": "Bullet",
+      "blitz": "Blits",
+      "rapid": "Rapid",
+      "classical": "Klassik",
+      "correspondence": "Yozishmali",
+      "daily": "Yozishmali"
+     }
+    },
+    "liMore": {
+     "t": "Yana {0}"
+    },
+    "liOpen": {
+     "t": "Belgilanganlarni ochish ({0})"
+    },
+    "liHad": {
+     "t": "allaqachon ochilgan"
+    },
+    "liNone": {
+     "t": "Partiyalar yoʻq."
+    },
+    "liVs": {
+     "v": {
+      "r": {
+       "t": "{0} ({1}) ga qarshi"
+      },
+      "n": {
+       "t": "{0} ga qarshi"
+      }
+     }
+    },
+    "liRes": {
+     "map": {
+      "win": "gʻalaba",
+      "loss": "magʻlubiyat",
+      "draw": "durang"
+     }
+    },
+    "ccLabel": {
+     "t": "Chess.com’dagi partiyalar"
+    },
+    "ccPh": {
+     "t": "Chess.com logini"
+    },
+    "ccBad": {
+     "t": "Chess.com loginini yozing: lotin harflari, raqamlar, _ va -."
+    },
+    "ccTitle": {
+     "t": "{0} ning Chess.com’dagi partiyalari"
+    },
+    "ccLoading": {
+     "t": "Chess.com’dan yuklanmoqda…"
+    },
+    "ccFail": {
+     "t": "Chess.com javob bermadi. Birozdan soʻng qayta urinib koʻring."
+    },
+    "ccNoUser": {
+     "t": "Chess.com’da «{0}» degan oʻyinchi yoʻq."
+    },
     "gameLoading": {
      "t": "Maia tayyorlanmoqda… {0}% (birinchi marta — taxminan 40 MB)"
     },
@@ -5813,7 +8968,9 @@
       "repetition": "Bir pozitsiya uch marta takrorlandi.",
       "fifty": "Olishsiz va piyoda yurishisiz 50 yurish.",
       "material": "Mat qilish uchun donalar yetmaydi.",
-      "resign": "Partiya topshirildi."
+      "resign": "Partiya topshirildi.",
+      "time": "Vaqt tugadi.",
+      "agreed": "Kelishilgan durang."
      }
     },
     "gameSayWon": {
@@ -5899,6 +9056,9 @@
       },
       "b": {
        "t": "Daraja: oqlar {0} · qoralar {1} (sen)"
+      },
+      "n": {
+       "t": "Daraja: oqlar {0} · qoralar {1}"
       }
      }
     },

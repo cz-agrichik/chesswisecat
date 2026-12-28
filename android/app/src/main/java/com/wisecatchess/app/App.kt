@@ -32,6 +32,7 @@ import com.wisecatchess.core.Drill
 import com.wisecatchess.core.Family
 import com.wisecatchess.core.FamilyStore
 import com.wisecatchess.core.Lesson
+import com.wisecatchess.core.Mistakes
 import com.wisecatchess.core.OpeningBook
 import com.wisecatchess.core.PuzzlePicker
 import com.wisecatchess.core.SyncResult
@@ -68,7 +69,15 @@ private sealed interface Screen {
     /** «Игры с Майей» (GamesScreen.kt): the list, a game against Maia, a game looked through. */
     data class Games(override val lib: Lib, override val note: String?) : Ready
     data class Game(override val lib: Lib, override val note: String?, val id: String) : Ready
-    data class GameView(override val lib: Lib, override val note: String?, val id: String) : Ready
+    /** from — where ✕ goes: "games" — the games' list, "history" — the history it was opened from, "analysis" —
+     *  «Анализ партии» (a game opened there). */
+    data class GameView(override val lib: Lib, override val note: String?, val id: String, val from: String = "games") : Ready
+    /** «Анализ партии» (ImportsScreen.kt): games from elsewhere (a PGN), looked through in GameView. */
+    data class Analysis(override val lib: Lib, override val note: String?) : Ready
+    /** «Ошибки» (MistakesScreen.kt): the page, a theme's volume; playing them (theme null — all). */
+    data class MistakeBook(override val lib: Lib, override val note: String?) : Ready
+    data class MistakeTheme(override val lib: Lib, override val note: String?, val theme: Int) : Ready
+    data class MistakesPlay(override val lib: Lib, override val note: String?, val theme: Int?) : Ready
     /** The end of a lesson (the site's results screen); book — where "Next lesson" goes (null — all the books). */
     data class Results(override val lib: Lib, override val note: String?, val lesson: Lesson, val book: BookMeta?) : Ready
 }
@@ -125,7 +134,7 @@ fun App(store: ContentStore, players: FamilyStore) {
             if (Sync.stale != null) StaleDialog(family) { save(); screen = homeFor(family, lib, note) }
             if (Sync.goneNotice) GoneDialog()   // the account was deleted on another device: signed out here
             if (s is Screen.Players) {
-                PlayersScreen(family, saved, onChanged = save, onDone = { screen = homeFor(family, lib, note) })
+                PlayersScreen(family, saved, lib.content.index.books.map { it.id }, onChanged = save, onDone = { screen = homeFor(family, lib, note) })
                 return@Box
             }
             val player = family.current
@@ -146,16 +155,21 @@ fun App(store: ContentStore, players: FamilyStore) {
                     solve = { screen = Screen.Solve(lib, note, null) },
                     help = { screen = Screen.Tutorial(lib, note) },
                     games = { screen = Screen.Games(lib, note) },
+                    mistakes = { screen = Screen.MistakeBook(lib, note) },
+                    analysis = { screen = Screen.Analysis(lib, note) },
                 )
                 is Screen.Books -> BooksScreen(lib.content, player, saved, book = { b -> screen = Screen.Book(lib, note, b) }, onBack = shelf, onPlayers = toPlayers)
                 is Screen.Tutorial -> TutorialScreen(player, onLang = setLang, onDone = { Tutorial.markSeen(player.id); shelf() })
                 is Screen.Book -> BookScreen(
                     s.book, lib.content.index.books.indexOf(s.book), lib.content.puzzles(s.book.id), player,
+                    moreCount = { PuzzlePicker.moreCount(lib.content.index.books.map { it.id }, player) },
+                    onChanged = save,
                     onSolve = { screen = Screen.Solve(lib, note, s.book) },
                     onBack = { screen = Screen.Books(lib, note) },
                     onHome = shelf, onPlayers = toPlayers,
                 )
-                is Screen.History -> HistoryScreen(player, lib.content, onBack = shelf, onPlayers = toPlayers, onGames = { screen = Screen.Games(lib, note) })
+                is Screen.History -> HistoryScreen(player, lib.content, onBack = shelf, onPlayers = toPlayers, onGames = { screen = Screen.Games(lib, note) },
+                    onView = { id -> screen = Screen.GameView(lib, note, id, from = "history") })
                 is Screen.Games -> GamesScreen(player, saved, onChanged = save,
                     onPlay = { id -> screen = Screen.Game(lib, note, id) },
                     onView = { id -> screen = Screen.GameView(lib, note, id) },
@@ -163,7 +177,32 @@ fun App(store: ContentStore, players: FamilyStore) {
                 is Screen.Game -> GameScreen(player, s.id, onChanged = save,
                     onList = { screen = Screen.Games(lib, note) },
                     onAgain = { id -> screen = Screen.Game(lib, note, id) })
-                is Screen.GameView -> GameViewScreen(player, s.id, onChanged = save, onBack = { screen = Screen.Games(lib, note) })
+                is Screen.GameView -> GameViewScreen(player, s.id, onChanged = save,
+                    onBack = { screen = when (s.from) { "history" -> Screen.History(lib, note); "analysis" -> Screen.Analysis(lib, note); else -> Screen.Games(lib, note) } },
+                    onMine = { id -> screen = Screen.GameView(lib, note, id) })   // «В мои игры»: now one of «Мои игры»
+                is Screen.Analysis -> AnalysisPageScreen(player, onChanged = save,
+                    onView = { id -> screen = Screen.GameView(lib, note, id, from = "analysis") },
+                    onBack = shelf, onPlayers = toPlayers)
+                is Screen.MistakeBook -> MistakesScreen(player,
+                    onTheme = { th -> screen = Screen.MistakeTheme(lib, note, th) },
+                    onPlayAll = { screen = Screen.MistakesPlay(lib, note, null) },
+                    onBack = shelf, onPlayers = toPlayers)
+                is Screen.MistakeTheme -> MistakeThemeScreen(player, s.theme,
+                    onPlay = { screen = Screen.MistakesPlay(lib, note, s.theme) },
+                    onBack = { screen = Screen.MistakeBook(lib, note) }, onHome = shelf, onPlayers = toPlayers)
+                is Screen.MistakesPlay -> {
+                    // one after another at random by weight, never the one just played (the site's pick)
+                    val last = remember(s) { arrayOfNulls<String>(1) }
+                    PuzzleScreen(
+                        title = s.theme?.let { words.map("mkThemes")[it.toString()] } ?: words.t("mkSection"),
+                        player = player,
+                        drill = lib.drill,
+                        next = { Mistakes.pick(Mistakes.items(player, s.theme), last[0])?.let { last[0] = it.id; LessonItem.Mistake(it) } },
+                        onRecorded = save,
+                        onLessonDone = { l -> screen = Screen.Results(lib, note, l, null) },
+                        onBack = { screen = s.theme?.let { Screen.MistakeTheme(lib, note, it) } ?: Screen.MistakeBook(lib, note) },
+                    )
+                }
                 is Screen.Openings -> OpeningsScreen(
                     lib, player, Edition.openingsKind, saved,
                     onChanged = save,
@@ -187,14 +226,17 @@ fun App(store: ContentStore, players: FamilyStore) {
                     }
                     val bookOf = remember(pool) { pool.associate { (z, b) -> z.id to b } }
                     val puzzles = remember(pool) { pool.map { it.first } }
+                    // «Решать»: each book with its puzzles — the lesson picks by the player's ⭐ / 🚫 (PuzzlePicker.pickLesson)
+                    val books = remember(s.book) { if (s.book != null) emptyList() else content.index.books.map { it.id to content.puzzles(it.id) } }
                     PuzzleScreen(
                         title = s.book?.title(words.lang) ?: (words.map("books")["all"] ?: ""),
                         player = player,
                         drill = lib.drill,
                         next = {
-                            // an opening card with the player's share, while the checked openings have moves to learn
-                            lib.drill.maybe(player, Edition.adult)?.let { LessonItem.Card(it) }
-                                ?: PuzzlePicker.pickNext(puzzles, player)?.let { LessonItem.Z(it, bookOf.getValue(it.id)) }
+                            // an opening card or a mistake of the child's own with the player's shares — only in «Решать»
+                            // (all the books): a book picked on the shelf gives its own puzzles only (the site's v114)
+                            if (s.book == null) lessonCard(lib, player) ?: PuzzlePicker.pickLesson(books, player)?.let { (z, b) -> LessonItem.Z(z, b) }
+                            else PuzzlePicker.pickNext(puzzles, player)?.let { LessonItem.Z(it, bookOf.getValue(it.id)) }
                         },
                         onRecorded = save,
                         onLessonDone = { l -> screen = Screen.Results(lib, note, l, s.book) },
@@ -208,6 +250,19 @@ fun App(store: ContentStore, players: FamilyStore) {
         // the site's confetti, over every screen
         ConfettiLayer()
     } } }
+}
+
+/** «Решать»: the next card that is not a puzzle (the site's play.js loadPuzzle), or null — a puzzle. No mistakes'
+ *  share — as before: an opening card by its share (Drill.maybe). With it — the kind by both shares (Mistakes.lessonKind);
+ *  a mistake with none to play — an opening card when the two shares leave no puzzles (100 % or more together). */
+private fun lessonCard(lib: Lib, p: com.wisecatchess.core.Player): LessonItem? {
+    if (p.mistakeShare <= 0) return lib.drill.maybe(p, Edition.adult)?.let { LessonItem.Card(it) }
+    return when (Mistakes.lessonKind(p)) {
+        "mistake" -> Mistakes.pick(Mistakes.items(p), Mistakes.lastInLesson)?.let { Mistakes.lastInLesson = it.id; LessonItem.Mistake(it) }
+            ?: if (p.openingShare + p.mistakeShare >= 100) lib.drill.pick(p, Edition.adult)?.let { LessonItem.Card(it) } else null
+        "opening" -> lib.drill.pick(p, Edition.adult)?.let { LessonItem.Card(it) }
+        else -> null
+    }
 }
 
 @Composable

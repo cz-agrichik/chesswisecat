@@ -36,6 +36,40 @@ const KEYS = [
   'gamesBtn', 'tileGamesSub', 'gamesTitle', 'gamesNew', 'gameAbout', 'gamesLevel', 'gamesMine', 'gamesMineLow', 'gameWhite', 'gameBlack',
   'gamesNow', 'gamesDone', 'gamesNoneNow', 'gamesNoneDone', 'gamesVs', 'gamesMoves', 'gamesContinue', 'gamesPgn', 'gamesDelete', 'gamesDeleteAsk',
   'gvView', 'gvNav', 'gInfo', 'gName', 'gDesc', 'gDescPh',
+  // «Мои игры» (site v124…): the game rating and «▶ Играть», «Свой режим», the change at the end; all the PGN in one file;
+  // the viewer: ✏️ «Изменить», no description yet, ⇅
+  'gamesRating', 'gamesPlay', 'gamesPlayHint', 'gamesCustom', 'gamesCustomHint', 'gameRated', 'gameRatingChange', 'gamesPgnAll',
+  'gEdit', 'gNoDesc', 'gvFlip',
+  // the books in lessons (site v114/v115): the book's page (as usual / ⭐ more often / 🚫 off), the shelf's marks, the flow's weight
+  'bookModeQ', 'bookModes', ['bookModeHint', { '': ['', '{1}'], p: ['p', '{1}'], off: ['off', '{1}'] }], 'bookMarks',
+  'bookFlowLabel', ['bookFlowHint', { none: [4, 0, '{2}', '{3}'], zero: [0, 2, '{2}', '{3}'], some: [4, 2, '{2}', '{3}'] }],
+  // a game of «Мои игры» played elsewhere (the site's «В мои игры», v141): the opponent; «с Opp1 (1480)» — the Elo, if known
+  'outerOpp', ['outerVs', { r: ['{0}', '{1}'], n: ['{0}', ''] }],
+  // a mistake of the child's own played again (the site's «Ошибки», history k 'm'): the section, its themes, how it went
+  'mkSection', 'mkThemes', 'histMkClean', 'histMkSlip', 'histMkShown',
+  // «Ошибки» (site v132/v143): the tile, the page and its volumes, a mistake played again, the share in lessons; a count of
+  // one — its own variant (some languages say it by `n === 1`), the rest by the plural forms
+  ['mkTileSub', { 1: [1], n: ['{0}'] }], 'mkTileIdle', 'mkPlayAll', 'mkNoneYet', 'mkEmpty', ['mkCount', { 1: [1, '{1}'], n: ['{0}', '{1}'] }],
+  'mkVolCount', 'mkFrom', 'mkFromImp', 'mkGoal', 'mkChecking', 'mkGuided', 'mkShownDone', 'mkWas', 'mkAlso', 'mkPlayTheme', 'mkLookCap',
+  'mkNotTried', 'mkNotYet', 'mkBadCount', ['mkLearn', { 0: [0], 1: [1], n: ['{0}'] }], 'mkBetter',
+  'mkShareLabel', 'mkShares', 'mkShareOver',
+  // «Анализировать» in the viewer (site v119…v137): the summary, a mistake's box (its theme, what it teaches, the good
+  // answers, «не ошибка на нашем уровне» tried higher), the tricky and the good moves, the graph
+  'gvMkCounting', 'gvMistakes', 'gvNoMistakes', 'mkCols', 'gvGoodSum', 'gvTrickSum', 'mkLearnable', 'mkExpected', 'mkIdle', 'mkNeed',
+  'mkShare', 'mkNone', 'mkMate', 'mkUpOurs', 'mkUp', 'mkUpNone', 'mkUpAlts', 'mkUpBest', 'gvTrick', 'gvTrickWhy', 'gvTrickReplies',
+  'gvGoodKinds', 'gvGoodShare', 'gvProof', 'gvGraph',
+  // «Разобрать подробнее», «Наш уровень», «📖 История партии», «Анализировать все» (site v121…v138)
+  'gvMore', 'gvMoreLevel', 'gvMoreCounting', 'gvMoreHead', 'gvMorePlayed', 'gvClasses', 'gvLichess', 'gvLevel', 'gvLevelHint',
+  'stTitle', 'stTurn', 'stIntro', 'stLevels', 'stExpected', 'stValue', 'stUp', 'stUpNone', 'stNeed', 'stWas', 'stMissedMate',
+  'stNowMate', 'stReplyBad', 'stReplyInacc', 'stReplyGood', 'stTrick', 'stGood', 'stEndgame', 'stNothing', 'stSumH', 'stSum',
+  'stMarks', 'stNoMarks', 'gAnalyseAll', 'gStop', 'gAllProgress', 'gAllEta', 'gAllBusy',
+  // «Анализ партии» (site v139…v141): a PGN file or text, whose moves, the list, «В мои игры», the nicknames
+  'impAbout', 'impList', 'impOpen', 'impPaste', 'impPasteH', 'impPastePh', 'impPasteGo', 'impFound', 'impFoundText', 'impBad', 'impWhose',
+  'impBoth', 'impBothShort', 'impNone', 'impNoneText', 'impAdded', 'impEmpty', 'impAs', 'impResult', 'impAuto', 'stEndImp',
+  'toMine', 'toMineQ', 'toMineHint', 'toMineDone', 'toMineOld', 'toMineUnfinished', 'nicksLabel', 'nicksPh', 'nicksHint',
+  // a login's games on Lichess and Chess.com (site v142…v144)
+  'liLabel', 'liPh', 'liShow', 'liBad', 'liTitle', 'liLoading', 'liFail', 'liNoUser', 'liTotal', 'liAll', 'liPerf', 'liMore', 'liOpen', 'liHad', 'liNone',
+  ['liVs', { r: ['{0}', '{1}'], n: ['{0}', ''] }], 'liRes', 'ccLabel', 'ccPh', 'ccBad', 'ccTitle', 'ccLoading', 'ccFail', 'ccNoUser',
   'gameLoading', 'gameLoadFail', 'gameStartW', 'gameStartB', 'gameResume', 'gameYourTurn', 'gameMaiaThinks', 'gameCheck', 'gameYou', 'gameMaia',
   'gameResign', 'gameResignAsk', 'gameToList', 'gameAgain', 'gameWon', 'gameLost', 'gameDrawn', 'gameReasons', 'gameSayWon', 'gameSayLost',
   'gameSayDraw', 'gameCredits', 'save', 'cancel', 'stay',
@@ -45,7 +79,7 @@ const KEYS = [
   'accDelete', 'accDelTitle', ['accDelText', { g: ['Google'] }], 'accDelUndo', 'accDelYes', 'accDeleting', 'accToastDeleted', 'accGone',
   'accDelMismatch', 'accDelFailed', 'accBack',
   // the level by a game (the view's «Анализировать») and by all the games (the games' list)
-  'gvAnalysis', 'gvAnalyse', 'gvRange', 'gLvLoading', 'gLvCounting', 'gLvFail', 'gLvFew', ['gLvGame', { w: ['{0}', '{1}', 'w'], b: ['{0}', '{1}', 'b'] }],
+  'gvAnalysis', 'gvAnalyse', 'gvRange', 'gLvLoading', 'gLvCounting', 'gLvFail', 'gLvFew', ['gLvGame', { w: ['{0}', '{1}', 'w'], b: ['{0}', '{1}', 'b'], n: ['{0}', '{1}', null] }],
   'gLvAll', 'gLvAllSub',
   // the level by the puzzle rating (app/level-card.js), who an opening study is for
   'lvName', 'lvColor', 'lvShort', 'lvTo', 'lvBegin', 'lvExp', 'lvToNext', 'lvRank', 'lvRankHint', 'lvRankNone',
@@ -90,9 +124,9 @@ function exportLang(file) {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(file, 'utf8'), ctx);
   const out = {};
-  const KEEP = new Set(['drillShares', 'pointsW', 'lessonsW', 'puzzlesW', 'histPeriods', 'gvNav']);   // lists that are data (labels by index; the plural forms), not "pick one at random"
+  const KEEP = new Set(['drillShares', 'pointsW', 'lessonsW', 'puzzlesW', 'histPeriods', 'gvNav', 'mkThemes', 'bookModes', 'mkShares', 'mkCols', 'gvGoodKinds', 'gvClasses']);   // lists that are data (labels by index; the plural forms), not "pick one at random"
   const entry = (v, args, key) => {
-    if (typeof v === 'function') v = v(...(args || ['{0}', '{1}', '{2}', '{3}']));
+    if (typeof v === 'function') v = v(...(args || ['{0}', '{1}', '{2}', '{3}', '{4}', '{5}']));   // up to 6 arguments (gvTrickWhy)
     if (Array.isArray(v) && KEEP.has(key)) return { map: Object.fromEntries(v.map((x, i) => [String(i), x])) };
     if (Array.isArray(v)) return { t: list(v) };
     if (v && typeof v === 'object') return { map: v };

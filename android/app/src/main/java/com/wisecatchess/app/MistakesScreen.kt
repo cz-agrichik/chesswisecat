@@ -1,0 +1,197 @@
+package com.wisecatchess.app
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.wisecatchess.core.Chess
+import com.wisecatchess.core.GameRules
+import com.wisecatchess.core.Games
+import com.wisecatchess.core.MbookItem
+import com.wisecatchess.core.Mistakes
+import com.wisecatchess.core.Player
+import com.wisecatchess.core.Position
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/* «Ошибки» (the site's app/mistakes.js): the child's own mistakes from their games, to play again. The analysis of a
+   game finds them («Анализировать» — here, GameAnalysis, or on the site; the book is the player's, synced); here — the
+   page (all, then a volume for each theme), a volume (its mistakes to look through, the one picked on the board), and
+   playing (PuzzleScreen: LessonItem.Mistake). */
+
+/** What a mistake teaches, its colour (styles.css --mk-…: 'r' easy to avoid … 'i' idle; else as 'y', the site's COL). */
+private val MK_COL = mapOf("r" to 0xFFDF5353, "y" to 0xFFE8B10C, "n" to 0xFF7C8DB5, "g" to 0xFF9AA0A6, "i" to 0xFF22AC38).mapValues { Color(it.value) }
+fun mkColor(col: String): Color = MK_COL[col] ?: MK_COL.getValue("y")
+private val BadRed = Color(0xFFC8324F)
+
+private val FIGS = mapOf('K' to "♔", 'Q' to "♕", 'R' to "♖", 'B' to "♗", 'N' to "♘")
+/** A move in words with its piece's figurine (the site's sanOf: ♘xh4); not a move here — as it is. */
+fun mkSan(pos: Position, uci: String): String = Chess.findMove(pos, uci)?.let { mkFig(GameRules.san(pos, it)) } ?: uci
+/** SAN with the pieces' figurines (the site's fig): ♘f3, e8=♕. */
+fun mkFig(san: String): String {
+    val a = if (san.isNotEmpty() && san[0] in FIGS) FIGS.getValue(san[0]) + san.substring(1) else san
+    return Regex("=([QRBN])").replace(a) { "=" + FIGS.getValue(it.groupValues[1][0]) }
+}
+
+/** Where a mistake came from: «Из партии с Майей 800, 27 дек.», or a game played elsewhere — «Из партии с Opp1, …»;
+ *  the game deleted — nothing. */
+fun mkFrom(w: Words, p: Player, it: MbookItem): String {
+    val g = Games.of(p, it.gid) ?: return ""
+    val date = Instant.ofEpochMilli(g.t0).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag(w.lang)))
+    return if (Games.isOuter(g)) w.t("mkFromImp", g.op ?: w.t("outerOpp"), date) else w.t("mkFrom", g.e, date)
+}
+
+/** A count by its variant: one — its own words, else the plural forms (export-texts.js: mkTileSub, mkCount). */
+fun mkCount(w: Words, key: String, n: Int, vararg more: Any): String = w.tv(key, if (n == 1) "1" else "n", n, *more)
+
+private fun countText(w: Words, its: List<MbookItem>) = w.t("mkVolCount", its.count { it.lrn > 0 }, its.size)
+private fun badCount(its: List<MbookItem>) = its.count { Mistakes.state(it) == "bad" }
+
+/** The page: «▶ Играть мои ошибки» and how many, then a volume for each theme (its count, fixed / not yet as a bar). */
+@Composable
+fun MistakesScreen(player: Player, onTheme: (Int) -> Unit, onPlayAll: () -> Unit, onBack: () -> Unit, onPlayers: () -> Unit) {
+    BackHandler(onBack = onBack)
+    LaunchedEffect(Unit) { Stockfish.warm() }   // the judge of «Играть», ready by then
+    val w = LocalWords.current
+    val items = remember(player.mbook) { Mistakes.items(player) }
+    val names = w.map("mkThemes")
+    PageColumn(max = 640.dp) {
+        PageBar(player, onPlayers, onHome = onBack)
+        Text(w.t("mkSection"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ChunkyButton(onClick = onPlayAll, enabled = items.isNotEmpty()) {
+                Text("▶ ${w.t("mkPlayAll")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+            }
+            Text(if (items.isEmpty()) w.t("mkNoneYet") else mkCount(w, "mkCount", items.size, items.count { it.lrn > 0 }),
+                color = Muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        }
+        if (items.isEmpty()) SiteCard { Text(w.t("mkEmpty"), color = Ink, fontSize = 15.sp, lineHeight = 20.sp) }
+        else {
+            for (th in Mistakes.THEMES) {
+                val its = items.filter { it.theme == th }
+                if (its.isEmpty()) continue
+                val ok = its.count { it.lrn > 0 }; val bad = badCount(its)
+                Column(
+                    Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).clickable { onTheme(th) }.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(names[th.toString()] ?: "", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                    Text(buildAnnotatedString {
+                        append(countText(w, its))
+                        if (bad > 0) { append(" · "); withStyle(SpanStyle(color = BadRed)) { append(w.t("mkBadCount", bad)) } }
+                    }, color = Muted, fontSize = 13.sp)
+                    // fixed — green, not yet — red, the rest — paper
+                    Row(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(Paper2)) {
+                        if (ok > 0) Box(Modifier.weight(ok.toFloat()).fillMaxHeight().background(Meadow))
+                        if (bad > 0) Box(Modifier.weight(bad.toFloat()).fillMaxHeight().background(BadRed))
+                        if (its.size - ok - bad > 0) Box(Modifier.weight((its.size - ok - bad).toFloat()).fillMaxHeight())
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A volume: «▶ Играть эту тему», its mistakes newest first — the move of the game with its mark (coloured by what
+ *  it teaches), «Лучше было: …», where it came from, how well learned (●●○○○); the one picked — on the board (the move
+ *  of the game a red arrow, the good answers green ones). */
+@Composable
+fun MistakeThemeScreen(player: Player, theme: Int, onPlay: () -> Unit, onBack: () -> Unit, onHome: () -> Unit, onPlayers: () -> Unit) {
+    BackHandler(onBack = onBack)
+    LaunchedEffect(Unit) { Stockfish.warm() }
+    val w = LocalWords.current
+    val items = remember(player.mbook, theme) { Mistakes.items(player, theme).sortedWith(compareByDescending<MbookItem> { it.t }.thenBy { it.ply }) }
+    var picked by remember(theme) { mutableStateOf(items.firstOrNull()?.id) }
+    val it0 = items.firstOrNull { it.id == picked }
+    val sc = screenShape()
+    TwoPanePage(max = 640.dp, leftWeight = 1f, rightWeight = 1f,
+        left = {
+            PageBar(player, onPlayers, onHome = onHome)
+            BackButton("← ${w.t("mkSection")}", onBack)
+            Text(w.map("mkThemes")[theme.toString()] ?: "", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ChunkyButton(onClick = onPlay, enabled = items.isNotEmpty()) {
+                    Text("▶ ${w.t("mkPlayTheme")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                }
+                val bad = badCount(items)
+                Text(buildAnnotatedString {
+                    append(countText(w, items))
+                    if (bad > 0) { append(" · "); withStyle(SpanStyle(color = BadRed)) { append(w.t("mkBadCount", bad)) } }
+                }, color = Muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            }
+            if (it0 != null) {
+                val pos = remember(it0.id) { Chess.parseFEN(it0.fen) }
+                val arrows = remember(it0.id) {
+                    val good = it0.alts.mapNotNull { u -> Chess.findMove(pos, u)?.let { BoardArrow(it.from, it.to, ArrowKind.GOOD) } }
+                    val bad = Chess.findMove(pos, it0.uci)?.let { BoardArrow(it.from, it.to, ArrowKind.BAD) }
+                    listOfNotNull(bad) + good
+                }
+                Box(Modifier.widthIn(max = 520.dp).fillMaxWidth().aspectRatio(1f).align(Alignment.CenterHorizontally)) {
+                    Board(position = pos, flip = pos.turn == 'b', selected = null, targets = emptySet(), lastMove = null,
+                        arrow = null, arrowColor = ArrowGreen, dimmed = false, onTap = {}, slideLast = false, sounds = false, arrows = arrows)
+                }
+                Text(w.t("mkLookCap"), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
+            }
+            if (!sc.lying) MistakeList(w, player, items, picked) { picked = it }
+        },
+        right = { if (sc.lying) MistakeList(w, player, items, picked) { picked = it } },
+    )
+}
+
+@Composable
+private fun MistakeList(w: Words, player: Player, items: List<MbookItem>, picked: String?, onPick: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(vertical = 6.dp)) {
+        for (it in items) {
+            val pos = remember(it.id) { Chess.parseFEN(it.fen) }
+            val st = Mistakes.state(it)
+            Column(
+                Modifier.fillMaxWidth().background(if (it.id == picked) SunSoft else Color.Transparent).clickable { onPick(it.id) }
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(Mistakes.moveNo(it.ply) + mkSan(pos, it.uci)) }
+                    withStyle(SpanStyle(color = mkColor(it.col), fontWeight = FontWeight.ExtraBold)) { append(Mistakes.mark(it.cls)) }
+                }, color = Ink, fontSize = 17.sp)
+                if (it.alts.isNotEmpty()) Text("${w.t("mkBetter")}: ${it.alts.joinToString(", ") { u -> mkSan(pos, u) }}", color = Ink, fontSize = 14.sp)
+                mkFrom(w, player, it).takeIf { s -> s.isNotEmpty() }?.let { s -> Text(s, color = Muted, fontSize = 12.sp) }
+                // how well learned: ●●○○○ (solved at once n times in a row); not tried / not yet — in words too
+                val words = when (st) { "new" -> w.t("mkNotTried"); "bad" -> w.t("mkNotYet"); else -> "" }
+                Text(buildAnnotatedString {
+                    append("●".repeat(minOf(5, it.lrn)) + "○".repeat(maxOf(0, 5 - it.lrn)))
+                    if (words.isNotEmpty()) { append(" "); withStyle(SpanStyle(fontStyle = FontStyle.Italic, fontSize = 12.sp)) { append(words) } }
+                }, color = when (st) { "bad" -> BadRed; "new" -> Muted; else -> Meadow }, fontSize = 14.sp)
+            }
+        }
+    }
+}

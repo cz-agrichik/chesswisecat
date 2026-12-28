@@ -53,6 +53,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -85,6 +87,25 @@ private val Dot = if (GROWN_BOARD) Color(0x8014551E) else Color(0x4D23264A)
 private val CoordOnLight = if (GROWN_BOARD) Color(0xFFB58863) else Color(0xFF3E9468)
 private val CoordOnDark = if (GROWN_BOARD) Color(0xFFF0D9B5) else Color(0xFFFFF3C8)
 val ArrowGreen = if (GROWN_BOARD) Color(0xCC15781B) else Color(0xF25CC181)   // the site's #5CC181, opacity .95
+
+/** An arrow's kind (the site's ui/board.js ARROW_KINDS): HINT — where to go (the guide), GOOD — a good move (another
+ *  good answer), BAD — the move of the game that was a mistake. Its colours — the skin's (styles.css --arrow-…): the
+ *  child's — green, green, red, an ink edge; the grown-up's — flat orange, green, red, a thin dark edge (none on a hint). */
+enum class ArrowKind(val fill: Color, val edge: Color?, val edgeW: Float) {
+    HINT(if (GROWN_BOARD) Color(0xD1FFAA00) else Color(0xF25CC181), if (GROWN_BOARD) null else Color(0xF223264A), 5f),
+    GOOD(if (GROWN_BOARD) Color(0xE02EA043) else Color(0xF25CC181), if (GROWN_BOARD) Color(0x59000000) else Color(0xF223264A), if (GROWN_BOARD) 3f else 5f),
+    BAD(if (GROWN_BOARD) Color(0xDBD63031) else Color(0xF2DF5353), if (GROWN_BOARD) Color(0x59000000) else Color(0xF223264A), if (GROWN_BOARD) 3f else 5f),
+}
+data class BoardArrow(val from: Int, val to: Int, val kind: ArrowKind)
+
+/** A move's mark as a round badge in the corner of its square (the site's showGlyph): text («?», «??», «!»), its colour
+ *  (the mistake's class: markOfClass; a good move: MarkGood), left — in the left corner (two marks on one square). */
+data class BoardMark(val sq: Int, val text: String, val color: Color, val left: Boolean = false)
+/** The badges' colours (styles.css --mark-sev0…6): a mistake by how bad it was, 0…6. */
+private val MARK_SEV = listOf(0xFF16723A, 0xFF7CC46A, 0xFFB5C934, 0xFFF2C230, 0xFFF08A24, 0xFFD9343B, 0xFF7A1428).map { Color(it) }
+fun markOfClass(cls: Int): Color = MARK_SEV[cls.coerceIn(0, 6)]
+/** A good move's «!» (--mark-nag-good). */
+val MarkGood = Color(0xFF22AC38)
 
 /** The pieces: the site's cartoon ones (res/drawable/pc_*.xml — tools/export-art.js); the grown-up build — the classic
  *  Staunton set by Colin M.L. Burnett (res/drawable/pcc_*.xml; assets/licenses/PIECES.txt). */
@@ -131,6 +152,10 @@ fun Board(
     pause: Pause? = null,
     /** The sounds of the moves (false — a silent board: the walkthrough's film). */
     sounds: Boolean = true,
+    /** More arrows, each of its kind (the mistakes: the game's move red, the good answers green), drawn under `arrow`. */
+    arrows: List<BoardArrow> = emptyList(),
+    /** The moves' marks: round badges in the corners of their squares, over the arrows. */
+    marks: List<BoardMark> = emptyList(),
 ) {
     val curPosition by rememberUpdatedState(position)
     val curMover by rememberUpdatedState(mover)
@@ -276,19 +301,43 @@ fun Board(
                 }
             }
 
-            // the arrow — the site's (ui/board.js showArrow): a green polygon with an ink outline, in 1/100 of a square
-            if (arrow != null) Canvas(Modifier.fillMaxSize().zIndex(3f)) {
+            // the arrows — the site's (ui/board.js showArrow): a polygon with an outline, in 1/100 of a square; then the
+            // marks (showGlyph): a circle r 24 with a white ring 4 in the corner (18, 18) of the square, the sign white
+            if (arrow != null || arrows.isNotEmpty() || marks.isNotEmpty()) Canvas(Modifier.fillMaxSize().zIndex(3f)) {
                 val u = cellPx / 100f
-                val ax = (col(arrow.from) + 0.5f) * cellPx; val ay = (row(arrow.from) + 0.5f) * cellPx
-                val bx = (col(arrow.to) + 0.5f) * cellPx; val by = (row(arrow.to) + 0.5f) * cellPx
-                val ang = atan2(by - ay, bx - ax); val cs = cos(ang); val sn = sin(ang)
-                val len = kotlin.math.hypot(bx - ax, by - ay) - 14 * u
-                val hw = 9 * u; val hl = 38 * u; val hh = 28 * u
-                fun p(x: Float, y: Float) = Offset(ax + x * cs - y * sn, ay + x * sn + y * cs)
-                val pts = listOf(p(0f, -hw), p(len - hl, -hw), p(len - hl, -hh), p(len, 0f), p(len - hl, hh), p(len - hl, hw), p(0f, hw))
-                val path = Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
-                drawPath(path, arrowColor)
-                if (!GROWN_BOARD) drawPath(path, Color(0xFF23264A), style = Stroke(width = 5 * u, join = StrokeJoin.Round))
+                fun shaft(from: Int, to: Int): Path {
+                    val ax = (col(from) + 0.5f) * cellPx; val ay = (row(from) + 0.5f) * cellPx
+                    val bx = (col(to) + 0.5f) * cellPx; val by = (row(to) + 0.5f) * cellPx
+                    val ang = atan2(by - ay, bx - ax); val cs = cos(ang); val sn = sin(ang)
+                    val len = kotlin.math.hypot(bx - ax, by - ay) - 14 * u
+                    val hw = 9 * u; val hl = 38 * u; val hh = 28 * u
+                    fun p(x: Float, y: Float) = Offset(ax + x * cs - y * sn, ay + x * sn + y * cs)
+                    val pts = listOf(p(0f, -hw), p(len - hl, -hw), p(len - hl, -hh), p(len, 0f), p(len - hl, hh), p(len - hl, hw), p(0f, hw))
+                    return Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
+                }
+                for (a in arrows) {
+                    val path = shaft(a.from, a.to)
+                    drawPath(path, a.kind.fill)
+                    a.kind.edge?.let { drawPath(path, it, style = Stroke(width = a.kind.edgeW * u, join = StrokeJoin.Round)) }
+                }
+                if (arrow != null) {
+                    val path = shaft(arrow.from, arrow.to)
+                    drawPath(path, arrowColor)
+                    if (!GROWN_BOARD) drawPath(path, Color(0xFF23264A), style = Stroke(width = 5 * u, join = StrokeJoin.Round))
+                }
+                for (m in marks) {
+                    val c = Offset((col(m.sq) * 100 + if (m.left) 18 else 82) * u, (row(m.sq) * 100 + 18) * u)
+                    drawCircle(m.color, 24 * u, c)
+                    drawCircle(Color.White, 24 * u, c, style = Stroke(width = 4 * u))
+                    val fs = (if (m.text.length > 1) 30 else 38) * u
+                    drawIntoCanvas { cv ->
+                        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                            color = android.graphics.Color.WHITE; textSize = fs; textAlign = android.graphics.Paint.Align.CENTER
+                            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+                        }
+                        cv.nativeCanvas.drawText(m.text, c.x, c.y + fs * 0.36f, paint)
+                    }
+                }
             }
 
             if (dimmed) Box(Modifier.fillMaxSize().zIndex(4f).background(Color(0x88808080)))

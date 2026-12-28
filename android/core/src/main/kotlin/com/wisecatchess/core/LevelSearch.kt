@@ -33,10 +33,12 @@ object LevelSearch {
     fun interface Predict { fun shares(batch: List<Query>): List<Map<String, Double>> }
 
     /** A stored game → its plies (the site's pliesOf in app/game.js); an illegal move ends them. */
-    fun pliesOf(g: GameRecord): List<Ply> {
-        val line = GameRules.line(g.moves)
+    fun pliesOf(g: GameRecord): List<Ply> = pliesOf(g.moves)
+    /** The moves of a game (UCI) → its plies (a game opened in «Анализ партии» too). */
+    fun pliesOf(moves: List<String>): List<Ply> {
+        val line = GameRules.line(moves)
         return line.moves.indices.map { i ->
-            Ply(i, if (i % 2 == 1) 'b' else 'w', line.states.subList(maxOf(0, i - 7), i + 1), g.moves[i])
+            Ply(i, if (i % 2 == 1) 'b' else 'w', line.states.subList(maxOf(0, i - 7), i + 1), moves[i])
         }
     }
 
@@ -149,10 +151,10 @@ object LevelSearch {
  * so not synced): { playerId: { gameId: { w, b, c, t } } } — w, b — LevelSearch.Side; c — the child's colour; t — when.
  */
 @Serializable
-data class GameLevel(val w: LevelSearch.Side, val b: LevelSearch.Side, val c: String, val t: Long) {
+data class GameLevel(val w: LevelSearch.Side, val b: LevelSearch.Side, val c: String? = null, val t: Long = 0) {
     fun side(c: Char) = if (c == 'b') b else w
-    /** The child's side. */
-    val mine: LevelSearch.Side get() = side(c[0])
+    /** The child's side (null — a game opened in «Анализ партии» of nobody's: both looked at). */
+    val mine: LevelSearch.Side? get() = c?.takeIf { it.isNotEmpty() }?.let { side(it[0]) }
 }
 
 object GameLevels {
@@ -170,7 +172,7 @@ object GameLevels {
     class All(val v: LevelSearch.Verdict, val games: Int, val plies: Int)
     fun all(p: Player, mine: Map<String, GameLevel>?): All? {
         val ids = Games.list(p).map { it.id }.toSet()
-        val sides = mine.orEmpty().filter { (id, r) -> id in ids && r.mine.n > 0 && r.mine.grid != null }.values.map { it.mine }
+        val sides = mine.orEmpty().filter { (id, _) -> id in ids }.values.mapNotNull { it.mine }.filter { it.n > 0 && it.grid != null }
         if (sides.isEmpty()) return null
         return All(LevelSearch.total(sides.map { it.grid!! }), sides.size, sides.sumOf { it.n })
     }

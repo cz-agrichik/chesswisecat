@@ -15,6 +15,12 @@ object Config {
     const val RATING_FLOOR = 0
     /** Don't repeat any of the last N puzzles while there is a choice. */
     const val AVOID_RECENT = 15
+    /** The books in a lesson (the main Solve; the site's CONFIG.bookPick, v114/v115): the normal flow — puzzles by the
+     *  level from every book not switched off — weighs FLOW (each player may set their own 0…FLOW_MAX: Player.bookFlow),
+     *  each book marked «more often» — PRIORITY (a puzzle from it at random). 4 books marked: the flow ½, each ⅛. */
+    const val BOOK_FLOW = 4
+    const val BOOK_PRIORITY = 1
+    const val BOOK_FLOW_MAX = 10
     /** Picking by rating: [x + LOW, x + HIGH] most often, each STEP further out halves the chance, beyond MAX_STEPS — never. */
     const val WINDOW_LOW = -200
     const val WINDOW_HIGH = 100
@@ -35,6 +41,15 @@ object Config {
     const val OP_PER_LIFE = 2
     const val OP_TOUR_BONUS = 2
     const val OP_WINDOW_HOURS = 12
+
+    /** The game rating (the site's CONFIG.game.rating, v124): Elo by the games with Maia started with «Играть» —
+     *  against Maia's level, K as FIDE's for children, never below FLOOR. Maia's levels: MIN…MAX on STEP. */
+    const val GAME_RATING_START = 600
+    const val GAME_RATING_K = 40
+    const val GAME_RATING_FLOOR = 100
+    const val GAME_MIN = 600
+    const val GAME_MAX = 2600
+    const val GAME_STEP = 50
 
     /** Opening cards in lessons (game/drill.js): how often (%) a lesson gives one instead of a puzzle — the
      *  player's choice; the levels of a move: learned from MAX_LEVEL, green from GREEN_LEVEL, dark from DARK_LEVEL. */

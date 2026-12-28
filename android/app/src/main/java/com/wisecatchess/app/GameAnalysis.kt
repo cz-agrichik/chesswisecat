@@ -5,9 +5,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.wisecatchess.core.Chess
 import com.wisecatchess.core.GameLevel
+import com.wisecatchess.core.GameMistakes
+import com.wisecatchess.core.GameMistakesRec
+import com.wisecatchess.core.MistakeFinder
+import com.wisecatchess.core.Mistakes
+import com.wisecatchess.core.SfResult
 import com.wisecatchess.core.GameLevels
 import com.wisecatchess.core.GameRecord
+import com.wisecatchess.core.Games
+import com.wisecatchess.core.ImpRec
+import com.wisecatchess.core.Imports
 import com.wisecatchess.core.LevelSearch
 import com.wisecatchess.core.Player
 import kotlinx.coroutines.CoroutineScope
@@ -18,79 +27,235 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * The level by a game — the site's «Анализировать» (app/game.js countLevel): Maia (MaiaEngine — downloaded the first
- * time) on the game's moves, each side against the other's level as it was played; the search — core LevelSearch.
- * One game at a time, in the background: leaving the screen doesn't stop it, the result is kept when it's done. Kept
- * only on this device (files/levels.json — the site's localStorage chesswisecat.levels.v1: not in the account), so
- * the screens show the level of the games counted here.
+ * «Анализировать» — the site's app/game.js analyseGame: the level by the game (Maia — MaiaEngine, downloaded the first
+ * time — on its moves, each side against the other's level as played; core LevelSearch), then the child's mistakes,
+ * good moves and tricky ones at GameMistakes.LEVEL (core MistakeFinder — the site's level/mistakes.js — with the site's
+ * Stockfish, app/Stockfish.kt, and Maia), and Stockfish on every position (the thermometer, the graph); the mistakes
+ * of our themes go into «Ошибки» (Mistakes.addGame — the player's book, synced). One game at a time, in the
+ * background: leaving the screen doesn't stop it. The level and the analysis are kept only on this device
+ * (files/levels.json and files/mistakes.json — the site's localStorage chesswisecat.levels.v1 and .mistakes.v1).
+ * A game opened in «Анализ партии» (ImportStore) is analysed the same way, but each side looked at (both, unless opened
+ * as one's) at its own level — its level by the moves, against the other side's Elo of the PGN; nothing of it goes to
+ * «Ошибки» until it goes «В мои игры» (moveTo).
  */
 object GameAnalysis {
-    /** The game being counted (null — none), how far (0…1), Maia's download (null — none). */
+    /** The game being analysed (null — none), how far (0…1), Maia's download (null — none), what goes now
+     *  ('level' | 'mistakes'). */
     var counting by mutableStateOf<String?>(null)
         private set
     var progress by mutableStateOf(0f)
         private set
     var loading by mutableStateOf<Float?>(null)
         private set
-    /** The game whose count failed last (its button is there again). */
+    var stage by mutableStateOf("level")
+        private set
+    /** The game whose analysis failed last (its button is there again). */
     var failed by mutableStateOf<String?>(null)
         private set
-    /** Up by one when a level is kept or forgotten: the screens read it to redraw. */
+    /** Up by one when a level or an analysis is kept or forgotten: the screens read it to redraw. */
     var version by mutableIntStateOf(0)
         private set
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var all: MutableMap<String, MutableMap<String, GameLevel>>? = null
+    private var mk: MutableMap<String, MutableMap<String, GameMistakesRec>>? = null
 
     private fun file(ctx: Context) = File(ctx.filesDir, GameLevels.FILE)
     private fun load(ctx: Context): MutableMap<String, MutableMap<String, GameLevel>> =
         all ?: GameLevels.parse(runCatching { file(ctx).takeIf { it.isFile }?.readText() }.getOrNull()).also { all = it }
     private fun store(ctx: Context) {
         val a = all ?: return
+        write(file(ctx), GameLevels.encode(a))
+        version++
+    }
+    private fun mkFile(ctx: Context) = File(ctx.filesDir, GameMistakes.FILE)
+    private fun mkLoad(ctx: Context): MutableMap<String, MutableMap<String, GameMistakesRec>> =
+        mk ?: GameMistakes.parse(runCatching { mkFile(ctx).takeIf { it.isFile }?.readText() }.getOrNull()).also { mk = it }
+    private fun mkStore(ctx: Context) {
+        val a = mk ?: return
+        write(mkFile(ctx), GameMistakes.encode(a))
+        version++
+    }
+    private fun write(f: File, text: String) {
         runCatching {
-            val f = file(ctx); val tmp = File(f.path + ".tmp")
-            tmp.writeText(GameLevels.encode(a))
+            val tmp = File(f.path + ".tmp")
+            tmp.writeText(text)
             if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
         }
-        version++
     }
 
     /** A player's games counted here: gameId → the level. */
     fun of(ctx: Context, playerId: String): Map<String, GameLevel> = load(ctx)[playerId].orEmpty()
+    /** A game's analysis kept here (null — none; an earlier version's — still there, but not fresh). */
+    fun mistakesOf(ctx: Context, playerId: String, gameId: String): GameMistakesRec? = mkLoad(ctx)[playerId]?.get(gameId)
+    /** Analysed by this version (else «Анализировать» comes back: new rules reach the games analysed before). */
+    fun analysed(ctx: Context, playerId: String, gameId: String): Boolean = GameMistakes.fresh(mistakesOf(ctx, playerId, gameId))
 
-    /** A game deleted: its level goes too. */
+    /** A game deleted: its level and its analysis go too (its mistakes in «Ошибки» — Games.delete). */
     fun forget(ctx: Context, playerId: String, gameId: String) {
-        val mine = load(ctx)[playerId] ?: return
-        if (mine.remove(gameId) != null) store(ctx)
+        if (load(ctx)[playerId]?.remove(gameId) != null) store(ctx)
+        if (mkLoad(ctx)[playerId]?.remove(gameId) != null) mkStore(ctx)
     }
 
-    /** Count a game's level (nothing if another one is being counted). */
-    fun start(ctx: Context, player: Player, g: GameRecord) {
-        if (counting != null) return
+    /** An opened game gone «В мои игры» as g (side c): its level and its analysis move to the new id (the site's
+     *  outerFrom); the child's side's mistakes — into «Ошибки» (the player's book: save the family after). */
+    fun moveTo(ctx: Context, player: Player, fromId: String, g: GameRecord) {
+        val c = g.c
+        load(ctx)[player.id]?.remove(fromId)?.let { lv -> load(ctx).getValue(player.id)[g.id] = lv.copy(c = c); store(ctx) }
+        val got = mkLoad(ctx)[player.id]?.remove(fromId) ?: return
+        mkLoad(ctx).getValue(player.id)[g.id] = got
+        mkStore(ctx)
+        if (GameMistakes.fresh(got)) Mistakes.addGame(player, g, got.x.filter { (if (it.ply % 2 == 1) "b" else "w") == c }, got.lvs?.get(c) ?: got.lv)
+    }
+
+    /** A game to analyse: one of «Мои игры» (rec), or one opened in «Анализ партии» (rec null: the sides looked at —
+     *  its c, else both). oppo — each side's opponent for the level by the moves. */
+    class Job(val id: String, val moves: List<String>, val c: String?, val oppo: Map<Char, Int>, val rec: GameRecord?) {
+        val imp: Boolean get() = rec == null
+        val sides: List<Char> get() = c?.let { listOf(it[0]) } ?: listOf('w', 'b')
+    }
+    /** The child's game: each side's opponent as played; played elsewhere — the Elo as written, on Maia's step
+     *  (the site's countLevel). */
+    fun jobOf(g: GameRecord): Job {
+        val me = g.c[0]; val maia = if (me == 'w') 'b' else 'w'
+        val oppo = if (Games.isOuter(g)) mapOf(me to Imports.maiaElo(g.e.toString()), maia to Imports.maiaElo(g.me.toString()))
+            else mapOf(me to g.e, maia to (if (g.me > 0) g.me else g.e))
+        return Job(g.id, g.moves, g.c, oppo, g)
+    }
+    /** An opened game: against the other side's Elo of the PGN (none — 1500). */
+    fun jobOf(r: ImpRec): Job = Job(r.id, r.moves, r.c, Imports.oppoOf(r), null)
+
+    /** The app's engines for the analysis: the site's Stockfish, Maia on a batch (the most common moves first). */
+    val engines: MistakeFinder.Engines = object : MistakeFinder.Engines {
+        override suspend fun sf(fen: String): SfResult = Stockfish.judge(fen)
+        override suspend fun maia(batch: List<MistakeFinder.Ask>): List<List<Pair<String, Double>>> = withContext(Dispatchers.Default) {
+            batch.chunked(64).flatMap { part ->
+                MaiaEngine.shares(part.map { q -> LevelSearch.Query((q.prior + q.fen).map(Chess::parseFEN), q.selfElo, q.oppoElo) })
+            }.map { m -> m.entries.map { it.key to it.value }.sortedByDescending { it.second } }
+        }
+    }
+
+    /** Maia ready (downloaded the first time — loading shows how far). */
+    suspend fun maiaReady(ctx: Context) {
         val app = ctx.applicationContext
-        counting = g.id; progress = 0f; failed = null; loading = null
+        withContext(Dispatchers.IO) { MaiaEngine.load(app.filesDir) { p -> loading = p } }
+        loading = null
+    }
+
+    /** «Анализировать все» going (the site's allRun): how many games, how many done, when it began; stop — after the
+     *  game going now. */
+    class Run(val n: Int, val t0: Long = System.currentTimeMillis(), val imp: Boolean = false) {
+        var k by mutableIntStateOf(0)
+            internal set
+        var stop by mutableStateOf(false)
+    }
+    var run by mutableStateOf<Run?>(null)
+        private set
+    /** Busy: a game analysed or a run going (one at a time). */
+    val busy: Boolean get() = counting != null || run != null
+
+    /** The games to analyse (the site's toAnalyse): finished, more than 3 moves, not analysed by this version. */
+    fun toAnalyse(ctx: Context, player: Player): List<GameRecord> =
+        player.games.orEmpty().filter { it.finished && (it.moves.size + 1) / 2 > 3 && !analysed(ctx, player.id, it.id) }
+    /** The opened games to analyse: more than 3 moves (finished or not), not analysed by this version. */
+    fun toAnalyse(ctx: Context, player: Player, imports: List<ImpRec>): List<ImpRec> =
+        imports.filter { (it.moves.size + 1) / 2 > 3 && !analysed(ctx, player.id, it.id) }
+
+    /** The levels a game's mistakes are looked at by default, by side: as analysed before; else the child's game —
+     *  GameMistakes.LEVEL, an opened one — its side's level by the moves (on the step of 50; not counted yet — null:
+     *  «по ходам», counted first). The site's lvDefault. */
+    fun levelsOf(ctx: Context, playerId: String, j: Job): Map<Char, Int?> {
+        val got = mistakesOf(ctx, playerId, j.id); val r = of(ctx, playerId)[j.id]
+        return j.sides.associateWith { c ->
+            got?.lvs?.get(c.toString()) ?: got?.lv?.takeIf { c.toString() == j.c } ?: when {
+                !j.imp -> GameMistakes.LEVEL
+                r == null -> null
+                else -> byMoves(r, c) ?: GameMistakes.LEVEL
+            }
+        }
+    }
+    private fun byMoves(r: GameLevel?, c: Char): Int? = r?.side(c)?.takeIf { it.n > 0 }?.best?.let { b -> Math.round(b / 50.0).toInt() * 50 }
+
+    /** Analyse a game (nothing if busy) at the levels by side («Наш уровень»; null — an opened game's by the moves): its
+     *  level, if not counted yet (≈ 30 % of the way), then the mistakes; done — kept; the child's game — its mistakes
+     *  into «Ошибки», onBook() (the family saved). */
+    fun start(ctx: Context, player: Player, j: Job, onBook: () -> Unit = {}, levels: Map<Char, Int?> = levelsOf(ctx, player.id, j)) {
+        if (busy) return
+        val app = ctx.applicationContext
+        scope.launch { runCatching { analyse(app, player, j, levels, onBook) } }
+    }
+
+    /** «Анализировать все»: the games not analysed yet, the newest first, one after another (each at its levels);
+     *  ⏹ (run.stop) — after the game going now; one failing — the run ends there. imports — «Анализ партии»'s list. */
+    fun startAll(ctx: Context, player: Player, onBook: () -> Unit, imports: List<ImpRec>? = null) {
+        if (busy) return
+        val app = ctx.applicationContext
+        val list = if (imports != null) toAnalyse(app, player, imports).sortedByDescending { it.t }.map { jobOf(it) }
+            else toAnalyse(app, player).sortedByDescending { it.t }.map { jobOf(it) }
+        if (list.isEmpty()) return
+        val r = Run(list.size, imp = imports != null); run = r
         scope.launch {
             try {
-                withContext(Dispatchers.IO) { MaiaEngine.load(app.filesDir) { p -> loading = p } }
-                loading = null
-                val plies = LevelSearch.pliesOf(g)
-                val me = g.c[0]; val maia = if (me == 'w') 'b' else 'w'
-                val oppo = mapOf(me to g.e, maia to (if (g.me > 0) g.me else g.e))   // each side's opponent, as played
+                for (j in list) {
+                    if (r.stop) break
+                    // the child's game — at its level kept (else LEVEL); an opened one — each side at its level by the moves
+                    val lv = if (j.imp) j.sides.associateWith { null } else levelsOf(app, player.id, j)
+                    if (!analyse(app, player, j, lv, onBook)) break
+                    r.k++
+                }
+            } finally { run = null }
+        }
+    }
+
+    /** How far a run is, in words: «Разобрано 2 из 5 · осталось ≈ 4 мин». */
+    fun runText(w: Words): String? {
+        val r = run ?: return null
+        val done = r.k + (if (counting != null) progress.toDouble() else 0.0)
+        val per = if (r.k > 0) (System.currentTimeMillis() - r.t0) / done else 0.0
+        return w.t("gAllProgress", r.k, r.n) + (if (per > 0) " · " + w.t("gAllEta", maxOf(1L, Math.round((r.n - done) * per / 60000))) else "")
+    }
+    /** How far a run is, 0…1. */
+    fun runFrac(): Float = run?.let { r -> ((r.k + (if (counting != null) progress else 0f)) / r.n).coerceIn(0f, 1f) } ?: 0f
+
+    /** One game: the level (if not counted yet), then the mistakes at the levels. False — it failed. */
+    private suspend fun analyse(app: Context, player: Player, j: Job, levels: Map<Char, Int?>, onBook: () -> Unit): Boolean {
+        counting = j.id; progress = 0f; failed = null; loading = null; stage = "level"
+        try {
+            maiaReady(app)
+            if (load(app)[player.id]?.get(j.id) == null) {
+                val plies = LevelSearch.pliesOf(j.moves)
                 val n = LevelSearch.estimate(plies)
                 var done = 0
                 val res = withContext(Dispatchers.Default) {
-                    LevelSearch.levelOfGame({ MaiaEngine.shares(it) }, plies, oppo, onChunk = { k ->
-                        done += k; progress = minOf(0.99f, done.toFloat() / n)
+                    LevelSearch.levelOfGame({ MaiaEngine.shares(it) }, plies, j.oppo, onChunk = { k ->
+                        done += k; progress = 0.3f * minOf(0.99f, done.toFloat() / n)
                     })
                 }
-                load(app).getOrPut(player.id) { mutableMapOf() }[g.id] = GameLevel(res.getValue('w'), res.getValue('b'), g.c, System.currentTimeMillis())
+                load(app).getOrPut(player.id) { mutableMapOf() }[j.id] = GameLevel(res.getValue('w'), res.getValue('b'), j.c, System.currentTimeMillis())
                 store(app)
-            } catch (e: Exception) {
-                android.util.Log.w("WiseCat", "level: $e")
-                failed = g.id
-            } finally {
-                counting = null; loading = null
             }
+            // the mistakes, good moves and tricky ones of each side looked at, at its level (the site's lvs: «Наш
+            // уровень»; an opened game's side not given — its level by the moves, else LEVEL)
+            stage = "mistakes"; progress = 0.3f
+            val r = load(app)[player.id]?.get(j.id)
+            val lvs = j.sides.associateWith { c -> (levels[c] ?: byMoves(r?.takeIf { j.imp }, c) ?: GameMistakes.LEVEL).coerceIn(600, 2600) }
+            val rec = withContext(Dispatchers.Default) {
+                GameMistakes.count(engines, j.moves, j.sides, lvs, j.c?.get(0)) { f -> progress = 0.3f + 0.7f * f.toFloat() }
+            }
+            mkLoad(app).getOrPut(player.id) { mutableMapOf() }[j.id] = rec
+            mkStore(app)
+            j.rec?.let { g ->   // and into «Ошибки» — the child's games only
+                Mistakes.addGame(player, g, rec.x, rec.lv)
+                onBook()
+            }
+            return true
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            android.util.Log.w("WiseCat", "analysis: $e")
+            failed = j.id
+            return false
+        } finally {
+            counting = null; loading = null
         }
     }
 }

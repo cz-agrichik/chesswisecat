@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -64,6 +65,8 @@ import com.wisecatchess.core.Config
 import com.wisecatchess.core.Family
 import com.wisecatchess.core.FamilyStore
 import com.wisecatchess.core.Player
+import com.wisecatchess.core.Progress
+import com.wisecatchess.core.PuzzlePicker
 
 
 /** The site's avatars and the think-pause choices (src/game/progress.js AVATARS, config.js pauseOptions). */
@@ -82,19 +85,22 @@ const val LEVEL_MAX = 3000
  * The form speaks the language chosen in it. The look is the site's (v110): a card for every player; the form — a sheet
  * from the bottom (PlayerSheet: editing saves every change at once, «Done» only closes; a new player — on «Done»).
  * rev — App's «saved» counter: a player is changed in place (the same object), so Compose can't see it by itself;
- * the cards are drawn anew when it moves (a name changed in the form shows on its card at once).
+ * the cards are drawn anew when it moves (a name changed in the form shows on its card at once). bookIds — the books
+ * of the catalog (the form's «Вес обычных задач» counts the player's ⭐ books among them).
  */
 @Composable
-fun PlayersScreen(family: Family, rev: Int, onChanged: () -> Unit, onDone: () -> Unit) {
+fun PlayersScreen(family: Family, rev: Int, bookIds: List<String>, onChanged: () -> Unit, onDone: () -> Unit) {
     var editing by remember { mutableStateOf<Player?>(null) }
     var creating by remember { mutableStateOf(family.players.isEmpty()) }   // the first start: the form at once
     if (creating || editing != null) PlayerSheet(
         player = editing,
         first = family.players.isEmpty(),
-        onCreate = { name, avatar, gender, pause, lang, share, level ->
+        bookIds = bookIds,
+        onCreate = { name, avatar, gender, pause, lang, share, flow, level, mk, nicks ->
             val now = System.currentTimeMillis()
             val np = Player(id = FamilyStore.newId(), name = name, avatar = avatar, gender = gender, pauseSec = pause,
-                lang = lang, openingShare = share, level = level, createdAt = now, updatedAt = now)
+                lang = lang, openingShare = share, bookFlow = flow, level = level, mistakeShare = mk, createdAt = now, updatedAt = now)
+            np.nicks = nicks.toMutableList().ifEmpty { null }
             family.players += np; family.currentId = np.id
             onChanged(); creating = false; onDone()
         },
@@ -193,7 +199,8 @@ private fun NewPlayerCard(label: String, modifier: Modifier, onClick: () -> Unit
 private fun PlayerSheet(
     player: Player?,
     first: Boolean,
-    onCreate: (name: String, avatar: String, gender: String, pause: Int, lang: String, share: Int, level: Int?) -> Unit,
+    bookIds: List<String>,
+    onCreate: (name: String, avatar: String, gender: String, pause: Int, lang: String, share: Int, flow: Int, level: Int?, mk: Int, nicks: List<String>) -> Unit,
     onEdited: () -> Unit,
     onDelete: (() -> Unit)?,
     onClose: () -> Unit,
@@ -206,7 +213,11 @@ private fun PlayerSheet(
     var pause by remember { mutableStateOf(player?.pauseSec ?: Config.MISTAKE_PAUSE_SEC) }
     var lang by remember { mutableStateOf(Edition.langOf(player)) }
     var share by remember { mutableStateOf(player?.openingShare ?: Config.DRILL_DEFAULT_SHARE) }
+    var flow by remember { mutableStateOf(player?.let { PuzzlePicker.flowWeight(it) } ?: Config.BOOK_FLOW) }
+    var mk by remember { mutableStateOf(player?.mistakeShare ?: 0) }
     var level by remember { mutableStateOf(player?.level?.toString() ?: "") }
+    // the nicknames on chess sites, typed through commas (the site's v141): «В мои игры» knows the child's side by them
+    var nk by remember { mutableStateOf(player?.nicks?.joinToString(", ") ?: "") }
     var deleting by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(0) }       // bumps on every save: «✓ Saved» shows for a moment
     var showSaved by remember { mutableStateOf(false) }
@@ -217,26 +228,30 @@ private fun PlayerSheet(
     // editing: the form's values → the player, if anything changed (then the family is saved and goes to the account).
     // Nothing is written until the form itself is changed: a value the form shows differently from the player's (a
     // site player's "doesn't matter" shown as a boy, a language this build hasn't) is not written by opening it.
-    val initial = remember { listOf(name, avatar, gender, pause, lang, share, level) }
+    val initial = remember { listOf(name, avatar, gender, pause, lang, share, flow, level, mk, nk) }
     var touched by remember { mutableStateOf(false) }
     fun saveNow() {
         val p = player ?: return
-        if (!touched && listOf(name, avatar, gender, pause, lang, share, level) == initial) return
+        if (!touched && listOf(name, avatar, gender, pause, lang, share, flow, level, mk, nk) == initial) return
         touched = true
         val nm = name.trim().ifEmpty { p.name }
         val lv = levelOf()
-        if (p.name == nm && p.avatar == avatar && p.gender == gender && p.pauseSec == pause && p.lang == lang && p.openingShare == share && p.level == lv) return
-        p.name = nm; p.avatar = avatar; p.gender = gender; p.pauseSec = pause; p.lang = lang; p.openingShare = share; p.level = lv
+        val nicks = Progress.nicksOf(nk)
+        if (p.name == nm && p.avatar == avatar && p.gender == gender && p.pauseSec == pause && p.lang == lang && p.openingShare == share && p.bookFlow == flow && p.level == lv && p.mistakeShare == mk
+            && p.nicks.orEmpty() == nicks) return
+        p.name = nm; p.avatar = avatar; p.gender = gender; p.pauseSec = pause; p.lang = lang; p.openingShare = share; p.bookFlow = flow; p.level = lv
+        p.mistakeShare = mk
+        p.nicks = nicks.toMutableList().ifEmpty { null }
         p.updatedAt = System.currentTimeMillis()
         onEdited(); saved++
     }
     if (player != null) {
-        LaunchedEffect(avatar, gender, pause, lang, share) { saveNow() }          // a tap — at once
-        LaunchedEffect(name, level) { delay(400); saveNow() }                    // typing — a moment after the last key
+        LaunchedEffect(avatar, gender, pause, lang, share, flow, mk) { saveNow() }    // a tap — at once
+        LaunchedEffect(name, level, nk) { delay(400); saveNow() }                // typing — a moment after the last key
     }
     LaunchedEffect(saved) { if (saved > 0) { showSaved = true; delay(1400); showSaved = false } }
     val close = { if (player != null) saveNow(); onClose() }
-    val done = { if (player == null) onCreate(name.trim().ifEmpty { w.t("defaultName") }, avatar, gender, pause, lang, share, levelOf()) else close() }
+    val done = { if (player == null) onCreate(name.trim().ifEmpty { w.t("defaultName") }, avatar, gender, pause, lang, share, flow, levelOf(), mk, Progress.nicksOf(nk)) else close() }
 
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
@@ -306,10 +321,48 @@ private fun PlayerSheet(
                     valueRange = 0f..(Config.DRILL_SHARES.size - 1).toFloat(), steps = Config.DRILL_SHARES.size - 2,
                     colors = SliderDefaults.colors(thumbColor = Sun, activeTrackColor = Meadow, inactiveTrackColor = Grey, activeTickColor = Ink.copy(alpha = 0.4f), inactiveTickColor = Ink.copy(alpha = 0.3f)),
                 )
+                // how often a lesson gives one of the child's own mistakes («Ошибки», the site's v132): the same shares;
+                // the two together above 100 % — no puzzles, said under it
+                val mks = w.map("mkShares")
+                val mi = Config.DRILL_SHARES.indexOf(mk).coerceAtLeast(0)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    Text("💡 ${w.t("mkShareLabel")}", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text("${mks[mi.toString()] ?: ""} · ${Config.DRILL_SHARES[mi]}%", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                }
+                Slider(
+                    value = mi.toFloat(), onValueChange = { mk = Config.DRILL_SHARES[Math.round(it).coerceIn(0, Config.DRILL_SHARES.size - 1)] },
+                    valueRange = 0f..(Config.DRILL_SHARES.size - 1).toFloat(), steps = Config.DRILL_SHARES.size - 2,
+                    colors = SliderDefaults.colors(thumbColor = Sun, activeTrackColor = Meadow, inactiveTrackColor = Grey, activeTickColor = Ink.copy(alpha = 0.4f), inactiveTickColor = Ink.copy(alpha = 0.3f)),
+                )
+                if (share + mk > 100) Text(w.t("mkShareOver", share + mk), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
+                // the weight of the normal flow beside the player's ⭐ books (the site's v115): 0…10, what it gives now under it
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    Text("📚 ${w.t("bookFlowLabel")}", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Text("$flow", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                }
+                Slider(
+                    value = flow.toFloat(), onValueChange = { flow = Math.round(it).coerceIn(0, Config.BOOK_FLOW_MAX) },
+                    valueRange = 0f..Config.BOOK_FLOW_MAX.toFloat(), steps = Config.BOOK_FLOW_MAX - 1,
+                    colors = SliderDefaults.colors(thumbColor = Sun, activeTrackColor = Meadow, inactiveTrackColor = Grey, activeTickColor = Ink.copy(alpha = 0.4f), inactiveTickColor = Ink.copy(alpha = 0.3f)),
+                )
+                run {
+                    val probe = Player(id = "probe", name = "", bookFlow = flow, books = player?.books ?: mutableMapOf())
+                    val n = PuzzlePicker.moreCount(bookIds, probe)
+                    val pct = { x: Double -> Math.round(x * 100).toInt() }
+                    Text(w.tv("bookFlowHint", if (n == 0) "none" else if (flow == 0) "zero" else "some", flow, n,
+                        pct(PuzzlePicker.flowShare(probe, n)), pct(PuzzlePicker.moreShare(probe, n))),
+                        color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
+                }
                 // the puzzle level (the site's form: a number, empty — by the rating)
                 Label("🎯 ${w.t("levelLabel")}")
                 NameField(level, w.t("levelAuto"), number = true) { v -> level = v.filter { it.isDigit() }.take(4) }
                 Text(w.t("levelHint", player?.rating ?: Config.RATING_START), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
+            }
+            // the nicknames on chess sites (the site's v141; in the account too)
+            FormGroup {
+                Label("♟ ${w.t("nicksLabel")}")
+                NameField(nk, w.t("nicksPh"), plain = true) { nk = it.take(400) }
+                Text(w.t("nicksHint"), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
             }
             if (onDelete != null && player != null) {
                 TextButton(onClick = { deleting = true }, modifier = Modifier.fillMaxWidth()) { Text("🗑 ${w.t("delPlayer")}", color = Color(0xFFB3261E), fontWeight = FontWeight.Bold) }
@@ -352,11 +405,15 @@ private fun Label(text: String) = Text(text, color = Ink, fontWeight = FontWeigh
 
 /** A text field as on the site (.field input): paper-2, an ink outline, big bold letters; the hint when empty. */
 @Composable
-private fun NameField(value: String, hint: String, number: Boolean = false, onChange: (String) -> Unit) {
+private fun NameField(value: String, hint: String, number: Boolean = false, plain: Boolean = false, onChange: (String) -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     BasicTextField(
         value = value, onValueChange = onChange, singleLine = true,
-        keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done) else KeyboardOptions.Default,
+        keyboardOptions = when {   // plain — nicknames: as typed (no capitals, no corrections)
+            number -> KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
+            plain -> KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done)
+            else -> KeyboardOptions.Default
+        },
         textStyle = LocalTextStyle.current.merge(TextStyle(color = Ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)),
         cursorBrush = SolidColor(Ink),
         modifier = Modifier.fillMaxWidth(),

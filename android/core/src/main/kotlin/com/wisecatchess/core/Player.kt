@@ -2,6 +2,7 @@ package com.wisecatchess.core
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -71,6 +72,22 @@ data class Player(
     var drill: DrillState = DrillState(),
     /** Games with Maia, newest first (Games.kt; none — no field, as on the site). */
     var games: MutableList<GameRecord>? = null,
+    /** A book in lessons (the main Solve; site v114): 'p' — more often, 'off' — never; not there — as usual. */
+    var books: MutableMap<String, String> = mutableMapOf(),
+    /** The weight of the normal flow beside the books marked «more often» (0…Config.BOOK_FLOW_MAX; site v115). */
+    var bookFlow: Int = Config.BOOK_FLOW,
+    /** The game rating (site v124): Elo by the rated games with Maia (Games.settleRated). */
+    var gameRating: Int = Config.GAME_RATING_START,
+    /** The rated games still being played (ids, newest first, at most 20): rated once they end. */
+    var ratedGames: MutableList<String> = mutableListOf(),
+    /** % of a lesson's cards that are the child's own mistakes («Ошибки»; site v132; the shares of openingShare; 0 — none). */
+    var mistakeShare: Int = 0,
+    /** «Ошибки» (site v143): the book of the child's mistakes as the account keeps it — kept as it came (a newer site's
+     *  fields in it stay), read through Mistakes.items (cleaned as the site's cleanMbook); none — empty. */
+    var mbook: JsonElement? = null,
+    /** The nicknames on chess sites (the site's v140: Lichess, Chess.com…): by them a game from elsewhere knows the
+     *  child's side («В мои игры»). Up to 10, each up to 40 letters, no repeats (letter case aside); none — no field. */
+    var nicks: MutableList<String>? = null,
     var createdAt: Long = 0,
     var updatedAt: Long = 0,
 ) {
@@ -89,6 +106,35 @@ data class PuzzleResult(val mistakes: Int, val guided: Boolean)
 data class Recorded(val points: Int, val win: Boolean, val rating: Int, val delta: Int, val lesson: Lesson, val lessonDone: Lesson?)
 
 object Progress {
+    // ---------- the books in lessons (site v114/v115) ----------
+    val BOOK_MODES = listOf("p", "off")
+
+    /** How a book goes into the main Solve: "p" — more often, "off" — never, null — as usual. */
+    fun bookMode(p: Player, id: String): String? = p.books[id]?.takeIf { it in BOOK_MODES }
+    /** Set it (null or anything else — as usual). */
+    fun setBookMode(p: Player, id: String, mode: String?, now: Long = System.currentTimeMillis()) {
+        if (mode in BOOK_MODES) p.books[id] = mode!! else p.books.remove(id)
+        p.updatedAt = now
+    }
+    fun setBookFlow(p: Player, w: Int, now: Long = System.currentTimeMillis()) {
+        if (w in 0..Config.BOOK_FLOW_MAX && w != p.bookFlow) { p.bookFlow = w; p.updatedAt = now }
+    }
+
+    /** On load (the phone's file, the account) — as the site's sanitize: the book marks with a known mode only (at most
+     *  200, an id of at most 40), the flow's weight 0…max (else the default), the game rating not below the floor, the
+     *  rated games — ids of games (at most 20). */
+    fun cleanLoaded(p: Player) {
+        val books = LinkedHashMap<String, String>()
+        for ((k, m) in p.books.entries.take(200)) if (m in BOOK_MODES) books[k.take(40)] = m
+        p.books = books
+        if (p.bookFlow !in 0..Config.BOOK_FLOW_MAX) p.bookFlow = Config.BOOK_FLOW
+        if (p.mistakeShare !in Config.DRILL_SHARES) p.mistakeShare = 0
+        p.nicks = cleanNicks(p.nicks.orEmpty()).toMutableList().ifEmpty { null }
+        p.gameRating = maxOf(Config.GAME_RATING_FLOOR, p.gameRating)
+        p.ratedGames = p.ratedGames.filter { RATED_ID.matches(it) }.take(20).toMutableList()
+    }
+    private val RATED_ID = Regex("""^g\w{1,23}$""")
+
     // ---------- openings ----------
     private const val HOUR = 3_600_000L
 
@@ -213,6 +259,37 @@ object Progress {
         val done = closeLesson(p, lesson)
         p.updatedAt = now
         return Recorded(pts, win, p.rating, p.rating - before, done ?: lesson.copy(), done)
+    }
+
+    /** The nicknames as the site keeps them (its cleanNicks): the spaces in each one, up to 40 letters, no repeats
+     *  (letter case aside), up to 10. */
+    fun cleanNicks(v: List<String>): List<String> {
+        val out = mutableListOf<String>(); val seen = HashSet<String>()
+        for (x in v) {
+            val n = x.replace(Regex("""\s+"""), " ").trim().take(40).trim()
+            if (n.isNotEmpty() && seen.add(n.lowercase())) out += n
+            if (out.size >= 10) break
+        }
+        return out
+    }
+    /** The nicknames typed (the player's form): by a comma, a semicolon or a line. */
+    fun nicksOf(typed: String): List<String> = cleanNicks(typed.split(Regex("[,;\n]")))
+
+    /** What a mistake played again changed (the site's recordMistake): its points, the lesson, the lesson it completed. */
+    data class MistakeRecorded(val points: Int, val lesson: Lesson, val lessonDone: Lesson?)
+
+    /** A mistake of the child's own played again («Ошибки», the site's Progress.recordMistake): the points into the player
+     *  and the lesson as a puzzle's (2 / 1 / 0), no rating; the history: k 'm', id «gameId:ply», v the position before the
+     *  mistake, r its theme, m the move of the game («12…Nxe5»), x how it went. */
+    fun recordMistake(p: Player, id: String, fen: String, theme: Int, move: String, result: PuzzleResult, now: Long = System.currentTimeMillis()): MistakeRecorded {
+        val l = lessonOf(p); val pts = pointsFor(result)
+        p.points += pts; l.pts += pts; l.n++; if (pts == Config.POINTS_CLEAN) l.clean++
+        p.history.add(0, HistoryEntry(now, id.take(40), fen, theme, pts, 0, p.rating, k = "m", m = move.take(24),
+            x = if (result.guided) "shown" else if (result.mistakes > 0) "mistakes" else "clean"))
+        while (p.history.size > Config.HISTORY_MAX) p.history.removeAt(p.history.size - 1)
+        val done = closeLesson(p, l)
+        p.updatedAt = now
+        return MistakeRecorded(pts, done ?: l.copy(), done)
     }
 
     /** The lesson is complete when its points reach the goal: returns the finished lesson. */

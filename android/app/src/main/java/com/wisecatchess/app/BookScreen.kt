@@ -27,6 +27,10 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +45,7 @@ import com.wisecatchess.core.Config
 import com.wisecatchess.core.Player
 import com.wisecatchess.core.Progress
 import com.wisecatchess.core.Puzzle
+import com.wisecatchess.core.PuzzlePicker
 
 
 /** The site's result marks (styles.css .vc.c2 / .c1 / .c0): clean ★★, with mistakes ★, along the arrows 🌱. */
@@ -54,10 +59,12 @@ fun markOf(points: Int): Mark = when {
 fun bookColor(b: BookMeta?): Color = b?.color?.let { hexColor(it) } ?: Grey
 
 @OptIn(ExperimentalLayoutApi::class)
-/** One book's page, as on the site (app/volume.js): the cover, "solved s of n, clean c", the solve button and every puzzle as a square. */
+/** One book's page, as on the site (app/volume.js): the cover, "solved s of n, clean c", the solve button, how the book
+ *  goes into «Решать» (as usual / ⭐ more often / 🚫 off — BookModes; moreCount — how many books the player marked ⭐ now)
+ *  and every puzzle as a square. */
 @Composable
-fun BookScreen(book: BookMeta, index: Int, puzzles: List<Puzzle>, player: Player, onSolve: () -> Unit, onBack: () -> Unit,
-               onHome: () -> Unit, onPlayers: () -> Unit) {
+fun BookScreen(book: BookMeta, index: Int, puzzles: List<Puzzle>, player: Player, moreCount: () -> Int, onChanged: () -> Unit,
+               onSolve: () -> Unit, onBack: () -> Unit, onHome: () -> Unit, onPlayers: () -> Unit) {
     BackHandler(onBack = onBack)
     val w = LocalWords.current
     val st = Progress.bookStats(player, puzzles)
@@ -68,6 +75,7 @@ fun BookScreen(book: BookMeta, index: Int, puzzles: List<Puzzle>, player: Player
             Row(Modifier.fillMaxSize().padding(horizontal = pageSide(maxWidth, 1060.dp)), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
                     BookHead(book, index, st, w, onBack, onSolve) { PageBar(player, onPlayers, onHome) }
+                    BookModes(book, player, moreCount, onChanged, w)
                     BookLegend(w)
                 }
                 LazyVerticalGrid(
@@ -96,7 +104,12 @@ fun BookScreen(book: BookMeta, index: Int, puzzles: List<Puzzle>, player: Player
             horizontalArrangement = Arrangement.spacedBy(3.dp),
             verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            item(span = { GridItemSpan(maxLineSpan) }) { BookHead(book, index, st, w, onBack, onSolve) { PageBar(player, onPlayers, onHome) } }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column {
+                    BookHead(book, index, st, w, onBack, onSolve) { PageBar(player, onPlayers, onHome) }
+                    BookModes(book, player, moreCount, onChanged, w)
+                }
+            }
             itemsIndexed(puzzles, key = { _, z -> z.id }) { _, z ->
                 val b = player.best[z.id]
                 val m = b?.let { markOf(it) }
@@ -135,6 +148,27 @@ private fun BookHead(book: BookMeta, index: Int, st: Progress.BookStats, w: Word
         ChunkyButton(onClick = onSolve, modifier = Modifier.fillMaxWidth()) {
             Text(w.t("solveBook"), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
         }
+    }
+}
+
+/** How the book goes into «Решать» (the site's .bmode, v114): as usual / ⭐ more often / 🚫 off, and what that means now —
+ *  about N% of a lesson from it (PuzzlePicker.moreShare: the player's flow weight and their ⭐ books). */
+@Composable
+private fun BookModes(book: BookMeta, player: Player, moreCount: () -> Int, onChanged: () -> Unit, w: Words) {
+    var mode by remember(book.id) { mutableStateOf(Progress.bookMode(player, book.id) ?: "") }
+    val names = w.map("bookModes")
+    Column(
+        Modifier.fillMaxWidth().padding(bottom = 12.dp).chunky(Paper, radius = 20.dp).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(w.t("bookModeQ"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+        Segments(listOf("" to (names["0"] ?: ""), "p" to (names["1"] ?: "⭐"), "off" to (names["2"] ?: "🚫")), mode) { m ->
+            Progress.setBookMode(player, book.id, m.ifEmpty { null })
+            mode = Progress.bookMode(player, book.id) ?: ""
+            onChanged()
+        }
+        val pct = Math.round(PuzzlePicker.moreShare(player, moreCount()) * 100).toInt()
+        Text(w.tv("bookModeHint", mode, mode, pct), color = Muted, fontSize = 14.sp, lineHeight = 19.sp)
     }
 }
 

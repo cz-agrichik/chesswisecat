@@ -86,6 +86,8 @@ private val Bad = Color(0xFFD23B55)
 private val FIG = mapOf('K' to '♔', 'Q' to '♕', 'R' to '♖', 'B' to '♗', 'N' to '♘')
 /** The games with Maia — a history row's "address" (the row opens the games' screen, not a page). */
 private const val GAMES = "app:games"
+/** A finished game kept: its view («app:view:<id>»; ✕ there comes back here). */
+private const val VIEW = "app:view:"
 
 private fun figurine(m: String) = m.replace(Regex("(^|[.…])([KQRBN])")) { it.groupValues[1] + FIG[it.groupValues[2][0]] }
     .replace(Regex("=([QRBN])")) { "=" + FIG[it.groupValues[1][0]] }
@@ -107,7 +109,7 @@ private fun resColour(points: Int) = when {
  * game with Maia (k 'g') — by its name if it has one (Maia's level after it), a tap opens the games (onGames).
  */
 @Composable
-fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit, onPlayers: () -> Unit, onGames: () -> Unit = {}) {
+fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit, onPlayers: () -> Unit, onGames: () -> Unit = {}, onView: (String) -> Unit = {}) {
     BackHandler(onBack = onBack)
     val w = LocalWords.current
     val uri = LocalUriHandler.current
@@ -132,13 +134,20 @@ fun HistoryScreen(player: Player, content: Content, onBack: () -> Unit, onPlayer
             }
             if (open) item(key = "l$day") {
                 Column(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(horizontal = 10.dp, vertical = 4.dp)) {
-                    items.forEachIndexed { i, e ->
+                    // a game begun and finished this day: only its end (how it went, «Просмотр») — the site's v114
+                    val ended = items.filter { it.k == "g" && it.v != "start" }.map { it.id }.toSet()
+                    items.filter { it.k in KNOWN && !(it.k == "g" && it.v == "start" && it.id in ended) }.forEachIndexed { i, e ->
                         if (i > 0) Box(Modifier.fillMaxWidth().height(2.dp).drawBehind {
                             drawLine(Grey, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), strokeWidth = size.height,
                                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
                         })
-                        EntryRow(e, content, w, time.format(Instant.ofEpochMilli(e.t).atZone(zone)), gameName = { id -> Games.of(player, id)?.nm }) { url ->
-                            if (url == GAMES) onGames() else uri.openUri(url)
+                        EntryRow(e, content, w, time.format(Instant.ofEpochMilli(e.t).atZone(zone)), gameName = { id -> Games.of(player, id)?.nm },
+                            gameDone = { id -> Games.of(player, id)?.finished == true }) { url ->
+                            when {
+                                url == GAMES -> onGames()
+                                url.startsWith(VIEW) -> onView(url.removePrefix(VIEW))
+                                else -> uri.openUri(url)
+                            }
                         }
                     }
                 }
@@ -361,18 +370,24 @@ private fun BooksBody(h: List<HistoryEntry>, q: HistoryStats.Period, now: Long, 
     Legend(w)
 }
 
-/** A day's totals: all its stars; puzzles by result (c2 ★★ / c1 ★ / c0 🌱) and their stars; openings (cards: ok /
- *  fail / met; runs) and their stars. A hand-set rating and a game give no stars. */
+/** A day's totals: all its stars; puzzles by result (c2 ★★ / c1 ★ / c0 🌱) and their stars; the child's mistakes played
+ *  again (the site's «Ошибки», k 'm': m2 at once / m1 with a slip / m0 by the arrows) and their stars; openings (cards:
+ *  ok / fail / met; runs) and their stars. A hand-set rating and a game give no stars; a kind this app doesn't know —
+ *  not counted. */
 private class DayStats(items: List<HistoryEntry>) {
     var stars = 0; var pz = 0; var pzStars = 0; var c2 = 0; var c1 = 0; var c0 = 0
+    var mk = 0; var mkStars = 0; var m2 = 0; var m1 = 0; var m0 = 0
     var op = 0; var opStars = 0; var ok = 0; var fail = 0; var met = 0; var run = 0
     init {
         for (e in items) {
-            if (e.k == "r" || e.k == "g") continue
+            if (e.k !in KNOWN || e.k == "r" || e.k == "g") continue
             stars += e.s
             if (e.k == null) {
                 pz++; pzStars += e.s
                 if (e.s >= Config.POINTS_CLEAN) c2++ else if (e.s >= Config.POINTS_WITH_MISTAKES) c1++ else c0++
+            } else if (e.k == "m") {
+                mk++; mkStars += e.s
+                when (e.x) { "clean" -> m2++; "mistakes" -> m1++; else -> m0++ }
             } else {
                 op++; opStars += e.s
                 when { e.k == "o" -> run++; e.x == "fail" -> fail++; e.x == "shown" -> met++; else -> ok++ }
@@ -381,15 +396,19 @@ private class DayStats(items: List<HistoryEntry>) {
     }
 }
 
-/** The day: its name and ⭐; under it "Задачи 5: ★★ 3 · ★ 1 — ⭐ 7", "Дебюты 2: ✓ 1 · 🌱 1 — ⭐ 1" (the stars of each
- *  kind only when the day has both) and the rating from the day's start to its end. */
+/** The history's kinds this app draws: a puzzle (none), an opening run ('o') and card ('d'), a hand-set rating ('r'), a
+ *  game ('g'), a mistake played again ('m'); a newer site's kind — not shown (not as a hand-set rating). */
+private val KNOWN = setOf(null, "o", "d", "r", "g", "m")
+
+/** The day: its name and ⭐; under it "Задачи 5: ★★ 3 · ★ 1 — ⭐ 7", "Ошибки 2: ★★ 1 · 🌱 1 — ⭐ 2", "Дебюты 2: ✓ 1 ·
+ *  🌱 1 — ⭐ 1" (the stars of each kind only when the day has more than one) and the rating from the day's start to its end. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DayHead(name: String, items: List<HistoryEntry>, w: Words, open: Boolean, onToggle: () -> Unit) {
     val s = remember(items) { DayStats(items) }
     val first = items.last(); val last = items.first()
     val r0 = first.ratingAfter - first.d; val r1 = last.ratingAfter
-    val both = s.pz > 0 && s.op > 0
+    val both = listOf(s.pz, s.mk, s.op).count { it > 0 } > 1
     // a day folds (the site's details.hday): its head is a big button — a round ▸ on the left that turns when open,
     // the head lit up then
     val turn by animateFloatAsState(if (open) 90f else 0f, label = "day")
@@ -427,6 +446,10 @@ private fun DayHead(name: String, items: List<HistoryEntry>, w: Words, open: Boo
                 line(w.t("histDayPuzzles"), s.pz, listOf(Triple(s.c2, "★★", Good), Triple(s.c1, "★", Mid), Triple(s.c0, "🌱", Bad)), s.pzStars),
                 color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, modifier = small,
             )
+            if (s.mk > 0) Text(
+                line(w.t("mkSection"), s.mk, listOf(Triple(s.m2, "★★", Good), Triple(s.m1, "★", Mid), Triple(s.m0, "🌱", Bad)), s.mkStars),
+                color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, modifier = small,
+            )
             if (s.op > 0) Text(
                 line(w.t("histDayOpenings"), s.op, listOf(Triple(s.ok, "✓", Good), Triple(s.fail, "✗", Bad), Triple(s.met, "🌱", Muted), Triple(s.run, "▶", Muted)), s.opStars),
                 color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, modifier = small,
@@ -444,15 +467,16 @@ private fun DayHead(name: String, items: List<HistoryEntry>, w: Words, open: Boo
 
 /** One row, the same for every kind: time, icon, what (and how it went below), the stars, the rating change. */
 @Composable
-private fun EntryRow(e: HistoryEntry, content: Content, w: Words, time: String, gameName: (String) -> String?, open: (String) -> Unit) {
+private fun EntryRow(e: HistoryEntry, content: Content, w: Words, time: String, gameName: (String) -> String?, gameDone: (String) -> Boolean,
+                     open: (String) -> Unit) {
     val book = content.index.books.firstOrNull { it.id == e.v }
     val opening = content.index.openings.firstOrNull { it.id == e.id }
     val url: String? = when (e.k) {
         null -> "https://lichess.org/training/" + URLEncoder.encode(e.id, "UTF-8")
-        "d" -> e.v.takeIf { it.split(' ').size >= 4 }?.let { fen ->
+        "d", "m" -> e.v.takeIf { it.split(' ').size >= 4 }?.let { fen ->
             "https://lichess.org/analysis/standard/" + fen.replace(' ', '_') + "?color=" + (if (fen.split(' ')[1] == "b") "black" else "white")
         }
-        "g" -> GAMES
+        "g" -> if (gameDone(e.id)) VIEW + e.id else GAMES   // a finished game — its view; one being played — the games (to go on)
         else -> null
     }
     val openingIcon: @Composable () -> Unit = { OpeningIcon(opening, 20.dp, 16.sp) }
@@ -484,17 +508,31 @@ private fun EntryRow(e: HistoryEntry, content: Content, w: Words, time: String, 
             else (w.map("gameResult")[e.v] ?: e.v) + (e.x?.let { x -> w.map("gameEnd")[x]?.let { " · $it" } } ?: "")
             val icon = if (e.v == "start") (if (e.m == "b") "♚" else "♔") else when (e.v) { "win" -> "🏆"; "loss" -> "🙀"; else -> "🤝" }
             val nm = gameName(e.id)
+            // the end of a finished game: «👁 Просмотр» in place of the stars and the rating change (a game moves neither)
+            val view: (@Composable () -> Unit)? = if (e.v != "start" && gameDone(e.id)) { {
+                Text("👁 ${w.t("gvView")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Paper2).clickable { open(VIEW + e.id) }
+                        .padding(horizontal = 10.dp, vertical = 6.dp))
+            } } else null
             HRow(time, url, open, icon = { Text(icon, fontSize = 16.sp, color = Ink, textAlign = TextAlign.Center) },
                 title = buildAnnotatedString {
                     if (nm == null) append(w.t("histGame", e.r))
                     else { append(nm); withStyle(SpanStyle(color = Muted, fontWeight = FontWeight.Bold)) { append("\u00A0(${w.t("gamesVs", e.r)})") } }
-                }, sub = text, subColour = res, stars = null)
+                }, sub = text, subColour = res, stars = null, trailing = view)
         }
-        else -> HRow(   // 'r': the rating set by hand (old histories)
+        "m" -> {   // a mistake of the child's own played again (the site's «Ошибки»): its theme, the move of the game, how it went now
+            val mv = figurine(e.m ?: "")
+            HRow(time, url, open, icon = { Text("❓", fontSize = 15.sp, textAlign = TextAlign.Center) },
+                title = buildAnnotatedString { append(w.map("mkThemes")[e.r.toString()] ?: w.t("mkSection")) },
+                sub = w.t(when (e.x) { "clean" -> "histMkClean"; "mistakes" -> "histMkSlip"; else -> "histMkShown" }, mv),
+                subColour = when (e.x) { "clean" -> Good; "shown" -> plain; else -> Bad }, stars = e.s)
+        }
+        "r" -> HRow(   // the rating set by hand (old histories)
             time, url, open, icon = { Text("✏️", fontSize = 15.sp, textAlign = TextAlign.Center) },
             title = buildAnnotatedString { withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(w.t("histRatingSet")) } },
             sub = "🏅 ${e.r} → ${e.ratingAfter}", subColour = plain, stars = null, delta = e.d,
         )
+        else -> {}   // a kind of a newer site: not shown (the list skips it too)
     }
 }
 
@@ -504,7 +542,7 @@ private fun EntryRow(e: HistoryEntry, content: Content, w: Words, time: String, 
 @Composable
 private fun HRow(
     time: String, url: String?, open: (String) -> Unit, icon: @Composable () -> Unit,
-    title: AnnotatedString, sub: String, subColour: Color, stars: Int?, delta: Int? = null,
+    title: AnnotatedString, sub: String, subColour: Color, stars: Int?, delta: Int? = null, trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         Modifier.fillMaxWidth().let { if (url != null) it.clickable { open(url) } else it }.padding(vertical = 8.dp),
@@ -516,6 +554,7 @@ private fun HRow(
             Text(title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(sub, color = subColour, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 16.sp)
         }
+        if (trailing != null) { trailing(); return@Row }
         val d = delta
         val deltaText = d?.let { "${signed(it)}\u00A0🏅" }
         val deltaColour = when { d == null -> Ink; d > 0 -> Up; d < 0 -> Down; else -> Ink }
