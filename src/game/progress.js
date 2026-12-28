@@ -21,7 +21,7 @@ const Progress = (function () {
   /** A game the child played elsewhere (Lichess, a club, a PGN — «В мои игры», app/game.js), not with Maia: its id
       'g_…' (a game with Maia — 'g' and the time in base 36, never «_»); e — the opponent's Elo, me — the child's
       (600…2600, as Maia's levels: the analysis counts with them), op — the opponent's name, oe / ye — the Elo as
-      written (none — not known), src — where from ('pgn' | 'lichess:<id>'). */
+      written (none — not known), src — where from ('pgn' | 'lichess:<id>' | 'chesscom:live|daily:<id>'). */
   const isOuterGame = g => !!g && typeof g.id === 'string' && g.id.startsWith('g_');
   const BOOK_MODES = ['p', 'off'];   // a book in lessons: more often / switched off (player.books)
   const validFlow = x => Number.isInteger(x) && x >= 0 && x <= CONFIG.bookPick.max;   // player.bookFlow
@@ -435,7 +435,7 @@ const Progress = (function () {
     const op = typeof g.op === 'string' ? g.op.replace(/\s+/g, ' ').trim().slice(0, 60).trim() : '';
     if (op) out.op = op;
     for (const k of ['oe', 'ye']) { const v = int(g[k], 0); if (v > 0 && v <= 4000) out[k] = v; }
-    if (typeof g.src === 'string' && /^(pgn|lichess:[A-Za-z0-9]{8})$/.test(g.src)) out.src = g.src;
+    if (typeof g.src === 'string' && /^(pgn|lichess:[A-Za-z0-9]{8}|chesscom:(live|daily):\d{1,15})$/.test(g.src)) out.src = g.src;
     return out;
   }
   /** «В мои игры»: a game the child played elsewhere, finished (res, why), into the games — by when it was played

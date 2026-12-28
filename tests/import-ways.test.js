@@ -1,6 +1,6 @@
 /* «Анализ партии» — the ways in and the way out (app/game.js):
    - a PGN pasted as text (whose moves — asked, as a file);
-   - Lichess by a login (public games, no sign-in; the requests here answered by the test): the count by speed, a page
+   - Lichess and Chess.com by a login (public games, no sign-in; the requests here answered by the test): the count by speed, a page
      at a time, each game with whom / when / which speed / how it went; ticked by hand; an aborted or Chess960 one —
      not shown; opened ones — «уже открыта», not again; the login's side — the child's;
    - the player's nicknames (players.js, kept in the progress: Progress.cleanNicks);
@@ -39,6 +39,28 @@ module.exports = {
       return u === 'tema_chess' ? r.fulfill({ contentType: 'application/json', body: JSON.stringify({ id: 'tema_chess', username: 'Tema_chess', count: { all: 4 }, perfs: { blitz: { games: 3 }, rapid: { games: 1 } } }) })
         : r.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"Not found"}' });
     });
+    // Chess.com (Published-Data API): the profile, the stats, the monthly archives, a month's games
+    const CCM = 'https://api.chess.com/pub/player/tema_chess/games/';
+    const ccPgn = (w, b, r, term) => `[Event "Live Chess"]\n[Site "Chess.com"]\n[White "${w}"]\n[Black "${b}"]\n[Result "${r}"]\n[ECO "C57"]\n[ECOUrl "https://www.chess.com/openings/Italian-Game-Two-Knights-Defense-Fried-Liver-Attack"]\n[Termination "${term}"]\n\n`
+      + '1. e4 {[%clk 0:04:59.9]} 1... e5 {[%clk 0:04:58]} 2. Nf3 {[%clk 0:04:57]} 2... Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Nxf7 Kxf7 7. Qf3+ Ke8 8. Bxd5 Nd4 9. Qf7# ' + r + '\n';
+    const ccG = (url, tc, cls, end, w, b, wr, br, rules) => ({ url, time_control: tc, time_class: cls, end_time: end, rules: rules || 'chess', rated: true,
+      white: { username: w, rating: 1500, result: wr }, black: { username: b, rating: 1450, result: br }, pgn: ccPgn(w, b, wr === 'win' ? '1-0' : br === 'win' ? '0-1' : '1/2-1/2', wr === 'win' ? `${w} won by checkmate` : 'Game drawn by agreement') });
+    const CC_MONTHS = {
+      '2026/12': [ccG('https://www.chess.com/game/live/111', '300', 'blitz', 1797800000, 'Tema_Chess', 'OppC', 'win', 'checkmated'),
+                  ccG('https://www.chess.com/game/live/999', '300', 'blitz', 1797810000, 'Tema_Chess', 'X960', 'win', 'resigned', 'chess960')],
+      '2026/11': [ccG('https://www.chess.com/game/live/222', '600+5', 'rapid', 1795200000, 'OppD', 'Tema_Chess', 'agreed', 'agreed'),
+                  ccG('https://www.chess.com/game/live/333', '180+2', 'blitz', 1795300000, 'OppE', 'tema_chess', 'win', 'resigned')],
+    };
+    await p.route('https://api.chess.com/pub/player/**', r => {
+      const u = r.request().url(), m = /\/pub\/player\/([^/]+)(\/.*)?$/.exec(u), who = m[1], rest = m[2] || '';
+      if (who !== 'tema_chess') return r.fulfill({ status: 404, contentType: 'application/json', body: '{"code":0,"message":"User not found."}' });
+      const json = o => r.fulfill({ contentType: 'application/json', body: JSON.stringify(o) });
+      if (!rest) return json({ username: 'tema_chess', url: 'https://www.chess.com/member/Tema_Chess', status: 'basic' });
+      if (rest === '/stats') return json({ chess_blitz: { record: { win: 2, loss: 1, draw: 0 } }, chess_rapid: { record: { win: 0, loss: 0, draw: 1 } } });
+      if (rest === '/games/archives') return json({ archives: [CCM + '2026/11', CCM + '2026/12'] });
+      const mm = /\/games\/(\d{4}\/\d{2})$/.exec(rest);
+      return json({ games: (mm && CC_MONTHS[mm[1]]) || [] });
+    });
     await p.route('https://lichess.org/api/games/user/**', r => {
       const url = new URL(r.request().url()); asked.push(url.searchParams.get('perfType'));
       const perf = url.searchParams.get('perfType').split(',');
@@ -63,11 +85,11 @@ module.exports = {
     assert(pasted.c == null && pasted.W === 'Тёма' && pasted.m.split(' ').length === 17, 'pasted: ' + JSON.stringify(pasted).slice(0, 200));
 
     // Lichess: a login not there; then one that is
-    await p.fill('.imli input', 'nobody_here'); await p.click('.imli [type=submit]');
+    await p.fill('.imli[data-site="li"] input', 'nobody_here'); await p.click('.imli[data-site="li"] [type=submit]');
     await p.waitForFunction(() => /нет игрока «nobody_here»/.test((document.querySelector('.lisum') || {}).textContent || ''));
     await p.keyboard.press('Escape');
     await p.waitForFunction(() => !document.querySelector('.lipick'));
-    await p.fill('.imli input', 'tema_chess'); await p.click('.imli [type=submit]');
+    await p.fill('.imli[data-site="li"] input', 'tema_chess'); await p.click('.imli[data-site="li"] [type=submit]');
     await p.waitForSelector('.lipick .liitem');
     const li = await p.evaluate(() => ({ h: document.querySelector('.lipick h2').textContent, sum: document.querySelector('.lisum').textContent,
       perfs: [...document.querySelectorAll('.liperf .segb')].map(b => b.textContent), items: [...document.querySelectorAll('.liitem')].map(i => i.innerText.replace(/\s+/g, ' ')),
@@ -91,7 +113,7 @@ module.exports = {
       'from Lichess: ' + JSON.stringify(lg).slice(0, 300));
     assert(await p.evaluate(() => localStorage.getItem('chesswisecat.lichess.v1').includes('Tema_chess')), 'the login kept');
     // again: the one opened — marked, not picked
-    await p.click('.imli [type=submit]'); await p.waitForSelector('.lipick .liitem');
+    await p.click('.imli[data-site="li"] [type=submit]'); await p.waitForSelector('.lipick .liitem');
     const had = await p.evaluate(() => [...document.querySelectorAll('.liitem')].map(i => [i.classList.contains('had'), i.querySelector('input').disabled, i.querySelector('.lihad').textContent]));
     assert(had[0][0] && had[0][1] && had[0][2] === '✓ уже открыта' && !had[1][0], 'opened before — marked: ' + JSON.stringify(had));
     await p.keyboard.press('Escape');
@@ -162,6 +184,43 @@ module.exports = {
     await p.evaluate(() => App.go('games')); await p.waitForSelector('.games:not(.imports)');
     const mig = await p.evaluate(() => [Progress.current().games.length, App.game.importsOf(Progress.current()).some(x => x.mine), Progress.current().games[2] && [Progress.current().games[2].op, Progress.current().games[2].res, Progress.current().games[2].c]]);
     assert(mig[0] === 3 && !mig[1] && JSON.stringify(mig[2]) === '["X","win","b"]', 'the v140 one carried over: ' + JSON.stringify(mig));
+
+    // Chess.com: a login not there; then one that is — the count by speed (the records), the months read newest first,
+    // Chess960 not shown; a game opened — the login's side; «В мои игры» — its link there
+    await p.evaluate(() => App.go('analysis')); await p.waitForSelector('.imli[data-site="cc"]');
+    assert(await p.evaluate(() => document.querySelector('.imli[data-site="cc"] .imli-l').textContent === '♟ Партии с Chess.com'), 'the Chess.com form');
+    await p.fill('.imli[data-site="cc"] input', 'nobody_here'); await p.click('.imli[data-site="cc"] [type=submit]');
+    await p.waitForFunction(() => /На Chess\.com нет игрока «nobody_here»/.test((document.querySelector('.lisum') || {}).textContent || ''));
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('.lipick'));
+    await p.fill('.imli[data-site="cc"] input', 'Tema_Chess'); await p.click('.imli[data-site="cc"] [type=submit]');
+    await p.waitForSelector('.lipick .liitem');
+    const cc = await p.evaluate(() => ({ h: document.querySelector('.lipick h2').textContent, sum: document.querySelector('.lisum').textContent,
+      perfs: [...document.querySelectorAll('.liperf .segb')].map(b => b.textContent), items: [...document.querySelectorAll('.liitem')].map(i => i.innerText.replace(/\s+/g, ' ')),
+      more: document.querySelector('[data-more]').hidden }));
+    assert(cc.h === 'Партии Tema_Chess на Chess.com' && /^Всего партий: 4\. Показано: 3\./.test(cc.sum) && cc.perfs.join('|') === 'Все · 4|Блиц · 3|Рапид · 1' && cc.items.length === 3
+      && /♔🏆 против OppC \(1450\) .*Блиц 5\+0 · победа · 9 ходов · Italian Game Two Knights Defense Fried Liver Attack/.test(cc.items[0])
+      && /♚🙀 против OppE \(1500\) .*Блиц 3\+2 · поражение/.test(cc.items[1]) && /♚🤝 против OppD \(1500\) .*Рапид 10\+5 · ничья/.test(cc.items[2]) && cc.more,
+      'the Chess.com games: ' + JSON.stringify(cc));
+    await shot(p, 'import-chesscom');
+    await p.click('.liperf .segb[data-perf="rapid"]');
+    await p.waitForFunction(() => document.querySelectorAll('.liitem').length === 1 && /OppD/.test(document.querySelector('.liitem').textContent));
+    await p.click('.liperf .segb[data-perf=""]');
+    await p.waitForFunction(() => document.querySelectorAll('.liitem').length === 3);
+    await p.click('.liitem:first-child input'); await p.click('[data-open]');
+    await p.waitForFunction(() => App.game.importsOf(Progress.current()).some(g => /^chesscom:/.test(g.src || '')));
+    const cg = await p.evaluate(() => App.game.importsOf(Progress.current()).find(g => /^chesscom:/.test(g.src || '')));
+    assert(cg.src === 'chesscom:live:111' && cg.c === 'w' && cg.W === 'Tema_Chess' && cg.B === 'OppC' && cg.R === '1-0' && cg.t0 === 1797800000000 && cg.m.split(' ').length === 17,
+      'from Chess.com: ' + JSON.stringify(cg).slice(0, 300));
+    assert(await p.evaluate(() => localStorage.getItem('chesswisecat.chesscom.v1').includes('Tema_Chess')), 'the Chess.com login kept');
+    await p.evaluate(id => App.viewGame(id), cg.id); await p.waitForSelector('.gview');
+    await p.click('[data-mine]');
+    await p.waitForFunction(() => Progress.current().games.some(g => /^chesscom:/.test(g.src || '')));
+    const g3 = await p.evaluate(() => { const pl = Progress.current(), g = pl.games.find(x => /^chesscom:/.test(x.src || ''));
+      return { g, synced: Progress._sync.sanitize(pl.id, JSON.parse(JSON.stringify(pl))).games.find(x => x.id === g.id), pgn: App.game.pgn(pl, g) }; });
+    assert(g3.g.src === 'chesscom:live:111' && g3.g.why === 'mate' && g3.g.res === 'win' && g3.g.op === 'OppC' && JSON.stringify(g3.synced) === JSON.stringify(g3.g)
+      && /\[Site "https:\/\/www\.chess\.com\/game\/live\/111"\]/.test(g3.pgn), 'the Chess.com game in «Мои игры»: ' + JSON.stringify(g3).slice(0, 500));
+    await p.click('[data-quit]'); await p.waitForSelector('.games:not(.imports)');
+    assert(await p.evaluate(id => /^♟ Chess\.com · /.test(document.querySelector(`.grow[data-gid="${id}"] small:not(.gtime)`).textContent), g3.g.id), 'marked as from Chess.com');
     await p.close();
   },
 };
