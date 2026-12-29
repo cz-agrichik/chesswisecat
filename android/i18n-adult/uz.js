@@ -24,7 +24,7 @@ Texts.add('uz', { name: "Oʻzbekcha" }, ({ plural, pick, pickG, g }) => ({
   doneShown: ['Bu gʻoyani eslab qoling.', 'Endi yechimni bilasiz.', 'Qiyin masala — keyingisi chiqadi.'],
   lessonDone: 'Dars tugadi: barcha ballar yigʻildi.',
   // openings: this build has only the grown-up ones
-  adultOpenings: 'Debyutlar', adultOpeningsSub: 'Oqlar uchun repertuar, rapid 2000 atrofida. Yurishma-yurish oʻrganamiz, beshta jon.',
+  adultOpenings: 'Debyutlar', adultOpeningsSub: 'Debyutlar papkalar boʻyicha — oqlar va qoralar uchun. Yurishma-yurish oʻrganamiz, beshta jon.',
   opStart: (name, c) => `«${name}» debyuti. Siz ${c === 'w' ? 'oqlar' : 'qoralar'} bilan oʻynaysiz.`,
   opYourTurn: ['Sizning yurishingiz.', 'Bu yerda qanday oʻynaymiz?', 'Debyut boʻyicha sizning yurishingiz.'],
   opCorrect: ['Toʻgʻri.', 'Ha, bu bizning yurish.', 'Aynan.', 'Esingizda ekan.'],

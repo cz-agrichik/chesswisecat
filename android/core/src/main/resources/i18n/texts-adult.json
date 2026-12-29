@@ -152,7 +152,7 @@
      "t": "Ανοίγματα"
     },
     "adultOpeningsSub": {
-     "t": "Ρεπερτόριο με τα λευκά για rapid γύρω στο 2000. Μαθαίνουμε κίνηση με κίνηση, πέντε ζωές."
+     "t": "Ανοίγματα σε φακέλους, με τα λευκά και με τα μαύρα. Μαθαίνουμε κίνηση με κίνηση, πέντε ζωές."
     },
     "opStart": {
      "v": {
@@ -663,7 +663,7 @@
      "t": "Openings"
     },
     "adultOpeningsSub": {
-     "t": "A White repertoire for rapid around 2000. Learn it move by move, five lives."
+     "t": "Openings in folders, for White and for Black. Learn them move by move, five lives."
     },
     "opStart": {
      "v": {
@@ -1189,7 +1189,7 @@
      "t": "Aperturas"
     },
     "adultOpeningsSub": {
-     "t": "Repertorio con blancas para partidas rápidas de alrededor de 2000. Se aprende jugada a jugada, cinco vidas."
+     "t": "Aperturas en carpetas, con blancas y con negras. Se aprenden jugada a jugada, cinco vidas."
     },
     "opStart": {
      "v": {
@@ -1715,7 +1715,7 @@
      "t": "Pembukaan"
     },
     "adultOpeningsSub": {
-     "t": "Repertoar Putih untuk rapid sekitar 2000. Dipelajari langkah demi langkah, lima nyawa."
+     "t": "Pembukaan dalam folder, untuk Putih dan untuk Hitam. Dipelajari langkah demi langkah, lima nyawa."
     },
     "opStart": {
      "v": {
@@ -2241,7 +2241,7 @@
      "t": "Дебюттер"
     },
     "adultOpeningsSub": {
-     "t": "Ақтар үшін репертуар, рапид 2000 шамасында. Жүріс-жүрісімен үйренеміз, бес өмір."
+     "t": "Дебюттер папкалар бойынша — ақтар мен қаралар үшін. Жүріс-жүрісімен үйренеміз, бес өмір."
     },
     "opStart": {
      "v": {
@@ -2769,7 +2769,7 @@
      "t": "Дебюты"
     },
     "adultOpeningsSub": {
-     "t": "Репертуар за белых для рапида около 2000. Учим ход за ходом, пять жизней."
+     "t": "Дебюты по папкам — за белых и за чёрных. Учим ход за ходом, пять жизней."
     },
     "opStart": {
      "v": {
@@ -3259,7 +3259,7 @@
      "t": "Debyutlar"
     },
     "adultOpeningsSub": {
-     "t": "Oqlar uchun repertuar, rapid 2000 atrofida. Yurishma-yurish oʻrganamiz, beshta jon."
+     "t": "Debyutlar papkalar boʻyicha — oqlar va qoralar uchun. Yurishma-yurish oʻrganamiz, beshta jon."
     },
     "opStart": {
      "v": {

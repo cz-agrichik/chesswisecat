@@ -9,4 +9,7 @@
 These files sit in the repo so that Play Console can take them from https://wisecatchess.com/android/play-store/
 (nothing on the site links to them).
 
+`listing-adult.json` — the same for the grown-up app «Chess with the Wise Cat» (edition `adult`, angr.wisecatchess.adult;
+Play Console app 4974057787588776529): en-US (default), ru-RU, el-GR, kk, es-419, id — all of them in the console from the first release.
+
 `whatsnew.txt` — the release notes («What's new») of the last release, in Play Console's format (a `<en-US>…</en-US>` block per language, ≤500 characters each): paste it whole into the release notes field.

@@ -24,7 +24,7 @@ Texts.add('es', { name: "Español" }, ({ plural, pick, pickG, g }) => ({
   doneShown: ['Recuerde esta idea.', 'Ahora conoce la solución.', 'Un problema difícil: el siguiente saldrá.'],
   lessonDone: 'Lección completa: se juntaron todos los puntos.',
   // openings: this build has only the grown-up ones
-  adultOpenings: 'Aperturas', adultOpeningsSub: 'Repertorio con blancas para partidas rápidas de alrededor de 2000. Se aprende jugada a jugada, cinco vidas.',
+  adultOpenings: 'Aperturas', adultOpeningsSub: 'Aperturas en carpetas, con blancas y con negras. Se aprenden jugada a jugada, cinco vidas.',
   opStart: (name, c) => `${name}. Usted juega con ${c === 'w' ? 'blancas' : 'negras'}.`,
   opYourTurn: ['Su turno.', '¿Qué jugamos aquí?', 'Su jugada de la apertura.'],
   opCorrect: ['Correcto.', 'Sí, esa es nuestra jugada.', 'Bien.', 'Lo recuerda.'],

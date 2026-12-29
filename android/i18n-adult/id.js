@@ -24,7 +24,7 @@ Texts.add('id', { name: "Indonesia" }, ({ plural, pick, pickG, g }) => ({
   doneShown: ['Ingat ide ini.', 'Sekarang Anda tahu solusinya.', 'Soal yang sulit — yang berikutnya pasti bisa.'],
   lessonDone: 'Pelajaran selesai: semua poin terkumpul.',
   // openings: this build has only the grown-up ones
-  adultOpenings: 'Pembukaan', adultOpeningsSub: 'Repertoar Putih untuk rapid sekitar 2000. Dipelajari langkah demi langkah, lima nyawa.',
+  adultOpenings: 'Pembukaan', adultOpeningsSub: 'Pembukaan dalam folder, untuk Putih dan untuk Hitam. Dipelajari langkah demi langkah, lima nyawa.',
   opStart: (name, c) => `${name}. Anda bermain dengan ${c === 'w' ? 'Putih' : 'Hitam'}.`,
   opYourTurn: ['Giliran Anda.', 'Kita main apa di sini?', 'Langkah Anda dalam pembukaan.'],
   opCorrect: ['Benar.', 'Ya, itu langkah kita.', 'Betul.', 'Anda ingat.'],

@@ -24,7 +24,7 @@ Texts.add('en', { name: "English" }, ({ plural, pick, pickG, g }) => ({
   doneShown: ['Remember this idea.', 'Now you know the solution.', 'A hard one — the next will work out.'],
   lessonDone: 'Lesson complete: all the points are collected.',
   // openings: this build has only the grown-up ones
-  adultOpenings: 'Openings', adultOpeningsSub: 'A White repertoire for rapid around 2000. Learn it move by move, five lives.',
+  adultOpenings: 'Openings', adultOpeningsSub: 'Openings in folders, for White and for Black. Learn them move by move, five lives.',
   opStart: (name, c) => `The ${name}. You play ${c === 'w' ? 'White' : 'Black'}.`,
   opYourTurn: ['Your move.', 'What do we play here?', 'Your move in the opening.'],
   opCorrect: ['Correct.', 'Yes, that is our move.', 'Right.', 'You remember.'],
