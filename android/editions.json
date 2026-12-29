@@ -17,13 +17,18 @@
       "firebaseAppId": "1:993598717242:android:f41e685401a2996915a403"
     },
     "adult": {
-      "label": "Кот учёный",
+      "about": "The grown-up app «Шахматы с Учёным Котом»: all the site's languages, boy / girl → male / female; the name under the icon in the phone's language (src/adult/res/values*/strings.xml).",
+      "label": "@string/app_name",
       "applicationId": "angr.wisecatchess.adult",
       "audience": "adult",
       "langs": [
+        "en",
         "ru",
+        "el",
+        "uz",
         "kk",
-        "uz"
+        "es",
+        "id"
       ],
       "defaultLang": "",
       "genderNeutral": false,
@@ -39,7 +44,9 @@
         "ru",
         "el",
         "uz",
-        "kk"
+        "kk",
+        "es",
+        "id"
       ],
       "defaultLang": "",
       "genderNeutral": true,

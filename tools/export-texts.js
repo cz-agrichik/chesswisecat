@@ -6,7 +6,7 @@
    stand-in arguments; what comes out is a template:
      {0}, {1}…              the arguments
      {L3}                   a random line from list 3: { pick: [...], m: [... boys' extras], f: [... girls'] }
-     {P1:очко|очка|очков}   the plural of argument 1 (ru: one|few|many; en, el, uz, kk: one|other)
+     {P1:очко|очка|очков}   the plural of argument 1 (ru: one|few|many; en, el, uz, kk, es, id: one|other)
      {G:он|она|оно}         by the child's gender (m|f|n)
    The grown-up build (android/editions.json → audience "adult") has its own lines for some keys: android/i18n-adult/*.js
    (the same format as src/i18n, only the keys it changes) → texts-adult.json; the app takes them first there.
@@ -129,7 +129,8 @@ function exportLang(file) {
     if (typeof v === 'function') v = v(...(args || ['{0}', '{1}', '{2}', '{3}', '{4}', '{5}']));   // up to 6 arguments (gvTrickWhy)
     if (Array.isArray(v) && KEEP.has(key)) return { map: Object.fromEntries(v.map((x, i) => [String(i), x])) };
     if (Array.isArray(v)) return { t: list(v) };
-    if (v && typeof v === 'object') return { map: v };
+    // an object's values are words; a value that is a function of a word (lvBegin / lvExp in es, id: «{0} principiante») — a template
+    if (v && typeof v === 'object') return { map: Object.fromEntries(Object.entries(v).map(([k2, x]) => [k2, typeof x === 'function' ? x('{0}') : x])) };
     return { t: String(v) };
   };
   for (const k of KEYS) {

@@ -1,10 +1,2081 @@
 {
  "about": "made by tools/export-texts.js from android/i18n-adult (the grown-up build) — do not edit",
  "langs": {
+  "el": {
+   "words": {
+    "appName": {
+     "t": "Σκάκι με τον Σοφό Γάτο"
+    },
+    "shelf": {
+     "t": "Βιβλία γρίφων"
+    },
+    "hello": {
+     "t": "Καλώς ήρθατε, {0}! Κάθε μάθημα είναι {1} πόντοι. Πατήστε «Λύσε!» όταν είστε έτοιμοι."
+    },
+    "welcomeBack": {
+     "t": "{L0}"
+    },
+    "opponent": {
+     "t": "{L1}"
+    },
+    "side": {
+     "v": {
+      "w": {
+       "t": "Παίζετε με τα λευκά."
+      },
+      "b": {
+       "t": "Παίζετε με τα μαύρα."
+      }
+     }
+    },
+    "findBest": {
+     "t": "{L2}"
+    },
+    "continueTurn": {
+     "t": "{L3}"
+    },
+    "correct": {
+     "t": "{L4} Απαντά ο αντίπαλος…"
+    },
+    "wrong": {
+     "v": {
+      "1": {
+       "t": "{L5} Τελευταία προσπάθεια."
+      },
+      "2": {
+       "t": "{L6}"
+      }
+     }
+    },
+    "guided": {
+     "t": "Οι προσπάθειες τελείωσαν. Ολοκληρώστε με τα πράσινα βέλη."
+    },
+    "guideTurn": {
+     "t": "Κίνηση με το βέλος."
+    },
+    "guideWrong": {
+     "t": "Όχι εκεί — κίνηση με το πράσινο βέλος."
+    },
+    "doneClean": {
+     "t": "{L7}"
+    },
+    "doneMistakes": {
+     "t": "{L8}"
+    },
+    "doneShown": {
+     "t": "{L9}"
+    },
+    "lessonDone": {
+     "t": "Το μάθημα ολοκληρώθηκε: όλοι οι πόντοι μαζεύτηκαν."
+    },
+    "whoSolves": {
+     "t": "Ποιος παίζει;"
+    },
+    "helloName": {
+     "t": "Καλώς ήρθατε! Πώς σας λένε;"
+    },
+    "namePh": {
+     "t": "π.χ. Ανδρέας"
+    },
+    "whoAreYou": {
+     "t": "Άβαταρ"
+    },
+    "genderQ": {
+     "t": "Φύλο"
+    },
+    "genders": {
+     "map": {
+      "m": "Άνδρας",
+      "f": "Γυναίκα",
+      "n": "Δεν έχει σημασία"
+     }
+    },
+    "histEmpty": {
+     "t": "Δεν έχετε λύσει ακόμη γρίφους. Πατήστε «Λύσε!»."
+    },
+    "histDrillShown": {
+     "t": "Γνωριμία με {0}"
+    },
+    "gamesPlayHint": {
+     "t": "Η Μάια στο επίπεδό σας ({0}), το χρώμα τυχαία. Η νίκη ανεβάζει τη βαθμολογία, η ήττα την κατεβάζει."
+    },
+    "gamesCustom": {
+     "t": "Δική σας παρτίδα"
+    },
+    "gamesCustomHint": {
+     "t": "Το επίπεδο της Μάια και το χρώμα τα επιλέγετε εσείς. Δεν επηρεάζει τη βαθμολογία."
+    },
+    "mkTileSub": {
+     "v": {
+      "1": {
+       "t": "1 λάθος από τις παρτίδες σας"
+      },
+      "n": {
+       "t": "{0} {P0:λάθος|λάθη} από τις παρτίδες σας"
+      }
+     }
+    },
+    "mkTileIdle": {
+     "t": "Από τις παρτίδες σας"
+    },
+    "mkEmpty": {
+     "t": "Εδώ θα είναι τα λάθη από τις παρτίδες σας («Οι παρτίδες μου»). Ανοίξτε μια παρτίδα: «Προβολή» → «Ανάλυσε»."
+    },
+    "mkGoal": {
+     "t": "Εδώ στην παρτίδα υπήρξε λάθος. Βρείτε μια καλή κίνηση."
+    },
+    "mkGuided": {
+     "t": "Τα βέλη είναι καλές κινήσεις. Παίξτε οποιαδήποτε."
+    },
+    "mkShownDone": {
+     "t": "Θυμηθείτε αυτή την κίνηση."
+    },
+    "gAllBusy": {
+     "t": "Γίνεται ανάλυση — περιμένετε να τελειώσει."
+    },
+    "impPasteH": {
+     "t": "Επικολλήστε PGN — μία παρτίδα ή περισσότερες"
+    },
+    "impEmpty": {
+     "t": "Καμία ακόμη — ανοίξτε μια παρτίδα παραπάνω."
+    },
+    "toMineQ": {
+     "t": "Ποιος από τους δύο είστε;"
+    },
+    "toMineHint": {
+     "t": "Για να σας αναγνωρίζει μόνο του, γράψτε τα ψευδώνυμά σας στις ρυθμίσεις του παίκτη."
+    },
+    "nicksHint": {
+     "t": "Με κόμματα. Με αυτά σας αναγνωρίζει σε παρτίδες από το Lichess, το Chess.com και από PGN."
+    },
+    "adultOpenings": {
+     "t": "Ανοίγματα"
+    },
+    "adultOpeningsSub": {
+     "t": "Ρεπερτόριο με τα λευκά για rapid γύρω στο 2000. Μαθαίνουμε κίνηση με κίνηση, πέντε ζωές."
+    },
+    "opStart": {
+     "v": {
+      "w": {
+       "t": "Άνοιγμα «{0}». Παίζετε με τα λευκά."
+      },
+      "b": {
+       "t": "Άνοιγμα «{0}». Παίζετε με τα μαύρα."
+      }
+     }
+    },
+    "opYourTurn": {
+     "t": "{L10}"
+    },
+    "opCorrect": {
+     "t": "{L11}"
+    },
+    "opAlt": {
+     "t": "Καλή κίνηση κι αυτή, αλλά μαθαίνουμε άλλη — κίνηση με το βέλος."
+    },
+    "opWrong": {
+     "t": "{L12} ❤ {0}"
+    },
+    "opWrongArrow": {
+     "t": "Όχι αυτή η κίνηση. Η σωστή είναι με το βέλος."
+    },
+    "opTour": {
+     "t": "Οι ζωές τελείωσαν — συνεχίζουμε με τα βέλη."
+    },
+    "opGuided": {
+     "t": "{L13}"
+    },
+    "opMainDone": {
+     "v": {
+      "0": {
+       "t": "Η κύρια γραμμή ολοκληρώθηκε. Επιστρέφουμε στη διακλάδωση."
+      },
+      "b": {
+       "t": "Η κύρια γραμμή μαθεύτηκε. +{0} ⭐ Επιστρέφουμε στη διακλάδωση."
+      }
+     }
+    },
+    "opLineDone": {
+     "v": {
+      "0": {
+       "t": "Η γραμμή ολοκληρώθηκε. Επιστρέφουμε στη διακλάδωση."
+      },
+      "b": {
+       "t": "Η γραμμή μαθεύτηκε. +{0} ⭐ Επιστρέφουμε στη διακλάδωση."
+      }
+     }
+    },
+    "opNextLine": {
+     "t": "{L14}"
+    },
+    "opDone": {
+     "t": "Το άνοιγμα ολοκληρώθηκε. +{0} ⭐"
+    },
+    "drillIntro": {
+     "t": "«{0}». Η κίνηση του αντιπάλου…"
+    },
+    "drillArrow": {
+     "t": "«{0}». Κίνηση με το βέλος — τη θυμόμαστε."
+    },
+    "drillPlay": {
+     "t": "«{0}». Τι παίζουμε εδώ;"
+    },
+    "drillWrong": {
+     "t": "{L15}"
+    },
+    "drillShown": {
+     "t": "{L16}"
+    },
+    "drillGood": {
+     "t": "{L17}"
+    },
+    "drillAfterWrong": {
+     "t": "{L18}"
+    },
+    "drillLearned": {
+     "t": "{L19}"
+    },
+    "drillWay": {
+     "t": "«{0}». Γνωστός δρόμος — προς νέα κίνηση."
+    },
+    "drillRoute": {
+     "t": "{L20}"
+    },
+    "drillReached": {
+     "t": "{L21}"
+    },
+    "drillWrongRoute": {
+     "t": "Όχι αυτή η κίνηση. Δείτε το βέλος — θα επαναλάβουμε αυτόν τον δρόμο."
+    },
+    "drillRouteFail": {
+     "t": "{L22}"
+    },
+    "resAllClean": {
+     "t": "{L23}"
+    },
+    "resUp": {
+     "t": "{L24}"
+    },
+    "resGood": {
+     "t": "{L25}"
+    },
+    "replay": {
+     "t": "Κοιτάξτε προσεκτικά…"
+    },
+    "replayDone": {
+     "t": "{L26}"
+    },
+    "think": {
+     "t": "Σκεφτείτε"
+    }
+   },
+   "lists": {
+    "0": {
+     "pick": [
+      "Καλώς ήρθατε ξανά, {0}.",
+      "{0}, συνεχίζουμε;",
+      "Νέοι γρίφοι σας περιμένουν, {0}.",
+      "Χαίρομαι που σας βλέπω, {0}."
+     ],
+     "m": [],
+     "f": []
+    },
+    "1": {
+     "pick": [
+      "Η κίνηση του αντιπάλου…",
+      "Πρώτα παίζει ο αντίπαλος."
+     ],
+     "m": [],
+     "f": []
+    },
+    "2": {
+     "pick": [
+      "Βρείτε την καλύτερη κίνηση.",
+      "Βρείτε την ισχυρότερη κίνηση.",
+      "Ποια κίνηση είναι η καλύτερη εδώ;"
+     ],
+     "m": [],
+     "f": []
+    },
+    "3": {
+     "pick": [
+      "Σειρά σας.",
+      "Πάλι σειρά σας.",
+      "Συνεχίστε."
+     ],
+     "m": [],
+     "f": []
+    },
+    "4": {
+     "pick": [
+      "Σωστά.",
+      "Ακριβώς.",
+      "Σωστό.",
+      "Καλή κίνηση.",
+      "Ναι."
+     ],
+     "m": [],
+     "f": []
+    },
+    "5": {
+     "pick": [
+      "Όχι αυτή η κίνηση. Δοκιμάστε ξανά.",
+      "Υπάρχει ισχυρότερη κίνηση.",
+      "Όχι ακριβώς. Κοιτάξτε ξανά.",
+      "Ελέγξτε όλα τα κομμάτια."
+     ],
+     "m": [],
+     "f": []
+    },
+    "6": {
+     "pick": [
+      "Όχι αυτή η κίνηση. Δοκιμάστε ξανά.",
+      "Υπάρχει ισχυρότερη κίνηση.",
+      "Όχι ακριβώς. Κοιτάξτε ξανά.",
+      "Ελέγξτε όλα τα κομμάτια."
+     ],
+     "m": [],
+     "f": []
+    },
+    "7": {
+     "pick": [
+      "Χωρίς λάθη.",
+      "Καθαρή λύση.",
+      "Με την πρώτη.",
+      "Εξαιρετικά.",
+      "Άψογα."
+     ],
+     "m": [],
+     "f": []
+    },
+    "8": {
+     "pick": [
+      "Λύθηκε.",
+      "Λύθηκε, έστω και όχι αμέσως.",
+      "Τα καταφέρατε. Τα λάθη είναι μέρος της προπόνησης."
+     ],
+     "m": [],
+     "f": []
+    },
+    "9": {
+     "pick": [
+      "Θυμηθείτε αυτή την ιδέα.",
+      "Τώρα ξέρετε τη λύση.",
+      "Δύσκολος γρίφος — ο επόμενος θα βγει."
+     ],
+     "m": [],
+     "f": []
+    },
+    "10": {
+     "pick": [
+      "Σειρά σας.",
+      "Τι παίζουμε εδώ;",
+      "Η κίνησή σας στο άνοιγμα."
+     ],
+     "m": [],
+     "f": []
+    },
+    "11": {
+     "pick": [
+      "Σωστά.",
+      "Ναι, αυτή είναι η κίνησή μας.",
+      "Σωστό.",
+      "Το θυμάστε."
+     ],
+     "m": [],
+     "f": []
+    },
+    "12": {
+     "pick": [
+      "Αυτή η κίνηση δεν υπάρχει στο άνοιγμα.",
+      "Όχι αυτή η κίνηση."
+     ],
+     "m": [],
+     "f": []
+    },
+    "13": {
+     "pick": [
+      "Ναι.",
+      "Σωστά."
+     ],
+     "m": [],
+     "f": []
+    },
+    "14": {
+     "pick": [
+      "Κι αν ο αντίπαλος απαντήσει αλλιώς;",
+      "Άλλη απάντηση του αντιπάλου — τι παίζουμε;"
+     ],
+     "m": [],
+     "f": []
+    },
+    "15": {
+     "pick": [
+      "Όχι αυτή η κίνηση. Δείτε το βέλος.",
+      "Άλλη κίνηση. Δείχνω τη σωστή."
+     ],
+     "m": [],
+     "f": []
+    },
+    "16": {
+     "pick": [
+      "Νέα κίνηση μαθεύτηκε. Θα τη ρωτήσω σύντομα.",
+      "Άλλη μία κίνηση στη συλλογή."
+     ],
+     "m": [],
+     "f": []
+    },
+    "17": {
+     "pick": [
+      "Ακριβώς. +1 ⭐",
+      "Σωστά. +1 ⭐",
+      "Το θυμάστε. +1 ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "18": {
+     "pick": [
+      "Σημειώθηκε. Θα το επαναλάβουμε.",
+      "Δεν πειράζει, θα το επαναλάβουμε."
+     ],
+     "m": [],
+     "f": []
+    },
+    "19": {
+     "pick": [
+      "Η κίνηση μαθεύτηκε. ⭐",
+      "Αυτή την κίνηση την ξέρετε. ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "20": {
+     "pick": [
+      "Αυτή την κίνηση την ξέρετε.",
+      "Θυμηθείτε τι παίζουμε εδώ.",
+      "Μετά — μια γνωστή κίνηση."
+     ],
+     "m": [],
+     "f": []
+    },
+    "21": {
+     "pick": [
+      "Φτάσαμε. +1 ⭐ Νέα κίνηση…",
+      "Θυμάστε τον δρόμο. +1 ⭐ Τώρα νέα κίνηση."
+     ],
+     "m": [],
+     "f": []
+    },
+    "22": {
+     "pick": [
+      "Αυτή η κίνηση θέλει επανάληψη.",
+      "Θα περάσουμε τον δρόμο άλλη μία φορά."
+     ],
+     "m": [],
+     "f": []
+    },
+    "23": {
+     "pick": [
+      "Όλο το μάθημα χωρίς ούτε ένα λάθος.",
+      "Κανένα λάθος στο μάθημα. Εξαιρετικά."
+     ],
+     "m": [],
+     "f": []
+    },
+    "24": {
+     "pick": [
+      "Η βαθμολογία ανέβηκε. Συνεχίζουμε;",
+      "Η βαθμολογία είναι υψηλότερη από την αρχή του μαθήματος. Επόμενο μάθημα;"
+     ],
+     "m": [],
+     "f": []
+    },
+    "25": {
+     "pick": [
+      "Το μάθημα ολοκληρώθηκε. Τα λάθη είναι μέρος της προπόνησης.",
+      "Καλή δουλειά. Συνεχίζουμε;"
+     ],
+     "m": [],
+     "f": []
+    },
+    "26": {
+     "pick": [
+      "Θυμηθείτε αυτή την ιδέα — θα σας φανεί χρήσιμη.",
+      "Τώρα ξέρετε αυτό το τέχνασμα."
+     ],
+     "m": [],
+     "f": []
+    }
+   }
+  },
+  "en": {
+   "words": {
+    "appName": {
+     "t": "Chess with the Wise Cat"
+    },
+    "shelf": {
+     "t": "Puzzle books"
+    },
+    "hello": {
+     "t": "Hello, {0}! Each lesson is {1} points. Tap «Solve» when you are ready."
+    },
+    "welcomeBack": {
+     "t": "{L0}"
+    },
+    "opponent": {
+     "t": "{L1}"
+    },
+    "side": {
+     "v": {
+      "w": {
+       "t": "You play White."
+      },
+      "b": {
+       "t": "You play Black."
+      }
+     }
+    },
+    "findBest": {
+     "t": "{L2}"
+    },
+    "continueTurn": {
+     "t": "{L3}"
+    },
+    "correct": {
+     "t": "{L4} The opponent replies…"
+    },
+    "wrong": {
+     "v": {
+      "1": {
+       "t": "{L5} Last try."
+      },
+      "2": {
+       "t": "{L6}"
+      }
+     }
+    },
+    "guided": {
+     "t": "No tries left. Finish along the green arrows."
+    },
+    "guideTurn": {
+     "t": "The move along the arrow."
+    },
+    "guideWrong": {
+     "t": "Not there — the move along the green arrow."
+    },
+    "doneClean": {
+     "t": "{L7}"
+    },
+    "doneMistakes": {
+     "t": "{L8}"
+    },
+    "doneShown": {
+     "t": "{L9}"
+    },
+    "lessonDone": {
+     "t": "Lesson complete: all the points are collected."
+    },
+    "whoSolves": {
+     "t": "Who is playing?"
+    },
+    "helloName": {
+     "t": "Hello! What is your name?"
+    },
+    "namePh": {
+     "t": "e.g. Andrew"
+    },
+    "whoAreYou": {
+     "t": "Avatar"
+    },
+    "genderQ": {
+     "t": "Gender"
+    },
+    "genders": {
+     "map": {
+      "m": "Male",
+      "f": "Female",
+      "n": "Doesn't matter"
+     }
+    },
+    "histEmpty": {
+     "t": "No puzzles solved yet. Tap «Solve»."
+    },
+    "histDrillShown": {
+     "t": "Introduced to {0}"
+    },
+    "gamesRating": {
+     "t": "Game rating:"
+    },
+    "gamesPlayHint": {
+     "t": "Maia at your level ({0}), the colour by chance. A win raises the rating, a loss lowers it."
+    },
+    "gamesCustom": {
+     "t": "Custom game"
+    },
+    "gamesCustomHint": {
+     "t": "Maia's level and your colour are up to you. Not rated."
+    },
+    "mkTileSub": {
+     "v": {
+      "1": {
+       "t": "1 mistake from your games"
+      },
+      "n": {
+       "t": "{0} {P0:mistake|mistakes} from your games"
+      }
+     }
+    },
+    "mkTileIdle": {
+     "t": "From your games"
+    },
+    "mkEmpty": {
+     "t": "Mistakes from your games («My games») will be here. Open a game: «View» → «Analyse»."
+    },
+    "mkGoal": {
+     "t": "There was a mistake here in the game. Find a good move."
+    },
+    "mkGuided": {
+     "t": "The arrows are good moves. Play any of them."
+    },
+    "mkShownDone": {
+     "t": "Remember this move."
+    },
+    "gAllBusy": {
+     "t": "An analysis is running — wait until it ends."
+    },
+    "impPasteH": {
+     "t": "Paste a PGN — one game or several"
+    },
+    "impEmpty": {
+     "t": "None yet — open a game above."
+    },
+    "toMineQ": {
+     "t": "Which of them are you?"
+    },
+    "toMineHint": {
+     "t": "To be recognised automatically, add your nicknames in the player's settings."
+    },
+    "nicksHint": {
+     "t": "Separated by commas. By them you are recognised in games from Lichess, Chess.com and PGN."
+    },
+    "adultOpenings": {
+     "t": "Openings"
+    },
+    "adultOpeningsSub": {
+     "t": "A White repertoire for rapid around 2000. Learn it move by move, five lives."
+    },
+    "opStart": {
+     "v": {
+      "w": {
+       "t": "The {0}. You play White."
+      },
+      "b": {
+       "t": "The {0}. You play Black."
+      }
+     }
+    },
+    "opYourTurn": {
+     "t": "{L10}"
+    },
+    "opCorrect": {
+     "t": "{L11}"
+    },
+    "opAlt": {
+     "t": "A good move too, but we learn another — the move along the arrow."
+    },
+    "opWrong": {
+     "t": "{L12} ❤ {0}"
+    },
+    "opWrongArrow": {
+     "t": "Not that move. The right one is along the arrow."
+    },
+    "opTour": {
+     "t": "No lives left — on with the arrows."
+    },
+    "opGuided": {
+     "t": "{L13}"
+    },
+    "opMainDone": {
+     "v": {
+      "0": {
+       "t": "The main line is done. Back to the branch."
+      },
+      "b": {
+       "t": "The main line is learned. +{0} ⭐ Back to the branch."
+      }
+     }
+    },
+    "opLineDone": {
+     "v": {
+      "0": {
+       "t": "The line is done. Back to the branch."
+      },
+      "b": {
+       "t": "The line is learned. +{0} ⭐ Back to the branch."
+      }
+     }
+    },
+    "opNextLine": {
+     "t": "{L14}"
+    },
+    "opDone": {
+     "t": "The whole opening is done. +{0} ⭐"
+    },
+    "drillIntro": {
+     "t": "«{0}». The opponent's move…"
+    },
+    "drillArrow": {
+     "t": "«{0}». The move along the arrow — remember it."
+    },
+    "drillPlay": {
+     "t": "«{0}». What do we play here?"
+    },
+    "drillWrong": {
+     "t": "{L15}"
+    },
+    "drillShown": {
+     "t": "{L16}"
+    },
+    "drillGood": {
+     "t": "{L17}"
+    },
+    "drillAfterWrong": {
+     "t": "{L18}"
+    },
+    "drillLearned": {
+     "t": "{L19}"
+    },
+    "drillWay": {
+     "t": "«{0}». The known way — to a new move."
+    },
+    "drillRoute": {
+     "t": "{L20}"
+    },
+    "drillReached": {
+     "t": "{L21}"
+    },
+    "drillWrongRoute": {
+     "t": "Not that move. See the arrow — we will repeat this way."
+    },
+    "drillRouteFail": {
+     "t": "{L22}"
+    },
+    "resAllClean": {
+     "t": "{L23}"
+    },
+    "resUp": {
+     "t": "{L24}"
+    },
+    "resGood": {
+     "t": "{L25}"
+    },
+    "replay": {
+     "t": "Watch closely…"
+    },
+    "replayDone": {
+     "t": "{L26}"
+    },
+    "think": {
+     "t": "Think"
+    }
+   },
+   "lists": {
+    "0": {
+     "pick": [
+      "Welcome back, {0}.",
+      "{0}, shall we go on?",
+      "New puzzles are waiting, {0}.",
+      "Good to see you, {0}."
+     ],
+     "m": [],
+     "f": []
+    },
+    "1": {
+     "pick": [
+      "The opponent's move…",
+      "The opponent moves first."
+     ],
+     "m": [],
+     "f": []
+    },
+    "2": {
+     "pick": [
+      "Find the best move.",
+      "Find the strongest move.",
+      "What is the best move here?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "3": {
+     "pick": [
+      "Your move.",
+      "Your move again.",
+      "Go on."
+     ],
+     "m": [],
+     "f": []
+    },
+    "4": {
+     "pick": [
+      "Correct.",
+      "Exactly.",
+      "Right.",
+      "A good move.",
+      "Yes."
+     ],
+     "m": [],
+     "f": []
+    },
+    "5": {
+     "pick": [
+      "Not that move. Try again.",
+      "There is a stronger move.",
+      "Not quite. Look again.",
+      "Check every piece."
+     ],
+     "m": [],
+     "f": []
+    },
+    "6": {
+     "pick": [
+      "Not that move. Try again.",
+      "There is a stronger move.",
+      "Not quite. Look again.",
+      "Check every piece."
+     ],
+     "m": [],
+     "f": []
+    },
+    "7": {
+     "pick": [
+      "No mistakes.",
+      "A clean solution.",
+      "First try.",
+      "Excellent.",
+      "Flawless."
+     ],
+     "m": [],
+     "f": []
+    },
+    "8": {
+     "pick": [
+      "Solved.",
+      "Solved, if not at once.",
+      "Done. Mistakes are part of training."
+     ],
+     "m": [],
+     "f": []
+    },
+    "9": {
+     "pick": [
+      "Remember this idea.",
+      "Now you know the solution.",
+      "A hard one — the next will work out."
+     ],
+     "m": [],
+     "f": []
+    },
+    "10": {
+     "pick": [
+      "Your move.",
+      "What do we play here?",
+      "Your move in the opening."
+     ],
+     "m": [],
+     "f": []
+    },
+    "11": {
+     "pick": [
+      "Correct.",
+      "Yes, that is our move.",
+      "Right.",
+      "You remember."
+     ],
+     "m": [],
+     "f": []
+    },
+    "12": {
+     "pick": [
+      "That move is not in the opening.",
+      "Not that move."
+     ],
+     "m": [],
+     "f": []
+    },
+    "13": {
+     "pick": [
+      "Yes.",
+      "Correct."
+     ],
+     "m": [],
+     "f": []
+    },
+    "14": {
+     "pick": [
+      "And if the opponent replies differently?",
+      "Another reply of the opponent — what do we play?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "15": {
+     "pick": [
+      "Not that move. See the arrow.",
+      "Another move. Here is the right one."
+     ],
+     "m": [],
+     "f": []
+    },
+    "16": {
+     "pick": [
+      "A new move learned. I will ask it soon.",
+      "One more move in the bag."
+     ],
+     "m": [],
+     "f": []
+    },
+    "17": {
+     "pick": [
+      "Exactly. +1 ⭐",
+      "Correct. +1 ⭐",
+      "You remember. +1 ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "18": {
+     "pick": [
+      "Noted. We will repeat it later.",
+      "Never mind, we will repeat it."
+     ],
+     "m": [],
+     "f": []
+    },
+    "19": {
+     "pick": [
+      "Move learned. ⭐",
+      "You know this move. ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "20": {
+     "pick": [
+      "You know this move.",
+      "Recall how we play here.",
+      "Next — a known move."
+     ],
+     "m": [],
+     "f": []
+    },
+    "21": {
+     "pick": [
+      "Made it. +1 ⭐ A new move…",
+      "You remember the way. +1 ⭐ Now a new move."
+     ],
+     "m": [],
+     "f": []
+    },
+    "22": {
+     "pick": [
+      "This move needs repeating.",
+      "We will walk the way once more."
+     ],
+     "m": [],
+     "f": []
+    },
+    "23": {
+     "pick": [
+      "The whole lesson without a single mistake.",
+      "Not one mistake in the lesson. Excellent."
+     ],
+     "m": [],
+     "f": []
+    },
+    "24": {
+     "pick": [
+      "The rating went up. Shall we go on?",
+      "The rating is higher than at the start of the lesson. Next lesson?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "25": {
+     "pick": [
+      "Lesson complete. Mistakes are part of training.",
+      "Good work. Shall we go on?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "26": {
+     "pick": [
+      "Remember this idea — it will come in handy.",
+      "Now you know this trick."
+     ],
+     "m": [],
+     "f": []
+    }
+   }
+  },
+  "es": {
+   "words": {
+    "appName": {
+     "t": "Ajedrez con el Gato Sabio"
+    },
+    "shelf": {
+     "t": "Libros de problemas"
+    },
+    "hello": {
+     "t": "¡Hola, {0}! Cada lección son {1} puntos. Toque «Resolver» cuando esté listo."
+    },
+    "welcomeBack": {
+     "t": "{L0}"
+    },
+    "opponent": {
+     "t": "{L1}"
+    },
+    "side": {
+     "v": {
+      "w": {
+       "t": "Usted juega con blancas."
+      },
+      "b": {
+       "t": "Usted juega con negras."
+      }
+     }
+    },
+    "findBest": {
+     "t": "{L2}"
+    },
+    "continueTurn": {
+     "t": "{L3}"
+    },
+    "correct": {
+     "t": "{L4} Responde el rival…"
+    },
+    "wrong": {
+     "v": {
+      "1": {
+       "t": "{L5} Último intento."
+      },
+      "2": {
+       "t": "{L6}"
+      }
+     }
+    },
+    "guided": {
+     "t": "Se acabaron los intentos. Termine siguiendo las flechas verdes."
+    },
+    "guideTurn": {
+     "t": "La jugada de la flecha."
+    },
+    "guideWrong": {
+     "t": "Ahí no: la jugada de la flecha verde."
+    },
+    "doneClean": {
+     "t": "{L7}"
+    },
+    "doneMistakes": {
+     "t": "{L8}"
+    },
+    "doneShown": {
+     "t": "{L9}"
+    },
+    "lessonDone": {
+     "t": "Lección completa: se juntaron todos los puntos."
+    },
+    "whoSolves": {
+     "t": "¿Quién juega?"
+    },
+    "helloName": {
+     "t": "¡Bienvenido! ¿Cómo se llama?"
+    },
+    "namePh": {
+     "t": "por ejemplo, Andrés"
+    },
+    "whoAreYou": {
+     "t": "Avatar"
+    },
+    "genderQ": {
+     "t": "Sexo"
+    },
+    "genders": {
+     "map": {
+      "m": "Masculino",
+      "f": "Femenino",
+      "n": "No importa"
+     }
+    },
+    "histEmpty": {
+     "t": "Todavía no hay problemas resueltos. Toque «Resolver»."
+    },
+    "histDrillShown": {
+     "t": "Primera vez: {0}"
+    },
+    "gamesPlayHint": {
+     "t": "Maia en su nivel ({0}), el color al azar. Ganar sube el rating; perder lo baja."
+    },
+    "gamesCustom": {
+     "t": "Partida libre"
+    },
+    "gamesCustomHint": {
+     "t": "Usted elige el nivel de Maia y su color. No afecta al rating."
+    },
+    "mkTileSub": {
+     "v": {
+      "1": {
+       "t": "1 error de sus partidas"
+      },
+      "n": {
+       "t": "{0} {P0:error|errores} de sus partidas"
+      }
+     }
+    },
+    "mkTileIdle": {
+     "t": "De sus partidas"
+    },
+    "mkEmpty": {
+     "t": "Aquí van a estar los errores de sus partidas («Mis partidas»). Abra una partida: «Ver» → «Analizar»."
+    },
+    "mkGoal": {
+     "t": "Aquí hubo un error en la partida. Encuentre una buena jugada."
+    },
+    "mkGuided": {
+     "t": "Las flechas son buenas jugadas. Juegue cualquiera."
+    },
+    "mkShownDone": {
+     "t": "Recuerde esta jugada."
+    },
+    "gAllBusy": {
+     "t": "Hay un análisis en marcha: espere a que termine."
+    },
+    "impAbout": {
+     "t": "Abra cualquier partida (un archivo PGN, texto PGN o desde Lichess y Chess.com con el usuario) y analícela: el nivel de cada lado, los errores, las buenas jugadas, la historia de la partida. Estas partidas son solo para analizar. Puede mandar su propia partida «A mis partidas» (un botón en la lista y en la vista): así sus errores pasan a «Errores» y a las lecciones."
+    },
+    "impPasteH": {
+     "t": "Pegue un PGN: una partida o varias"
+    },
+    "impEmpty": {
+     "t": "Todavía ninguna: abra una partida arriba."
+    },
+    "toMineQ": {
+     "t": "¿Cuál de ellos es usted?"
+    },
+    "toMineHint": {
+     "t": "Para que lo reconozca solo, escriba sus nombres de usuario en la configuración del jugador."
+    },
+    "nicksHint": {
+     "t": "Separados por comas. Con ellos se lo reconoce en partidas de Lichess, Chess.com y PGN."
+    },
+    "liBad": {
+     "t": "Escriba un usuario de Lichess: letras latinas, números, _ y -."
+    },
+    "liFail": {
+     "t": "Lichess no respondió. Intente de nuevo un poco más tarde."
+    },
+    "liTotal": {
+     "t": "Partidas en total: {0}. Mostradas: {1}. Marque las que quiera abrir."
+    },
+    "ccBad": {
+     "t": "Escriba un usuario de Chess.com: letras latinas, números, _ y -."
+    },
+    "ccFail": {
+     "t": "Chess.com no respondió. Intente de nuevo un poco más tarde."
+    },
+    "adultOpenings": {
+     "t": "Aperturas"
+    },
+    "adultOpeningsSub": {
+     "t": "Repertorio con blancas para partidas rápidas de alrededor de 2000. Se aprende jugada a jugada, cinco vidas."
+    },
+    "opStart": {
+     "v": {
+      "w": {
+       "t": "{0}. Usted juega con blancas."
+      },
+      "b": {
+       "t": "{0}. Usted juega con negras."
+      }
+     }
+    },
+    "opYourTurn": {
+     "t": "{L10}"
+    },
+    "opCorrect": {
+     "t": "{L11}"
+    },
+    "opAlt": {
+     "t": "También es buena, pero aprendemos otra: la jugada de la flecha."
+    },
+    "opWrong": {
+     "t": "{L12} ❤ {0}"
+    },
+    "opWrongArrow": {
+     "t": "No es esa jugada. La correcta está en la flecha."
+    },
+    "opTour": {
+     "t": "Se acabaron las vidas: seguimos con las flechas."
+    },
+    "opGuided": {
+     "t": "{L13}"
+    },
+    "opMainDone": {
+     "v": {
+      "0": {
+       "t": "Línea principal terminada. Volvemos a la bifurcación."
+      },
+      "b": {
+       "t": "Línea principal aprendida. +{0} ⭐ Volvemos a la bifurcación."
+      }
+     }
+    },
+    "opLineDone": {
+     "v": {
+      "0": {
+       "t": "Línea terminada. Volvemos a la bifurcación."
+      },
+      "b": {
+       "t": "Línea aprendida. +{0} ⭐ Volvemos a la bifurcación."
+      }
+     }
+    },
+    "opNextLine": {
+     "t": "{L14}"
+    },
+    "opDone": {
+     "t": "Apertura completa. +{0} ⭐"
+    },
+    "drillIntro": {
+     "t": "«{0}». La jugada del rival…"
+    },
+    "drillArrow": {
+     "t": "«{0}». La jugada de la flecha: recuérdela."
+    },
+    "drillPlay": {
+     "t": "«{0}». ¿Qué jugamos aquí?"
+    },
+    "drillWrong": {
+     "t": "{L15}"
+    },
+    "drillShown": {
+     "t": "{L16}"
+    },
+    "drillGood": {
+     "t": "{L17}"
+    },
+    "drillAfterWrong": {
+     "t": "{L18}"
+    },
+    "drillLearned": {
+     "t": "{L19}"
+    },
+    "drillWay": {
+     "t": "«{0}». Un camino conocido hasta una jugada nueva."
+    },
+    "drillRoute": {
+     "t": "{L20}"
+    },
+    "drillReached": {
+     "t": "{L21}"
+    },
+    "drillWrongRoute": {
+     "t": "No es esa jugada. Mire la flecha: repetiremos este camino."
+    },
+    "drillRouteFail": {
+     "t": "{L22}"
+    },
+    "resAllClean": {
+     "t": "{L23}"
+    },
+    "resUp": {
+     "t": "{L24}"
+    },
+    "resGood": {
+     "t": "{L25}"
+    },
+    "replay": {
+     "t": "Mire con atención…"
+    },
+    "replayDone": {
+     "t": "{L26}"
+    },
+    "think": {
+     "t": "Piense"
+    }
+   },
+   "lists": {
+    "0": {
+     "pick": [
+      "Qué bueno verlo de nuevo, {0}.",
+      "{0}, ¿seguimos?",
+      "Hay problemas nuevos, {0}.",
+      "Me alegra verlo, {0}."
+     ],
+     "m": [],
+     "f": []
+    },
+    "1": {
+     "pick": [
+      "La jugada del rival…",
+      "Primero juega el rival."
+     ],
+     "m": [],
+     "f": []
+    },
+    "2": {
+     "pick": [
+      "Encuentre la mejor jugada.",
+      "Encuentre la jugada más fuerte.",
+      "¿Cuál es la mejor jugada aquí?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "3": {
+     "pick": [
+      "Su turno.",
+      "Otra vez su turno.",
+      "Continúe."
+     ],
+     "m": [],
+     "f": []
+    },
+    "4": {
+     "pick": [
+      "Correcto.",
+      "Exacto.",
+      "Bien.",
+      "Buena jugada.",
+      "Sí."
+     ],
+     "m": [],
+     "f": []
+    },
+    "5": {
+     "pick": [
+      "No es esa jugada. Intente otra vez.",
+      "Hay una jugada más fuerte.",
+      "No del todo. Mire otra vez.",
+      "Revise todas las piezas."
+     ],
+     "m": [],
+     "f": []
+    },
+    "6": {
+     "pick": [
+      "No es esa jugada. Intente otra vez.",
+      "Hay una jugada más fuerte.",
+      "No del todo. Mire otra vez.",
+      "Revise todas las piezas."
+     ],
+     "m": [],
+     "f": []
+    },
+    "7": {
+     "pick": [
+      "Sin errores.",
+      "Una solución limpia.",
+      "Al primer intento.",
+      "Excelente.",
+      "Impecable."
+     ],
+     "m": [],
+     "f": []
+    },
+    "8": {
+     "pick": [
+      "Resuelto.",
+      "Resuelto, aunque no de inmediato.",
+      "Lo logró. Los errores son parte del entrenamiento."
+     ],
+     "m": [],
+     "f": []
+    },
+    "9": {
+     "pick": [
+      "Recuerde esta idea.",
+      "Ahora conoce la solución.",
+      "Un problema difícil: el siguiente saldrá."
+     ],
+     "m": [],
+     "f": []
+    },
+    "10": {
+     "pick": [
+      "Su turno.",
+      "¿Qué jugamos aquí?",
+      "Su jugada de la apertura."
+     ],
+     "m": [],
+     "f": []
+    },
+    "11": {
+     "pick": [
+      "Correcto.",
+      "Sí, esa es nuestra jugada.",
+      "Bien.",
+      "Lo recuerda."
+     ],
+     "m": [],
+     "f": []
+    },
+    "12": {
+     "pick": [
+      "Esa jugada no está en la apertura.",
+      "No es esa jugada."
+     ],
+     "m": [],
+     "f": []
+    },
+    "13": {
+     "pick": [
+      "Sí.",
+      "Correcto."
+     ],
+     "m": [],
+     "f": []
+    },
+    "14": {
+     "pick": [
+      "¿Y si el rival responde de otra manera?",
+      "Otra respuesta del rival: ¿qué jugamos?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "15": {
+     "pick": [
+      "No es esa jugada. Mire la flecha.",
+      "Es otra jugada. Le muestro la correcta."
+     ],
+     "m": [],
+     "f": []
+    },
+    "16": {
+     "pick": [
+      "Jugada nueva aprendida. Pronto se la pregunto.",
+      "Una jugada más en la colección."
+     ],
+     "m": [],
+     "f": []
+    },
+    "17": {
+     "pick": [
+      "Exacto. +1 ⭐",
+      "Correcto. +1 ⭐",
+      "Lo recuerda. +1 ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "18": {
+     "pick": [
+      "Anotado. La repetiremos después.",
+      "No importa, la repetiremos."
+     ],
+     "m": [],
+     "f": []
+    },
+    "19": {
+     "pick": [
+      "Jugada aprendida. ⭐",
+      "Usted conoce esta jugada. ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "20": {
+     "pick": [
+      "Usted conoce esta jugada.",
+      "Recuerde qué jugamos aquí.",
+      "Sigue una jugada conocida."
+     ],
+     "m": [],
+     "f": []
+    },
+    "21": {
+     "pick": [
+      "Llegamos. +1 ⭐ Una jugada nueva…",
+      "Recuerda el camino. +1 ⭐ Ahora, una jugada nueva."
+     ],
+     "m": [],
+     "f": []
+    },
+    "22": {
+     "pick": [
+      "Esta jugada hay que repetirla.",
+      "Repetiremos el camino una vez más."
+     ],
+     "m": [],
+     "f": []
+    },
+    "23": {
+     "pick": [
+      "Toda la lección sin un solo error.",
+      "Ni un error en la lección. Excelente."
+     ],
+     "m": [],
+     "f": []
+    },
+    "24": {
+     "pick": [
+      "El rating subió. ¿Seguimos?",
+      "El rating es más alto que al empezar la lección. ¿La siguiente?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "25": {
+     "pick": [
+      "Lección completa. Los errores son parte del entrenamiento.",
+      "Buen trabajo. ¿Seguimos?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "26": {
+     "pick": [
+      "Recuerde esta idea: le va a servir.",
+      "Ahora conoce este recurso."
+     ],
+     "m": [],
+     "f": []
+    }
+   }
+  },
+  "id": {
+   "words": {
+    "appName": {
+     "t": "Catur bersama Kucing Pintar"
+    },
+    "shelf": {
+     "t": "Buku soal"
+    },
+    "hello": {
+     "t": "Halo, {0}! Setiap pelajaran bernilai {1} poin. Ketuk «Pecahkan» kalau Anda sudah siap."
+    },
+    "welcomeBack": {
+     "t": "{L0}"
+    },
+    "opponent": {
+     "t": "{L1}"
+    },
+    "side": {
+     "v": {
+      "w": {
+       "t": "Anda bermain dengan Putih."
+      },
+      "b": {
+       "t": "Anda bermain dengan Hitam."
+      }
+     }
+    },
+    "findBest": {
+     "t": "{L2}"
+    },
+    "continueTurn": {
+     "t": "{L3}"
+    },
+    "correct": {
+     "t": "{L4} Lawan menjawab…"
+    },
+    "wrong": {
+     "v": {
+      "1": {
+       "t": "{L5} Percobaan terakhir."
+      },
+      "2": {
+       "t": "{L6}"
+      }
+     }
+    },
+    "guided": {
+     "t": "Percobaan habis. Selesaikan dengan panah hijau."
+    },
+    "guideTurn": {
+     "t": "Langkah sesuai panah."
+    },
+    "guideWrong": {
+     "t": "Bukan ke situ — langkah sesuai panah hijau."
+    },
+    "doneClean": {
+     "t": "{L7}"
+    },
+    "doneMistakes": {
+     "t": "{L8}"
+    },
+    "doneShown": {
+     "t": "{L9}"
+    },
+    "lessonDone": {
+     "t": "Pelajaran selesai: semua poin terkumpul."
+    },
+    "whoSolves": {
+     "t": "Siapa yang bermain?"
+    },
+    "helloName": {
+     "t": "Selamat datang! Siapa nama Anda?"
+    },
+    "namePh": {
+     "t": "misalnya Andi"
+    },
+    "whoAreYou": {
+     "t": "Avatar"
+    },
+    "genderQ": {
+     "t": "Jenis kelamin"
+    },
+    "genders": {
+     "map": {
+      "m": "Laki-laki",
+      "f": "Perempuan",
+      "n": "Tidak penting"
+     }
+    },
+    "histEmpty": {
+     "t": "Belum ada soal yang dipecahkan. Ketuk «Pecahkan»."
+    },
+    "histDrillShown": {
+     "t": "Dikenalkan: {0}"
+    },
+    "gamesPlayHint": {
+     "t": "Maia di tingkat Anda ({0}), warnanya acak. Menang menaikkan rating, kalah menurunkannya."
+    },
+    "gamesCustom": {
+     "t": "Permainan bebas"
+    },
+    "gamesCustomHint": {
+     "t": "Tingkat Maia dan warna Anda bebas dipilih. Tidak memengaruhi rating."
+    },
+    "mkTileSub": {
+     "v": {
+      "1": {
+       "t": "1 kesalahan dari permainan Anda"
+      },
+      "n": {
+       "t": "{0} kesalahan dari permainan Anda"
+      }
+     }
+    },
+    "mkTileIdle": {
+     "t": "Dari permainan Anda"
+    },
+    "mkEmpty": {
+     "t": "Kesalahan dari permainan Anda («Permainanku») akan ada di sini. Buka permainan: «Lihat» → «Analisis»."
+    },
+    "mkGoal": {
+     "t": "Di sini ada kesalahan dalam permainan. Temukan langkah yang bagus."
+    },
+    "mkGuided": {
+     "t": "Panah-panah itu adalah langkah bagus. Mainkan salah satunya."
+    },
+    "mkShownDone": {
+     "t": "Ingat langkah ini."
+    },
+    "gAllBusy": {
+     "t": "Analisis sedang berjalan — tunggu sampai selesai."
+    },
+    "impAbout": {
+     "t": "Buka permainan apa saja — file PGN, teks PGN, atau dari Lichess dan Chess.com dengan nama pengguna — lalu analisis: tingkat tiap pihak, kesalahan, langkah bagus, cerita permainannya. Permainan ini hanya untuk analisis. Permainan Anda sendiri bisa dikirim «Ke permainanku» (tombol di daftar dan di tampilan) — maka kesalahannya masuk ke «Kesalahan» dan ke pelajaran."
+    },
+    "impPasteH": {
+     "t": "Tempel PGN — satu permainan atau beberapa"
+    },
+    "impEmpty": {
+     "t": "Belum ada — buka permainan di atas."
+    },
+    "toMineQ": {
+     "t": "Anda yang mana?"
+    },
+    "toMineHint": {
+     "t": "Supaya Anda dikenali otomatis, tulis nama pengguna Anda di pengaturan pemain."
+    },
+    "nicksHint": {
+     "t": "Pisahkan dengan koma. Dengan ini Anda dikenali di permainan dari Lichess, Chess.com, dan PGN."
+    },
+    "liBad": {
+     "t": "Tulis nama pengguna Lichess: huruf Latin, angka, _ dan -."
+    },
+    "liFail": {
+     "t": "Lichess tidak menjawab. Coba lagi nanti."
+    },
+    "liTotal": {
+     "t": "Total permainan: {0}. Ditampilkan: {1}. Centang yang mau dibuka."
+    },
+    "ccBad": {
+     "t": "Tulis nama pengguna Chess.com: huruf Latin, angka, _ dan -."
+    },
+    "ccFail": {
+     "t": "Chess.com tidak menjawab. Coba lagi nanti."
+    },
+    "adultOpenings": {
+     "t": "Pembukaan"
+    },
+    "adultOpeningsSub": {
+     "t": "Repertoar Putih untuk rapid sekitar 2000. Dipelajari langkah demi langkah, lima nyawa."
+    },
+    "opStart": {
+     "v": {
+      "w": {
+       "t": "{0}. Anda bermain dengan Putih."
+      },
+      "b": {
+       "t": "{0}. Anda bermain dengan Hitam."
+      }
+     }
+    },
+    "opYourTurn": {
+     "t": "{L10}"
+    },
+    "opCorrect": {
+     "t": "{L11}"
+    },
+    "opAlt": {
+     "t": "Itu juga langkah bagus, tapi kita pelajari yang lain — langkah sesuai panah."
+    },
+    "opWrong": {
+     "t": "{L12} ❤ {0}"
+    },
+    "opWrongArrow": {
+     "t": "Bukan langkah itu. Yang benar sesuai panah."
+    },
+    "opTour": {
+     "t": "Nyawa habis — lanjut dengan panah."
+    },
+    "opGuided": {
+     "t": "{L13}"
+    },
+    "opMainDone": {
+     "v": {
+      "0": {
+       "t": "Jalur utama selesai. Kembali ke percabangan."
+      },
+      "b": {
+       "t": "Jalur utama sudah dipelajari. +{0} ⭐ Kembali ke percabangan."
+      }
+     }
+    },
+    "opLineDone": {
+     "v": {
+      "0": {
+       "t": "Jalur selesai. Kembali ke percabangan."
+      },
+      "b": {
+       "t": "Jalur sudah dipelajari. +{0} ⭐ Kembali ke percabangan."
+      }
+     }
+    },
+    "opNextLine": {
+     "t": "{L14}"
+    },
+    "opDone": {
+     "t": "Seluruh pembukaan selesai. +{0} ⭐"
+    },
+    "drillIntro": {
+     "t": "«{0}». Langkah lawan…"
+    },
+    "drillArrow": {
+     "t": "«{0}». Langkah sesuai panah — ingatlah."
+    },
+    "drillPlay": {
+     "t": "«{0}». Kita main apa di sini?"
+    },
+    "drillWrong": {
+     "t": "{L15}"
+    },
+    "drillShown": {
+     "t": "{L16}"
+    },
+    "drillGood": {
+     "t": "{L17}"
+    },
+    "drillAfterWrong": {
+     "t": "{L18}"
+    },
+    "drillLearned": {
+     "t": "{L19}"
+    },
+    "drillWay": {
+     "t": "«{0}». Jalan yang sudah dikenal — menuju langkah baru."
+    },
+    "drillRoute": {
+     "t": "{L20}"
+    },
+    "drillReached": {
+     "t": "{L21}"
+    },
+    "drillWrongRoute": {
+     "t": "Bukan langkah itu. Lihat panahnya — kita ulangi jalan ini."
+    },
+    "drillRouteFail": {
+     "t": "{L22}"
+    },
+    "resAllClean": {
+     "t": "{L23}"
+    },
+    "resUp": {
+     "t": "{L24}"
+    },
+    "resGood": {
+     "t": "{L25}"
+    },
+    "replay": {
+     "t": "Perhatikan baik-baik…"
+    },
+    "replayDone": {
+     "t": "{L26}"
+    },
+    "think": {
+     "t": "Pikirkan"
+    }
+   },
+   "lists": {
+    "0": {
+     "pick": [
+      "Selamat datang kembali, {0}.",
+      "{0}, lanjut?",
+      "Soal baru menunggu, {0}.",
+      "Senang bertemu Anda, {0}."
+     ],
+     "m": [],
+     "f": []
+    },
+    "1": {
+     "pick": [
+      "Langkah lawan…",
+      "Lawan jalan duluan."
+     ],
+     "m": [],
+     "f": []
+    },
+    "2": {
+     "pick": [
+      "Temukan langkah terbaik.",
+      "Temukan langkah terkuat.",
+      "Langkah apa yang terbaik di sini?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "3": {
+     "pick": [
+      "Giliran Anda.",
+      "Giliran Anda lagi.",
+      "Lanjutkan."
+     ],
+     "m": [],
+     "f": []
+    },
+    "4": {
+     "pick": [
+      "Benar.",
+      "Tepat.",
+      "Betul.",
+      "Langkah yang bagus.",
+      "Ya."
+     ],
+     "m": [],
+     "f": []
+    },
+    "5": {
+     "pick": [
+      "Bukan langkah itu. Coba lagi.",
+      "Ada langkah yang lebih kuat.",
+      "Belum tepat. Lihat lagi.",
+      "Periksa semua bidak."
+     ],
+     "m": [],
+     "f": []
+    },
+    "6": {
+     "pick": [
+      "Bukan langkah itu. Coba lagi.",
+      "Ada langkah yang lebih kuat.",
+      "Belum tepat. Lihat lagi.",
+      "Periksa semua bidak."
+     ],
+     "m": [],
+     "f": []
+    },
+    "7": {
+     "pick": [
+      "Tanpa kesalahan.",
+      "Solusi yang bersih.",
+      "Langsung benar.",
+      "Sangat bagus.",
+      "Sempurna."
+     ],
+     "m": [],
+     "f": []
+    },
+    "8": {
+     "pick": [
+      "Terpecahkan.",
+      "Terpecahkan, meski tidak langsung.",
+      "Berhasil. Kesalahan adalah bagian dari latihan."
+     ],
+     "m": [],
+     "f": []
+    },
+    "9": {
+     "pick": [
+      "Ingat ide ini.",
+      "Sekarang Anda tahu solusinya.",
+      "Soal yang sulit — yang berikutnya pasti bisa."
+     ],
+     "m": [],
+     "f": []
+    },
+    "10": {
+     "pick": [
+      "Giliran Anda.",
+      "Kita main apa di sini?",
+      "Langkah Anda dalam pembukaan."
+     ],
+     "m": [],
+     "f": []
+    },
+    "11": {
+     "pick": [
+      "Benar.",
+      "Ya, itu langkah kita.",
+      "Betul.",
+      "Anda ingat."
+     ],
+     "m": [],
+     "f": []
+    },
+    "12": {
+     "pick": [
+      "Langkah itu tidak ada di pembukaan.",
+      "Bukan langkah itu."
+     ],
+     "m": [],
+     "f": []
+    },
+    "13": {
+     "pick": [
+      "Ya.",
+      "Benar."
+     ],
+     "m": [],
+     "f": []
+    },
+    "14": {
+     "pick": [
+      "Bagaimana kalau lawan menjawab lain?",
+      "Jawaban lain dari lawan — kita main apa?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "15": {
+     "pick": [
+      "Bukan langkah itu. Lihat panahnya.",
+      "Langkah lain. Saya tunjukkan yang benar."
+     ],
+     "m": [],
+     "f": []
+    },
+    "16": {
+     "pick": [
+      "Langkah baru sudah dipelajari. Nanti saya tanyakan.",
+      "Satu langkah lagi tersimpan."
+     ],
+     "m": [],
+     "f": []
+    },
+    "17": {
+     "pick": [
+      "Tepat. +1 ⭐",
+      "Benar. +1 ⭐",
+      "Anda ingat. +1 ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "18": {
+     "pick": [
+      "Dicatat. Nanti kita ulangi.",
+      "Tidak apa-apa, kita ulangi."
+     ],
+     "m": [],
+     "f": []
+    },
+    "19": {
+     "pick": [
+      "Langkah sudah dipelajari. ⭐",
+      "Anda tahu langkah ini. ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "20": {
+     "pick": [
+      "Anda tahu langkah ini.",
+      "Ingat apa yang kita mainkan di sini.",
+      "Berikutnya — langkah yang sudah dikenal."
+     ],
+     "m": [],
+     "f": []
+    },
+    "21": {
+     "pick": [
+      "Sampai. +1 ⭐ Langkah baru…",
+      "Anda ingat jalannya. +1 ⭐ Sekarang langkah baru."
+     ],
+     "m": [],
+     "f": []
+    },
+    "22": {
+     "pick": [
+      "Langkah ini perlu diulang.",
+      "Kita jalani jalannya sekali lagi."
+     ],
+     "m": [],
+     "f": []
+    },
+    "23": {
+     "pick": [
+      "Seluruh pelajaran tanpa satu kesalahan pun.",
+      "Tidak ada kesalahan dalam pelajaran ini. Sangat bagus."
+     ],
+     "m": [],
+     "f": []
+    },
+    "24": {
+     "pick": [
+      "Rating naik. Lanjut?",
+      "Rating lebih tinggi daripada di awal pelajaran. Pelajaran berikutnya?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "25": {
+     "pick": [
+      "Pelajaran selesai. Kesalahan adalah bagian dari latihan.",
+      "Kerja bagus. Lanjut?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "26": {
+     "pick": [
+      "Ingat ide ini — nanti berguna.",
+      "Sekarang Anda tahu trik ini."
+     ],
+     "m": [],
+     "f": []
+    }
+   }
+  },
   "kk": {
    "words": {
     "appName": {
-     "t": "Ғалым мысық"
+     "t": "Ғалым Мысықпен шахмат"
     },
     "shelf": {
      "t": "Есеп кітаптары"
@@ -149,7 +2220,7 @@
      "t": "Сізді өзі танысын десеңіз, ойыншы баптауларына лақап аттарыңызды жазыңыз."
     },
     "nicksHint": {
-     "t": "Үтір арқылы. Солар бойынша сізді Lichess пен PGN партияларында таниды."
+     "t": "Үтір арқылы. Солар бойынша сізді Lichess, Chess.com және PGN партияларында таниды."
     },
     "liBad": {
      "t": "Lichess логиніңізді жазыңыз: латын әріптері, сандар, _ және -."
@@ -529,7 +2600,7 @@
   "ru": {
    "words": {
     "appName": {
-     "t": "Кот учёный"
+     "t": "Шахматы с Учёным Котом"
     },
     "shelf": {
      "t": "Книги задач"
@@ -677,7 +2748,7 @@
      "t": "Чтобы вас узнавали сами, впишите свои ники в настройках игрока."
     },
     "nicksHint": {
-     "t": "Через запятую. По ним вас узнают в партиях с Lichess и из PGN."
+     "t": "Через запятую. По ним вас узнают в партиях с Lichess, Chess.com и из PGN."
     },
     "liBad": {
      "t": "Впишите логин Lichess: латиница, цифры, _ и -."
@@ -1058,7 +3129,7 @@
   "uz": {
    "words": {
     "appName": {
-     "t": "Olim mushuk"
+     "t": "Olim Mushuk bilan shaxmat"
     },
     "shelf": {
      "t": "Masala kitoblari"

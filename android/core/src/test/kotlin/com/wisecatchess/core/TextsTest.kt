@@ -10,7 +10,7 @@ class TextsTest {
     private val T = Texts.shipped
 
     @Test fun everyLanguageHasEveryWord() {
-        assertEquals(setOf("en", "ru", "el", "uz", "kk"), T.languages)
+        assertEquals(setOf("en", "ru", "el", "uz", "kk", "es", "id"), T.languages)
         for (key in listOf("solve", "correct", "wrong", "side", "doneClean", "helloName", "genders", "delWarn", "lessonN", "ofGoal", "pointsW"))
             for (l in T.languages) assertTrue("$l: $key", T.has(l, key))
     }
@@ -60,6 +60,25 @@ class TextsTest {
         }
     }
 
+    /** Spanish (es-419: a boy's and a girl's extras; one / other) and Indonesian (no gender, the same word after a
+     *  number); «beginner» / «experienced» come after the level's name — a template with {0}. */
+    @Test fun spanishAndIndonesian() {
+        assertEquals("Juegas con negras.", T.t("es", "side", "n", "b"))
+        assertEquals("Kamu bermain dengan Putih.", T.t("id", "side", "n", "w"))
+        assertEquals("Lección 3: 12 de 40 puntos", T.t("es", "lessonProgress", "n", 3, 12, 40))
+        assertEquals("1 problema · ★★ 1", T.t("es", "histDay", "n", 1, 1))
+        assertEquals("5 problemas · ★★ 2", T.t("es", "histDay", "n", 5, 2))
+        assertEquals("5 soal · ★★ 2", T.t("id", "histDay", "n", 5, 2))
+        assertEquals("Niña", T.map("es", "genders")["f"])
+        assertEquals("Pecahkan", T.t("id", "solve"))
+        assertEquals("{0} principiante", T.map("es", "lvBegin")["n"])
+        assertEquals("{0} berpengalaman", T.map("id", "lvExp")["k"])
+        val boy = (0 until 200).map { T.t("es", "correct", "m", rnd = Random(it)) }.toSet()
+        assertTrue(boy.any { it.contains("campeón") } && boy.none { it.contains("campeona") })
+        val n = (0 until 200).map { T.t("es", "correct", "n", rnd = Random(it)) }.toSet()
+        assertTrue(n.none { it.contains("campe") })
+    }
+
     /** The end of a lesson, leaving it, a promotion, the puzzle level in the player's form. */
     @Test fun lessonEndAndForm() {
         assertEquals("Урок 3 пройден!", T.t("ru", "lessonPassed", "n", 3))
@@ -67,7 +86,7 @@ class TextsTest {
         assertEquals("Во что превратится пешка?", T.t("ru", "promoAsk"))
         assertEquals("Ферзь", T.map("ru", "pieceName")["q"])
         assertTrue(T.t("ru", "levelHint", "n", 350).contains("🏅 350"))
-        for (l in listOf("ru", "kk", "uz")) for (k in listOf("lessonPassed", "resAllClean", "resUp", "resGood", "quitConfirm", "stay", "levelLabel", "levelAuto"))
+        for (l in listOf("ru", "kk", "uz", "es", "id")) for (k in listOf("lessonPassed", "resAllClean", "resUp", "resGood", "quitConfirm", "stay", "levelLabel", "levelAuto"))
             assertTrue("$l: $k", T.has(l, k))
         // the grown-up build: its own words at the end of a lesson, without the Cat's purring
         val A = Texts.adultShipped
@@ -77,10 +96,12 @@ class TextsTest {
         }
     }
 
-    /** The grown-up build's own lines (android/i18n-adult → texts-adult.json): ru, kk, uz; only the words that change. */
+    /** The grown-up build's own lines (android/i18n-adult → texts-adult.json): every language; only the words that change. */
     @Test fun grownUpLines() {
         val A = Texts.adultShipped
-        assertEquals(setOf("ru", "kk", "uz"), A.languages)
+        assertEquals(setOf("en", "ru", "el", "uz", "kk", "es", "id"), A.languages)
+        assertEquals("Шахматы с Учёным Котом", A.t("ru", "appName"))
+        assertEquals("Usted juega con blancas.", A.t("es", "side", "n", "w"))
         assertEquals("Вы играете белыми.", A.t("ru", "side", "n", "w"))
         assertEquals("Сіз қаралармен ойнайсыз.", A.t("kk", "side", "n", "b"))
         assertEquals("Дебют «Итальянская». Вы играете чёрными.", A.tv("ru", "opStart", "b", "n", "Итальянская"))

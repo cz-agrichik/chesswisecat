@@ -119,7 +119,7 @@ module.exports = {
     await p.keyboard.press('Escape');
 
     // the nicknames: in the player's form, kept in the progress
-    await p.evaluate(() => App.go('players')); await p.click('.pedit'); await p.waitForSelector('.pform [name=nk]');
+    await p.evaluate(() => App.go('players')); await p.click('.pedit'); await p.click('.pf-tab[data-t="nicks"]'); await p.waitForSelector('.pform [name=nk]');
     await p.fill('.pform [name=nk]', ' maia-3 600 , Тёма2, maia-3 600 ');
     await p.waitForTimeout(700);
     await p.click('.pf-done');

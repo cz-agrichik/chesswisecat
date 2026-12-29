@@ -3,7 +3,7 @@
    tools/export-texts.js → android/core/src/main/resources/i18n/texts-adult.json. The tone: short, on «siz», the Cat is
    a pet who speaks now and then, not a teacher. The theme of a puzzle is never named. */
 Texts.add('uz', { name: "Oʻzbekcha" }, ({ plural, pick, pickG, g }) => ({
-  appName: 'Olim mushuk',
+  appName: 'Olim Mushuk bilan shaxmat',
   shelf: 'Masala kitoblari',
   whoSolves: 'Kim oʻynaydi?', helloName: 'Assalomu alaykum! Ismingiz nima?',
   namePh: 'Masalan, Jamshid', whoAreYou: 'Avatar',

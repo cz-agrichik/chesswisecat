@@ -18,8 +18,8 @@ android {
         applicationId = "angr.wisecatchess.rustore"   // each build sets its own (editions.json)
         minSdk = 26          // Android 8.0
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2          // each upload to a store — one more (Google Play: 1 — 22.12.2026, 2 — 28.12.2026)
+        versionName = "0.2"
     }
     // The builds ("editions") come from android/editions.json — see the explanation there.
     flavorDimensions += "edition"

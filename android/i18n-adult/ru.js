@@ -3,7 +3,7 @@
    tools/export-texts.js → android/core/src/main/resources/i18n/texts-adult.json. The tone: short, on «вы», the Cat is a
    pet who speaks now and then, not a teacher — no «мур», «умница», «молодец». The theme of a puzzle is never named. */
 Texts.add('ru', { name: "Русский" }, ({ plural, pick, pickG, g }) => ({
-  appName: 'Кот учёный',
+  appName: 'Шахматы с Учёным Котом',
   shelf: 'Книги задач',
   whoSolves: 'Кто играет?', helloName: 'Здравствуйте! Как вас зовут?',
   namePh: 'Например, Андрей', whoAreYou: 'Аватар',
@@ -70,7 +70,7 @@ Texts.add('ru', { name: "Русский" }, ({ plural, pick, pickG, g }) => ({
   impAbout: 'Откройте любую партию — файлом PGN, текстом PGN или с Lichess и Chess.com по логину — и разберите её: уровень каждой стороны, ошибки, удачные ходы, история партии. Эти партии только для разбора. Свою партию можно отправить «В мои игры» (кнопка в списке и в просмотре) — тогда её ошибки попадут в «Ошибки» и в уроки.',
   impEmpty: 'Пока ни одной — откройте партию выше.', impPasteH: 'Вставьте PGN — одну партию или несколько',
   toMineQ: 'Кто из них вы?', toMineHint: 'Чтобы вас узнавали сами, впишите свои ники в настройках игрока.',
-  nicksHint: 'Через запятую. По ним вас узнают в партиях с Lichess и из PGN.',
+  nicksHint: 'Через запятую. По ним вас узнают в партиях с Lichess, Chess.com и из PGN.',
   gAllBusy: 'Сейчас идёт анализ — подождите, пока он закончится.',
   liBad: 'Впишите логин Lichess: латиница, цифры, _ и -.', liFail: 'Lichess не ответил. Попробуйте ещё раз чуть позже.',
   liTotal: (n, k) => `Всего партий: ${n}. Показано: ${k}. Отметьте, какие открыть.`,

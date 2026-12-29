@@ -33,7 +33,7 @@ module.exports = {
     assert(ph(1500) === 'b:begin:120' && ph(2570) === 'c:begin:null' && ph(3000) === 'c:exp:null', 'next levels and the top: ' + [ph(1500), ph(2570), ph(3000)]);
 
     // the card: on the home screen (the history has none), words in every language
-    const langs = ['ru', 'en', 'el', 'kk', 'uz'];
+    const langs = ['ru', 'en', 'el', 'kk', 'uz', 'es', 'id'];
     for (const lang of langs) {
       const p = await openApp(browser, { storage: onePlayer({ lang, rating: 1480 }) });
       const card = await p.$eval('.home .lvcard', c => ({ t: c.querySelector('.lvtxt b').textContent, s: c.querySelector('.lvtxt small').textContent, r: c.querySelector('.lvrapid b').textContent, n: c.querySelector('.lvrapid i').textContent, num: c.querySelector('.lvnum').textContent, metal: c.querySelector('.lvbadge').className }));

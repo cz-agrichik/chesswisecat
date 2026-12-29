@@ -17,7 +17,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = r
 const ROOT = path.resolve(__dirname, '..');
 const CONTENT = path.join(ROOT, 'content'), DATA = path.join(ROOT, 'data');
 const SCHEMA = 1;              // data/ format — docs/DATA.md; a breaking change → +1 (and the app must learn it first)
-const LANGS = ['en', 'ru', 'el', 'uz', 'kk'];
+const LANGS = ['en', 'ru', 'el', 'uz', 'kk', 'es', 'id'];
 
 /** The chess rules, the PGN reader and the CSV reader of the site (one code for both). */
 function core() {

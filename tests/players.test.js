@@ -1,6 +1,7 @@
 /* Players: the first player is created in Greek as a boy; the language changes the
    whole interface; a returning player keeps it; another player is added; deleting
-   needs the name typed in; deleting the last player opens "new player". */
+   needs the name typed in; deleting the last player opens "new player". The form has three tabs (basics,
+   learning, nicknames): one pane shows at a time, and the chosen tab stays when the language changes. */
 const { assert, openApp, shot } = require('./helpers');
 
 module.exports = {
@@ -13,7 +14,21 @@ module.exports = {
     assert((await p.innerText('.modal h2')).includes('Νέος'), 'the form should switch to Greek');
     await p.click('.gen .segb[data-g="m"]');
     await p.fill('input[name=nm]', 'Νίκος'); await p.click('.avb[data-i="3"]');
+    // the tabs: basics first; the learning settings and the nicknames are in their own tabs
+    const panes = () => p.evaluate(() => ({ tabs: [...document.querySelectorAll('.pf-tab')].map(b => [b.dataset.t, b.getAttribute('aria-selected'), b.textContent.trim()]),
+      shown: [...document.querySelectorAll('.pf-pane')].filter(x => !x.hidden).map(x => x.dataset.t) }));
+    let tb = await panes();
+    assert(tb.tabs.map(t => t[0]).join() === 'who,learn,nicks' && tb.tabs[0][1] === 'true' && tb.shown.join() === 'who' && tb.tabs[1][2].includes('Μάθηση'),
+      'three tabs, «basics» open: ' + JSON.stringify(tb));
+    assert(!(await p.isVisible('input[name=lv]')) && !(await p.isVisible('input[name=nk]')) && await p.isVisible('.lang'), 'only the basics are shown');
+    await p.click('.pf-tab[data-t="learn"]');
+    tb = await panes();
+    assert(tb.shown.join() === 'learn' && await p.isVisible('input[name=lv]') && !(await p.isVisible('input[name=nm]')), 'the learning tab: ' + JSON.stringify(tb));
     await p.fill('input[name=lv]', '700');
+    await p.click('.pf-tab[data-t="nicks"]'); assert(await p.isVisible('input[name=nk]'), 'the nicknames tab');
+    await p.keyboard.press('ArrowLeft'); tb = await panes();
+    assert(tb.shown.join() === 'learn', '← goes to the tab before: ' + JSON.stringify(tb));
+    await p.click('.pf-tab[data-t="who"]');
     await shot(p, 'player-new-el');
     await p.click('button[type=submit]'); await p.waitForTimeout(300);
     assert((await p.innerText('.cta')).includes('Λύσε'), 'home should be in Greek');
@@ -26,6 +41,7 @@ module.exports = {
 
     // edit: the level changes, the rating can't be edited (no rating field, no history row)
     await p.click('.chip'); await p.click('.pcard-wrap:nth-child(1) .pedit'); await p.waitForTimeout(150);
+    await p.click('.pf-tab[data-t="learn"]');
     assert(!(await p.$('input[name=rt]')) && await p.inputValue('input[name=lv]') === '700', 'the form has the level, not the rating');
     await p.fill('input[name=lv]', '950'); await p.click('button[type=submit]'); await p.waitForTimeout(250);
     let r = await p.evaluate(() => Progress.current());
@@ -33,13 +49,17 @@ module.exports = {
     assert((await p.innerText('.pcard-wrap:nth-child(1)')).includes('950'), 'the player card shows the level');
     await shot(p, 'players-level');
     await p.click('.pcard-wrap:nth-child(1) .pedit'); await p.waitForTimeout(150);
+    await p.click('.pf-tab[data-t="learn"]');
     await p.fill('input[name=lv]', ''); await p.click('button[type=submit]'); await p.waitForTimeout(250);
     r = await p.evaluate(() => Progress.current());
     assert(r.level === null && r.rating === 100, 'empty level → by the rating again: ' + JSON.stringify([r.level, r.rating]));
     // editing saves by itself: a change and Escape — no «Done» — is kept; the header says «saved»
     await p.click('.pcard-wrap:nth-child(1) .pedit'); await p.waitForTimeout(150);
+    await p.click('.pf-tab[data-t="learn"]');
     await p.click('.ps .segb[data-s="5"]'); await p.waitForTimeout(80);
     assert(await p.isVisible('.pf-saved.on'), 'the sheet says the change is saved');
+    await shot(p, 'player-tab-learn');
+    await p.click('.pf-tab[data-t="who"]');
     await p.fill('input[name=nm]', 'Νίκος Κ'); await p.waitForTimeout(600); await p.fill('input[name=nm]', 'Νίκος'); await p.keyboard.press('Escape'); await p.waitForTimeout(250);
     r = await p.evaluate(() => Progress.current());
     assert(r.pauseSec === 5 && r.name === 'Νίκος' && !(await p.$('.modal')), 'saved without «Done»: ' + JSON.stringify([r.pauseSec, r.name]));
@@ -47,7 +67,9 @@ module.exports = {
 
     // second player in Russian
     await p.click('.chip'); await p.click('.pcard.add'); await p.waitForTimeout(150);
+    await p.click('.pf-tab[data-t="nicks"]'); await p.click('.pf-tab[data-t="who"]');
     await p.click('.lang .segb[data-l="ru"]'); await p.waitForTimeout(150);
+    assert((await p.innerText('.pf-tabs')).includes('Обучение') && (await panes()).shown.join() === 'who', 'the form redrawn in Russian, still on its tab');
     await p.fill('input[name=nm]', 'Маша'); await p.click('.gen .segb[data-g="f"]');
     await p.click('button[type=submit]'); await p.waitForTimeout(300);
     assert((await p.innerText('.cta')).includes('Решать'), 'home should be in Russian');

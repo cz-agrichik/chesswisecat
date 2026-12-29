@@ -8,14 +8,18 @@
         "ru": "Висячие фигуры в эндшпиле",
         "el": "Κομμάτια που κρέμονται στο φινάλε",
         "uz": "Endshpilda himoyasiz donalar",
-        "kk": "Эндшпильдегі қорғаусыз фигуралар"
+        "kk": "Эндшпильдегі қорғаусыз фигуралар",
+        "es": "Piezas colgadas en el final",
+        "id": "Bidak tak terlindungi di endgame"
       },
       "spine": {
         "en": "Hanging in the endgame",
         "ru": "Висячие в эндшпиле",
         "el": "Κρέμονται στο φινάλε",
         "uz": "Endshpilda himoyasiz",
-        "kk": "Эндшпильде қорғаусыз"
+        "kk": "Эндшпильде қорғаусыз",
+        "es": "Colgadas en el final",
+        "id": "Tak terlindungi di endgame"
       },
       "note": "task_hanging600_endgame.csv — hanging pieces in the endgame, rating up to 600",
       "source": "books/hanging-endgame.csv"
@@ -28,14 +32,18 @@
         "ru": "Висячие фигуры в игре",
         "el": "Κομμάτια που κρέμονται στο παιχνίδι",
         "uz": "Oʻyinda himoyasiz donalar",
-        "kk": "Ойындағы қорғаусыз фигуралар"
+        "kk": "Ойындағы қорғаусыз фигуралар",
+        "es": "Piezas colgadas en la partida",
+        "id": "Bidak tak terlindungi dalam permainan"
       },
       "spine": {
         "en": "Hanging in the game",
         "ru": "Висячие в игре",
         "el": "Κρέμονται στο παιχνίδι",
         "uz": "Oʻyinda himoyasiz",
-        "kk": "Ойында қорғаусыз"
+        "kk": "Ойында қорғаусыз",
+        "es": "Colgadas en la partida",
+        "id": "Tak terlindungi dalam permainan"
       },
       "note": "task_hanging600_middle.csv — hanging pieces in the opening / middlegame, rating up to 600",
       "source": "books/hanging-middle.csv"
@@ -48,7 +56,9 @@
         "ru": "Проходная пешка",
         "el": "Προχωρημένο πιόνι",
         "uz": "Oʻtuvchi piyoda",
-        "kk": "Өтпелі пешка"
+        "kk": "Өтпелі пешка",
+        "es": "Peón pasado",
+        "id": "Pion bebas"
       },
       "note": "task_advanced600.csv — advanced / passed pawn, rating up to 600",
       "source": "books/advanced-pawn.csv"
@@ -61,7 +71,9 @@
         "ru": "Вилка",
         "el": "Πιρούνι",
         "uz": "Vilka",
-        "kk": "Шанышқы"
+        "kk": "Шанышқы",
+        "es": "Ataque doble",
+        "id": "Garpu"
       },
       "note": "task_fork600.csv — forks, rating up to 600",
       "source": "books/fork.csv"
@@ -74,14 +86,18 @@
         "ru": "Вскрытые нападения",
         "el": "Επιθέσεις με αποκάλυψη",
         "uz": "Ochiq hujumlar",
-        "kk": "Ашық шабуылдар"
+        "kk": "Ашық шабуылдар",
+        "es": "Ataques a la descubierta",
+        "id": "Serangan terbuka"
       },
       "spine": {
         "en": "Discovered attack",
         "ru": "Вскрытое нападение",
         "el": "Αποκάλυψη",
         "uz": "Ochiq hujum",
-        "kk": "Ашық шабуыл"
+        "kk": "Ашық шабуыл",
+        "es": "Ataque a la descubierta",
+        "id": "Serangan terbuka"
       },
       "note": "task_discovered600.csv — discovered attacks, rating up to 600",
       "source": "books/discovered.csv"
@@ -94,14 +110,18 @@
         "ru": "Атака на королевском фланге",
         "el": "Επίθεση στην πλευρά του βασιλιά",
         "uz": "Shoh qanotiga hujum",
-        "kk": "Патша қанатына шабуыл"
+        "kk": "Патша қанатына шабуыл",
+        "es": "Ataque en el flanco de rey",
+        "id": "Serangan di sayap raja"
       },
       "spine": {
         "en": "Attack the king",
         "ru": "Атака на короля",
         "el": "Επίθεση στον βασιλιά",
         "uz": "Shohga hujum",
-        "kk": "Патшаға шабуыл"
+        "kk": "Патшаға шабуыл",
+        "es": "Ataque al rey",
+        "id": "Serangan ke raja"
       },
       "note": "task_kingside600.csv — kingside attack, rating up to 600",
       "source": "books/kingside.csv"
@@ -114,7 +134,9 @@
         "ru": "Тактики в миттельшпиле",
         "el": "Τακτική στο μεσοπαιχνίδι",
         "uz": "Mittelshpil taktikasi",
-        "kk": "Миттельшпиль тактикасы"
+        "kk": "Миттельшпиль тактикасы",
+        "es": "Táctica en el medio juego",
+        "id": "Taktik di permainan tengah"
       },
       "note": "task_middlegame600.csv — middlegame tactics, rating up to 600",
       "source": "books/middlegame.csv"
@@ -127,7 +149,9 @@
         "ru": "Маты на королевском фланге",
         "el": "Ματ στην πλευρά του βασιλιά",
         "uz": "Shoh qanotida matlar",
-        "kk": "Патша қанатындағы маттар"
+        "kk": "Патша қанатындағы маттар",
+        "es": "Mates en el flanco de rey",
+        "id": "Skakmat di sayap raja"
       },
       "note": "task_kingmate600.csv — mates on the kingside, rating up to 600",
       "source": "books/king-mate.csv"
@@ -140,7 +164,9 @@
         "ru": "Маты в дебюте",
         "el": "Ματ στο άνοιγμα",
         "uz": "Debyutdagi matlar",
-        "kk": "Дебюттегі маттар"
+        "kk": "Дебюттегі маттар",
+        "es": "Mates en la apertura",
+        "id": "Skakmat di pembukaan"
       },
       "note": "task_kingopeningmate600.csv — mates in the opening, rating up to 600",
       "source": "books/opening-mate.csv"
@@ -153,7 +179,9 @@
         "ru": "Длинные маты",
         "el": "Μακριά ματ",
         "uz": "Uzun matlar",
-        "kk": "Ұзақ маттар"
+        "kk": "Ұзақ маттар",
+        "es": "Mates largos",
+        "id": "Skakmat panjang"
       },
       "note": "task_longmate600.csv — long mates (mostly in 3), rating up to 600",
       "source": "books/long-mate.csv"
@@ -166,14 +194,18 @@
         "ru": "Висячие фигуры в дебюте",
         "el": "Κομμάτια που κρέμονται στο άνοιγμα",
         "uz": "Debyutda himoyasiz donalar",
-        "kk": "Дебюттегі қорғаусыз фигуралар"
+        "kk": "Дебюттегі қорғаусыз фигуралар",
+        "es": "Piezas colgadas en la apertura",
+        "id": "Bidak tak terlindungi di pembukaan"
       },
       "spine": {
         "en": "Hanging in the opening",
         "ru": "Висячие в дебюте",
         "el": "Κρέμονται στο άνοιγμα",
         "uz": "Debyutda himoyasiz",
-        "kk": "Дебютте қорғаусыз"
+        "kk": "Дебютте қорғаусыз",
+        "es": "Colgadas en la apertura",
+        "id": "Tak terlindungi di pembukaan"
       },
       "note": "task_hangingopening800.csv, rating up to 800",
       "source": "books/hanging-opening.csv"
@@ -186,7 +218,9 @@
         "ru": "Связка",
         "el": "Κάρφωμα",
         "uz": "Bogʻlash",
-        "kk": "Байлау"
+        "kk": "Байлау",
+        "es": "Clavada",
+        "id": "Pin"
       },
       "note": "task_middlegamepin800.csv, rating up to 800",
       "source": "books/pin.csv"
@@ -199,7 +233,9 @@
         "ru": "Шампур",
         "el": "Σούβλισμα",
         "uz": "Shampur",
-        "kk": "Шампур"
+        "kk": "Шампур",
+        "es": "Ensartada",
+        "id": "Tusuk sate"
       },
       "note": "task_middlegameskewer800.csv, rating up to 800",
       "source": "books/skewer.csv"
@@ -212,7 +248,9 @@
         "ru": "Тактики в дебюте",
         "el": "Τακτική στο άνοιγμα",
         "uz": "Debyut taktikasi",
-        "kk": "Дебют тактикасы"
+        "kk": "Дебют тактикасы",
+        "es": "Táctica en la apertura",
+        "id": "Taktik di pembukaan"
       },
       "note": "task_opening800.csv, rating up to 800",
       "source": "books/opening.csv"
@@ -225,7 +263,9 @@
         "ru": "Маты на ферзевом фланге",
         "el": "Ματ στην πλευρά της βασίλισσας",
         "uz": "Farzin qanotida matlar",
-        "kk": "Уәзір қанатындағы маттар"
+        "kk": "Уәзір қанатындағы маттар",
+        "es": "Mates en el flanco de dama",
+        "id": "Skakmat di sayap menteri"
       },
       "note": "task_queenmate800.csv, rating up to 800",
       "source": "books/queen-mate.csv"
@@ -238,7 +278,9 @@
         "ru": "Контроль в эндшпиле",
         "el": "Έλεγχος στο φινάλε",
         "uz": "Endshpilda nazorat",
-        "kk": "Эндшпильдегі бақылау"
+        "kk": "Эндшпильдегі бақылау",
+        "es": "Control en el final",
+        "id": "Penguasaan di endgame"
       },
       "note": "task_defensive900.csv, rating up to 900",
       "source": "books/endgame-control.csv"
@@ -251,7 +293,9 @@
         "ru": "Отгони защитника",
         "el": "Αντιπερισπασμός: διώξε τον αμυντικό",
         "uz": "Himoyachini haydab yubor",
-        "kk": "Қорғаушыны қуып жібер"
+        "kk": "Қорғаушыны қуып жібер",
+        "es": "Desviar al defensor",
+        "id": "Usir pembela"
       },
       "spine": {
         "el": "Διώξε τον αμυντικό",
@@ -269,7 +313,9 @@
         "ru": "Длинные комбинации",
         "el": "Μακριοί συνδυασμοί",
         "uz": "Uzun kombinatsiyalar",
-        "kk": "Ұзақ комбинациялар"
+        "kk": "Ұзақ комбинациялар",
+        "es": "Combinaciones largas",
+        "id": "Kombinasi panjang"
       },
       "note": "task_long900.csv, rating up to 900",
       "source": "books/long-combo.csv"
@@ -282,7 +328,9 @@
         "ru": "Уничтожение защитника",
         "el": "Αιχμαλώτιση αμυνόμενου κομματιού",
         "uz": "Himoyachini yoʻq qilish",
-        "kk": "Қорғаушыны жою"
+        "kk": "Қорғаушыны жою",
+        "es": "Eliminar al defensor",
+        "id": "Makan pembela"
       },
       "spine": {
         "el": "Αιχμαλώτιση αμυντικού",
@@ -300,7 +348,9 @@
         "ru": "Висячие вилки",
         "el": "Πιρούνια σε κομμάτια που κρέμονται",
         "uz": "Himoyasiz donalar va vilka",
-        "kk": "Қорғаусыз фигуралар және шанышқы"
+        "kk": "Қорғаусыз фигуралар және шанышқы",
+        "es": "Ataques dobles a piezas colgadas",
+        "id": "Garpu bidak tak terlindungi"
       },
       "spine": {
         "el": "Πιρούνια σε κρεμασμένα",
@@ -318,7 +368,9 @@
         "ru": "Защитные ходы",
         "el": "Αμυντικές κινήσεις",
         "uz": "Himoya yurishlari",
-        "kk": "Қорғаныс жүрістері"
+        "kk": "Қорғаныс жүрістері",
+        "es": "Jugadas defensivas",
+        "id": "Langkah bertahan"
       },
       "note": "task_defensivemiddle1000.csv, rating up to 1000",
       "source": "books/defensive-middle.csv"
@@ -331,7 +383,9 @@
         "ru": "Вскрытые шахи",
         "el": "Σαχ με αποκάλυψη",
         "uz": "Ochiq shoh berish",
-        "kk": "Ашық шах"
+        "kk": "Ашық шах",
+        "es": "Jaques a la descubierta",
+        "id": "Skak terbuka"
       },
       "note": "task_discoveredCheck1000.csv, rating up to 1000",
       "source": "books/discovered-check.csv"
@@ -344,7 +398,9 @@
         "ru": "Планы в эндшпиле",
         "el": "Σχέδια στο φινάλε",
         "uz": "Endshpil rejalari",
-        "kk": "Эндшпиль жоспарлары"
+        "kk": "Эндшпиль жоспарлары",
+        "es": "Planes en el final",
+        "id": "Rencana di endgame"
       },
       "note": "task_endgamequite1000.csv, rating up to 1000",
       "source": "books/endgame-plan.csv"
@@ -357,7 +413,9 @@
         "ru": "Маты Пиллсбери",
         "el": "Ματ του Πίλσμπερι",
         "uz": "Pillsberi matlari",
-        "kk": "Пиллсбери маттары"
+        "kk": "Пиллсбери маттары",
+        "es": "Mates de Pillsbury",
+        "id": "Skakmat Pillsbury"
       },
       "note": "Lichess puzzles",
       "source": "books/pillsbury.csv"
@@ -370,7 +428,9 @@
         "ru": "Слабый король",
         "el": "Ευάλωτος βασιλιάς",
         "uz": "Zaif shoh",
-        "kk": "Әлсіз патша"
+        "kk": "Әлсіз патша",
+        "es": "Rey débil",
+        "id": "Raja lemah"
       },
       "note": "Lichess puzzles",
       "source": "books/weak-king.csv"
@@ -383,7 +443,9 @@
         "ru": "Простые промежуточные ходы",
         "el": "Απλές ενδιάμεσες κινήσεις",
         "uz": "Oddiy oraliq yurishlar",
-        "kk": "Қарапайым аралық жүрістер"
+        "kk": "Қарапайым аралық жүрістер",
+        "es": "Jugadas intermedias sencillas",
+        "id": "Langkah sela sederhana"
       },
       "note": "Lichess puzzles",
       "source": "books/intermezzo.csv"
@@ -396,7 +458,9 @@
         "ru": "Оппозиция и цугцванг",
         "el": "Αντίθεση και τσούγκτσβανγκ",
         "uz": "Oppozitsiya va sugsvang",
-        "kk": "Оппозиция және цугцванг"
+        "kk": "Оппозиция және цугцванг",
+        "es": "Oposición y zugzwang",
+        "id": "Oposisi dan zugzwang"
       },
       "note": "Lichess puzzles",
       "source": "books/zugzwang.csv"
@@ -409,7 +473,9 @@
         "ru": "Пойманная фигура",
         "el": "Παγιδευμένο κομμάτι",
         "uz": "Tuzoqqa tushgan dona",
-        "kk": "Қақпанға түскен фигура"
+        "kk": "Қақпанға түскен фигура",
+        "es": "Pieza atrapada",
+        "id": "Bidak terjebak"
       },
       "note": "Lichess puzzles",
       "source": "books/trapped.csv"
@@ -422,7 +488,9 @@
         "ru": "Контратаки в дебюте",
         "el": "Αντεπιθέσεις στο άνοιγμα",
         "uz": "Debyutda qarshi hujumlar",
-        "kk": "Дебюттегі қарсы шабуылдар"
+        "kk": "Дебюттегі қарсы шабуылдар",
+        "es": "Contraataques en la apertura",
+        "id": "Serangan balik di pembukaan"
       },
       "note": "Lichess puzzles",
       "source": "books/kingside-opening.csv"
@@ -435,7 +503,9 @@
         "ru": "Спёртый мат",
         "el": "Ματ αποπνιγμού",
         "uz": "Boʻgʻiq mat",
-        "kk": "Тұншықтыру маты"
+        "kk": "Тұншықтыру маты",
+        "es": "Mate de la coz",
+        "id": "Skakmat tercekik"
       },
       "note": "Lichess puzzles",
       "source": "books/smothered.csv"
@@ -448,7 +518,9 @@
         "ru": "Рентген",
         "el": "Ακτίνες X",
         "uz": "Rentgen",
-        "kk": "Рентген"
+        "kk": "Рентген",
+        "es": "Rayos X",
+        "id": "Sinar-X"
       },
       "note": "Lichess puzzles",
       "source": "books/xray.csv"
@@ -461,7 +533,9 @@
         "ru": "Перекрытие",
         "el": "Παρεμβολή",
         "uz": "Toʻsib qoʻyish",
-        "kk": "Бөгеу"
+        "kk": "Бөгеу",
+        "es": "Interferencia",
+        "id": "Interferensi"
       },
       "note": "Lichess puzzles",
       "source": "books/interference.csv"
@@ -474,7 +548,9 @@
         "ru": "Освобождение поля в эндшпиле",
         "el": "Απελευθέρωση στο φινάλε",
         "uz": "Endshpilda maydonni boʻshatish",
-        "kk": "Эндшпильде шаршыны босату"
+        "kk": "Эндшпильде шаршыны босату",
+        "es": "Despeje en el final",
+        "id": "Membuka petak di endgame"
       },
       "note": "task_endgameclearance1200.csv — clearance in the endgame, rating up to 1200",
       "source": "books/endgame-clearance.csv"
@@ -487,7 +563,9 @@
         "ru": "Вскрытые нападения в дебюте",
         "el": "Αποκάλυψη στο άνοιγμα",
         "uz": "Debyutda ochiq hujumlar",
-        "kk": "Дебюттегі ашық шабуылдар"
+        "kk": "Дебюттегі ашық шабуылдар",
+        "es": "Ataques a la descubierta en la apertura",
+        "id": "Serangan terbuka di pembukaan"
       },
       "note": "task_openingdiscovered1200.csv — discovered attacks in the opening (best 200 of 2989), rating up to 1200",
       "source": "books/opening-discovered.csv"
@@ -500,7 +578,9 @@
         "ru": "Жертва и мат в дебюте",
         "el": "Θυσίες για ματ στο άνοιγμα",
         "uz": "Debyutda qurbon va mat",
-        "kk": "Дебютте құрбандық және мат"
+        "kk": "Дебютте құрбандық және мат",
+        "es": "Sacrificio y mate en la apertura",
+        "id": "Korban dan skakmat di pembukaan"
       },
       "note": "task_openingsacrificemate1200.csv — mates with a sacrifice in the opening, rating up to 1200",
       "source": "books/opening-sac-mate.csv"
@@ -513,7 +593,9 @@
         "ru": "Висячие фигуры и связка",
         "el": "Κομμάτια που κρέμονται και κάρφωμα",
         "uz": "Himoyasiz donalar va bogʻlash",
-        "kk": "Қорғаусыз фигуралар және байлау"
+        "kk": "Қорғаусыз фигуралар және байлау",
+        "es": "Piezas colgadas y clavada",
+        "id": "Bidak tak terlindungi dan pin"
       },
       "spine": {
         "el": "Κρέμονται και κάρφωμα",
@@ -531,7 +613,9 @@
         "ru": "Атака на f7 и f2",
         "el": "Επίθεση στο f2 και f7",
         "uz": "f7 va f2 ga hujum",
-        "kk": "f7 мен f2-ге шабуыл"
+        "kk": "f7 мен f2-ге шабуыл",
+        "es": "Ataque a f7 y f2",
+        "id": "Serangan ke f7 dan f2"
       },
       "note": "task_attackf7_1300.csv — rating up to 1300",
       "source": "books/attack-f7.csv"
@@ -544,7 +628,9 @@
         "ru": "Висячие фигуры и мат",
         "el": "Κομμάτια που κρέμονται και ματ",
         "uz": "Himoyasiz donalar va mat",
-        "kk": "Қорғаусыз фигуралар және мат"
+        "kk": "Қорғаусыз фигуралар және мат",
+        "es": "Piezas colgadas y mate",
+        "id": "Bidak tak terlindungi dan skakmat"
       },
       "spine": {
         "el": "Κρέμονται και ματ",
@@ -562,7 +648,9 @@
         "ru": "Длинная защита",
         "el": "Μακριά άμυνα",
         "uz": "Uzoq himoya",
-        "kk": "Ұзақ қорғаныс"
+        "kk": "Ұзақ қорғаныс",
+        "es": "Defensa larga",
+        "id": "Pertahanan panjang"
       },
       "note": "task_longdefence1300.csv — rating up to 1300",
       "source": "books/long-defence.csv"
@@ -575,7 +663,9 @@
         "ru": "Ладейные эндшпили",
         "el": "Φινάλε πύργων",
         "uz": "Ruhli endshpillar",
-        "kk": "Тура эндшпильдері"
+        "kk": "Тура эндшпильдері",
+        "es": "Finales de torres",
+        "id": "Endgame benteng"
       },
       "note": "task_rookendgame1300.csv — rating up to 1300",
       "source": "books/rook-endgame.csv"
@@ -594,14 +684,18 @@
         "ru": "Итальянская партия",
         "el": "Ιταλική παρτίδα",
         "uz": "Italyan partiyasi",
-        "kk": "Итальян партиясы"
+        "kk": "Итальян партиясы",
+        "es": "Partida Italiana",
+        "id": "Permainan Italia"
       },
       "main": {
         "en": "main line: the Fried Liver Attack",
         "ru": "главная линия: атака «жареная печень»",
         "el": "κύρια γραμμή: «τηγανητό συκώτι»",
         "uz": "asosiy variant: «qovurilgan jigar» hujumi",
-        "kk": "негізгі нұсқа: «қуырылған бауыр» шабуылы"
+        "kk": "негізгі нұсқа: «қуырылған бауыр» шабуылы",
+        "es": "línea principal: el ataque Fegatello",
+        "id": "jalur utama: serangan Fried Liver"
       },
       "source": "openings/italian.pgn"
     },
@@ -617,14 +711,18 @@
         "ru": "Скандинавская защита",
         "el": "Σκανδιναβική άμυνα",
         "uz": "Skandinaviya himoyasi",
-        "kk": "Скандинавия қорғанысы"
+        "kk": "Скандинавия қорғанысы",
+        "es": "Defensa Escandinava",
+        "id": "Pertahanan Skandinavia"
       },
       "main": {
         "en": "main line: a bishop pin wins the queen",
         "ru": "главная линия: связка слоном выигрывает ферзя",
         "el": "κύρια γραμμή: το κάρφωμα με τον αξιωματικό κερδίζει τη βασίλισσα",
         "uz": "asosiy variant: fil bilan bogʻlash farzinni yutadi",
-        "kk": "негізгі нұсқа: пілмен байлау уәзірді ұтады"
+        "kk": "негізгі нұсқа: пілмен байлау уәзірді ұтады",
+        "es": "línea principal: una clavada con el alfil gana la dama",
+        "id": "jalur utama: pin dengan gajah memenangkan menteri"
       },
       "source": "openings/scandinavian.pgn"
     },
@@ -640,7 +738,9 @@
         "ru": "Защита Филидора",
         "el": "Άμυνα Φιλιντόρ",
         "uz": "Filidor himoyasi",
-        "kk": "Филидор қорғанысы"
+        "kk": "Филидор қорғанысы",
+        "es": "Defensa Philidor",
+        "id": "Pertahanan Philidor"
       },
       "main": null,
       "source": "openings/philidor.pgn"
@@ -657,14 +757,18 @@
         "ru": "Русская партия",
         "el": "Ρωσική παρτίδα",
         "uz": "Rus partiyasi",
-        "kk": "Орыс партиясы"
+        "kk": "Орыс партиясы",
+        "es": "Defensa Petrov",
+        "id": "Pertahanan Petrov"
       },
       "main": {
         "en": "main line: a discovered check wins the queen",
         "ru": "главная линия: вскрытый шах выигрывает ферзя",
         "el": "κύρια γραμμή: σαχ με αποκάλυψη κερδίζει τη βασίλισσα",
         "uz": "asosiy variant: ochiq shoh farzinni yutadi",
-        "kk": "негізгі нұсқа: ашық шах уәзірді ұтады"
+        "kk": "негізгі нұсқа: ашық шах уәзірді ұтады",
+        "es": "línea principal: un jaque a la descubierta gana la dama",
+        "id": "jalur utama: skak terbuka memenangkan menteri"
       },
       "source": "openings/russian.pgn"
     },
@@ -680,14 +784,18 @@
         "ru": "1.e4: другие защиты",
         "el": "1.e4: άλλες άμυνες",
         "uz": "1.e4: boshqa himoyalar",
-        "kk": "1.e4: басқа қорғаныстар"
+        "kk": "1.e4: басқа қорғаныстар",
+        "es": "1.e4: otras defensas",
+        "id": "1.e4: pertahanan lainnya"
       },
       "main": {
         "en": "Sicilian, French, Caro-Kann, Pirc",
         "ru": "Сицилианская, Французская, Каро-Канн, Пирц",
         "el": "Σικελική, Γαλλική, Καρο-Καν, Πιρτς",
         "uz": "Sitsiliya, Fransuz, Karo-Kann, Pirts",
-        "kk": "Сицилия, Француз, Каро-Канн, Пирц"
+        "kk": "Сицилия, Француз, Каро-Канн, Пирц",
+        "es": "Siciliana, Francesa, Caro-Kann, Pirc",
+        "id": "Sisilia, Prancis, Caro-Kann, Pirc"
       },
       "source": "openings/whiteother.pgn"
     },
@@ -703,7 +811,9 @@
         "ru": "Сицилианская защита",
         "el": "Σικελική άμυνα",
         "uz": "Sitsiliya himoyasi",
-        "kk": "Сицилия қорғанысы"
+        "kk": "Сицилия қорғанысы",
+        "es": "Defensa Siciliana",
+        "id": "Pertahanan Sisilia"
       },
       "source": "openings/sicilian.pgn"
     },
@@ -719,7 +829,9 @@
         "ru": "Индийская защита",
         "el": "Ινδική άμυνα",
         "uz": "Hind himoyasi",
-        "kk": "Үнді қорғанысы"
+        "kk": "Үнді қорғанысы",
+        "es": "Defensa India",
+        "id": "Pertahanan India"
       },
       "main": null,
       "source": "openings/indian.pgn"
@@ -735,7 +847,9 @@
         "ru": "Центральный дебют: главная линия, 4…Nf6 5.Nc3 Bb4",
         "el": "Κεντρικό άνοιγμα: κύρια γραμμή, 4…Nf6 5.Nc3 Bb4",
         "uz": "Markaziy debyut: asosiy variant, 4…Nf6 5.Nc3 Bb4",
-        "kk": "Орталық дебют: негізгі нұсқа, 4…Nf6 5.Nc3 Bb4"
+        "kk": "Орталық дебют: негізгі нұсқа, 4…Nf6 5.Nc3 Bb4",
+        "es": "Apertura del Centro: línea principal, 4…Nf6 5.Nc3 Bb4",
+        "id": "Pembukaan Tengah: jalur utama, 4…Nf6 5.Nc3 Bb4"
       },
       "main": "1.e4 e5 2.d4 exd4 3.Qxd4 Nc6 4.Qe3 Nf6 5.Nc3 Bb4 6.Bd2 O-O 7.O-O-O Re8 8.Bc4",
       "source": "openings/white2000.pgn",
@@ -753,7 +867,9 @@
         "ru": "Центральный дебют: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7",
         "el": "Κεντρικό άνοιγμα: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7",
         "uz": "Markaziy debyut: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7",
-        "kk": "Орталық дебют: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7"
+        "kk": "Орталық дебют: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7",
+        "es": "Apertura del Centro: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7",
+        "id": "Pembukaan Tengah: 4…d6, 4…Nf6, 4…Be7, 4…g6, 4…Qe7"
       },
       "main": "4…d6 5.Nc3 Nf6 6.b3 Be7 7.Bb2 O-O 8.O-O-O · 4…Nf6 5.Nc3 d6 6.b3 · 4…Be7 · 4…g6 · 4…Qe7",
       "source": "openings/white2000.pgn",
@@ -771,7 +887,9 @@
         "ru": "Центральный дебют: 4…Bb4+, 4…b6",
         "el": "Κεντρικό άνοιγμα: 4…Bb4+, 4…b6",
         "uz": "Markaziy debyut: 4…Bb4+, 4…b6",
-        "kk": "Орталық дебют: 4…Bb4+, 4…b6"
+        "kk": "Орталық дебют: 4…Bb4+, 4…b6",
+        "es": "Apertura del Centro: 4…Bb4+, 4…b6",
+        "id": "Pembukaan Tengah: 4…Bb4+, 4…b6"
       },
       "main": "4…Bb4+ 5.Nc3 Nf6 6.Bd2 O-O 7.O-O-O Re8 8.Bc4 · 4…b6 5.Nc3 Bc5 6.Qg3",
       "source": "openings/white2000.pgn",
@@ -789,7 +907,9 @@
         "ru": "Центральный дебют: 3…d6, 3…Nf6, 3…c5 и 2…Nc6, 2…d6, 2…Nf6",
         "el": "Κεντρικό άνοιγμα: 3…d6, 3…Nf6, 3…c5 και 2…Nc6, 2…d6, 2…Nf6",
         "uz": "Markaziy debyut: 3…d6, 3…Nf6, 3…c5 va 2…Nc6, 2…d6, 2…Nf6",
-        "kk": "Орталық дебют: 3…d6, 3…Nf6, 3…c5 және 2…Nc6, 2…d6, 2…Nf6"
+        "kk": "Орталық дебют: 3…d6, 3…Nf6, 3…c5 және 2…Nc6, 2…d6, 2…Nf6",
+        "es": "Apertura del Centro: 3…d6, 3…Nf6, 3…c5 y 2…Nc6, 2…d6, 2…Nf6",
+        "id": "Pembukaan Tengah: 3…d6, 3…Nf6, 3…c5 dan 2…Nc6, 2…d6, 2…Nf6"
       },
       "main": "2…exd4 3.Qxd4 d6 4.Nc3 Nf6 5.Be3 Be7 6.f3 O-O 7.g4 · 3…Nf6 · 3…c5 · 2…Nc6 3.Nf3 exd4 4.Bc4 · 2…d6 · 2…Nf6",
       "source": "openings/white2000.pgn",
@@ -807,7 +927,9 @@
         "ru": "Сицилианская: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6",
         "el": "Σικελική: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6",
         "uz": "Sitsiliya: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6",
-        "kk": "Сицилия: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6"
+        "kk": "Сицилия: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6",
+        "es": "Siciliana: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6",
+        "id": "Sisilia: 2.Nc3 Nc6 3.Bb5 — 3…Nd4, 3…d6"
       },
       "main": "1.e4 c5 2.Nc3 Nc6 3.Bb5 Nd4 4.Nf3 Nxb5 5.Nxb5 a6 6.Nc3 · 4…a6 5.Bd3 · 3…d6 4.Bxc6+ bxc6 5.d3",
       "source": "openings/white2000.pgn",
@@ -825,7 +947,9 @@
         "ru": "Сицилианская, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; и 2…e6",
         "el": "Σικελική, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5· και 2…e6",
         "uz": "Sitsiliya, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; va 2…e6",
-        "kk": "Сицилия, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; және 2…e6"
+        "kk": "Сицилия, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; және 2…e6",
+        "es": "Siciliana, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; y 2…e6",
+        "id": "Sisilia, 3.Bb5: 3…g6, 3…e6, 3…a6, 3…e5; dan 2…e6"
       },
       "main": "2.Nc3 Nc6 3.Bb5 g6 4.Nf3 Bg7 5.O-O · 3…e6 · 3…a6 · 3…e5 · 2…e6 3.Nge2 Nc6 4.g3",
       "source": "openings/white2000.pgn",
@@ -843,7 +967,9 @@
         "ru": "Сицилианская: 2…d6 — Nge2 и g3",
         "el": "Σικελική: 2…d6 — Nge2 και g3",
         "uz": "Sitsiliya: 2…d6 — Nge2 va g3",
-        "kk": "Сицилия: 2…d6 — Nge2 және g3"
+        "kk": "Сицилия: 2…d6 — Nge2 және g3",
+        "es": "Siciliana: 2…d6 — Nge2 y g3",
+        "id": "Sisilia: 2…d6 — Nge2 dan g3"
       },
       "main": "2.Nc3 d6 3.Nge2 Nf6 4.g3 g6 5.Bg2",
       "source": "openings/white2000.pgn",
@@ -861,7 +987,9 @@
         "ru": "Французская: классический вариант, 4.Bg5",
         "el": "Γαλλική: κλασική, 4.Bg5",
         "uz": "Fransuz himoyasi: klassik variant, 4.Bg5",
-        "kk": "Француз қорғанысы: классикалық нұсқа, 4.Bg5"
+        "kk": "Француз қорғанысы: классикалық нұсқа, 4.Bg5",
+        "es": "Francesa: variante clásica, 4.Bg5",
+        "id": "Prancis: varian klasik, 4.Bg5"
       },
       "main": "1.e4 e6 2.Nc3 d5 3.d4 Nf6 4.Bg5 Be7 5.e5 Nfd7 6.Bxe7 Qxe7 7.f4 · 4…dxe4 · 4…Bb4 · 7…c5",
       "source": "openings/white2000.pgn",
@@ -879,7 +1007,9 @@
         "ru": "Французская: 3…Bb4, 3…dxe4, 3…c5 и 2…c5, 2…c6, 2…b6",
         "el": "Γαλλική: 3…Bb4, 3…dxe4, 3…c5 και 2…c5, 2…c6, 2…b6",
         "uz": "Fransuz himoyasi: 3…Bb4, 3…dxe4, 3…c5 va 2…c5, 2…c6, 2…b6",
-        "kk": "Француз қорғанысы: 3…Bb4, 3…dxe4, 3…c5 және 2…c5, 2…c6, 2…b6"
+        "kk": "Француз қорғанысы: 3…Bb4, 3…dxe4, 3…c5 және 2…c5, 2…c6, 2…b6",
+        "es": "Francesa: 3…Bb4, 3…dxe4, 3…c5 y 2…c5, 2…c6, 2…b6",
+        "id": "Prancis: 3…Bb4, 3…dxe4, 3…c5 dan 2…c5, 2…c6, 2…b6"
       },
       "main": "2…d5 3.d4 Bb4 4.Ne2 dxe4 5.a3 · 3…dxe4 4.f3 · 3…c5 4.exd5 · 2…c5 3.Nge2 · 2…c6 3.g3 · 2…b6 3.g3",
       "source": "openings/white2000.pgn",
@@ -897,7 +1027,9 @@
         "ru": "Каро-Канн, 2.c4: 4…Qxd5",
         "el": "Καρο-Καν, 2.c4: 4…Qxd5",
         "uz": "Karo-Kann, 2.c4: 4…Qxd5",
-        "kk": "Каро-Канн, 2.c4: 4…Qxd5"
+        "kk": "Каро-Канн, 2.c4: 4…Qxd5",
+        "es": "Caro-Kann, 2.c4: 4…Qxd5",
+        "id": "Caro-Kann, 2.c4: 4…Qxd5"
       },
       "main": "1.e4 c6 2.c4 d5 3.cxd5 cxd5 4.exd5 Qxd5 5.d4 Nc6 6.Nf3 Bg4 7.Nc3 · 5…e5 · 5…Nf6",
       "source": "openings/white2000.pgn",
@@ -915,7 +1047,9 @@
         "ru": "Каро-Канн: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) и 1…g6",
         "el": "Καρο-Καν: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) και 1…g6",
         "uz": "Karo-Kann: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) va 1…g6",
-        "kk": "Каро-Канн: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) және 1…g6"
+        "kk": "Каро-Канн: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) және 1…g6",
+        "es": "Caro-Kann: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) y 1…g6",
+        "id": "Caro-Kann: 2.c4 (4…Nf6, 2…e6, 2…e5, 2…d6) dan 1…g6"
       },
       "main": "1.e4 c6 2.c4 d5 3.cxd5 cxd5 4.exd5 Nf6 5.Qa4+ Nbd7 6.Nc3 · 5…Bd7 6.Qb3 · 2…e6 · 2…e5 · 2…d6 · 1…g6 2.d4 Bg7 3.Nc3",
       "source": "openings/white2000.pgn",
@@ -933,7 +1067,9 @@
         "ru": "Скандинавская: 2.Nc3",
         "el": "Σκανδιναβική: 2.Nc3",
         "uz": "Skandinaviya himoyasi: 2.Nc3",
-        "kk": "Скандинавия қорғанысы: 2.Nc3"
+        "kk": "Скандинавия қорғанысы: 2.Nc3",
+        "es": "Escandinava: 2.Nc3",
+        "id": "Skandinavia: 2.Nc3"
       },
       "main": "1.e4 d5 2.Nc3 dxe4 3.Nxe4 Bf5 4.Ng3 Bg6 5.h4 · 3…Nf6 4.Nxf6+ · 2…d4 3.Nce2 e5 4.Ng3",
       "source": "openings/white2000.pgn",
@@ -951,7 +1087,9 @@
         "ru": "Защита Пирца 1…d6 и Сицилианская 2.Nc3 g6, 2…a6",
         "el": "Πιρτς 1…d6 και Σικελική 2.Nc3 g6, 2…a6",
         "uz": "Pirts himoyasi 1…d6 va Sitsiliya 2.Nc3 g6, 2…a6",
-        "kk": "Пирц қорғанысы 1…d6 және Сицилия 2.Nc3 g6, 2…a6"
+        "kk": "Пирц қорғанысы 1…d6 және Сицилия 2.Nc3 g6, 2…a6",
+        "es": "Pirc 1…d6 y la Siciliana 2.Nc3 g6, 2…a6",
+        "id": "Pirc 1…d6 dan Sisilia 2.Nc3 g6, 2…a6"
       },
       "main": "1.e4 d6 2.d4 Nf6 3.Nc3 g6 4.Bf4 Bg7 5.e5 · 3…c6 4.f4 · 2…g6 3.Nc3 · 1…c5 2.Nc3 g6 3.Bc4 · 2…a6 3.Nge2",
       "source": "openings/white2000.pgn",
@@ -969,7 +1107,9 @@
         "ru": "Алехин и редкие: 1…Nf6, 1…Nc6, 1…b6",
         "el": "Αλιέχιν και σπάνιες: 1…Nf6, 1…Nc6, 1…b6",
         "uz": "Alyoxin himoyasi va kam uchraydiganlar: 1…Nf6, 1…Nc6, 1…b6",
-        "kk": "Алехин қорғанысы және сирек кездесетіндер: 1…Nf6, 1…Nc6, 1…b6"
+        "kk": "Алехин қорғанысы және сирек кездесетіндер: 1…Nf6, 1…Nc6, 1…b6",
+        "es": "Alekhine y raras: 1…Nf6, 1…Nc6, 1…b6",
+        "id": "Alekhine dan yang jarang: 1…Nf6, 1…Nc6, 1…b6"
       },
       "main": "1.e4 Nf6 2.e5 Nd5 3.d4 d6 4.Nf3 · 1…Nc6 · 1…b6",
       "source": "openings/white2000.pgn",
@@ -988,7 +1128,9 @@
         "ru": "Лондонская система: 1…Nf6 2.Bf4 e6 3.e3 d5 4.Nf3 — 4…c5, 4…Bd6",
         "el": "Σύστημα Λονδίνου: 1…Nf6 2.Bf4 e6 3.e3 d5 4.Nf3 — 4…c5, 4…Bd6",
         "uz": "London tizimi: 1…Nf6 2.Bf4 e6 3.e3 d5 4.Nf3 — 4…c5, 4…Bd6",
-        "kk": "Лондон жүйесі: 1…Nf6 2.Bf4 e6 3.e3 d5 4.Nf3 — 4…c5, 4…Bd6"
+        "kk": "Лондон жүйесі: 1…Nf6 2.Bf4 e6 3.e3 d5 4.Nf3 — 4…c5, 4…Bd6",
+        "es": "Sistema Londres: 1…Nf6 2.Bf4 e6 3.e3 d5 4.Nf3 — 4…c5, 4…Bd6",
+        "id": "Sistem London: 1…Nf6 2.Bf4 e6 3.e3 d5 4.Nf3 — 4…c5, 4…Bd6"
       },
       "main": "1.d4 Nf6 2.Bf4 e6 3.e3 d5 4.Nf3 c5 5.Nc3 a6 6.dxc5 Bxc5 7.Bd3 Nc6 8.e4 · 4…Bd6 5.Ne5 · 5…Nc6 6.Nb5 · 5…Bd6 6.dxc5 · 5…cxd4 6.Nb5 · 5…Be7 6.Nb5",
       "source": "openings/londonblitz2200.pgn",
@@ -1006,7 +1148,9 @@
         "ru": "Лондонская система: 1…Nf6 2.Bf4 g6 3.Nc3 Bg7 4.e4",
         "el": "Σύστημα Λονδίνου: 1…Nf6 2.Bf4 g6 3.Nc3 Bg7 4.e4",
         "uz": "London tizimi: 1…Nf6 2.Bf4 g6 3.Nc3 Bg7 4.e4",
-        "kk": "Лондон жүйесі: 1…Nf6 2.Bf4 g6 3.Nc3 Bg7 4.e4"
+        "kk": "Лондон жүйесі: 1…Nf6 2.Bf4 g6 3.Nc3 Bg7 4.e4",
+        "es": "Sistema Londres: 1…Nf6 2.Bf4 g6 3.Nc3 Bg7 4.e4",
+        "id": "Sistem London: 1…Nf6 2.Bf4 g6 3.Nc3 Bg7 4.e4"
       },
       "main": "1.d4 Nf6 2.Bf4 g6 3.Nc3 Bg7 4.e4 d6 5.e5 Nfd7 6.Nf3 Nb6 7.Qe2 · 4…O-O 5.e5 · 4…d5 5.Nb5 · 4…c5 5.d5 · 5…dxe5 6.dxe5 · 5…Nh5 6.Bd2",
       "source": "openings/londonblitz2200.pgn",
@@ -1024,7 +1168,9 @@
         "ru": "Лондонская система: 1…Nf6 2.Bf4 g6 3.Nc3 d5 и 2…c5",
         "el": "Σύστημα Λονδίνου: 1…Nf6 2.Bf4 g6 3.Nc3 d5 και 2…c5",
         "uz": "London tizimi: 1…Nf6 2.Bf4 g6 3.Nc3 d5 va 2…c5",
-        "kk": "Лондон жүйесі: 1…Nf6 2.Bf4 g6 3.Nc3 d5 және 2…c5"
+        "kk": "Лондон жүйесі: 1…Nf6 2.Bf4 g6 3.Nc3 d5 және 2…c5",
+        "es": "Sistema Londres: 1…Nf6 2.Bf4 g6 3.Nc3 d5 y 2…c5",
+        "id": "Sistem London: 1…Nf6 2.Bf4 g6 3.Nc3 d5 dan 2…c5"
       },
       "main": "1.d4 Nf6 2.Bf4 g6 3.Nc3 d5 4.e3 Bg7 5.h4 h5 6.Nb5 Na6 7.Nf3 · 2…c5 3.e3 · 3…d6 4.e4 · 3…c5 4.d5 · 4…c6 5.h4 · 5…O-O 6.h5",
       "source": "openings/londonblitz2200.pgn",
@@ -1042,7 +1188,9 @@
         "ru": "Лондонская система: 1…Nf6 2.Bf4 e6 3.e3 — 3…c5, 3…d5, 3…b6, 3…Bd6, 3…d6",
         "el": "Σύστημα Λονδίνου: 1…Nf6 2.Bf4 e6 3.e3 — 3…c5, 3…d5, 3…b6, 3…Bd6, 3…d6",
         "uz": "London tizimi: 1…Nf6 2.Bf4 e6 3.e3 — 3…c5, 3…d5, 3…b6, 3…Bd6, 3…d6",
-        "kk": "Лондон жүйесі: 1…Nf6 2.Bf4 e6 3.e3 — 3…c5, 3…d5, 3…b6, 3…Bd6, 3…d6"
+        "kk": "Лондон жүйесі: 1…Nf6 2.Bf4 e6 3.e3 — 3…c5, 3…d5, 3…b6, 3…Bd6, 3…d6",
+        "es": "Sistema Londres: 1…Nf6 2.Bf4 e6 3.e3 — 3…c5, 3…d5, 3…b6, 3…Bd6, 3…d6",
+        "id": "Sistem London: 1…Nf6 2.Bf4 e6 3.e3 — 3…c5, 3…d5, 3…b6, 3…Bd6, 3…d6"
       },
       "main": "1.d4 Nf6 2.Bf4 e6 3.e3 c5 4.Nf3 Nc6 5.Nc3 cxd4 6.exd4 d5 7.Nb5 · 3…d5 4.Nf3 · 3…b6 4.Qf3 · 3…Bd6 4.Bg3 · 3…d6 4.c4 · 4…Qb6 5.Na3",
       "source": "openings/londonblitz2200.pgn",
@@ -1060,7 +1208,9 @@
         "ru": "Лондонская система: 1…Nf6 2.Bf4 d6",
         "el": "Σύστημα Λονδίνου: 1…Nf6 2.Bf4 d6",
         "uz": "London tizimi: 1…Nf6 2.Bf4 d6",
-        "kk": "Лондон жүйесі: 1…Nf6 2.Bf4 d6"
+        "kk": "Лондон жүйесі: 1…Nf6 2.Bf4 d6",
+        "es": "Sistema Londres: 1…Nf6 2.Bf4 d6",
+        "id": "Sistem London: 1…Nf6 2.Bf4 d6"
       },
       "main": "1.d4 Nf6 2.Bf4 d6 3.e3 g6 4.h3 Bg7 5.Nf3 O-O 6.Bc4 Nbd7 7.a4 · 3…Nbd7 4.Nf3 · 3…Nc6 4.Nf3 · 3…b6 4.Qf3 · 3…h6 4.h3 · 3…e6 4.c4",
       "source": "openings/londonblitz2200.pgn",
@@ -1078,7 +1228,9 @@
         "ru": "Лондонская система: 1…Nf6 2.Bf4 c6 и 1…g6, 1…f5, 1…Nc6, 1…b6, 1…a6, 1…f6",
         "el": "Σύστημα Λονδίνου: 1…Nf6 2.Bf4 c6 και 1…g6, 1…f5, 1…Nc6, 1…b6, 1…a6, 1…f6",
         "uz": "London tizimi: 1…Nf6 2.Bf4 c6 va 1…g6, 1…f5, 1…Nc6, 1…b6, 1…a6, 1…f6",
-        "kk": "Лондон жүйесі: 1…Nf6 2.Bf4 c6 және 1…g6, 1…f5, 1…Nc6, 1…b6, 1…a6, 1…f6"
+        "kk": "Лондон жүйесі: 1…Nf6 2.Bf4 c6 және 1…g6, 1…f5, 1…Nc6, 1…b6, 1…a6, 1…f6",
+        "es": "Sistema Londres: 1…Nf6 2.Bf4 c6 y 1…g6, 1…f5, 1…Nc6, 1…b6, 1…a6, 1…f6",
+        "id": "Sistem London: 1…Nf6 2.Bf4 c6 dan 1…g6, 1…f5, 1…Nc6, 1…b6, 1…a6, 1…f6"
       },
       "main": "1.d4 Nf6 2.Bf4 c6 3.Nf3 d5 4.Nbd2 · 1…g6 2.e4 · 1…f5 2.h3 · 1…Nc6 2.Nf3 · 1…b6 2.e4 · 1…a6 2.a4",
       "source": "openings/londonblitz2200.pgn",
@@ -1096,7 +1248,9 @@
         "ru": "Лондонская система: 1…d5 2.Bf4 e6 3.e3 c5 4.Nc3",
         "el": "Σύστημα Λονδίνου: 1…d5 2.Bf4 e6 3.e3 c5 4.Nc3",
         "uz": "London tizimi: 1…d5 2.Bf4 e6 3.e3 c5 4.Nc3",
-        "kk": "Лондон жүйесі: 1…d5 2.Bf4 e6 3.e3 c5 4.Nc3"
+        "kk": "Лондон жүйесі: 1…d5 2.Bf4 e6 3.e3 c5 4.Nc3",
+        "es": "Sistema Londres: 1…d5 2.Bf4 e6 3.e3 c5 4.Nc3",
+        "id": "Sistem London: 1…d5 2.Bf4 e6 3.e3 c5 4.Nc3"
       },
       "main": "1.d4 d5 2.Bf4 e6 3.e3 c5 4.Nc3 Nf6 5.Nf3 Nc6 6.Nb5 · 4…Nc6 5.Nf3 · 4…a6 5.Qf3 · 5…a6 6.dxc5 · 5…Bd6 6.dxc5 · 5…cxd4 6.Nb5",
       "source": "openings/londonblitz2200.pgn",
@@ -1114,7 +1268,9 @@
         "ru": "Лондонская система: 1…d5 2.Bf4 Nf6 3.e3 c5 4.dxc5",
         "el": "Σύστημα Λονδίνου: 1…d5 2.Bf4 Nf6 3.e3 c5 4.dxc5",
         "uz": "London tizimi: 1…d5 2.Bf4 Nf6 3.e3 c5 4.dxc5",
-        "kk": "Лондон жүйесі: 1…d5 2.Bf4 Nf6 3.e3 c5 4.dxc5"
+        "kk": "Лондон жүйесі: 1…d5 2.Bf4 Nf6 3.e3 c5 4.dxc5",
+        "es": "Sistema Londres: 1…d5 2.Bf4 Nf6 3.e3 c5 4.dxc5",
+        "id": "Sistem London: 1…d5 2.Bf4 Nf6 3.e3 c5 4.dxc5"
       },
       "main": "1.d4 d5 2.Bf4 Nf6 3.e3 c5 4.dxc5 e6 5.b4 a5 6.c3 b6 7.Bxb8 Rxb8 8.Bb5+ · 3…e6 4.Nf3 · 3…Bf5 4.c4 · 3…c6 4.c4 · 3…g6 4.Nf3 · 3…Bg4 4.f3",
       "source": "openings/londonblitz2200.pgn",
@@ -1132,7 +1288,9 @@
         "ru": "Лондонская система: 1…d5 2.Bf4 e6 3.e3 — 3…f5, 3…Bd6, 3…Nf6, 3…c6",
         "el": "Σύστημα Λονδίνου: 1…d5 2.Bf4 e6 3.e3 — 3…f5, 3…Bd6, 3…Nf6, 3…c6",
         "uz": "London tizimi: 1…d5 2.Bf4 e6 3.e3 — 3…f5, 3…Bd6, 3…Nf6, 3…c6",
-        "kk": "Лондон жүйесі: 1…d5 2.Bf4 e6 3.e3 — 3…f5, 3…Bd6, 3…Nf6, 3…c6"
+        "kk": "Лондон жүйесі: 1…d5 2.Bf4 e6 3.e3 — 3…f5, 3…Bd6, 3…Nf6, 3…c6",
+        "es": "Sistema Londres: 1…d5 2.Bf4 e6 3.e3 — 3…f5, 3…Bd6, 3…Nf6, 3…c6",
+        "id": "Sistem London: 1…d5 2.Bf4 e6 3.e3 — 3…f5, 3…Bd6, 3…Nf6, 3…c6"
       },
       "main": "1.d4 d5 2.Bf4 e6 3.e3 f5 4.Nf3 Nf6 5.c4 c6 6.Nc3 Bd6 7.Bd3 O-O 8.O-O Ne4 9.Bxe4 fxe4 10.Ne5 Qe7 11.c5 · 3…Bd6 4.Qg4 · 3…Nf6 4.Nf3 · 3…c6 4.Nd2 · 5…Bd6 6.Nc3 · 6…Be7 7.Qc2",
       "source": "openings/londonblitz2200.pgn",
@@ -1150,7 +1308,9 @@
         "ru": "Лондонская система: 1…d5 2.Bf4 — 2…c6, 2…c5 3.e4",
         "el": "Σύστημα Λονδίνου: 1…d5 2.Bf4 — 2…c6, 2…c5 3.e4",
         "uz": "London tizimi: 1…d5 2.Bf4 — 2…c6, 2…c5 3.e4",
-        "kk": "Лондон жүйесі: 1…d5 2.Bf4 — 2…c6, 2…c5 3.e4"
+        "kk": "Лондон жүйесі: 1…d5 2.Bf4 — 2…c6, 2…c5 3.e4",
+        "es": "Sistema Londres: 1…d5 2.Bf4 — 2…c6, 2…c5 3.e4",
+        "id": "Sistem London: 1…d5 2.Bf4 — 2…c6, 2…c5 3.e4"
       },
       "main": "1.d4 d5 2.Bf4 c6 3.Nf3 Nf6 4.Nbd2 Bf5 5.c4 e6 6.Qb3 · 2…c5 3.e4 · 3…Bf5 4.c4 · 3…Bg4 4.Ne5 · 4…e6 5.e3 · 4…Qb6 5.e3",
       "source": "openings/londonblitz2200.pgn",
@@ -1168,7 +1328,9 @@
         "ru": "Лондонская система: 1…d5 2.Bf4 Nc6 и 1…c6",
         "el": "Σύστημα Λονδίνου: 1…d5 2.Bf4 Nc6 και 1…c6",
         "uz": "London tizimi: 1…d5 2.Bf4 Nc6 va 1…c6",
-        "kk": "Лондон жүйесі: 1…d5 2.Bf4 Nc6 және 1…c6"
+        "kk": "Лондон жүйесі: 1…d5 2.Bf4 Nc6 және 1…c6",
+        "es": "Sistema Londres: 1…d5 2.Bf4 Nc6 y 1…c6",
+        "id": "Sistem London: 1…d5 2.Bf4 Nc6 dan 1…c6"
       },
       "main": "1.d4 d5 2.Bf4 Nc6 3.e3 f6 4.Bb5 Bd7 5.Qh5+ g6 6.Qxd5 · 1…c6 2.Bf4 · 2…Bf5 3.c4 · 2…h5 3.Nf3 · 3…Bf5 4.Nf3 · 3…Nf6 4.c4",
       "source": "openings/londonblitz2200.pgn",
@@ -1186,7 +1348,9 @@
         "ru": "Лондонская система: 1…e6 2.Bf4 и 1…e5 2.dxe5",
         "el": "Σύστημα Λονδίνου: 1…e6 2.Bf4 και 1…e5 2.dxe5",
         "uz": "London tizimi: 1…e6 2.Bf4 va 1…e5 2.dxe5",
-        "kk": "Лондон жүйесі: 1…e6 2.Bf4 және 1…e5 2.dxe5"
+        "kk": "Лондон жүйесі: 1…e6 2.Bf4 және 1…e5 2.dxe5",
+        "es": "Sistema Londres: 1…e6 2.Bf4 y 1…e5 2.dxe5",
+        "id": "Sistem London: 1…e6 2.Bf4 dan 1…e5 2.dxe5"
       },
       "main": "1.d4 e6 2.Bf4 f5 3.e3 Nf6 4.Nf3 b6 5.Be2 Bb7 6.O-O · 1…e5 2.dxe5 · 2…d5 3.e3 · 2…Nf6 3.e3 · 2…c5 3.e3 · 2…b6 3.e4",
       "source": "openings/londonblitz2200.pgn",
@@ -1204,7 +1368,9 @@
         "ru": "Бенони: 1…c5 2.d5 Nf6 3.Nc3",
         "el": "Μπενόνι: 1…c5 2.d5 Nf6 3.Nc3",
         "uz": "Benoni: 1…c5 2.d5 Nf6 3.Nc3",
-        "kk": "Бенони: 1…c5 2.d5 Nf6 3.Nc3"
+        "kk": "Бенони: 1…c5 2.d5 Nf6 3.Nc3",
+        "es": "Benoni: 1…c5 2.d5 Nf6 3.Nc3",
+        "id": "Benoni: 1…c5 2.d5 Nf6 3.Nc3"
       },
       "main": "1.d4 c5 2.d5 Nf6 3.Nc3 d6 4.e4 g6 5.Bb5+ Bd7 6.a4 Bg7 7.Nf3 O-O 8.Bxd7 Nbxd7 9.h3 · 3…g6 4.e4 · 3…e6 4.e4 · 3…e5 4.e4 · 4…e6 5.Bb5+ · 5…Nbd7 6.a4",
       "source": "openings/londonblitz2200.pgn",
@@ -1222,7 +1388,9 @@
         "ru": "Бенони: 1…c5 2.d5 — 2…g6, 2…d6, 2…e5, 2…e6, 2…b5",
         "el": "Μπενόνι: 1…c5 2.d5 — 2…g6, 2…d6, 2…e5, 2…e6, 2…b5",
         "uz": "Benoni: 1…c5 2.d5 — 2…g6, 2…d6, 2…e5, 2…e6, 2…b5",
-        "kk": "Бенони: 1…c5 2.d5 — 2…g6, 2…d6, 2…e5, 2…e6, 2…b5"
+        "kk": "Бенони: 1…c5 2.d5 — 2…g6, 2…d6, 2…e5, 2…e6, 2…b5",
+        "es": "Benoni: 1…c5 2.d5 — 2…g6, 2…d6, 2…e5, 2…e6, 2…b5",
+        "id": "Benoni: 1…c5 2.d5 — 2…g6, 2…d6, 2…e5, 2…e6, 2…b5"
       },
       "main": "1.d4 c5 2.d5 g6 3.Nc3 Bg7 4.e4 d6 5.Bb5+ Bd7 6.a4 Nf6 7.Nf3 · 2…d6 3.Nc3 · 2…e5 3.Nc3 · 2…e6 3.Nc3 · 2…b5 3.e4 · 3…d6 4.e4",
       "source": "openings/londonblitz2200.pgn",
@@ -1240,7 +1408,9 @@
         "ru": "1.d4 d6 2.e4 — 2…Nf6 3.Nc3, 2…g6, 2…c6, 2…e5, 2…Nd7",
         "el": "1.d4 d6 2.e4 — 2…Nf6 3.Nc3, 2…g6, 2…c6, 2…e5, 2…Nd7",
         "uz": "1.d4 d6 2.e4 — 2…Nf6 3.Nc3, 2…g6, 2…c6, 2…e5, 2…Nd7",
-        "kk": "1.d4 d6 2.e4 — 2…Nf6 3.Nc3, 2…g6, 2…c6, 2…e5, 2…Nd7"
+        "kk": "1.d4 d6 2.e4 — 2…Nf6 3.Nc3, 2…g6, 2…c6, 2…e5, 2…Nd7",
+        "es": "1.d4 d6 2.e4 — 2…Nf6 3.Nc3, 2…g6, 2…c6, 2…e5, 2…Nd7",
+        "id": "1.d4 d6 2.e4 — 2…Nf6 3.Nc3, 2…g6, 2…c6, 2…e5, 2…Nd7"
       },
       "main": "1.d4 d6 2.e4 Nf6 3.Nc3 e5 4.Nge2 Be7 5.h3 O-O 6.g4 · 2…g6 3.h4 · 2…c6 3.Nc3 · 2…e5 3.Ne2 · 2…Nd7 3.Nc3 · 3…g6 4.Bf4",
       "source": "openings/londonblitz2200.pgn",
@@ -1258,7 +1428,9 @@
         "ru": "Современная защита: 1…g6 2.e4 Bg7 3.Nc3 d6 4.Be3",
         "el": "Σύγχρονη άμυνα: 1…g6 2.e4 Bg7 3.Nc3 d6 4.Be3",
         "uz": "Zamonaviy himoya: 1…g6 2.e4 Bg7 3.Nc3 d6 4.Be3",
-        "kk": "Қазіргі қорғаныс: 1…g6 2.e4 Bg7 3.Nc3 d6 4.Be3"
+        "kk": "Қазіргі қорғаныс: 1…g6 2.e4 Bg7 3.Nc3 d6 4.Be3",
+        "es": "Defensa Moderna: 1…g6 2.e4 Bg7 3.Nc3 d6 4.Be3",
+        "id": "Pertahanan Modern: 1…g6 2.e4 Bg7 3.Nc3 d6 4.Be3"
       },
       "main": "1.d4 g6 2.e4 Bg7 3.Nc3 d6 4.Be3 Nf6 5.Qd2 Ng4 6.Bg5 h6 7.Bh4 · 3…c5 4.dxc5 · 3…c6 4.h3 · 3…a6 4.h4 · 4…a6 5.g4 · 4…Nc6 5.f4",
       "source": "openings/londonblitz2200.pgn",
@@ -1276,7 +1448,9 @@
         "ru": "Русская партия: 2.Nf3 Nf6 3.Nc3 Nc6 4.d4",
         "el": "Άμυνα Πετρόφ: 2.Nf3 Nf6 3.Nc3 Nc6 4.d4",
         "uz": "Rus partiyasi: 2.Nf3 Nf6 3.Nc3 Nc6 4.d4",
-        "kk": "Орыс партиясы: 2.Nf3 Nf6 3.Nc3 Nc6 4.d4"
+        "kk": "Орыс партиясы: 2.Nf3 Nf6 3.Nc3 Nc6 4.d4",
+        "es": "Defensa Petrov: 2.Nf3 Nf6 3.Nc3 Nc6 4.d4",
+        "id": "Pertahanan Petrov: 2.Nf3 Nf6 3.Nc3 Nc6 4.d4"
       },
       "main": "1.e4 e5 2.Nf3 Nf6 3.Nc3 Nc6 4.d4 Bb4 5.Nxe5 Nxe4 6.Qg4 Nxc3 7.Qxg7 Rf8 8.a3 Ba5 9.Bd2 Qe7 · 5.d5 Ne7 · 5.dxe5 Nxe4 · 6.Qf3 Nf6 · 7.a3 Ba5",
       "source": "openings/kingblack2200.pgn",
@@ -1294,7 +1468,9 @@
         "ru": "Русская партия: 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2",
         "el": "Άμυνα Πετρόφ: 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2",
         "uz": "Rus partiyasi: 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2",
-        "kk": "Орыс партиясы: 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2"
+        "kk": "Орыс партиясы: 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2",
+        "es": "Defensa Petrov: 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2",
+        "id": "Pertahanan Petrov: 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2"
       },
       "main": "1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nxe4 4.Qe2 Qe7 5.Qxe4 d6 6.d4 dxe5 7.dxe5 Nc6 8.Bb5 Bd7 9.O-O O-O-O 10.Bf4 g5 11.Bg3 f5 · 6.f4 f5 · 7.Qxe5 Qxe5+ · 8.Nc3 Qxe5 · 8.f4 Bg4 · 8.Bf4 g5",
       "source": "openings/kingblack2200.pgn",
@@ -1312,7 +1488,9 @@
         "ru": "Русская партия: 2.Nf3 Nf6 3.Nc3 Nc6 — 4.Bb5, 4.Bc4, 4.a3, 4.g3, …",
         "el": "Άμυνα Πετρόφ: 2.Nf3 Nf6 3.Nc3 Nc6 — 4.Bb5, 4.Bc4, 4.a3, 4.g3, …",
         "uz": "Rus partiyasi: 2.Nf3 Nf6 3.Nc3 Nc6 — 4.Bb5, 4.Bc4, 4.a3, 4.g3, …",
-        "kk": "Орыс партиясы: 2.Nf3 Nf6 3.Nc3 Nc6 — 4.Bb5, 4.Bc4, 4.a3, 4.g3, …"
+        "kk": "Орыс партиясы: 2.Nf3 Nf6 3.Nc3 Nc6 — 4.Bb5, 4.Bc4, 4.a3, 4.g3, …",
+        "es": "Defensa Petrov: 2.Nf3 Nf6 3.Nc3 Nc6 — 4.Bb5, 4.Bc4, 4.a3, 4.g3, …",
+        "id": "Pertahanan Petrov: 2.Nf3 Nf6 3.Nc3 Nc6 — 4.Bb5, 4.Bc4, 4.a3, 4.g3, …"
       },
       "main": "1.e4 e5 2.Nf3 Nf6 3.Nc3 Nc6 4.Bb5 Bc5 5.O-O Nd4 6.Nxe5 O-O 7.Bc4 d6 8.Nd3 Bg4 · 4.Bc4 Nxe4 · 4.a3 g6 · 4.g3 Nxe4 · 4.Be2 d5 · 4.h3 Bb4",
       "source": "openings/kingblack2200.pgn",
@@ -1330,7 +1508,9 @@
         "ru": "Русская партия: 2.Nf3 Nf6 — 3.Nxe5, 3.d4",
         "el": "Άμυνα Πετρόφ: 2.Nf3 Nf6 — 3.Nxe5, 3.d4",
         "uz": "Rus partiyasi: 2.Nf3 Nf6 — 3.Nxe5, 3.d4",
-        "kk": "Орыс партиясы: 2.Nf3 Nf6 — 3.Nxe5, 3.d4"
+        "kk": "Орыс партиясы: 2.Nf3 Nf6 — 3.Nxe5, 3.d4",
+        "es": "Defensa Petrov: 2.Nf3 Nf6 — 3.Nxe5, 3.d4",
+        "id": "Pertahanan Petrov: 2.Nf3 Nf6 — 3.Nxe5, 3.d4"
       },
       "main": "1.e4 e5 2.Nf3 Nf6 3.d4 Nxe4 4.dxe5 Bc5 5.Bc4 Nxf2 6.Qd5 Qe7 · 3.Nxe5 Nxe4 · 4.Bd3 Nc6 · 4.Nxe5 d6 · 4.Bc4 d5 · 5.Qd5 Bxf2+",
       "source": "openings/kingblack2200.pgn",
@@ -1348,7 +1528,9 @@
         "ru": "Венская партия: 1.e4 e5 2.Nc3",
         "el": "Βιεννέζικο άνοιγμα: 1.e4 e5 2.Nc3",
         "uz": "Vena partiyasi: 1.e4 e5 2.Nc3",
-        "kk": "Вена партиясы: 1.e4 e5 2.Nc3"
+        "kk": "Вена партиясы: 1.e4 e5 2.Nc3",
+        "es": "Partida Vienesa: 1.e4 e5 2.Nc3",
+        "id": "Permainan Wina: 1.e4 e5 2.Nc3"
       },
       "main": "1.e4 e5 2.Nc3 Bc5 3.Bc4 Nc6 4.d3 d6 5.f4 Bxg1 6.Rxg1 Qh4+ 7.Kf1 Bg4 · 3.Nf3 Nf6 · 3.f4 d6 · 3.g3 Qf6 · 4.Qg4 Nd4",
       "source": "openings/kingblack2200.pgn",
@@ -1366,7 +1548,9 @@
         "ru": "Королевский гамбит и другие: 1.e4 e5 — 2.f4, 2.d3, 2.Qh5, 2.c4",
         "el": "Γκαμπί του βασιλιά και άλλα: 1.e4 e5 — 2.f4, 2.d3, 2.Qh5, 2.c4",
         "uz": "Qirol gambiti va boshqalar: 1.e4 e5 — 2.f4, 2.d3, 2.Qh5, 2.c4",
-        "kk": "Король гамбиті және басқалар: 1.e4 e5 — 2.f4, 2.d3, 2.Qh5, 2.c4"
+        "kk": "Король гамбиті және басқалар: 1.e4 e5 — 2.f4, 2.d3, 2.Qh5, 2.c4",
+        "es": "Gambito de Rey y otras: 1.e4 e5 — 2.f4, 2.d3, 2.Qh5, 2.c4",
+        "id": "Gambit Raja dan lainnya: 1.e4 e5 — 2.f4, 2.d3, 2.Qh5, 2.c4"
       },
       "main": "1.e4 e5 2.f4 Nc6 3.Nf3 f5 4.Nxe5 Nxe5 5.fxe5 Qh4+ · 2.d3 Nc6 · 2.Qh5 Nf6 · 2.c4 Bc5 · 3.Bc4 Bc5 · 3.Nc3 exf4",
       "source": "openings/kingblack2200.pgn",
@@ -1384,7 +1568,9 @@
         "ru": "Центральный дебют: 1.e4 e5 2.d4",
         "el": "Κεντρικό άνοιγμα: 1.e4 e5 2.d4",
         "uz": "Markaziy debyut: 1.e4 e5 2.d4",
-        "kk": "Орталық дебют: 1.e4 e5 2.d4"
+        "kk": "Орталық дебют: 1.e4 e5 2.d4",
+        "es": "Apertura del Centro: 1.e4 e5 2.d4",
+        "id": "Pembukaan Tengah: 1.e4 e5 2.d4"
       },
       "main": "1.e4 e5 2.d4 Nc6 3.d5 Nce7 4.c4 Nf6 5.Nc3 Ng6 6.Bd3 Bc5 7.Nge2 Ng4 · 3.dxe5 d6 · 3.Nf3 exd4 · 3.c3 Nf6 · 4.Nf3 Ng6 · 4.f4 Ng6",
       "source": "openings/kingblack2200.pgn",
@@ -1402,7 +1588,9 @@
         "ru": "Дебют слона и Русская партия: 1.e4 e5 — 2.Bc4, 2.Nf3",
         "el": "Άνοιγμα του αξιωματικού και Πετρόφ: 1.e4 e5 — 2.Bc4, 2.Nf3",
         "uz": "Fil debyuti va rus partiyasi: 1.e4 e5 — 2.Bc4, 2.Nf3",
-        "kk": "Піл дебюті және орыс партиясы: 1.e4 e5 — 2.Bc4, 2.Nf3"
+        "kk": "Піл дебюті және орыс партиясы: 1.e4 e5 — 2.Bc4, 2.Nf3",
+        "es": "Apertura de Alfil y la Petrov: 1.e4 e5 — 2.Bc4, 2.Nf3",
+        "id": "Pembukaan Gajah dan Petrov: 1.e4 e5 — 2.Bc4, 2.Nf3"
       },
       "main": "1.e4 e5 2.Bc4 Nf6 3.d3 Nc6 4.Nf3 h6 5.c3 d6 · 2.Nf3 Nf6 · 3.d4 exd4 · 3.Nf3 Nxe4 · 4.Nc3 Na5 · 5.O-O d6",
       "source": "openings/kingblack2200.pgn",
@@ -1417,7 +1605,9 @@
         "ru": "Королевский рапид 2000",
         "el": "Πιόνι του βασιλιά, rapid 2000",
         "uz": "Qirol piyodasi, rapid 2000",
-        "kk": "Король пешкасы, рапид 2000"
+        "kk": "Король пешкасы, рапид 2000",
+        "es": "Peón de rey, rápidas 2000",
+        "id": "Pion raja, rapid 2000"
       }
     },
     {
@@ -1427,7 +1617,9 @@
         "ru": "Ферзевый блиц 2200",
         "el": "Πιόνι της βασίλισσας, blitz 2200",
         "uz": "Farzin piyodasi, blits 2200",
-        "kk": "Ферзь пешкасы, блиц 2200"
+        "kk": "Ферзь пешкасы, блиц 2200",
+        "es": "Peón de dama, blitz 2200",
+        "id": "Pion menteri, blitz 2200"
       }
     },
     {
@@ -1437,7 +1629,9 @@
         "ru": "Королевский блиц 2200 за чёрных",
         "el": "Πιόνι του βασιλιά, blitz 2200 με τα μαύρα",
         "uz": "Qirol piyodasi, blits 2200, qoralar uchun",
-        "kk": "Король пешкасы, блиц 2200, қаралар үшін"
+        "kk": "Король пешкасы, блиц 2200, қаралар үшін",
+        "es": "Peón de rey, blitz 2200 con negras",
+        "id": "Pion raja, blitz 2200 untuk Hitam"
       }
     }
   ]

@@ -68,7 +68,7 @@ module.exports = {
 
     // the weight in the player's form: 4 by default, the hint counts this player's ⭐ books (one here; the second is off)
     await p.evaluate(() => App.go('home')); await p.waitForSelector('.chip');
-    await p.click('.chip'); await p.click('.pcard-wrap:nth-child(1) .pedit'); await p.waitForSelector('input[name=bf]');
+    await p.click('.chip'); await p.click('.pcard-wrap:nth-child(1) .pedit'); await p.click('.pf-tab[data-t="learn"]'); await p.waitForSelector('input[name=bf]');
     const form = () => p.evaluate(() => [document.querySelector('input[name=bf]').value, document.querySelector('.bf-val').textContent, document.querySelector('.bf-hint').textContent]);
     const slide = x => p.$eval('input[name=bf]', (i, x) => { i.value = String(x); i.dispatchEvent(new Event('input', { bubbles: true })); }, x);
     let f = await form();

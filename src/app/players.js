@@ -2,10 +2,13 @@
    player: name, avatar, language, gender, pause after a mistake, the puzzle level (empty —
    by the rating; a number — puzzles of that level), the nicknames on chess sites (by them a game from elsewhere knows
    the child's side: app/game.js «В мои игры»). The rating itself can't be edited:
-   it only says how the child plays, the level only says which puzzles to give. */
+   it only says how the child plays, the level only says which puzzles to give.
+   The form has three tabs: who (name, avatar, language, gender), learning (pause, shares, books, level), nicknames. */
 (function () {
   const { h, esc } = UI;
   const T = Texts;
+
+  const TABS = [['who', '🙂'], ['learn', '🎓'], ['nicks', '♟']];   // the player form's tabs: key, icon
 
   function playersScreen() {
     const S = Progress.state;
@@ -31,14 +34,16 @@
       Editing saves every change at once (a quiet «Saved» in the header) — «Done» only closes. Creating keeps a
       draft until «Done». Changing the language redraws the form in that language straight away. */
   function playerModal(p, draft) {
-    const d = draft || { name: p ? p.name : '', av: p ? Progress.AVATARS.indexOf(p.avatar) : 0, ps: App.pauseSecOf(p), lang: p ? p.lang : T.lang(), gender: p ? p.gender : 'n', lv: p && p.level != null ? p.level : '', sh: p && Number.isFinite(p.openingShare) ? p.openingShare : CONFIG.drill.defaultShare, mk: p && Number.isFinite(p.mistakeShare) ? p.mistakeShare : 0, bf: PuzzleSource.flowWeight(p), nk: p && p.nicks ? p.nicks.join(', ') : '' };
+    const d = draft || { name: p ? p.name : '', av: p ? Progress.AVATARS.indexOf(p.avatar) : 0, ps: App.pauseSecOf(p), lang: p ? p.lang : T.lang(), gender: p ? p.gender : 'n', lv: p && p.level != null ? p.level : '', sh: p && Number.isFinite(p.openingShare) ? p.openingShare : CONFIG.drill.defaultShare, mk: p && Number.isFinite(p.mistakeShare) ? p.mistakeShare : 0, bf: PuzzleSource.flowWeight(p), nk: p && p.nicks ? p.nicks.join(', ') : '', tab: 'who' };
     if (d.av < 0) d.av = 0;
     T.setLang(d.lang); T.setGender(d.gender);
     const SH = CONFIG.drill.shares, BF = CONFIG.bookPick.max;
     const el = h(`<form class="pform" autocomplete="off">
       <div class="pf-head"><h2>${esc(T.t(p ? 'editPlayer' : 'newPlayer'))}</h2><span class="pf-saved" aria-live="polite"></span>
         <button class="btn small pf-done" type="submit">${esc(T.t('done'))}</button></div>
+      <div class="pf-tabs" role="tablist">${TABS.map(([k, ic]) => `<button type="button" class="pf-tab" role="tab" data-t="${k}" id="pft-${k}" aria-controls="pfp-${k}">${ic} ${esc(T.t('pfTab_' + k))}</button>`).join('')}</div>
       <div class="pf-body">
+       <div class="pf-pane" role="tabpanel" data-t="who" id="pfp-who" aria-labelledby="pft-who">
         <div class="pf-who">
           <span class="pf-av" aria-hidden="true"></span>
           <label class="pf-name"><span class="pf-lbl">${esc(T.t('name'))}</span><input name="nm" maxlength="${Progress.NAME_MAX}" placeholder="${esc(T.t('namePh'))}" enterkeyhint="done"></label>
@@ -50,6 +55,9 @@
           <div class="pf-row"><span class="pf-lbl">${esc(T.t('genderQ'))}</span>
             <div class="seg gen" role="radiogroup" aria-label="${esc(T.t('genderQ'))}">${T.GENDERS.map(x => `<button type="button" class="segb" data-g="${x}" role="radio">${{ m: '👦', f: '👧', n: '🙂' }[x]} ${esc(T.genderName(x))}</button>`).join('')}</div></div>
         </div>
+        ${p ? `<button type="button" class="linkbtn danger" data-del>🗑 ${esc(T.t('delPlayer'))}</button>` : ''}
+       </div>
+       <div class="pf-pane" role="tabpanel" data-t="learn" id="pfp-learn" aria-labelledby="pft-learn">
         <div class="pf-group">
           <div class="pf-row"><span class="pf-lbl">${esc(T.t('pauseLabel'))}</span>
             <div class="seg ps" role="radiogroup" aria-label="${esc(T.t('pauseLabel'))}">${CONFIG.pauseOptions.map(x => `<button type="button" class="segb" data-s="${x}" role="radio">${esc(x ? T.t('sec', x) : T.t('none'))}</button>`).join('')}</div></div>
@@ -65,12 +73,14 @@
             <input name="lv" type="number" inputmode="numeric" min="0" max="${Progress.LEVEL_MAX}" step="50" placeholder="${esc(T.t('levelAuto'))}">
             <small class="muted fieldhint">${esc(T.t('levelHint', p ? p.rating : CONFIG.rating.start))}</small></label>
         </div>
+       </div>
+       <div class="pf-pane" role="tabpanel" data-t="nicks" id="pfp-nicks" aria-labelledby="pft-nicks">
         <div class="pf-group">
           <label class="pf-row"><span class="pf-lbl">♟ ${esc(T.t('nicksLabel'))}</span>
             <input name="nk" maxlength="400" placeholder="${esc(T.t('nicksPh'))}" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
             <small class="muted fieldhint">${esc(T.t('nicksHint'))}</small></label>
         </div>
-        ${p ? `<button type="button" class="linkbtn danger" data-del>🗑 ${esc(T.t('delPlayer'))}</button>` : ''}
+       </div>
       </div></form>`);
     const mark = (sel, attr, val) => el.querySelectorAll(sel).forEach(x => { const on = x.dataset[attr] === String(val); x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
     const showAv = () => { el.querySelector('.pf-av').textContent = Progress.AVATARS[d.av]; mark('.avb', 'i', d.av); };
@@ -86,7 +96,18 @@
       el.bf.value = d.bf; el.querySelector('.bf-val').textContent = String(d.bf); el.bf.style.setProperty('--p', `${d.bf / BF * 100}%`);
       el.querySelector('.bf-hint').textContent = T.t('bookFlowHint', d.bf, n, Math.round(PuzzleSource.flowShare(probe) * 100), Math.round(PuzzleSource.moreShare(probe) * 100));
     };
-    showAv(); showSh(); showMk(); showBf();
+    // the tabs: one pane at a time; the chosen tab survives redrawing the form in another language (d.tab)
+    const showTab = () => {
+      el.querySelectorAll('.pf-tab').forEach(b => { const on = b.dataset.t === d.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+      el.querySelectorAll('.pf-pane').forEach(x => { x.hidden = x.dataset.t !== d.tab; });
+      el.querySelector('.pf-body').scrollTop = 0;
+    };
+    el.querySelectorAll('.pf-tab').forEach(b => b.onclick = () => { if (d.tab !== b.dataset.t) { d.tab = b.dataset.t; showTab(); } });
+    el.querySelector('.pf-tabs').onkeydown = e => {   // ← → between the tabs, as a tab list does
+      const i = TABS.findIndex(([k]) => k === d.tab), j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -9;
+      if (j < -1) return; e.preventDefault(); d.tab = TABS[(j + TABS.length) % TABS.length][0]; showTab(); el.querySelector('.pf-tab.on').focus();
+    };
+    showTab(); showAv(); showSh(); showMk(); showBf();
     mark('.ps .segb', 's', d.ps); mark('.lang .segb', 'l', d.lang); mark('.gen .segb', 'g', d.gender);
     el.nm.value = d.name; el.lv.value = d.lv; el.nk.value = d.nk;
 

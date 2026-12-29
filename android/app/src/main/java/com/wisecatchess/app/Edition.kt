@@ -21,12 +21,13 @@ object Edition {
     /** The language of a new player and of the screens before anyone is chosen: the build's, else the phone's. */
     val defaultLang: String
         get() {
-            val l = BuildConfig.DEFAULT_LANG.ifEmpty { Locale.getDefault().language }
+            // the phone's language; Java and older Android call Indonesian by its old code "in"
+            val l = BuildConfig.DEFAULT_LANG.ifEmpty { Locale.getDefault().language.let { if (it == "in") "id" else it } }
             return if (l in langs) l else if ("en" in langs) "en" else langs.first()
         }
     fun langOf(p: Player?): String = p?.lang?.takeIf { it in langs } ?: defaultLang
-    val flags = mapOf("ru" to "🇷🇺", "en" to "🇬🇧", "el" to "🇬🇷", "uz" to "🇺🇿", "kk" to "🇰🇿")
-    val names = mapOf("ru" to "Русский", "en" to "English", "el" to "Ελληνικά", "uz" to "Oʻzbekcha", "kk" to "Қазақша")
+    val flags = mapOf("ru" to "🇷🇺", "en" to "🇬🇧", "el" to "🇬🇷", "uz" to "🇺🇿", "kk" to "🇰🇿", "es" to "🇪🇸", "id" to "🇮🇩")
+    val names = mapOf("ru" to "Русский", "en" to "English", "el" to "Ελληνικά", "uz" to "Oʻzbekcha", "kk" to "Қазақша", "es" to "Español", "id" to "Indonesia")
     /** The gender of a new player: "doesn't matter" where the build offers it, else a boy. */
     val defaultGender: String get() = if (genderNeutral) "n" else "m"
 }
@@ -139,6 +140,42 @@ class Words(val lang: String, val gender: String) {
                 "accMain" to "Негізгі құрылғы:", "accLoad" to "Отбасын осы телефонға жүктеу",
                 "accLoadWarn" to "Осы телефондағы ойыншылар аккаунттағы ойыншылармен алмастырылады. Тек қолданбада шешілгендер жоғалады. Жалғастырамыз ба?",
                 "accLoadYes" to "Алмастыру", "accLoaded" to "Аккаунттағы отбасы енді осы телефонда.",
+            ),
+            "es" to mapOf(
+                "accIntro" to "Inicia sesión con Google, con la misma cuenta que en el sitio: la familia y el progreso serán compartidos.",
+                "accSyncOn" to "✅ El progreso de este teléfono se guarda en la cuenta.",
+                "accPushHere" to "Guardar la familia de este teléfono en la cuenta",
+                "accLoadNote" to "Después, el progreso del teléfono se guardará en la cuenta. Hay un solo dispositivo principal: el sitio ofrecerá cargar el progreso más reciente.",
+                "accChanged" to "Algo acaba de cambiar en la cuenta: vuelve a mirar.",
+                "accNoNet" to "Sin conexión: intenta de nuevo.",
+                "accSetupFail" to "Google no dejó entrar a esta versión de la app: es un error nuestro, no tuyo. Escríbenos a support@wisecatchess.com con el texto entre paréntesis y lo arreglamos.",
+                "accNoAccount" to "No hay ninguna cuenta de Google en este teléfono. Agrégala en la configuración del teléfono e intenta de nuevo.",
+                "accSignInFail" to "No se pudo iniciar sesión con Google. Intenta de nuevo.",
+                "back" to "← Estante", "shelfTap" to "Estante de problemas: toca un libro",
+                "offline" to "Sin internet: muestro lo que ya está descargado.",
+                "appTooOld" to "El sitio tiene datos más nuevos: actualiza la app.", "updateApp" to "Actualiza la app.",
+                "accSignIn" to "Iniciar sesión con Google", "accRead" to "Ver qué hay en la cuenta", "accEmpty" to "Todavía no hay nada en la cuenta.",
+                "accMain" to "Dispositivo principal:", "accLoad" to "Cargar la familia en este teléfono",
+                "accLoadWarn" to "Los jugadores de este teléfono se reemplazarán por los de la cuenta. Lo que se resolvió solo en la app se perderá. ¿Continuar?",
+                "accLoadYes" to "Reemplazar", "accLoaded" to "La familia de la cuenta ya está en este teléfono.",
+            ),
+            "id" to mapOf(
+                "accIntro" to "Masuk dengan Google — akun yang sama seperti di situs: keluarga dan kemajuan akan sama.",
+                "accSyncOn" to "✅ Kemajuan ponsel ini disimpan ke akun.",
+                "accPushHere" to "Simpan keluarga di ponsel ini ke akun",
+                "accLoadNote" to "Setelah itu kemajuan ponsel akan disimpan ke akun. Hanya ada satu perangkat utama: situs akan menawarkan untuk memuat kemajuan terbaru.",
+                "accChanged" to "Baru saja ada yang berubah di akun — lihat lagi.",
+                "accNoNet" to "Tidak ada koneksi — coba lagi.",
+                "accSetupFail" to "Google tidak mengizinkan versi aplikasi ini — ini kesalahan kami, bukan Anda. Tulis ke support@wisecatchess.com beserta teks dalam kurung, kami akan memperbaikinya.",
+                "accNoAccount" to "Tidak ada akun Google di ponsel ini. Tambahkan di pengaturan ponsel lalu coba lagi.",
+                "accSignInFail" to "Tidak bisa masuk dengan Google. Coba lagi.",
+                "back" to "← Rak", "shelfTap" to "Rak soal — ketuk sebuah buku",
+                "offline" to "Tidak ada internet — menampilkan yang sudah diunduh.",
+                "appTooOld" to "Situs punya data yang lebih baru — perbarui aplikasi.", "updateApp" to "Perbarui aplikasi.",
+                "accSignIn" to "Masuk dengan Google", "accRead" to "Lihat isi akun", "accEmpty" to "Akun masih kosong.",
+                "accMain" to "Perangkat utama:", "accLoad" to "Muat keluarga ke ponsel ini",
+                "accLoadWarn" to "Pemain di ponsel ini akan diganti dengan pemain dari akun. Yang hanya dipecahkan di aplikasi akan hilang. Lanjutkan?",
+                "accLoadYes" to "Ganti", "accLoaded" to "Keluarga dari akun sudah ada di ponsel ini.",
             ),
         )
     }

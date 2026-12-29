@@ -967,7 +967,7 @@
      "t": "π.χ. tema2015, Tema_chess"
     },
     "nicksHint": {
-     "t": "Με κόμματα. Με αυτά ο ιστότοπος σε αναγνωρίζει σε παρτίδες από το Lichess και από PGN."
+     "t": "Με κόμματα. Με αυτά ο ιστότοπος σε αναγνωρίζει σε παρτίδες από το Lichess, το Chess.com και από PGN."
     },
     "liLabel": {
      "t": "Παρτίδες από το Lichess"
@@ -2940,7 +2940,7 @@
      "t": "e.g. tema2015, Tema_chess"
     },
     "nicksHint": {
-     "t": "Separated by commas. By them the site knows you in games from Lichess and PGN."
+     "t": "Separated by commas. By them the site knows you in games from Lichess, Chess.com and PGN."
     },
     "liLabel": {
      "t": "Games from Lichess"
@@ -3917,6 +3917,3913 @@
     }
    }
   },
+  "es": {
+   "words": {
+    "appName": {
+     "t": "El Gato Sabio del Ajedrez"
+    },
+    "solve": {
+     "t": "Resolver"
+    },
+    "shelf": {
+     "t": "Estante de problemas"
+    },
+    "next": {
+     "t": "Siguiente"
+    },
+    "cancel": {
+     "t": "Cancelar"
+    },
+    "save": {
+     "t": "Guardar"
+    },
+    "done": {
+     "t": "Listo"
+    },
+    "quit": {
+     "t": "Salir"
+    },
+    "tries": {
+     "t": "Intentos"
+    },
+    "ratingCap": {
+     "t": "Rating"
+    },
+    "loadFailed": {
+     "t": "No se pudieron cargar los problemas y las aperturas. Revisa internet."
+    },
+    "tryAgain": {
+     "t": "Intentar de nuevo"
+    },
+    "lessonProgress": {
+     "t": "Lección {0}: {1} de {2} puntos"
+    },
+    "lessonN": {
+     "t": "Lección {0}"
+    },
+    "ofGoal": {
+     "t": "⭐ {0} de {1}"
+    },
+    "rating": {
+     "t": "rating"
+    },
+    "pointsW": {
+     "map": {
+      "0": "punto",
+      "1": "puntos"
+     }
+    },
+    "lessonsW": {
+     "map": {
+      "0": "lección",
+      "1": "lecciones"
+     }
+    },
+    "hello": {
+     "t": "¡Miau! Soy el Gato Sabio del Ajedrez. {0}, en cada lección juntamos {1} puntos. ¡Toca «Resolver»!"
+    },
+    "welcomeBack": {
+     "t": "{L0}"
+    },
+    "books": {
+     "map": {
+      "all": "Todos los libros"
+     }
+    },
+    "opponent": {
+     "t": "{L1}"
+    },
+    "side": {
+     "v": {
+      "w": {
+       "t": "Juegas con blancas."
+      },
+      "b": {
+       "t": "Juegas con negras."
+      }
+     }
+    },
+    "findBest": {
+     "t": "{L2}"
+    },
+    "continueTurn": {
+     "t": "{L3}"
+    },
+    "correct": {
+     "t": "{L4} Ahora responde el rival…"
+    },
+    "wrong": {
+     "v": {
+      "1": {
+       "t": "{L5} ¡Último intento!"
+      },
+      "2": {
+       "t": "{L6}"
+      }
+     }
+    },
+    "guided": {
+     "t": "Se acabaron los intentos. No pasa nada: ¡sigue las flechas verdes!"
+    },
+    "guideTurn": {
+     "t": "Juega siguiendo la flecha 👉"
+    },
+    "guideWrong": {
+     "t": "¡Ahí no! Sigue la flecha verde."
+    },
+    "doneClean": {
+     "t": "{L7}"
+    },
+    "doneMistakes": {
+     "t": "{L8}"
+    },
+    "doneShown": {
+     "t": "{L9}"
+    },
+    "lessonDone": {
+     "t": "¡Lección completa! Juntamos todos los puntos. ¡Purr!"
+    },
+    "whoSolves": {
+     "t": "¿Quién va a resolver?"
+    },
+    "helloName": {
+     "t": "¡Hola! ¿Cómo te llamas?"
+    },
+    "newPlayer": {
+     "t": "Jugador nuevo"
+    },
+    "editPlayer": {
+     "t": "Editar jugador"
+    },
+    "name": {
+     "t": "Nombre"
+    },
+    "namePh": {
+     "t": "por ejemplo, Sofía"
+    },
+    "whoAreYou": {
+     "t": "¿Quién vas a ser?"
+    },
+    "language": {
+     "t": "Idioma"
+    },
+    "genderQ": {
+     "t": "¿Eres niño o niña?"
+    },
+    "genders": {
+     "map": {
+      "m": "Niño",
+      "f": "Niña",
+      "n": "No importa"
+     }
+    },
+    "pauseLabel": {
+     "t": "Pausa después de un error"
+    },
+    "sec": {
+     "t": "{0} s"
+    },
+    "none": {
+     "t": "sin pausa"
+    },
+    "delPlayer": {
+     "t": "Borrar jugador"
+    },
+    "delTitle": {
+     "t": "¿Borrar a {0}?"
+    },
+    "delWarn": {
+     "t": "Se perderá todo el progreso: rating {0}, {1} {P1:problema resuelto|problemas resueltos}, el historial. No se puede deshacer."
+    },
+    "delType": {
+     "t": "Para confirmar, escribe el nombre: {0}"
+    },
+    "delYes": {
+     "t": "Borrar para siempre"
+    },
+    "openings": {
+     "t": "Aperturas"
+    },
+    "noPuzzles": {
+     "t": "Todavía no hay problemas"
+    },
+    "defaultName": {
+     "t": "Jugador"
+    },
+    "accTitle": {
+     "t": "Progreso en la cuenta"
+    },
+    "accOut": {
+     "t": "Cerrar sesión"
+    },
+    "accIn": {
+     "t": "El progreso de la familia se guarda en la cuenta: inicia sesión con la misma cuenta en otro dispositivo y sigue desde el mismo lugar. Un dispositivo a la vez es el principal; los demás ofrecerán cargar el progreso más reciente."
+    },
+    "accUnsent": {
+     "t": "los últimos cambios irán a la cuenta cuando haya conexión"
+    },
+    "accStaleTitle": {
+     "t": "🔄 Este dispositivo está desactualizado"
+    },
+    "accStaleText": {
+     "t": "Alguien jugó con tu cuenta en otro dispositivo. El progreso más reciente está en la cuenta, y aquí es viejo. Cárgalo y sigue aquí: este dispositivo volverá a ser el principal."
+    },
+    "accAdopt": {
+     "t": "Cargar de la cuenta"
+    },
+    "accAdopting": {
+     "t": "Cargando…"
+    },
+    "accAdoptFailed": {
+     "t": "No se pudo cargar. Revisa internet e intenta de nuevo."
+    },
+    "accStaleWho": {
+     "t": "El principal ahora: {0}, {1}."
+    },
+    "accStaleHere": {
+     "t": "Este dispositivo: {0}."
+    },
+    "history": {
+     "t": "Historial"
+    },
+    "histTitle": {
+     "t": "Historial — {0}"
+    },
+    "histEmpty": {
+     "t": "Todavía no hay problemas resueltos. ¡Toca «Resolver» para empezar!"
+    },
+    "histSolved": {
+     "t": "resueltos"
+    },
+    "histCleanPct": {
+     "t": "sin errores"
+    },
+    "histBest": {
+     "t": "mejor rating"
+    },
+    "histLast": {
+     "t": "Últimos {0} problemas"
+    },
+    "today": {
+     "t": "Hoy"
+    },
+    "yesterday": {
+     "t": "Ayer"
+    },
+    "histDay": {
+     "t": "{0} {P0:problema|problemas} · ★★ {1}"
+    },
+    "histDrill": {
+     "t": "Apertura en una lección: {0}"
+    },
+    "histDrillShown": {
+     "t": "Primera vez: {0}"
+    },
+    "histDrillOk": {
+     "t": "Bien jugada: {0}"
+    },
+    "histDrillFail": {
+     "t": "Fallada: {0}"
+    },
+    "histRatingSet": {
+     "t": "Puesto a mano"
+    },
+    "histDayStars": {
+     "t": "estrellas del día"
+    },
+    "histDayPuzzles": {
+     "t": "Problemas"
+    },
+    "histDayOpenings": {
+     "t": "Aperturas"
+    },
+    "histDayOk": {
+     "t": "bien"
+    },
+    "histDayFail": {
+     "t": "fallidas"
+    },
+    "histDayMet": {
+     "t": "conocidas"
+    },
+    "histDayRun": {
+     "t": "recorridas enteras"
+    },
+    "histRun": {
+     "t": "Recorrida entera, resultado {0}"
+    },
+    "histGame": {
+     "t": "Partida con Maia {0}"
+    },
+    "histGameStart": {
+     "t": "empezada"
+    },
+    "gameResult": {
+     "map": {
+      "win": "Ganada",
+      "loss": "Perdida",
+      "draw": "Tablas"
+     }
+    },
+    "gameEnd": {
+     "map": {
+      "mate": "mate",
+      "stalemate": "ahogado",
+      "repetition": "repetición",
+      "fifty": "50 jugadas",
+      "material": "muy pocas piezas",
+      "resign": "abandono",
+      "time": "tiempo",
+      "agreed": "tablas de mutuo acuerdo"
+     }
+    },
+    "gamesAsW": {
+     "t": "con blancas"
+    },
+    "gamesAsB": {
+     "t": "con negras"
+    },
+    "histPeriods": {
+     "map": {
+      "0": "Semana",
+      "1": "Mes",
+      "2": "Todo"
+     }
+    },
+    "histRatingAvg": {
+     "t": "Rating: promedio de {0} problemas"
+    },
+    "histKept": {
+     "t": "Guardados en detalle: los últimos {0} de {1} problemas; los gráficos y los días de abajo son sobre ellos"
+    },
+    "histFrom": {
+     "t": "Historial guardado desde el {0}"
+    },
+    "histByLevel": {
+     "t": "Problemas por nivel"
+    },
+    "histByBook": {
+     "t": "Problemas por libro"
+    },
+    "histNone": {
+     "t": "No hay problemas en este período"
+    },
+    "gamesBtn": {
+     "t": "Mis partidas"
+    },
+    "tileGamesSub": {
+     "t": "Una partida de verdad"
+    },
+    "gamesTitle": {
+     "t": "Mis partidas"
+    },
+    "gamesNew": {
+     "t": "Partida nueva"
+    },
+    "gameAbout": {
+     "t": "Maia es una rival de computadora. Juega como un jugador real del nivel elegido: a veces fuerte, a veces con errores."
+    },
+    "gamesLevel": {
+     "t": "Nivel de Maia:"
+    },
+    "gamesMine": {
+     "t": "tu nivel por los problemas ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "tu nivel por los problemas todavía es menor que {0}"
+    },
+    "gameWhite": {
+     "t": "Blancas"
+    },
+    "gameBlack": {
+     "t": "Negras"
+    },
+    "gamesNow": {
+     "t": "En juego"
+    },
+    "gamesDone": {
+     "t": "Terminadas"
+    },
+    "gamesNoneNow": {
+     "t": "No hay partidas ahora: ¡empieza una nueva!"
+    },
+    "gamesNoneDone": {
+     "t": "Todavía ninguna."
+    },
+    "gamesVs": {
+     "t": "Maia {0}"
+    },
+    "gamesMoves": {
+     "t": "{0} {P0:jugada|jugadas}"
+    },
+    "gamesContinue": {
+     "t": "Seguir"
+    },
+    "gamesPgn": {
+     "t": "Descargar PGN"
+    },
+    "gamesDelete": {
+     "t": "Borrar"
+    },
+    "gamesDeleteAsk": {
+     "t": "¿Borrar la partida? No se puede recuperar."
+    },
+    "gvView": {
+     "t": "Ver"
+    },
+    "gvNav": {
+     "map": {
+      "0": "Al inicio",
+      "1": "Atrás",
+      "2": "Adelante",
+      "3": "Al final"
+     }
+    },
+    "gInfo": {
+     "t": "Nombre y descripción"
+    },
+    "gName": {
+     "t": "Nombre"
+    },
+    "gDesc": {
+     "t": "Descripción"
+    },
+    "gDescPh": {
+     "t": "Qué pasó en la partida, qué recordar…"
+    },
+    "gamesRating": {
+     "t": "Tu rating de partidas:"
+    },
+    "gamesPlay": {
+     "t": "Jugar"
+    },
+    "gamesPlayHint": {
+     "t": "Maia en tu nivel ({0}), el color al azar. Si ganas, tu rating sube; si pierdes, baja."
+    },
+    "gamesCustom": {
+     "t": "Partida libre"
+    },
+    "gamesCustomHint": {
+     "t": "Tú eliges el nivel de Maia y tu color. No cambia tu rating."
+    },
+    "gameRated": {
+     "t": "con rating"
+    },
+    "gameRatingChange": {
+     "t": "Rating de partidas: {0} → {1} ({2})"
+    },
+    "gamesPgnAll": {
+     "t": "Descargar todo en PGN"
+    },
+    "gEdit": {
+     "t": "Editar"
+    },
+    "gNoDesc": {
+     "t": "Todavía sin descripción"
+    },
+    "gvFlip": {
+     "t": "Girar el tablero (F)"
+    },
+    "bookModeQ": {
+     "t": "En las lecciones"
+    },
+    "bookModes": {
+     "map": {
+      "0": "Como siempre",
+      "1": "⭐ Más seguido",
+      "2": "🚫 Apagar"
+     }
+    },
+    "bookModeHint": {
+     "v": {
+      "": {
+       "t": "Los problemas de este libro salen en las lecciones junto con los demás."
+      },
+      "p": {
+       "t": "Cerca del {1}% de los problemas de una lección salen de este libro, en cualquier orden y de cualquier dificultad. La proporción se ajusta en la configuración del jugador: ✏️ → «Peso de los problemas normales»."
+      },
+      "off": {
+       "t": "Las lecciones no darán problemas de este libro. Igual puedes resolverlo aquí, con el botón de arriba."
+      }
+     }
+    },
+    "bookMarks": {
+     "map": {
+      "p": "más seguido en las lecciones",
+      "off": "apagado en las lecciones"
+     }
+    },
+    "bookFlowLabel": {
+     "t": "Peso de los problemas normales"
+    },
+    "bookFlowHint": {
+     "v": {
+      "none": {
+       "t": "Frente a los libros ⭐ (peso 1 cada uno). Ahora ningún libro tiene ⭐: todos los problemas de una lección son normales, según el nivel."
+      },
+      "zero": {
+       "t": "0 — solo los libros ⭐: cada uno da el {3}% de los problemas de una lección."
+      },
+      "some": {
+       "t": "Problemas normales (según el nivel): {2}% de una lección; cada libro ⭐: {3}% (su peso es 1)."
+      }
+     }
+    },
+    "outerOpp": {
+     "t": "rival"
+    },
+    "outerVs": {
+     "v": {
+      "r": {
+       "t": "contra {0} ({1})"
+      },
+      "n": {
+       "t": "contra {0}"
+      }
+     }
+    },
+    "mkSection": {
+     "t": "Errores"
+    },
+    "mkThemes": {
+     "map": {
+      "0": "Actividad de las piezas en la apertura",
+      "1": "Actividad de las piezas",
+      "2": "Mal desarrollo",
+      "3": "Se escapó una pieza colgada",
+      "4": "Táctica material sencilla",
+      "5": "Se escapó un mate",
+      "6": "Un error sin tema",
+      "7": "No es un error en nuestro nivel",
+      "8": "Dejó una pieza colgada",
+      "9": "Error sin consecuencias"
+     }
+    },
+    "histMkClean": {
+     "t": "en la partida se jugó {0}: encontró una buena jugada a la primera"
+    },
+    "histMkSlip": {
+     "t": "en la partida se jugó {0}: la encontró en el segundo intento"
+    },
+    "histMkShown": {
+     "t": "en la partida se jugó {0}: con las flechas"
+    },
+    "mkTileSub": {
+     "v": {
+      "1": {
+       "t": "1 error de tus partidas"
+      },
+      "n": {
+       "t": "{0} errores de tus partidas"
+      }
+     }
+    },
+    "mkTileIdle": {
+     "t": "De tus partidas"
+    },
+    "mkPlayAll": {
+     "t": "Jugar mis errores"
+    },
+    "mkNoneYet": {
+     "t": "Todavía nada"
+    },
+    "mkEmpty": {
+     "t": "Aquí van a estar los errores de tus partidas («Mis partidas»). Abre una partida: «Ver» → «Analizar»."
+    },
+    "mkCount": {
+     "v": {
+      "1": {
+       "t": "1 error · corregidos {1}"
+      },
+      "n": {
+       "t": "{0} errores · corregidos {1}"
+      }
+     }
+    },
+    "mkVolCount": {
+     "t": "corregidos {0} de {1}"
+    },
+    "mkFrom": {
+     "t": "De la partida con Maia {0}, {1}"
+    },
+    "mkFromImp": {
+     "t": "De la partida con {0}, {1}"
+    },
+    "mkGoal": {
+     "t": "Aquí hubo un error en tu partida. ¡Encuentra una buena jugada!"
+    },
+    "mkChecking": {
+     "t": "Revisando la jugada…"
+    },
+    "mkGuided": {
+     "t": "Las flechas son buenas jugadas. ¡Juega cualquiera!"
+    },
+    "mkShownDone": {
+     "t": "Así. ¡La próxima vez la encuentras tú!"
+    },
+    "mkWas": {
+     "t": "En la partida: {0}"
+    },
+    "mkAlso": {
+     "t": "También son buenas: {0}"
+    },
+    "mkPlayTheme": {
+     "t": "Jugar este tema"
+    },
+    "mkLookCap": {
+     "t": "La flecha roja es la jugada de la partida; las verdes, buenas jugadas"
+    },
+    "mkNotTried": {
+     "t": "todavía sin intentar"
+    },
+    "mkNotYet": {
+     "t": "todavía sin resolver: hay que trabajar aquí"
+    },
+    "mkBadCount": {
+     "t": "sin resolver {0}"
+    },
+    "mkLearn": {
+     "v": {
+      "0": {
+       "t": "Todavía no resuelto a la primera"
+      },
+      "1": {
+       "t": "Resuelto a la primera 1 vez seguidas"
+      },
+      "n": {
+       "t": "Resuelto a la primera {0} veces seguidas"
+      }
+     }
+    },
+    "mkBetter": {
+     "t": "Era mejor"
+    },
+    "mkShareLabel": {
+     "t": "Repasar errores en las lecciones"
+    },
+    "mkShares": {
+     "map": {
+      "0": "No",
+      "1": "Un poco",
+      "2": "Algo",
+      "3": "Más rápido",
+      "4": "Mucho",
+      "5": "Solo errores"
+     }
+    },
+    "mkShareOver": {
+     "t": "Con las aperturas suma {0}%: no hay problemas normales, solo aperturas y errores (en proporción)."
+    },
+    "gvMkCounting": {
+     "t": "Buscando errores… {0}%"
+    },
+    "gvMistakes": {
+     "t": "Errores en el nivel {1}: {0}"
+    },
+    "gvNoMistakes": {
+     "t": "No hay errores en el nivel {0}"
+    },
+    "mkCols": {
+     "map": {
+      "0": "fácil de evitar",
+      "1": "se podía evitar",
+      "2": "sin tema",
+      "3": "no son errores en nuestro nivel",
+      "4": "errores sin consecuencias"
+     }
+    },
+    "gvGoodSum": {
+     "t": "Buenas jugadas: !! — {0}, ! — {1}"
+    },
+    "gvTrickSum": {
+     "t": "Jugadas tramposas (!?): {0}"
+    },
+    "mkLearnable": {
+     "t": "Aquí hay algo que aprender"
+    },
+    "mkExpected": {
+     "t": "Error esperable: en este nivel casi nunca se evita"
+    },
+    "mkIdle": {
+     "t": "Después de esta jugada todavía +6 o más: tan ganado que no importa."
+    },
+    "mkNeed": {
+     "t": "Había que jugar"
+    },
+    "mkShare": {
+     "t": "{0} de los jugadores de {1} jugaría así"
+    },
+    "mkNone": {
+     "t": "No hay buenas jugadas entre las que suelen jugar los jugadores de {0}"
+    },
+    "mkMate": {
+     "t": "mate en {0}"
+    },
+    "mkUpOurs": {
+     "t": "En el nivel {0} solo {1} de los jugadores encuentra aquí una buena jugada."
+    },
+    "mkUp": {
+     "t": "Se vuelve un error desde el nivel {0}: ahí {1} de los jugadores encuentra una buena jugada."
+    },
+    "mkUpNone": {
+     "t": "No es un error ni siquiera en el nivel {0} (ahí una buena jugada la encuentra {1}): el nivel de este error está por encima de {0}."
+    },
+    "mkUpAlts": {
+     "t": "Los jugadores de {0} encontrarían"
+    },
+    "mkUpBest": {
+     "t": "La buena jugada aquí (cuántos la encuentran en el nivel {0})"
+    },
+    "gvTrick": {
+     "t": "Jugada tramposa"
+    },
+    "gvTrickWhy": {
+     "t": "La primera opción de Stockfish es {0} (después de ella {1}, después de esta jugada {2}), pero tras las respuestas habituales de los jugadores de {3} esta jugada pasa de {2} a {4} en promedio, y {0}, a {5}."
+    },
+    "gvTrickReplies": {
+     "t": "Respuestas habituales: {0}"
+    },
+    "gvGoodKinds": {
+     "map": {
+      "0": "Jugada muy exacta",
+      "1": "Jugada exacta",
+      "2": "Muy buena jugada",
+      "3": "Buena jugada"
+     }
+    },
+    "gvGoodShare": {
+     "t": "Solo {0} de los jugadores de {1} hace aquí una jugada tan buena."
+    },
+    "gvProof": {
+     "t": "Según Stockfish, {0} después de la jugada hecha, mientras que la jugada promedio de los jugadores de {2} aquí da {1}."
+    },
+    "gvGraph": {
+     "t": "La evaluación de Stockfish a lo largo de la partida"
+    },
+    "gvMore": {
+     "t": "Investigar más"
+    },
+    "gvMoreLevel": {
+     "t": "Nivel"
+    },
+    "gvMoreCounting": {
+     "t": "Calculando…"
+    },
+    "gvMoreHead": {
+     "t": "Qué juegan aquí los jugadores de {1} (antes de {0}):"
+    },
+    "gvMorePlayed": {
+     "t": "jugada"
+    },
+    "gvClasses": {
+     "map": {
+      "0": "jugada exacta",
+      "1": "buena jugada",
+      "2": "jugada dudosa",
+      "3": "imprecisión",
+      "4": "error",
+      "5": "error grave",
+      "6": "error garrafal"
+     }
+    },
+    "gvLichess": {
+     "t": "Esta posición en Lichess"
+    },
+    "gvLevel": {
+     "t": "Nuestro nivel"
+    },
+    "gvLevelHint": {
+     "t": "El nivel en el que se buscan los errores: lo que jugarían los jugadores de ese nivel (Maia)"
+    },
+    "stTitle": {
+     "t": "La historia de la partida"
+    },
+    "stTurn": {
+     "t": "Momento clave."
+    },
+    "stIntro": {
+     "t": "{0} — {1}: {2}, {3} jugadas."
+    },
+    "stLevels": {
+     "t": "Por las jugadas, las blancas jugaron a nivel {0} y las negras a nivel {1}."
+    },
+    "stExpected": {
+     "t": "🤷 un error esperable en el nivel {0}"
+    },
+    "stValue": {
+     "map": {
+      "r": "💡 era fácil de evitar",
+      "y": "💡 se podía evitar",
+      "n": "no tiene un tema claro",
+      "g": "🤷 un error esperable en este nivel",
+      "i": "sin consecuencias: igual estaba ganada"
+     }
+    },
+    "stUp": {
+     "t": "(un error desde el nivel {0})"
+    },
+    "stUpNone": {
+     "t": "(no es un error ni siquiera en el nivel 2600)"
+    },
+    "stNeed": {
+     "t": "Era mejor: {0}, como jugarían los jugadores de {1}."
+    },
+    "stWas": {
+     "t": "Era {0}, pasó a {1}."
+    },
+    "stMissedMate": {
+     "t": "Se escapó un mate en {0}."
+    },
+    "stNowMate": {
+     "t": "Ahora hay mate en {0} en contra."
+    },
+    "stReplyBad": {
+     "t": "Pero la respuesta también fue mala: {0}."
+    },
+    "stReplyInacc": {
+     "t": "La respuesta fue imprecisa: {0}."
+    },
+    "stReplyGood": {
+     "t": "Y la respuesta lo castigó: {0}."
+    },
+    "stTrick": {
+     "t": "una jugada tramposa: la primera opción de Stockfish es {0} (después de ella {1}, después de esta jugada {2}), pero tras las respuestas habituales de los jugadores de {3} esta jugada da {4} en promedio, y la mejor, {5}."
+    },
+    "stGood": {
+     "t": "{0}: solo {1} de los jugadores de {2} jugaría igual de bien aquí."
+    },
+    "stEndgame": {
+     "t": "El final empieza con {0}."
+    },
+    "stNothing": {
+     "t": "El análisis no encontró errores ni jugadas especiales."
+    },
+    "stSumH": {
+     "t": "En números"
+    },
+    "stSum": {
+     "t": "{0}: una jugada perdió {1} centipeones en promedio, jugadas exactas {2}%; {3}; buenas jugadas {4}, tramposas {5}."
+    },
+    "stMarks": {
+     "t": "errores {0} (💡 {1} de ellos)"
+    },
+    "stNoMarks": {
+     "t": "sin errores"
+    },
+    "gAnalyseAll": {
+     "t": "Analizar todas ({0})"
+    },
+    "gStop": {
+     "t": "Detener"
+    },
+    "gAllProgress": {
+     "t": "Analizadas {0} de {1}"
+    },
+    "gAllEta": {
+     "t": "faltan ≈ {0} min"
+    },
+    "gAllBusy": {
+     "t": "Ahora hay un análisis en marcha: espera a que termine."
+    },
+    "impAbout": {
+     "t": "Abre cualquier partida (un archivo PGN, texto PGN o desde Lichess y Chess.com con el usuario) y repásala: el nivel de cada lado, los errores, las buenas jugadas, la historia de la partida. Estas partidas son solo para analizar. Manda tu propia partida «A mis partidas» (un botón en la lista y en la vista): así sus errores pasan a «Errores» y a las lecciones."
+    },
+    "impList": {
+     "t": "Partidas abiertas"
+    },
+    "impOpen": {
+     "t": "Abrir PGN"
+    },
+    "impPaste": {
+     "t": "Pegar PGN"
+    },
+    "impPasteH": {
+     "t": "Pega un PGN: una partida o varias"
+    },
+    "impPastePh": {
+     "t": "[White \"…\"]\n[Black \"…\"]\n\n1. e4 e5 2. Nf3 Nc6 …"
+    },
+    "impPasteGo": {
+     "t": "Abrir"
+    },
+    "impFound": {
+     "t": "Partidas en el archivo: {0}."
+    },
+    "impFoundText": {
+     "t": "Partidas en el texto: {0}."
+    },
+    "impBad": {
+     "t": "(no se pudieron leer {0} más)"
+    },
+    "impWhose": {
+     "t": "¿De quién miramos las jugadas? Si el jugador no está en una partida, de los dos lados."
+    },
+    "impBoth": {
+     "t": "Los dos lados"
+    },
+    "impBothShort": {
+     "t": "los dos lados"
+    },
+    "impNone": {
+     "t": "No se pudo leer ninguna partida del archivo"
+    },
+    "impNoneText": {
+     "t": "No hay partidas legibles en el texto."
+    },
+    "impAdded": {
+     "t": "Partidas agregadas: {0}"
+    },
+    "impEmpty": {
+     "t": "Todavía ninguna: abre una partida arriba."
+    },
+    "impAs": {
+     "t": "como {0}"
+    },
+    "impResult": {
+     "map": {
+      "1-0": "Ganaron las blancas",
+      "0-1": "Ganaron las negras",
+      "1/2-1/2": "Tablas",
+      "*": "Sin terminar"
+     }
+    },
+    "impAuto": {
+     "t": "por las jugadas"
+    },
+    "stEndImp": {
+     "map": {
+      "1-0": "ganaron las blancas",
+      "0-1": "ganaron las negras",
+      "1/2-1/2": "tablas",
+      "*": "sin terminar"
+     }
+    },
+    "toMine": {
+     "t": "A mis partidas"
+    },
+    "toMineQ": {
+     "t": "¿Cuál de ellos eres tú?"
+    },
+    "toMineHint": {
+     "t": "Para reconocerte solo, el sitio necesita tus nombres de usuario en la configuración del jugador."
+    },
+    "toMineDone": {
+     "t": "La partida ya está en «Mis partidas»: sus errores pasan a «Errores»."
+    },
+    "toMineOld": {
+     "t": "La partida es más vieja que las últimas cien terminadas: «Mis partidas» no puede guardarla."
+    },
+    "toMineUnfinished": {
+     "t": "La partida no terminó: a «Mis partidas» solo van partidas terminadas."
+    },
+    "nicksLabel": {
+     "t": "Usuarios en sitios de ajedrez"
+    },
+    "nicksPh": {
+     "t": "por ejemplo: sofi2015, Sofi_chess"
+    },
+    "nicksHint": {
+     "t": "Separados por comas. Con ellos el sitio te reconoce en partidas de Lichess, Chess.com y PGN."
+    },
+    "liLabel": {
+     "t": "Partidas de Lichess"
+    },
+    "liPh": {
+     "t": "Usuario de Lichess"
+    },
+    "liShow": {
+     "t": "Mostrar partidas"
+    },
+    "liBad": {
+     "t": "Escribe un usuario de Lichess: letras latinas, números, _ y -."
+    },
+    "liTitle": {
+     "t": "Partidas de {0} en Lichess"
+    },
+    "liLoading": {
+     "t": "Cargando desde Lichess…"
+    },
+    "liFail": {
+     "t": "Lichess no respondió. Intenta de nuevo un poco más tarde."
+    },
+    "liNoUser": {
+     "t": "No hay ningún jugador «{0}» en Lichess."
+    },
+    "liTotal": {
+     "t": "Partidas en total: {0}. Mostradas: {1}. Marca las que quieras abrir."
+    },
+    "liAll": {
+     "t": "Todas"
+    },
+    "liPerf": {
+     "map": {
+      "ultraBullet": "UltraBullet",
+      "bullet": "Bala",
+      "blitz": "Blitz",
+      "rapid": "Rápida",
+      "classical": "Clásica",
+      "correspondence": "Por correspondencia",
+      "daily": "Por correspondencia"
+     }
+    },
+    "liMore": {
+     "t": "{0} más"
+    },
+    "liOpen": {
+     "t": "Abrir las marcadas ({0})"
+    },
+    "liHad": {
+     "t": "ya abierta"
+    },
+    "liNone": {
+     "t": "No hay partidas."
+    },
+    "liVs": {
+     "v": {
+      "r": {
+       "t": "contra {0} ({1})"
+      },
+      "n": {
+       "t": "contra {0}"
+      }
+     }
+    },
+    "liRes": {
+     "map": {
+      "win": "victoria",
+      "loss": "derrota",
+      "draw": "tablas"
+     }
+    },
+    "ccLabel": {
+     "t": "Partidas de Chess.com"
+    },
+    "ccPh": {
+     "t": "Usuario de Chess.com"
+    },
+    "ccBad": {
+     "t": "Escribe un usuario de Chess.com: letras latinas, números, _ y -."
+    },
+    "ccTitle": {
+     "t": "Partidas de {0} en Chess.com"
+    },
+    "ccLoading": {
+     "t": "Cargando desde Chess.com…"
+    },
+    "ccFail": {
+     "t": "Chess.com no respondió. Intenta de nuevo un poco más tarde."
+    },
+    "ccNoUser": {
+     "t": "No hay ningún jugador «{0}» en Chess.com."
+    },
+    "gameLoading": {
+     "t": "Maia se está preparando… {0}% (unos 40 MB la primera vez)"
+    },
+    "gameLoadFail": {
+     "t": "Maia no cargó. Revisa internet e intenta de nuevo."
+    },
+    "gameStartW": {
+     "t": "Juegas con blancas. ¡Tú empiezas!"
+    },
+    "gameStartB": {
+     "t": "Juegas con negras. Maia empieza."
+    },
+    "gameResume": {
+     "t": "¡Sigamos con la partida!"
+    },
+    "gameYourTurn": {
+     "t": "Te toca"
+    },
+    "gameMaiaThinks": {
+     "t": "Maia está pensando…"
+    },
+    "gameCheck": {
+     "t": "¡Jaque! Protege a tu rey."
+    },
+    "gameYou": {
+     "t": "Tú:"
+    },
+    "gameMaia": {
+     "t": "Maia:"
+    },
+    "gameResign": {
+     "t": "Abandonar"
+    },
+    "gameResignAsk": {
+     "t": "¿Abandonar? La partida terminará."
+    },
+    "gameToList": {
+     "t": "A las partidas"
+    },
+    "gameAgain": {
+     "t": "Jugar otra vez"
+    },
+    "gameWon": {
+     "t": "¡Ganaste!"
+    },
+    "gameLost": {
+     "t": "Ganó Maia"
+    },
+    "gameDrawn": {
+     "t": "Tablas"
+    },
+    "gameReasons": {
+     "map": {
+      "mate": "Jaque mate.",
+      "stalemate": "Ahogado: no hay jugadas, pero tampoco jaque.",
+      "repetition": "La misma posición tres veces.",
+      "fifty": "50 jugadas sin capturas ni movimientos de peón.",
+      "material": "No quedan piezas suficientes para dar mate.",
+      "resign": "Se abandonó la partida.",
+      "time": "Se acabó el tiempo.",
+      "agreed": "Tablas de mutuo acuerdo."
+     }
+    },
+    "gameSayWon": {
+     "t": "¡Bien, le ganaste a Maia!"
+    },
+    "gameSayLost": {
+     "t": "¡No importa, la próxima vez lo logras!"
+    },
+    "gameSayDraw": {
+     "t": "¡Unas tablas no están nada mal!"
+    },
+    "gameCredits": {
+     "t": "Maia es el modelo Maia-3 (Universidad de Toronto); la evaluación es de Stockfish 19."
+    },
+    "stay": {
+     "t": "Quedarme"
+    },
+    "accPrivacy": {
+     "t": "Qué se guarda y dónde"
+    },
+    "accDelete": {
+     "t": "Borrar la cuenta"
+    },
+    "accDelTitle": {
+     "t": "⚠️ ¿Borrar la cuenta para siempre?"
+    },
+    "accDelText": {
+     "v": {
+      "g": {
+       "t": "Se borrará la cuenta Google del juego y el progreso de la familia que tiene, en todos los dispositivos; los dispositivos que la usan cerrarán sesión. Los jugadores de este dispositivo se quedan. Google te pedirá iniciar sesión una vez más, con la misma cuenta."
+      }
+     }
+    },
+    "accDelUndo": {
+     "t": "No se puede deshacer."
+    },
+    "accDelYes": {
+     "t": "Borrar para siempre"
+    },
+    "accDeleting": {
+     "t": "Borrando…"
+    },
+    "accToastDeleted": {
+     "t": "La cuenta está borrada. Los jugadores se quedaron en este dispositivo."
+    },
+    "accGone": {
+     "t": "La cuenta se borró en otro dispositivo: aquí se cerró la sesión. Los jugadores se quedaron en este dispositivo."
+    },
+    "accDelMismatch": {
+     "t": "Esa es otra cuenta {0}. Para borrar, inicia sesión con la misma que aquí."
+    },
+    "accDelFailed": {
+     "t": "No se pudo borrar la cuenta. Intenta de nuevo un poco más tarde."
+    },
+    "accBack": {
+     "t": "← Atrás"
+    },
+    "gvAnalysis": {
+     "t": "Análisis"
+    },
+    "gvAnalyse": {
+     "t": "Analizar"
+    },
+    "gvRange": {
+     "t": "probablemente {0}–{1} · por {2} jugadas"
+    },
+    "gLvLoading": {
+     "t": "Cargando a Maia… {0}%"
+    },
+    "gLvCounting": {
+     "t": "Calculando el nivel… {0}%"
+    },
+    "gLvFail": {
+     "t": "No se pudo calcular"
+    },
+    "gLvFew": {
+     "t": "Demasiado corta para saber el nivel"
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Nivel: blancas {0} (tú) · negras {1}"
+      },
+      "b": {
+       "t": "Nivel: blancas {0} · negras {1} (tú)"
+      },
+      "n": {
+       "t": "Nivel: blancas {0} · negras {1}"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Tu nivel por tus partidas ≈ {0}"
+    },
+    "gLvAllSub": {
+     "t": "probablemente {0}–{1} · partidas: {2}, jugadas: {3} · calculado y guardado solo en este dispositivo"
+    },
+    "lvName": {
+     "map": {
+      "p": "Peón",
+      "n": "Caballo",
+      "b": "Alfil",
+      "r": "Torre",
+      "q": "Dama",
+      "k": "Rey",
+      "c": "Campeón"
+     }
+    },
+    "lvColor": {
+     "map": {
+      "red": "Nivel rojo",
+      "orange": "Nivel naranja",
+      "yellow": "Nivel amarillo",
+      "green": "Nivel verde",
+      "lblue": "Nivel celeste",
+      "blue": "Nivel azul",
+      "violet": "Nivel violeta"
+     }
+    },
+    "lvShort": {
+     "map": {
+      "red": "Rojo",
+      "orange": "Naranja",
+      "yellow": "Amarillo",
+      "green": "Verde",
+      "lblue": "Celeste",
+      "blue": "Azul",
+      "violet": "Violeta"
+     }
+    },
+    "lvTo": {
+     "map": {
+      "orange": "el nivel naranja",
+      "yellow": "el nivel amarillo",
+      "green": "el nivel verde",
+      "lblue": "el nivel celeste",
+      "blue": "el nivel azul",
+      "violet": "el nivel violeta",
+      "p": "Peón",
+      "n": "Caballo",
+      "b": "Alfil",
+      "r": "Torre",
+      "q": "Dama",
+      "k": "Rey",
+      "c": "Campeón"
+     }
+    },
+    "lvBegin": {
+     "map": {
+      "p": "{0} principiante",
+      "n": "{0} principiante",
+      "b": "{0} principiante",
+      "r": "{0} principiante",
+      "q": "{0} principiante",
+      "k": "{0} principiante",
+      "c": "{0} principiante"
+     }
+    },
+    "lvExp": {
+     "map": {
+      "p": "{0} con experiencia",
+      "n": "{0} con experiencia",
+      "b": "{0} con experiencia",
+      "r": "{0} con experiencia",
+      "q": "{0} con experiencia",
+      "k": "{0} con experiencia",
+      "c": "{0} con experiencia"
+     }
+    },
+    "lvToNext": {
+     "t": "🏅 faltan {1} para {0}"
+    },
+    "lvRank": {
+     "map": {
+      "n": "la 3.ª categoría juvenil",
+      "b": "la 2.ª categoría juvenil",
+      "r": "la 1.ª categoría juvenil",
+      "q": "la 3.ª categoría",
+      "k": "la 2.ª categoría",
+      "c": "la 1.ª categoría"
+     }
+    },
+    "lvRankHint": {
+     "t": "Según el rating de problemas: más o menos {0} (categorías del ajedrez ruso)"
+    },
+    "lvRankNone": {
+     "t": "Según el rating de problemas: todavía no llega a las categorías"
+    },
+    "lvRapid": {
+     "t": "Rápidas en Lichess"
+    },
+    "lvRapidLow": {
+     "t": "menos de 600"
+    },
+    "lvRapidNote": {
+     "t": "normalmente ±100, a veces ±200"
+    },
+    "lvOpLevel": {
+     "t": "Para alumnos de más o menos este nivel: el estudio está hecho con partidas rápidas de Lichess de {0}"
+    },
+    "volStats": {
+     "t": "Resueltos {0} de {1}, {2} sin errores"
+    },
+    "solveBook": {
+     "t": "Resolver problemas de este libro"
+    },
+    "legClean": {
+     "t": "sin errores"
+    },
+    "legMistakes": {
+     "t": "con errores"
+    },
+    "legGuided": {
+     "t": "con flechas"
+    },
+    "legNone": {
+     "t": "todavía no"
+    },
+    "resClean": {
+     "t": "sin errores"
+    },
+    "resMistakes": {
+     "t": "con errores"
+    },
+    "resGuided": {
+     "t": "con flechas"
+    },
+    "openingsSub": {
+     "t": "Aprende una apertura jugada a jugada. ¡5 vidas!"
+    },
+    "adultOpenings": {
+     "t": "Aperturas para adultos"
+    },
+    "adultOpeningsSub": {
+     "t": "Para Papakot: aperturas en carpetas, para blancas y para negras. Las mismas reglas que las de los niños."
+    },
+    "forWhite": {
+     "t": "para blancas"
+    },
+    "forBlack": {
+     "t": "para negras"
+    },
+    "opMoves": {
+     "t": "{0} {P0:jugada|jugadas} para aprender"
+    },
+    "opBest": {
+     "t": "⭐ mejor: {0} de {1}"
+    },
+    "opNotYet": {
+     "t": "todavía sin aprender"
+    },
+    "opWindow": {
+     "t": "⭐ {0} de {1} · puntos nuevos en {2} h"
+    },
+    "opMoveOf": {
+     "t": "{0}/{1}"
+    },
+    "lives": {
+     "t": "Vidas"
+    },
+    "opStart": {
+     "v": {
+      "w": {
+       "t": "¡Vamos a aprender: {0}! Juegas con blancas."
+      },
+      "b": {
+       "t": "¡Vamos a aprender: {0}! Juegas con negras."
+      }
+     }
+    },
+    "opYourTurn": {
+     "t": "{L10}"
+    },
+    "opCorrect": {
+     "t": "{L11}"
+    },
+    "opAlt": {
+     "t": "¡Esa también es buena! Pero aprendamos otra: sigue la flecha."
+    },
+    "opWrong": {
+     "t": "{L12} ❤ {0}"
+    },
+    "opWrongArrow": {
+     "t": "Esa no. Esta es la jugada: sigue la flecha."
+    },
+    "opTour": {
+     "t": "Se acabaron las vidas, ¡no pasa nada! Ahora te ayudan las flechas."
+    },
+    "opGuided": {
+     "t": "{L13}"
+    },
+    "opMainDone": {
+     "v": {
+      "0": {
+       "t": "¡Línea principal terminada! Volvamos un poco atrás."
+      },
+      "b": {
+       "t": "¡Línea principal aprendida! +{0} ⭐ Volvamos un poco atrás."
+      }
+     }
+    },
+    "opLineDone": {
+     "v": {
+      "0": {
+       "t": "¡Esta línea también está terminada! Volvamos un poco atrás."
+      },
+      "b": {
+       "t": "¡Esta línea también está aprendida! +{0} ⭐ Volvamos un poco atrás."
+      }
+     }
+    },
+    "opNextLine": {
+     "t": "{L14}"
+    },
+    "opDone": {
+     "t": "¡Aprendiste toda la apertura! +{0} ⭐"
+    },
+    "opSheetMain": {
+     "t": "Línea principal"
+    },
+    "opSheetLines": {
+     "t": "Otras líneas"
+    },
+    "opSheetLives": {
+     "t": "Vidas que quedan: {0}"
+    },
+    "opSheetTour": {
+     "t": "Recorrida con flechas"
+    },
+    "opSheetRun": {
+     "t": "Esta vez"
+    },
+    "opSheetBefore": {
+     "t": "Ya ganados"
+    },
+    "opSheetNew": {
+     "t": "Puntos nuevos"
+    },
+    "opSheetTotal": {
+     "t": "Total"
+    },
+    "again": {
+     "t": "Otra vez"
+    },
+    "toOpenings": {
+     "t": "A las aperturas"
+    },
+    "nag": {
+     "map": {
+      "!": "¡Una jugada fuerte!",
+      "!!": "¡Una jugada brillante!",
+      "!?": "¡Una jugada interesante!"
+     }
+    },
+    "opLearnInLessons": {
+     "t": "Aprender en las lecciones"
+    },
+    "opView": {
+     "t": "Jugadas"
+    },
+    "opRun": {
+     "t": "Recorrer"
+    },
+    "opFamiliar": {
+     "t": "Todo conocido (saltar la presentación de las jugadas)"
+    },
+    "opMastery": {
+     "v": {
+      "": {
+       "t": "Jugadas aprendidas: {0} de {1}"
+      },
+      "s": {
+       "t": "Jugadas aprendidas: {0} de {1} · aprendiendo: {2}"
+      },
+      "g": {
+       "t": "Jugadas aprendidas: {0} de {1}, con seguridad: {3}"
+      },
+      "sg": {
+       "t": "Jugadas aprendidas: {0} de {1}, con seguridad: {3} · aprendiendo: {2}"
+      }
+     }
+    },
+    "opLv0": {
+     "t": "después"
+    },
+    "opLv1": {
+     "t": "aprendiendo"
+    },
+    "opLv3": {
+     "t": "aprendida"
+    },
+    "opLv5": {
+     "t": "la sé seguro"
+    },
+    "opLv7": {
+     "t": "la sé perfecto"
+    },
+    "drillShareLabel": {
+     "t": "Aprender aperturas en las lecciones"
+    },
+    "drillShares": {
+     "map": {
+      "0": "No",
+      "1": "Un poco",
+      "2": "Medio",
+      "3": "Más rápido",
+      "4": "Mucho",
+      "5": "Solo aperturas"
+     }
+    },
+    "opQueue": {
+     "t": "Jugadas que se están aprendiendo"
+    },
+    "opQueueSub": {
+     "t": "Las más probables primero. La probabilidad es la parte entre las tarjetas de aperturas: una jugada nunca sale dos veces seguidas, eso ya está contado. Una jugada roja pesa 1 + nuestras jugadas que vienen después."
+    },
+    "opQueueEmpty": {
+     "t": "Todavía nada: marca «Aprender en las lecciones» en alguna apertura."
+    },
+    "opQueueOff": {
+     "t": "Ahora las aperturas no salen en las lecciones: en la configuración del jugador, «Aprender aperturas en las lecciones» está en «No»."
+    },
+    "opQueueMore": {
+     "t": "y en {0} {P0:apertura más|aperturas más}"
+    },
+    "opQueueWeight": {
+     "t": "peso {0}"
+    },
+    "opCount": {
+     "t": "{0} {P0:apertura|aperturas}"
+    },
+    "drillIntro": {
+     "t": "{0}. Mira la jugada del rival…"
+    },
+    "drillArrow": {
+     "t": "{0}. Juega siguiendo la flecha: ¡recordemos la jugada!"
+    },
+    "drillPlay": {
+     "t": "{0}. ¿Qué jugamos aquí?"
+    },
+    "drillWrong": {
+     "t": "{L15}"
+    },
+    "drillShown": {
+     "t": "{L16}"
+    },
+    "drillGood": {
+     "t": "{L17}"
+    },
+    "drillAfterWrong": {
+     "t": "{L18}"
+    },
+    "drillLearned": {
+     "t": "{L19}"
+    },
+    "drillWay": {
+     "t": "{0}. Recorramos el camino conocido… ¡hasta una jugada nueva!"
+    },
+    "drillRoute": {
+     "t": "{L20}"
+    },
+    "drillReached": {
+     "t": "{L21}"
+    },
+    "drillWrongRoute": {
+     "t": "Esa no. Mira la flecha: volveremos a recorrer este camino."
+    },
+    "drillRouteFail": {
+     "t": "{L22}"
+    },
+    "drillLevel": {
+     "t": "Qué tan bien la sabemos"
+    },
+    "quitConfirm": {
+     "t": "¿Salir? Tus puntos de la lección quedan guardados."
+    },
+    "soon": {
+     "t": "pronto"
+    },
+    "soonBook": {
+     "t": "Pronto llega un libro nuevo"
+    },
+    "bookAria": {
+     "t": "{0}: {1} de {2} resueltos"
+    },
+    "tileOpeningsSub": {
+     "t": "Jugada a jugada"
+    },
+    "shelfSub": {
+     "t": "{0} {P0:libro|libros} · {1}% resuelto"
+    },
+    "tileHistoryIdle": {
+     "t": "Todo, día por día"
+    },
+    "levelTile": {
+     "t": "Análisis de partida"
+    },
+    "levelTileSub": {
+     "t": "Para adultos: un PGN"
+    },
+    "home": {
+     "t": "Inicio"
+    },
+    "saved": {
+     "t": "Guardado"
+    },
+    "lessonPassed": {
+     "t": "¡Lección {0} completa!"
+    },
+    "resAllClean": {
+     "t": "{L23}"
+    },
+    "resUp": {
+     "t": "{L24}"
+    },
+    "resGood": {
+     "t": "{L25}"
+    },
+    "noMistakes": {
+     "t": "sin errores"
+    },
+    "puzzlesW": {
+     "map": {
+      "0": "problema",
+      "1": "problemas"
+     }
+    },
+    "toShelf": {
+     "t": "Al estante"
+    },
+    "nextLesson": {
+     "t": "Siguiente lección"
+    },
+    "lessonSummary": {
+     "t": "Resultados de la lección"
+    },
+    "nextPuzzle": {
+     "t": "Siguiente problema"
+    },
+    "promoAsk": {
+     "t": "¿En qué se convierte el peón?"
+    },
+    "pieceName": {
+     "map": {
+      "p": "Peón",
+      "n": "Caballo",
+      "b": "Alfil",
+      "r": "Torre",
+      "q": "Dama",
+      "k": "Rey"
+     }
+    },
+    "levelLabel": {
+     "t": "Nivel de los problemas"
+    },
+    "levelAuto": {
+     "t": "según el rating"
+    },
+    "levelHint": {
+     "t": "Vacío: problemas según el rating (🏅 {0}). Un número: problemas cerca de ese nivel. El rating no cambia: sube y baja solo con los problemas resueltos."
+    },
+    "sound": {
+     "t": "Sonido"
+    },
+    "replay": {
+     "t": "Mira con atención…"
+    },
+    "replayDone": {
+     "t": "{L26}"
+    },
+    "think": {
+     "t": "Piensa"
+    }
+   },
+   "lists": {
+    "0": {
+     "pick": [
+      "¡Qué bueno verte, {0}! ¿Seguimos?",
+      "{0}, ¡purr! Un problema nuevo te espera.",
+      "¡Miau, {0}! Los problemas te extrañaron.",
+      "¡Hola, {0}! ¿Jugamos un poco de ajedrez?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "1": {
+     "pick": [
+      "Mira la jugada del rival…",
+      "El rival juega primero. Mira con atención…"
+     ],
+     "m": [],
+     "f": []
+    },
+    "2": {
+     "pick": [
+      "¡Encuentra la mejor jugada!",
+      "¡Encuentra la jugada más fuerte!",
+      "¿Cuál es la mejor jugada aquí?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "3": {
+     "pick": [
+      "¡Te toca! ¿Y ahora?",
+      "¡Otra vez es tu turno!",
+      "¡Sigue, te toca!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "4": {
+     "pick": [
+      "¡Correcto! 👍",
+      "¡Muy bien!",
+      "¡Eso es!",
+      "¡Gran jugada!",
+      "¡Sí!",
+      "¡Bien!"
+     ],
+     "m": [
+      "¡La encontraste, campeón! 👍"
+     ],
+     "f": [
+      "¡La encontraste, campeona! 👍"
+     ]
+    },
+    "5": {
+     "pick": [
+      "Esa no. ¡Intenta otra vez!",
+      "¡Casi! Piensa una vez más.",
+      "Mmm, hay una jugada más fuerte. ¡Mira bien!",
+      "Vuelve a mirar todas las piezas.",
+      "Tómate tu tiempo e intenta de nuevo."
+     ],
+     "m": [],
+     "f": []
+    },
+    "6": {
+     "pick": [
+      "Esa no. ¡Intenta otra vez!",
+      "¡Casi! Piensa una vez más.",
+      "Mmm, hay una jugada más fuerte. ¡Mira bien!",
+      "Vuelve a mirar todas las piezas.",
+      "Tómate tu tiempo e intenta de nuevo."
+     ],
+     "m": [],
+     "f": []
+    },
+    "7": {
+     "pick": [
+      "¡Purr! ¡Ni un solo error!",
+      "¡Solución limpia! 🌟",
+      "¡Excelente, al primer intento!",
+      "¡Guau, una solución perfecta!",
+      "¡Justo en el blanco! Así se hace.",
+      "¡Brillante! Dos estrellas para ti.",
+      "¡Súper! El gato está orgulloso de ti. 🐾"
+     ],
+     "m": [
+      "¡Eres un crack!"
+     ],
+     "f": [
+      "¡Eres una crack!"
+     ]
+    },
+    "8": {
+     "pick": [
+      "¡Resuelto! Los errores nos ayudan a aprender.",
+      "¡Lo lograste! La próxima vez, aún más rápido.",
+      "¡Muy bien por no rendirte!",
+      "¡Resuelto! Cada problema te hace más fuerte.",
+      "¡Listo! Sigue así."
+     ],
+     "m": [],
+     "f": []
+    },
+    "9": {
+     "pick": [
+      "¡No pasa nada! Ahora ya sabes cómo va.",
+      "No hay problema: ¡recuerda esta idea!",
+      "¡Era difícil! El próximo te va a salir.",
+      "Mira cómo funcionó. ¡Te va a servir!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "10": {
+     "pick": [
+      "¡Te toca!",
+      "¿Qué jugamos aquí?",
+      "¡Y ahora, tu jugada!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "11": {
+     "pick": [
+      "¡Correcto!",
+      "¡Sí, esa es la jugada!",
+      "¡Correcto! 👍",
+      "¡Bien recordado!"
+     ],
+     "m": [
+      "¡Te acordaste, campeón!"
+     ],
+     "f": [
+      "¡Te acordaste, campeona!"
+     ]
+    },
+    "12": {
+     "pick": [
+      "Esa jugada no está en nuestra apertura. ¡Piensa otra vez!",
+      "Mmm, esa no. ¡Mira otra vez!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "13": {
+     "pick": [
+      "¡Sí, así!",
+      "¡Eso es!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "14": {
+     "pick": [
+      "¿Y si el rival juega otra cosa?",
+      "Otra respuesta del rival: ¿qué jugamos?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "15": {
+     "pick": [
+      "Esa no. Piensa y mira la flecha.",
+      "Es otra jugada. Te muestro la correcta."
+     ],
+     "m": [],
+     "f": []
+    },
+    "16": {
+     "pick": [
+      "¡Bien, una jugada nueva aprendida! Pronto te la pregunto y la juegas tú.",
+      "¡Genial, una jugada más en la bolsa!",
+      "¡Muy bien! Ahora conoces esta jugada."
+     ],
+     "m": [
+      "¡Bien hecho, campeón, jugada nueva!"
+     ],
+     "f": [
+      "¡Bien hecho, campeona, jugada nueva!"
+     ]
+    },
+    "17": {
+     "pick": [
+      "¡Exacto! +1 ⭐",
+      "¡Bien, esa es nuestra jugada! +1 ⭐",
+      "¡Te acuerdas! +1 ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "18": {
+     "pick": [
+      "Ahora sí la recordamos. ¡La vamos a repasar!",
+      "No pasa nada, la hacemos otra vez."
+     ],
+     "m": [],
+     "f": []
+    },
+    "19": {
+     "pick": [
+      "¡Jugada aprendida! ⭐",
+      "¡Conoces esta jugada! ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "20": {
+     "pick": [
+      "Conoces esta jugada: ¡juégala!",
+      "Recuerda cómo jugamos aquí.",
+      "Sigue una jugada que conoces."
+     ],
+     "m": [],
+     "f": []
+    },
+    "21": {
+     "pick": [
+      "¡Llegamos! +1 ⭐ Y aquí hay una jugada nueva…",
+      "¡Recuerdas el camino! +1 ⭐ Ahora, una jugada nueva."
+     ],
+     "m": [],
+     "f": []
+    },
+    "22": {
+     "pick": [
+      "Esta jugada necesita práctica. ¡La próxima vez llegamos más lejos!",
+      "No pasa nada, recorreremos el camino otra vez."
+     ],
+     "m": [],
+     "f": []
+    },
+    "23": {
+     "pick": [
+      "¡Todos los problemas sin un solo error! ¡Purr-r-r!",
+      "¡Ni un error en toda la lección! ¡Increíble!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "24": {
+     "pick": [
+      "¡Tu rating está subiendo! ¿Seguimos?",
+      "¡Cada vez más alto! ¿Listos para la siguiente lección?"
+     ],
+     "m": [
+      "¡Estás más fuerte! ¿Listo para seguir?"
+     ],
+     "f": [
+      "¡Estás más fuerte! ¿Lista para seguir?"
+     ]
+    },
+    "25": {
+     "pick": [
+      "¡Buen trabajo! Los errores son parte de aprender. ¡Sigamos!",
+      "¡Muy bien! Cada lección te hace mejor en ajedrez."
+     ],
+     "m": [],
+     "f": []
+    },
+    "26": {
+     "pick": [
+      "¡Recuerda esta idea, te va a servir!",
+      "¡Ahora conoces el truco!"
+     ],
+     "m": [],
+     "f": []
+    }
+   }
+  },
+  "id": {
+   "words": {
+    "appName": {
+     "t": "Kucing Pintar Catur"
+    },
+    "solve": {
+     "t": "Pecahkan"
+    },
+    "shelf": {
+     "t": "Rak soal"
+    },
+    "next": {
+     "t": "Berikutnya"
+    },
+    "cancel": {
+     "t": "Batal"
+    },
+    "save": {
+     "t": "Simpan"
+    },
+    "done": {
+     "t": "Selesai"
+    },
+    "quit": {
+     "t": "Keluar"
+    },
+    "tries": {
+     "t": "Percobaan"
+    },
+    "ratingCap": {
+     "t": "Rating"
+    },
+    "loadFailed": {
+     "t": "Soal dan pembukaan tidak bisa dimuat. Periksa internet."
+    },
+    "tryAgain": {
+     "t": "Coba lagi"
+    },
+    "lessonProgress": {
+     "t": "Pelajaran {0}: {1} dari {2} poin"
+    },
+    "lessonN": {
+     "t": "Pelajaran {0}"
+    },
+    "ofGoal": {
+     "t": "⭐ {0} dari {1}"
+    },
+    "rating": {
+     "t": "rating"
+    },
+    "pointsW": {
+     "map": {
+      "0": "poin",
+      "1": "poin"
+     }
+    },
+    "lessonsW": {
+     "map": {
+      "0": "pelajaran",
+      "1": "pelajaran"
+     }
+    },
+    "hello": {
+     "t": "Meong! Aku Kucing Pintar Catur. {0}, di setiap pelajaran kita kumpulkan {1} poin. Ketuk «Pecahkan»!"
+    },
+    "welcomeBack": {
+     "t": "{L0}"
+    },
+    "books": {
+     "map": {
+      "all": "Semua buku"
+     }
+    },
+    "opponent": {
+     "t": "{L1}"
+    },
+    "side": {
+     "v": {
+      "w": {
+       "t": "Kamu bermain dengan Putih."
+      },
+      "b": {
+       "t": "Kamu bermain dengan Hitam."
+      }
+     }
+    },
+    "findBest": {
+     "t": "{L2}"
+    },
+    "continueTurn": {
+     "t": "{L3}"
+    },
+    "correct": {
+     "t": "{L4} Sekarang lawan menjawab…"
+    },
+    "wrong": {
+     "v": {
+      "1": {
+       "t": "{L5} Percobaan terakhir!"
+      },
+      "2": {
+       "t": "{L6}"
+      }
+     }
+    },
+    "guided": {
+     "t": "Percobaan habis. Tidak apa-apa — ikuti panah hijau!"
+    },
+    "guideTurn": {
+     "t": "Jalankan langkah sesuai panah 👉"
+    },
+    "guideWrong": {
+     "t": "Bukan ke situ! Ikuti panah hijau."
+    },
+    "doneClean": {
+     "t": "{L7}"
+    },
+    "doneMistakes": {
+     "t": "{L8}"
+    },
+    "doneShown": {
+     "t": "{L9}"
+    },
+    "lessonDone": {
+     "t": "Pelajaran selesai! Semua poin sudah terkumpul. Purr!"
+    },
+    "whoSolves": {
+     "t": "Siapa yang mau memecahkan soal?"
+    },
+    "helloName": {
+     "t": "Halo! Siapa namamu?"
+    },
+    "newPlayer": {
+     "t": "Pemain baru"
+    },
+    "editPlayer": {
+     "t": "Ubah pemain"
+    },
+    "name": {
+     "t": "Nama"
+    },
+    "namePh": {
+     "t": "misalnya Budi"
+    },
+    "whoAreYou": {
+     "t": "Kamu mau jadi siapa?"
+    },
+    "language": {
+     "t": "Bahasa"
+    },
+    "genderQ": {
+     "t": "Kamu anak laki-laki atau perempuan?"
+    },
+    "genders": {
+     "map": {
+      "m": "Laki-laki",
+      "f": "Perempuan",
+      "n": "Tidak penting"
+     }
+    },
+    "pauseLabel": {
+     "t": "Jeda setelah salah"
+    },
+    "sec": {
+     "t": "{0} dtk"
+    },
+    "none": {
+     "t": "tanpa jeda"
+    },
+    "delPlayer": {
+     "t": "Hapus pemain"
+    },
+    "delTitle": {
+     "t": "Hapus {0}?"
+    },
+    "delWarn": {
+     "t": "Semua kemajuan akan hilang: rating {0}, {1} soal terpecahkan, riwayatnya. Ini tidak bisa dibatalkan."
+    },
+    "delType": {
+     "t": "Untuk memastikan, ketik namanya: {0}"
+    },
+    "delYes": {
+     "t": "Hapus selamanya"
+    },
+    "openings": {
+     "t": "Pembukaan"
+    },
+    "noPuzzles": {
+     "t": "Belum ada soal"
+    },
+    "defaultName": {
+     "t": "Pemain"
+    },
+    "accTitle": {
+     "t": "Kemajuan di akun"
+    },
+    "accOut": {
+     "t": "Keluar"
+    },
+    "accIn": {
+     "t": "Kemajuan keluarga disimpan di akun: masuk dengan akun yang sama di perangkat lain dan lanjutkan dari tempat yang sama. Hanya satu perangkat yang menjadi perangkat utama — perangkat lain akan menawarkan untuk memuat kemajuan terbaru."
+    },
+    "accUnsent": {
+     "t": "perubahan terakhir akan dikirim ke akun saat ada jaringan"
+    },
+    "accStaleTitle": {
+     "t": "🔄 Perangkat ini sudah ketinggalan"
+    },
+    "accStaleText": {
+     "t": "Seseorang bermain dengan akun Anda di perangkat lain. Kemajuan terbaru ada di akun, dan di sini sudah lama. Muat kemajuannya — lalu lanjutkan di sini: perangkat ini akan menjadi perangkat utama lagi."
+    },
+    "accAdopt": {
+     "t": "Muat dari akun"
+    },
+    "accAdopting": {
+     "t": "Memuat…"
+    },
+    "accAdoptFailed": {
+     "t": "Tidak bisa memuat. Periksa internet dan coba lagi."
+    },
+    "accStaleWho": {
+     "t": "Perangkat utama sekarang: {0}, {1}."
+    },
+    "accStaleHere": {
+     "t": "Perangkat ini: {0}."
+    },
+    "history": {
+     "t": "Riwayat"
+    },
+    "histTitle": {
+     "t": "Riwayat — {0}"
+    },
+    "histEmpty": {
+     "t": "Belum ada soal yang dipecahkan. Ketuk «Pecahkan» untuk mulai!"
+    },
+    "histSolved": {
+     "t": "terpecahkan"
+    },
+    "histCleanPct": {
+     "t": "tanpa kesalahan"
+    },
+    "histBest": {
+     "t": "rating terbaik"
+    },
+    "histLast": {
+     "t": "{0} soal terakhir"
+    },
+    "today": {
+     "t": "Hari ini"
+    },
+    "yesterday": {
+     "t": "Kemarin"
+    },
+    "histDay": {
+     "t": "{0} soal · ★★ {1}"
+    },
+    "histDrill": {
+     "t": "Pembukaan dalam pelajaran: {0}"
+    },
+    "histDrillShown": {
+     "t": "Dikenalkan: {0}"
+    },
+    "histDrillOk": {
+     "t": "Dimainkan benar: {0}"
+    },
+    "histDrillFail": {
+     "t": "Terlewat: {0}"
+    },
+    "histRatingSet": {
+     "t": "Diatur manual"
+    },
+    "histDayStars": {
+     "t": "bintang hari ini"
+    },
+    "histDayPuzzles": {
+     "t": "Soal"
+    },
+    "histDayOpenings": {
+     "t": "Pembukaan"
+    },
+    "histDayOk": {
+     "t": "benar"
+    },
+    "histDayFail": {
+     "t": "terlewat"
+    },
+    "histDayMet": {
+     "t": "dikenalkan"
+    },
+    "histDayRun": {
+     "t": "dijalani sampai habis"
+    },
+    "histRun": {
+     "t": "Dijalani sampai habis, hasil {0}"
+    },
+    "histGame": {
+     "t": "Permainan dengan Maia {0}"
+    },
+    "histGameStart": {
+     "t": "dimulai"
+    },
+    "gameResult": {
+     "map": {
+      "win": "Menang",
+      "loss": "Kalah",
+      "draw": "Remis"
+     }
+    },
+    "gameEnd": {
+     "map": {
+      "mate": "skakmat",
+      "stalemate": "pat",
+      "repetition": "pengulangan",
+      "fifty": "50 langkah",
+      "material": "bidak terlalu sedikit",
+      "resign": "menyerah",
+      "time": "waktu habis",
+      "agreed": "remis disepakati"
+     }
+    },
+    "gamesAsW": {
+     "t": "sebagai Putih"
+    },
+    "gamesAsB": {
+     "t": "sebagai Hitam"
+    },
+    "histPeriods": {
+     "map": {
+      "0": "Minggu",
+      "1": "Bulan",
+      "2": "Semua"
+     }
+    },
+    "histRatingAvg": {
+     "t": "Rating — rata-rata {0} soal"
+    },
+    "histKept": {
+     "t": "Disimpan lengkap: {0} soal terakhir dari {1} — grafik dan hari di bawah ini tentang soal-soal itu"
+    },
+    "histFrom": {
+     "t": "Riwayat disimpan sejak {0}"
+    },
+    "histByLevel": {
+     "t": "Soal per tingkat"
+    },
+    "histByBook": {
+     "t": "Soal per buku"
+    },
+    "histNone": {
+     "t": "Tidak ada soal pada periode ini"
+    },
+    "gamesBtn": {
+     "t": "Permainanku"
+    },
+    "tileGamesSub": {
+     "t": "Permainan sungguhan"
+    },
+    "gamesTitle": {
+     "t": "Permainanku"
+    },
+    "gamesNew": {
+     "t": "Permainan baru"
+    },
+    "gameAbout": {
+     "t": "Maia adalah lawan komputer. Ia bermain seperti pemain sungguhan di tingkat yang dipilih: kadang kuat, kadang membuat kesalahan."
+    },
+    "gamesLevel": {
+     "t": "Tingkat Maia:"
+    },
+    "gamesMine": {
+     "t": "tingkatmu menurut soal ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "tingkatmu menurut soal masih di bawah {0}"
+    },
+    "gameWhite": {
+     "t": "Putih"
+    },
+    "gameBlack": {
+     "t": "Hitam"
+    },
+    "gamesNow": {
+     "t": "Sedang dimainkan"
+    },
+    "gamesDone": {
+     "t": "Selesai"
+    },
+    "gamesNoneNow": {
+     "t": "Tidak ada permainan sekarang — mulai yang baru!"
+    },
+    "gamesNoneDone": {
+     "t": "Belum ada."
+    },
+    "gamesVs": {
+     "t": "Maia {0}"
+    },
+    "gamesMoves": {
+     "t": "{0} langkah"
+    },
+    "gamesContinue": {
+     "t": "Lanjutkan"
+    },
+    "gamesPgn": {
+     "t": "Unduh PGN"
+    },
+    "gamesDelete": {
+     "t": "Hapus"
+    },
+    "gamesDeleteAsk": {
+     "t": "Hapus permainan? Tidak bisa dikembalikan."
+    },
+    "gvView": {
+     "t": "Lihat"
+    },
+    "gvNav": {
+     "map": {
+      "0": "Ke awal",
+      "1": "Mundur",
+      "2": "Maju",
+      "3": "Ke akhir"
+     }
+    },
+    "gInfo": {
+     "t": "Nama dan deskripsi"
+    },
+    "gName": {
+     "t": "Nama"
+    },
+    "gDesc": {
+     "t": "Deskripsi"
+    },
+    "gDescPh": {
+     "t": "Apa yang terjadi dalam permainan, apa yang perlu diingat…"
+    },
+    "gamesRating": {
+     "t": "Rating permainanmu:"
+    },
+    "gamesPlay": {
+     "t": "Main"
+    },
+    "gamesPlayHint": {
+     "t": "Maia di tingkatmu ({0}), warnanya acak. Menang — ratingmu naik, kalah — turun."
+    },
+    "gamesCustom": {
+     "t": "Permainan bebas"
+    },
+    "gamesCustomHint": {
+     "t": "Kamu memilih tingkat Maia dan warnamu. Ratingmu tidak berubah."
+    },
+    "gameRated": {
+     "t": "dengan rating"
+    },
+    "gameRatingChange": {
+     "t": "Rating permainan: {0} → {1} ({2})"
+    },
+    "gamesPgnAll": {
+     "t": "Unduh semua PGN"
+    },
+    "gEdit": {
+     "t": "Ubah"
+    },
+    "gNoDesc": {
+     "t": "Belum ada deskripsi"
+    },
+    "gvFlip": {
+     "t": "Balik papan (F)"
+    },
+    "bookModeQ": {
+     "t": "Dalam pelajaran"
+    },
+    "bookModes": {
+     "map": {
+      "0": "Seperti biasa",
+      "1": "⭐ Lebih sering",
+      "2": "🚫 Matikan"
+     }
+    },
+    "bookModeHint": {
+     "v": {
+      "": {
+       "t": "Soal dari buku ini muncul dalam pelajaran bersama soal lainnya."
+      },
+      "p": {
+       "t": "Sekitar {1}% soal dalam satu pelajaran diambil dari buku ini — urutan dan tingkat kesulitannya acak. Porsinya diatur di pengaturan pemain: ✏️ → «Bobot soal biasa»."
+      },
+      "off": {
+       "t": "Pelajaran tidak akan memberi soal dari buku ini. Kamu tetap bisa memecahkannya di sini, dengan tombol di atas."
+      }
+     }
+    },
+    "bookMarks": {
+     "map": {
+      "p": "lebih sering dalam pelajaran",
+      "off": "dimatikan dalam pelajaran"
+     }
+    },
+    "bookFlowLabel": {
+     "t": "Bobot soal biasa"
+    },
+    "bookFlowHint": {
+     "v": {
+      "none": {
+       "t": "Dibandingkan buku ⭐ (masing-masing berbobot 1). Saat ini tidak ada buku ⭐ — semua soal dalam pelajaran adalah soal biasa, sesuai tingkat."
+      },
+      "zero": {
+       "t": "0 — hanya buku ⭐: masing-masing memberi {3}% soal dalam pelajaran."
+      },
+      "some": {
+       "t": "Soal biasa (sesuai tingkat) — {2}% dari pelajaran, setiap buku ⭐ — {3}% (bobotnya 1)."
+      }
+     }
+    },
+    "outerOpp": {
+     "t": "lawan"
+    },
+    "outerVs": {
+     "v": {
+      "r": {
+       "t": "lawan {0} ({1})"
+      },
+      "n": {
+       "t": "lawan {0}"
+      }
+     }
+    },
+    "mkSection": {
+     "t": "Kesalahan"
+    },
+    "mkThemes": {
+     "map": {
+      "0": "Keaktifan bidak di pembukaan",
+      "1": "Keaktifan bidak",
+      "2": "Perkembangan yang buruk",
+      "3": "Melewatkan bidak yang tak terlindungi",
+      "4": "Taktik materi sederhana",
+      "5": "Melewatkan skakmat",
+      "6": "Kesalahan tanpa tema",
+      "7": "Bukan kesalahan di tingkat kita",
+      "8": "Meninggalkan bidak tak terlindungi",
+      "9": "Kesalahan tanpa pengaruh"
+     }
+    },
+    "histMkClean": {
+     "t": "dalam permainan dimainkan {0} — langsung menemukan langkah bagus"
+    },
+    "histMkSlip": {
+     "t": "dalam permainan dimainkan {0} — menemukannya di percobaan kedua"
+    },
+    "histMkShown": {
+     "t": "dalam permainan dimainkan {0} — dengan panah"
+    },
+    "mkTileSub": {
+     "v": {
+      "1": {
+       "t": "1 kesalahan dari permainanmu"
+      },
+      "n": {
+       "t": "{0} kesalahan dari permainanmu"
+      }
+     }
+    },
+    "mkTileIdle": {
+     "t": "Dari permainanmu"
+    },
+    "mkPlayAll": {
+     "t": "Mainkan kesalahanku"
+    },
+    "mkNoneYet": {
+     "t": "Belum ada"
+    },
+    "mkEmpty": {
+     "t": "Kesalahan dari permainanmu («Permainanku») akan ada di sini. Buka permainan: «Lihat» → «Analisis»."
+    },
+    "mkCount": {
+     "v": {
+      "1": {
+       "t": "1 kesalahan · diperbaiki {1}"
+      },
+      "n": {
+       "t": "{0} kesalahan · diperbaiki {1}"
+      }
+     }
+    },
+    "mkVolCount": {
+     "t": "diperbaiki {0} dari {1}"
+    },
+    "mkFrom": {
+     "t": "Dari permainan dengan Maia {0}, {1}"
+    },
+    "mkFromImp": {
+     "t": "Dari permainan dengan {0}, {1}"
+    },
+    "mkGoal": {
+     "t": "Di sini ada kesalahan dalam permainanmu. Temukan langkah yang bagus!"
+    },
+    "mkChecking": {
+     "t": "Memeriksa langkah…"
+    },
+    "mkGuided": {
+     "t": "Panah-panah itu adalah langkah bagus. Mainkan salah satunya!"
+    },
+    "mkShownDone": {
+     "t": "Seperti ini. Lain kali kamu temukan sendiri!"
+    },
+    "mkWas": {
+     "t": "Dalam permainan: {0}"
+    },
+    "mkAlso": {
+     "t": "Juga bagus: {0}"
+    },
+    "mkPlayTheme": {
+     "t": "Mainkan tema ini"
+    },
+    "mkLookCap": {
+     "t": "Panah merah adalah langkah dalam permainan, panah hijau adalah langkah bagus"
+    },
+    "mkNotTried": {
+     "t": "belum dicoba"
+    },
+    "mkNotYet": {
+     "t": "belum terpecahkan — masih perlu latihan"
+    },
+    "mkBadCount": {
+     "t": "belum terpecahkan {0}"
+    },
+    "mkLearn": {
+     "v": {
+      "0": {
+       "t": "Belum pernah langsung terpecahkan"
+      },
+      "1": {
+       "t": "Langsung terpecahkan 1 kali berturut-turut"
+      },
+      "n": {
+       "t": "Langsung terpecahkan {0} kali berturut-turut"
+      }
+     }
+    },
+    "mkBetter": {
+     "t": "Lebih baik"
+    },
+    "mkShareLabel": {
+     "t": "Ulangi kesalahan dalam pelajaran"
+    },
+    "mkShares": {
+     "map": {
+      "0": "Tidak",
+      "1": "Sedikit",
+      "2": "Agak",
+      "3": "Lebih cepat",
+      "4": "Banyak",
+      "5": "Hanya kesalahan"
+     }
+    },
+    "mkShareOver": {
+     "t": "Bersama pembukaan jumlahnya {0}% — tidak ada soal biasa, hanya pembukaan dan kesalahan (sesuai proporsi)."
+    },
+    "gvMkCounting": {
+     "t": "Mencari kesalahan… {0}%"
+    },
+    "gvMistakes": {
+     "t": "Kesalahan di tingkat {1}: {0}"
+    },
+    "gvNoMistakes": {
+     "t": "Tidak ada kesalahan di tingkat {0}"
+    },
+    "mkCols": {
+     "map": {
+      "0": "mudah dihindari",
+      "1": "bisa dihindari",
+      "2": "tanpa tema",
+      "3": "bukan kesalahan di tingkat kita",
+      "4": "kesalahan tanpa pengaruh"
+     }
+    },
+    "gvGoodSum": {
+     "t": "Langkah bagus: !! — {0}, ! — {1}"
+    },
+    "gvTrickSum": {
+     "t": "Langkah jebakan (!?): {0}"
+    },
+    "mkLearnable": {
+     "t": "Ada yang bisa dipelajari di sini"
+    },
+    "mkExpected": {
+     "t": "Kesalahan yang wajar: di tingkat ini hampir tidak pernah dihindari"
+    },
+    "mkIdle": {
+     "t": "Setelah langkah ini masih +6 atau lebih — sudah menang telak, jadi tidak berpengaruh."
+    },
+    "mkNeed": {
+     "t": "Seharusnya"
+    },
+    "mkShare": {
+     "t": "{0} pemain {1} akan bermain begini"
+    },
+    "mkNone": {
+     "t": "Tidak ada langkah bagus di antara yang biasa dimainkan pemain {0}"
+    },
+    "mkMate": {
+     "t": "skakmat dalam {0}"
+    },
+    "mkUpOurs": {
+     "t": "Di tingkat {0} hanya {1} pemain yang menemukan langkah bagus di sini."
+    },
+    "mkUp": {
+     "t": "Ini menjadi kesalahan mulai tingkat {0}: di sana {1} pemain menemukan langkah bagus."
+    },
+    "mkUpNone": {
+     "t": "Ini bukan kesalahan bahkan di tingkat {0} (di sana langkah bagus ditemukan oleh {1}) — tingkat kesalahan ini di atas {0}."
+    },
+    "mkUpAlts": {
+     "t": "Pemain {0} akan menemukan"
+    },
+    "mkUpBest": {
+     "t": "Langkah bagus di sini (sebanyak ini yang menemukannya di tingkat {0})"
+    },
+    "gvTrick": {
+     "t": "Langkah jebakan"
+    },
+    "gvTrickWhy": {
+     "t": "Pilihan pertama Stockfish adalah {0} (setelahnya {1}, setelah langkah ini {2}), tetapi setelah jawaban umum pemain {3} langkah ini berubah dari {2} menjadi rata-rata {4}, dan {0} — menjadi {5}."
+    },
+    "gvTrickReplies": {
+     "t": "Jawaban yang umum: {0}"
+    },
+    "gvGoodKinds": {
+     "map": {
+      "0": "Langkah sangat tepat",
+      "1": "Langkah tepat",
+      "2": "Langkah sangat bagus",
+      "3": "Langkah bagus"
+     }
+    },
+    "gvGoodShare": {
+     "t": "Hanya {0} pemain {1} yang memainkan langkah sebagus ini di sini."
+    },
+    "gvProof": {
+     "t": "Menurut Stockfish {0} setelah langkah yang dimainkan, sedangkan langkah rata-rata pemain {2} di sini memberi {1}."
+    },
+    "gvGraph": {
+     "t": "Evaluasi Stockfish sepanjang permainan"
+    },
+    "gvMore": {
+     "t": "Telusuri lebih jauh"
+    },
+    "gvMoreLevel": {
+     "t": "Tingkat"
+    },
+    "gvMoreCounting": {
+     "t": "Menghitung…"
+    },
+    "gvMoreHead": {
+     "t": "Apa yang dimainkan pemain {1} di sini (sebelum {0}):"
+    },
+    "gvMorePlayed": {
+     "t": "dimainkan"
+    },
+    "gvClasses": {
+     "map": {
+      "0": "langkah tepat",
+      "1": "langkah bagus",
+      "2": "langkah meragukan",
+      "3": "kurang tepat",
+      "4": "kesalahan",
+      "5": "kesalahan serius",
+      "6": "blunder"
+     }
+    },
+    "gvLichess": {
+     "t": "Posisi ini di Lichess"
+    },
+    "gvLevel": {
+     "t": "Tingkat kita"
+    },
+    "gvLevelHint": {
+     "t": "Tingkat yang dipakai untuk mencari kesalahan: apa yang akan dimainkan pemain di tingkat itu (Maia)"
+    },
+    "stTitle": {
+     "t": "Cerita permainan"
+    },
+    "stTurn": {
+     "t": "Titik balik."
+    },
+    "stIntro": {
+     "t": "{0} — {1}: {2}, {3} langkah."
+    },
+    "stLevels": {
+     "t": "Dilihat dari langkahnya, Putih bermain di tingkat {0}, Hitam di tingkat {1}."
+    },
+    "stExpected": {
+     "t": "🤷 kesalahan yang wajar di tingkat {0}"
+    },
+    "stValue": {
+     "map": {
+      "r": "💡 mudah dihindari",
+      "y": "💡 bisa dihindari",
+      "n": "tidak punya tema yang jelas",
+      "g": "🤷 kesalahan yang wajar di tingkat ini",
+      "i": "tidak berpengaruh — tetap menang"
+     }
+    },
+    "stUp": {
+     "t": "(kesalahan mulai tingkat {0})"
+    },
+    "stUpNone": {
+     "t": "(bukan kesalahan bahkan di tingkat 2600)"
+    },
+    "stNeed": {
+     "t": "Lebih baik: {0} — seperti yang dimainkan pemain {1}."
+    },
+    "stWas": {
+     "t": "Tadinya {0}, menjadi {1}."
+    },
+    "stMissedMate": {
+     "t": "Skakmat dalam {0} terlewat."
+    },
+    "stNowMate": {
+     "t": "Sekarang ada skakmat dalam {0} untuk lawan."
+    },
+    "stReplyBad": {
+     "t": "Tapi jawabannya juga salah: {0}."
+    },
+    "stReplyInacc": {
+     "t": "Jawabannya kurang tepat: {0}."
+    },
+    "stReplyGood": {
+     "t": "Dan jawabannya menghukum kesalahan itu: {0}."
+    },
+    "stTrick": {
+     "t": "langkah jebakan: pilihan pertama Stockfish adalah {0} (setelahnya {1}, setelah langkah ini {2}), tetapi setelah jawaban umum pemain {3} langkah ini rata-rata memberi {4}, langkah terbaik — {5}."
+    },
+    "stGood": {
+     "t": "{0}: hanya {1} pemain {2} yang akan bermain sebaik ini di sini."
+    },
+    "stEndgame": {
+     "t": "Endgame dimulai dengan {0}."
+    },
+    "stNothing": {
+     "t": "Analisis tidak menemukan kesalahan atau langkah istimewa."
+    },
+    "stSumH": {
+     "t": "Dalam angka"
+    },
+    "stSum": {
+     "t": "{0}: satu langkah rata-rata kehilangan {1} centipawn, langkah tepat {2}%; {3}; langkah bagus {4}, jebakan {5}."
+    },
+    "stMarks": {
+     "t": "kesalahan {0} (💡 {1} di antaranya)"
+    },
+    "stNoMarks": {
+     "t": "tanpa kesalahan"
+    },
+    "gAnalyseAll": {
+     "t": "Analisis semua ({0})"
+    },
+    "gStop": {
+     "t": "Hentikan"
+    },
+    "gAllProgress": {
+     "t": "Dianalisis {0} dari {1}"
+    },
+    "gAllEta": {
+     "t": "≈ {0} menit lagi"
+    },
+    "gAllBusy": {
+     "t": "Analisis sedang berjalan — tunggu sampai selesai."
+    },
+    "impAbout": {
+     "t": "Buka permainan apa saja — file PGN, teks PGN, atau dari Lichess dan Chess.com dengan nama pengguna — lalu telusuri: tingkat tiap pihak, kesalahan, langkah bagus, cerita permainannya. Permainan ini hanya untuk analisis. Kirim permainanmu sendiri «Ke permainanku» (tombol di daftar dan di tampilan) — maka kesalahannya masuk ke «Kesalahan» dan ke pelajaran."
+    },
+    "impList": {
+     "t": "Permainan yang dibuka"
+    },
+    "impOpen": {
+     "t": "Buka PGN"
+    },
+    "impPaste": {
+     "t": "Tempel PGN"
+    },
+    "impPasteH": {
+     "t": "Tempel PGN — satu permainan atau beberapa"
+    },
+    "impPastePh": {
+     "t": "[White \"…\"]\n[Black \"…\"]\n\n1. e4 e5 2. Nf3 Nc6 …"
+    },
+    "impPasteGo": {
+     "t": "Buka"
+    },
+    "impFound": {
+     "t": "Permainan dalam file: {0}."
+    },
+    "impFoundText": {
+     "t": "Permainan dalam teks: {0}."
+    },
+    "impBad": {
+     "t": "({0} lagi tidak bisa dibaca)"
+    },
+    "impWhose": {
+     "t": "Langkah siapa yang mau dilihat? Kalau pemainnya tidak ada di permainan — kedua pihak."
+    },
+    "impBoth": {
+     "t": "Kedua pihak"
+    },
+    "impBothShort": {
+     "t": "kedua pihak"
+    },
+    "impNone": {
+     "t": "Tidak ada permainan dalam file yang bisa dibaca"
+    },
+    "impNoneText": {
+     "t": "Tidak ada permainan yang bisa dibaca dalam teks."
+    },
+    "impAdded": {
+     "t": "Permainan ditambahkan: {0}"
+    },
+    "impEmpty": {
+     "t": "Belum ada — buka permainan di atas."
+    },
+    "impAs": {
+     "t": "sebagai {0}"
+    },
+    "impResult": {
+     "map": {
+      "1-0": "Putih menang",
+      "0-1": "Hitam menang",
+      "1/2-1/2": "Remis",
+      "*": "Belum selesai"
+     }
+    },
+    "impAuto": {
+     "t": "menurut langkah"
+    },
+    "stEndImp": {
+     "map": {
+      "1-0": "Putih menang",
+      "0-1": "Hitam menang",
+      "1/2-1/2": "remis",
+      "*": "belum selesai"
+     }
+    },
+    "toMine": {
+     "t": "Ke permainanku"
+    },
+    "toMineQ": {
+     "t": "Kamu yang mana?"
+    },
+    "toMineHint": {
+     "t": "Supaya bisa mengenalimu sendiri, situs ini perlu nama penggunamu di pengaturan pemain."
+    },
+    "toMineDone": {
+     "t": "Permainan sekarang ada di «Permainanku»: kesalahannya masuk ke «Kesalahan»."
+    },
+    "toMineOld": {
+     "t": "Permainan ini lebih lama dari seratus permainan selesai terakhir — «Permainanku» tidak bisa menyimpannya."
+    },
+    "toMineUnfinished": {
+     "t": "Permainan belum selesai: hanya permainan yang selesai yang masuk ke «Permainanku»."
+    },
+    "nicksLabel": {
+     "t": "Nama pengguna di situs catur"
+    },
+    "nicksPh": {
+     "t": "misalnya: budi2015, Budi_catur"
+    },
+    "nicksHint": {
+     "t": "Pisahkan dengan koma. Dengan ini situs mengenalimu di permainan dari Lichess, Chess.com, dan PGN."
+    },
+    "liLabel": {
+     "t": "Permainan dari Lichess"
+    },
+    "liPh": {
+     "t": "Nama pengguna Lichess"
+    },
+    "liShow": {
+     "t": "Tampilkan permainan"
+    },
+    "liBad": {
+     "t": "Ketik nama pengguna Lichess: huruf Latin, angka, _ dan -."
+    },
+    "liTitle": {
+     "t": "Permainan {0} di Lichess"
+    },
+    "liLoading": {
+     "t": "Memuat dari Lichess…"
+    },
+    "liFail": {
+     "t": "Lichess tidak menjawab. Coba lagi nanti."
+    },
+    "liNoUser": {
+     "t": "Tidak ada pemain «{0}» di Lichess."
+    },
+    "liTotal": {
+     "t": "Total permainan: {0}. Ditampilkan: {1}. Centang yang mau dibuka."
+    },
+    "liAll": {
+     "t": "Semua"
+    },
+    "liPerf": {
+     "map": {
+      "ultraBullet": "UltraBullet",
+      "bullet": "Bullet",
+      "blitz": "Blitz",
+      "rapid": "Rapid",
+      "classical": "Klasik",
+      "correspondence": "Korespondensi",
+      "daily": "Korespondensi"
+     }
+    },
+    "liMore": {
+     "t": "{0} lagi"
+    },
+    "liOpen": {
+     "t": "Buka yang dicentang ({0})"
+    },
+    "liHad": {
+     "t": "sudah dibuka"
+    },
+    "liNone": {
+     "t": "Tidak ada permainan."
+    },
+    "liVs": {
+     "v": {
+      "r": {
+       "t": "lawan {0} ({1})"
+      },
+      "n": {
+       "t": "lawan {0}"
+      }
+     }
+    },
+    "liRes": {
+     "map": {
+      "win": "menang",
+      "loss": "kalah",
+      "draw": "remis"
+     }
+    },
+    "ccLabel": {
+     "t": "Permainan dari Chess.com"
+    },
+    "ccPh": {
+     "t": "Nama pengguna Chess.com"
+    },
+    "ccBad": {
+     "t": "Ketik nama pengguna Chess.com: huruf Latin, angka, _ dan -."
+    },
+    "ccTitle": {
+     "t": "Permainan {0} di Chess.com"
+    },
+    "ccLoading": {
+     "t": "Memuat dari Chess.com…"
+    },
+    "ccFail": {
+     "t": "Chess.com tidak menjawab. Coba lagi nanti."
+    },
+    "ccNoUser": {
+     "t": "Tidak ada pemain «{0}» di Chess.com."
+    },
+    "gameLoading": {
+     "t": "Maia sedang bersiap… {0}% (sekitar 40 MB pertama kali)"
+    },
+    "gameLoadFail": {
+     "t": "Maia tidak termuat. Periksa internet dan coba lagi."
+    },
+    "gameStartW": {
+     "t": "Kamu bermain dengan Putih. Kamu jalan duluan!"
+    },
+    "gameStartB": {
+     "t": "Kamu bermain dengan Hitam. Maia jalan duluan."
+    },
+    "gameResume": {
+     "t": "Ayo lanjutkan permainannya!"
+    },
+    "gameYourTurn": {
+     "t": "Giliranmu"
+    },
+    "gameMaiaThinks": {
+     "t": "Maia sedang berpikir…"
+    },
+    "gameCheck": {
+     "t": "Skak! Lindungi rajamu."
+    },
+    "gameYou": {
+     "t": "Kamu:"
+    },
+    "gameMaia": {
+     "t": "Maia:"
+    },
+    "gameResign": {
+     "t": "Menyerah"
+    },
+    "gameResignAsk": {
+     "t": "Menyerah? Permainan akan berakhir."
+    },
+    "gameToList": {
+     "t": "Ke permainan"
+    },
+    "gameAgain": {
+     "t": "Main lagi"
+    },
+    "gameWon": {
+     "t": "Kamu menang!"
+    },
+    "gameLost": {
+     "t": "Maia menang"
+    },
+    "gameDrawn": {
+     "t": "Remis"
+    },
+    "gameReasons": {
+     "map": {
+      "mate": "Skakmat.",
+      "stalemate": "Pat: tidak ada langkah, tapi juga tidak skak.",
+      "repetition": "Posisi yang sama tiga kali.",
+      "fifty": "50 langkah tanpa memakan bidak atau menggerakkan pion.",
+      "material": "Bidak tidak cukup untuk skakmat.",
+      "resign": "Permainan diakhiri dengan menyerah.",
+      "time": "Waktu habis.",
+      "agreed": "Remis disepakati."
+     }
+    },
+    "gameSayWon": {
+     "t": "Hore, kamu mengalahkan Maia!"
+    },
+    "gameSayLost": {
+     "t": "Tidak apa-apa, lain kali kamu pasti bisa!"
+    },
+    "gameSayDraw": {
+     "t": "Remis itu sama sekali tidak buruk!"
+    },
+    "gameCredits": {
+     "t": "Maia adalah model Maia-3 (University of Toronto); evaluasinya dari Stockfish 19."
+    },
+    "stay": {
+     "t": "Tetap di sini"
+    },
+    "accPrivacy": {
+     "t": "Apa yang disimpan dan di mana"
+    },
+    "accDelete": {
+     "t": "Hapus akun"
+    },
+    "accDelTitle": {
+     "t": "⚠️ Hapus akun selamanya?"
+    },
+    "accDelText": {
+     "v": {
+      "g": {
+       "t": "Akun Google permainan ini dan kemajuan keluarga di dalamnya akan dihapus — di semua perangkat; perangkat yang masuk dengan akun ini akan keluar. Pemain di perangkat ini tetap ada. Google akan meminta Anda masuk sekali lagi — dengan akun yang sama."
+      }
+     }
+    },
+    "accDelUndo": {
+     "t": "Ini tidak bisa dibatalkan."
+    },
+    "accDelYes": {
+     "t": "Hapus selamanya"
+    },
+    "accDeleting": {
+     "t": "Menghapus…"
+    },
+    "accToastDeleted": {
+     "t": "Akun sudah dihapus. Pemain tetap ada di perangkat ini."
+    },
+    "accGone": {
+     "t": "Akun dihapus di perangkat lain — di sini sudah keluar. Pemain tetap ada di perangkat ini."
+    },
+    "accDelMismatch": {
+     "t": "Itu akun {0} yang lain. Untuk menghapus, masuk dengan akun yang sama seperti di sini."
+    },
+    "accDelFailed": {
+     "t": "Akun tidak bisa dihapus. Coba lagi nanti."
+    },
+    "accBack": {
+     "t": "← Kembali"
+    },
+    "gvAnalysis": {
+     "t": "Analisis"
+    },
+    "gvAnalyse": {
+     "t": "Analisis"
+    },
+    "gvRange": {
+     "t": "kemungkinan {0}–{1} · dari {2} langkah"
+    },
+    "gLvLoading": {
+     "t": "Memuat Maia… {0}%"
+    },
+    "gLvCounting": {
+     "t": "Menghitung tingkat… {0}%"
+    },
+    "gLvFail": {
+     "t": "Tidak bisa dihitung"
+    },
+    "gLvFew": {
+     "t": "Terlalu pendek untuk menentukan tingkat"
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Tingkat: Putih {0} (kamu) · Hitam {1}"
+      },
+      "b": {
+       "t": "Tingkat: Putih {0} · Hitam {1} (kamu)"
+      },
+      "n": {
+       "t": "Tingkat: Putih {0} · Hitam {1}"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Tingkatmu menurut permainanmu ≈ {0}"
+    },
+    "gLvAllSub": {
+     "t": "kemungkinan {0}–{1} · permainan: {2}, langkah: {3} · dihitung dan disimpan hanya di perangkat ini"
+    },
+    "lvName": {
+     "map": {
+      "p": "Pion",
+      "n": "Kuda",
+      "b": "Gajah",
+      "r": "Benteng",
+      "q": "Menteri",
+      "k": "Raja",
+      "c": "Juara"
+     }
+    },
+    "lvColor": {
+     "map": {
+      "red": "Tingkat merah",
+      "orange": "Tingkat oranye",
+      "yellow": "Tingkat kuning",
+      "green": "Tingkat hijau",
+      "lblue": "Tingkat biru muda",
+      "blue": "Tingkat biru",
+      "violet": "Tingkat ungu"
+     }
+    },
+    "lvShort": {
+     "map": {
+      "red": "Merah",
+      "orange": "Oranye",
+      "yellow": "Kuning",
+      "green": "Hijau",
+      "lblue": "Biru muda",
+      "blue": "Biru",
+      "violet": "Ungu"
+     }
+    },
+    "lvTo": {
+     "map": {
+      "orange": "tingkat oranye",
+      "yellow": "tingkat kuning",
+      "green": "tingkat hijau",
+      "lblue": "tingkat biru muda",
+      "blue": "tingkat biru",
+      "violet": "tingkat ungu",
+      "p": "Pion",
+      "n": "Kuda",
+      "b": "Gajah",
+      "r": "Benteng",
+      "q": "Menteri",
+      "k": "Raja",
+      "c": "Juara"
+     }
+    },
+    "lvBegin": {
+     "map": {
+      "p": "{0} pemula",
+      "n": "{0} pemula",
+      "b": "{0} pemula",
+      "r": "{0} pemula",
+      "q": "{0} pemula",
+      "k": "{0} pemula",
+      "c": "{0} pemula"
+     }
+    },
+    "lvExp": {
+     "map": {
+      "p": "{0} berpengalaman",
+      "n": "{0} berpengalaman",
+      "b": "{0} berpengalaman",
+      "r": "{0} berpengalaman",
+      "q": "{0} berpengalaman",
+      "k": "{0} berpengalaman",
+      "c": "{0} berpengalaman"
+     }
+    },
+    "lvToNext": {
+     "t": "🏅 {1} lagi menuju {0}"
+    },
+    "lvRank": {
+     "map": {
+      "n": "kelas junior ke-3",
+      "b": "kelas junior ke-2",
+      "r": "kelas junior ke-1",
+      "q": "kelas ke-3",
+      "k": "kelas ke-2",
+      "c": "kelas ke-1"
+     }
+    },
+    "lvRankHint": {
+     "t": "Menurut rating soal — sekitar {0} (kelas catur Rusia)"
+    },
+    "lvRankNone": {
+     "t": "Menurut rating soal — belum sampai ke kelas"
+    },
+    "lvRapid": {
+     "t": "Rapid Lichess"
+    },
+    "lvRapidLow": {
+     "t": "di bawah 600"
+    },
+    "lvRapidNote": {
+     "t": "biasanya ±100, kadang ±200"
+    },
+    "lvOpLevel": {
+     "t": "Untuk murid dengan tingkat sekitar ini: studi ini dibuat dari permainan rapid Lichess di {0}"
+    },
+    "volStats": {
+     "t": "Terpecahkan {0} dari {1}, {2} tanpa kesalahan"
+    },
+    "solveBook": {
+     "t": "Pecahkan soal dari buku ini"
+    },
+    "legClean": {
+     "t": "tanpa kesalahan"
+    },
+    "legMistakes": {
+     "t": "dengan kesalahan"
+    },
+    "legGuided": {
+     "t": "dengan panah"
+    },
+    "legNone": {
+     "t": "belum"
+    },
+    "resClean": {
+     "t": "tanpa kesalahan"
+    },
+    "resMistakes": {
+     "t": "dengan kesalahan"
+    },
+    "resGuided": {
+     "t": "dengan panah"
+    },
+    "openingsSub": {
+     "t": "Pelajari pembukaan langkah demi langkah. 5 nyawa!"
+    },
+    "adultOpenings": {
+     "t": "Pembukaan untuk dewasa"
+    },
+    "adultOpeningsSub": {
+     "t": "Untuk Papakot: pembukaan dalam folder, untuk Putih dan untuk Hitam. Aturannya sama seperti untuk anak-anak."
+    },
+    "forWhite": {
+     "t": "untuk Putih"
+    },
+    "forBlack": {
+     "t": "untuk Hitam"
+    },
+    "opMoves": {
+     "t": "{0} langkah untuk dipelajari"
+    },
+    "opBest": {
+     "t": "⭐ terbaik: {0} dari {1}"
+    },
+    "opNotYet": {
+     "t": "belum dipelajari"
+    },
+    "opWindow": {
+     "t": "⭐ {0} dari {1} · poin baru dalam {2} jam"
+    },
+    "opMoveOf": {
+     "t": "{0}/{1}"
+    },
+    "lives": {
+     "t": "Nyawa"
+    },
+    "opStart": {
+     "v": {
+      "w": {
+       "t": "Ayo pelajari {0}! Kamu bermain dengan Putih."
+      },
+      "b": {
+       "t": "Ayo pelajari {0}! Kamu bermain dengan Hitam."
+      }
+     }
+    },
+    "opYourTurn": {
+     "t": "{L10}"
+    },
+    "opCorrect": {
+     "t": "{L11}"
+    },
+    "opAlt": {
+     "t": "Itu juga langkah yang bagus! Tapi ayo pelajari yang lain — ikuti panahnya."
+    },
+    "opWrong": {
+     "t": "{L12} ❤ {0}"
+    },
+    "opWrongArrow": {
+     "t": "Bukan yang itu. Ini langkahnya — ikuti panahnya."
+    },
+    "opTour": {
+     "t": "Nyawa habis — tidak masalah! Sekarang panah akan membantu."
+    },
+    "opGuided": {
+     "t": "{L13}"
+    },
+    "opMainDone": {
+     "v": {
+      "0": {
+       "t": "Jalur utama selesai! Ayo mundur sedikit."
+      },
+      "b": {
+       "t": "Jalur utama sudah dipelajari! +{0} ⭐ Ayo mundur sedikit."
+      }
+     }
+    },
+    "opLineDone": {
+     "v": {
+      "0": {
+       "t": "Jalur ini juga selesai! Ayo mundur sedikit."
+      },
+      "b": {
+       "t": "Jalur ini juga sudah dipelajari! +{0} ⭐ Ayo mundur sedikit."
+      }
+     }
+    },
+    "opNextLine": {
+     "t": "{L14}"
+    },
+    "opDone": {
+     "t": "Seluruh pembukaan sudah dipelajari! +{0} ⭐"
+    },
+    "opSheetMain": {
+     "t": "Jalur utama"
+    },
+    "opSheetLines": {
+     "t": "Jalur lain"
+    },
+    "opSheetLives": {
+     "t": "Sisa nyawa: {0}"
+    },
+    "opSheetTour": {
+     "t": "Dijalani dengan panah"
+    },
+    "opSheetRun": {
+     "t": "Kali ini"
+    },
+    "opSheetBefore": {
+     "t": "Sudah didapat"
+    },
+    "opSheetNew": {
+     "t": "Poin baru"
+    },
+    "opSheetTotal": {
+     "t": "Total"
+    },
+    "again": {
+     "t": "Lagi"
+    },
+    "toOpenings": {
+     "t": "Ke pembukaan"
+    },
+    "nag": {
+     "map": {
+      "!": "Langkah yang kuat!",
+      "!!": "Langkah yang cemerlang!",
+      "!?": "Langkah yang menarik!"
+     }
+    },
+    "opLearnInLessons": {
+     "t": "Pelajari dalam pelajaran"
+    },
+    "opView": {
+     "t": "Langkah"
+    },
+    "opRun": {
+     "t": "Jalani"
+    },
+    "opFamiliar": {
+     "t": "Semua sudah dikenal (lewati perkenalan langkah)"
+    },
+    "opMastery": {
+     "v": {
+      "": {
+       "t": "Langkah yang dipelajari: {0} dari {1}"
+      },
+      "s": {
+       "t": "Langkah yang dipelajari: {0} dari {1} · sedang dipelajari: {2}"
+      },
+      "g": {
+       "t": "Langkah yang dipelajari: {0} dari {1}, yang sudah pasti: {3}"
+      },
+      "sg": {
+       "t": "Langkah yang dipelajari: {0} dari {1}, yang sudah pasti: {3} · sedang dipelajari: {2}"
+      }
+     }
+    },
+    "opLv0": {
+     "t": "nanti"
+    },
+    "opLv1": {
+     "t": "sedang dipelajari"
+    },
+    "opLv3": {
+     "t": "sudah dipelajari"
+    },
+    "opLv5": {
+     "t": "sudah pasti"
+    },
+    "opLv7": {
+     "t": "hafal sempurna"
+    },
+    "drillShareLabel": {
+     "t": "Pelajari pembukaan dalam pelajaran"
+    },
+    "drillShares": {
+     "map": {
+      "0": "Tidak",
+      "1": "Sedikit",
+      "2": "Sedang",
+      "3": "Lebih cepat",
+      "4": "Banyak",
+      "5": "Hanya pembukaan"
+     }
+    },
+    "opQueue": {
+     "t": "Langkah yang sedang dipelajari"
+    },
+    "opQueueSub": {
+     "t": "Yang paling mungkin muncul di atas. Peluangnya adalah bagian di antara kartu pembukaan: satu langkah tidak pernah muncul dua kali berturut-turut, itu sudah dihitung. Langkah merah berbobot 1 + langkah kita setelahnya."
+    },
+    "opQueueEmpty": {
+     "t": "Belum ada: centang «Pelajari dalam pelajaran» pada salah satu pembukaan."
+    },
+    "opQueueOff": {
+     "t": "Sekarang pembukaan tidak muncul dalam pelajaran: di pengaturan pemain «Pelajari pembukaan dalam pelajaran» diatur ke «Tidak»."
+    },
+    "opQueueMore": {
+     "t": "dan di {0} pembukaan lagi"
+    },
+    "opQueueWeight": {
+     "t": "bobot {0}"
+    },
+    "opCount": {
+     "t": "{0} pembukaan"
+    },
+    "drillIntro": {
+     "t": "{0}. Perhatikan langkah lawan…"
+    },
+    "drillArrow": {
+     "t": "{0}. Jalankan sesuai panah — ayo ingat langkahnya!"
+    },
+    "drillPlay": {
+     "t": "{0}. Kita main apa di sini?"
+    },
+    "drillWrong": {
+     "t": "{L15}"
+    },
+    "drillShown": {
+     "t": "{L16}"
+    },
+    "drillGood": {
+     "t": "{L17}"
+    },
+    "drillAfterWrong": {
+     "t": "{L18}"
+    },
+    "drillLearned": {
+     "t": "{L19}"
+    },
+    "drillWay": {
+     "t": "{0}. Ayo jalani jalan yang sudah dikenal — menuju langkah baru!"
+    },
+    "drillRoute": {
+     "t": "{L20}"
+    },
+    "drillReached": {
+     "t": "{L21}"
+    },
+    "drillWrongRoute": {
+     "t": "Bukan yang itu. Lihat panahnya — kita akan jalani jalan ini lagi."
+    },
+    "drillRouteFail": {
+     "t": "{L22}"
+    },
+    "drillLevel": {
+     "t": "Seberapa baik kita tahu"
+    },
+    "quitConfirm": {
+     "t": "Keluar? Poin pelajaranmu tetap tersimpan."
+    },
+    "soon": {
+     "t": "segera"
+    },
+    "soonBook": {
+     "t": "Buku baru segera hadir"
+    },
+    "bookAria": {
+     "t": "{0}: {1} dari {2} terpecahkan"
+    },
+    "tileOpeningsSub": {
+     "t": "Langkah demi langkah"
+    },
+    "shelfSub": {
+     "t": "{0} buku · {1}% terpecahkan"
+    },
+    "tileHistoryIdle": {
+     "t": "Semuanya, hari demi hari"
+    },
+    "levelTile": {
+     "t": "Analisis permainan"
+    },
+    "levelTileSub": {
+     "t": "Untuk orang dewasa: PGN"
+    },
+    "home": {
+     "t": "Beranda"
+    },
+    "saved": {
+     "t": "Tersimpan"
+    },
+    "lessonPassed": {
+     "t": "Pelajaran {0} selesai!"
+    },
+    "resAllClean": {
+     "t": "{L23}"
+    },
+    "resUp": {
+     "t": "{L24}"
+    },
+    "resGood": {
+     "t": "{L25}"
+    },
+    "noMistakes": {
+     "t": "tanpa kesalahan"
+    },
+    "puzzlesW": {
+     "map": {
+      "0": "soal",
+      "1": "soal"
+     }
+    },
+    "toShelf": {
+     "t": "Ke rak"
+    },
+    "nextLesson": {
+     "t": "Pelajaran berikutnya"
+    },
+    "lessonSummary": {
+     "t": "Hasil pelajaran"
+    },
+    "nextPuzzle": {
+     "t": "Soal berikutnya"
+    },
+    "promoAsk": {
+     "t": "Pion mau menjadi apa?"
+    },
+    "pieceName": {
+     "map": {
+      "p": "Pion",
+      "n": "Kuda",
+      "b": "Gajah",
+      "r": "Benteng",
+      "q": "Menteri",
+      "k": "Raja"
+     }
+    },
+    "levelLabel": {
+     "t": "Tingkat soal"
+    },
+    "levelAuto": {
+     "t": "sesuai rating"
+    },
+    "levelHint": {
+     "t": "Kosong — soal sesuai rating (🏅 {0}). Angka — soal di sekitar tingkat itu. Ratingnya tidak berubah: naik dan turun hanya dengan soal yang dipecahkan."
+    },
+    "sound": {
+     "t": "Suara"
+    },
+    "replay": {
+     "t": "Perhatikan baik-baik…"
+    },
+    "replayDone": {
+     "t": "{L26}"
+    },
+    "think": {
+     "t": "Pikirkan"
+    }
+   },
+   "lists": {
+    "0": {
+     "pick": [
+      "Selamat datang kembali, {0}! Lanjut?",
+      "{0}, purr! Soal baru sudah menunggu.",
+      "Meong, {0}! Soal-soalnya kangen kamu.",
+      "Halo, {0}! Main catur sebentar?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "1": {
+     "pick": [
+      "Perhatikan langkah lawan…",
+      "Lawan jalan duluan. Lihat baik-baik…"
+     ],
+     "m": [],
+     "f": []
+    },
+    "2": {
+     "pick": [
+      "Temukan langkah terbaik!",
+      "Temukan langkah terkuat!",
+      "Langkah apa yang terbaik di sini?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "3": {
+     "pick": [
+      "Giliranmu! Apa selanjutnya?",
+      "Giliranmu lagi!",
+      "Terus — giliranmu!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "4": {
+     "pick": [
+      "Benar! 👍",
+      "Bagus sekali!",
+      "Tepat!",
+      "Langkah hebat!",
+      "Ya!",
+      "Mantap!",
+      "Pintar!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "5": {
+     "pick": [
+      "Bukan yang itu — coba lagi!",
+      "Hampir! Pikirkan sekali lagi.",
+      "Hmm, ada langkah yang lebih kuat. Lihat!",
+      "Lihat lagi semua bidaknya.",
+      "Pelan-pelan saja, coba lagi."
+     ],
+     "m": [],
+     "f": []
+    },
+    "6": {
+     "pick": [
+      "Bukan yang itu — coba lagi!",
+      "Hampir! Pikirkan sekali lagi.",
+      "Hmm, ada langkah yang lebih kuat. Lihat!",
+      "Lihat lagi semua bidaknya.",
+      "Pelan-pelan saja, coba lagi."
+     ],
+     "m": [],
+     "f": []
+    },
+    "7": {
+     "pick": [
+      "Purr! Tidak ada satu kesalahan pun!",
+      "Solusi bersih! 🌟",
+      "Hebat — langsung benar!",
+      "Wah, solusi sempurna!",
+      "Tepat sasaran! Begitu caranya.",
+      "Cemerlang! Dua bintang untukmu.",
+      "Super! Kucing bangga padamu. 🐾"
+     ],
+     "m": [],
+     "f": []
+    },
+    "8": {
+     "pick": [
+      "Terpecahkan! Kesalahan membantu kita belajar.",
+      "Berhasil! Lain kali lebih cepat lagi.",
+      "Hebat, kamu tidak menyerah!",
+      "Terpecahkan! Setiap soal membuatmu lebih kuat.",
+      "Selesai! Terus begitu."
+     ],
+     "m": [],
+     "f": []
+    },
+    "9": {
+     "pick": [
+      "Tidak apa-apa! Sekarang kamu tahu caranya.",
+      "Tidak masalah — ingat ide ini!",
+      "Soal yang sulit! Yang berikutnya pasti bisa.",
+      "Lihat cara kerjanya. Nanti berguna!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "10": {
+     "pick": [
+      "Giliranmu!",
+      "Kita main apa di sini?",
+      "Dan sekarang — langkahmu!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "11": {
+     "pick": [
+      "Benar!",
+      "Ya, itu langkahnya!",
+      "Benar! 👍",
+      "Ingatanmu bagus!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "12": {
+     "pick": [
+      "Langkah itu tidak ada di pembukaan kita. Pikirkan lagi!",
+      "Hmm, bukan yang itu. Lihat lagi!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "13": {
+     "pick": [
+      "Ya, begitu!",
+      "Itu dia!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "14": {
+     "pick": [
+      "Bagaimana kalau lawan bermain lain?",
+      "Jawaban lain dari lawan — kita main apa?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "15": {
+     "pick": [
+      "Bukan yang itu. Pikirkan — dan lihat panahnya.",
+      "Langkah lain. Aku tunjukkan yang benar."
+     ],
+     "m": [],
+     "f": []
+    },
+    "16": {
+     "pick": [
+      "Hore, langkah baru sudah dipelajari! Nanti aku tanya — kamu yang memainkannya.",
+      "Bagus, satu langkah lagi masuk kantong!",
+      "Hebat! Sekarang kamu tahu langkah ini."
+     ],
+     "m": [],
+     "f": []
+    },
+    "17": {
+     "pick": [
+      "Tepat! +1 ⭐",
+      "Benar, itu langkah kita! +1 ⭐",
+      "Kamu ingat! +1 ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "18": {
+     "pick": [
+      "Sekarang kita ingat. Nanti kita ulangi!",
+      "Tidak apa-apa, kita coba lagi."
+     ],
+     "m": [],
+     "f": []
+    },
+    "19": {
+     "pick": [
+      "Langkah sudah dipelajari! ⭐",
+      "Kamu tahu langkah ini! ⭐"
+     ],
+     "m": [],
+     "f": []
+    },
+    "20": {
+     "pick": [
+      "Kamu tahu langkah ini — mainkan!",
+      "Ingat cara kita bermain di sini.",
+      "Berikutnya — langkah yang kamu tahu."
+     ],
+     "m": [],
+     "f": []
+    },
+    "21": {
+     "pick": [
+      "Kita sampai! +1 ⭐ Dan ini langkah baru…",
+      "Kamu ingat jalannya! +1 ⭐ Sekarang langkah baru."
+     ],
+     "m": [],
+     "f": []
+    },
+    "22": {
+     "pick": [
+      "Langkah ini perlu latihan. Lain kali kita sampai lebih jauh!",
+      "Tidak apa-apa, kita jalani jalannya lagi."
+     ],
+     "m": [],
+     "f": []
+    },
+    "23": {
+     "pick": [
+      "Semua soal tanpa satu kesalahan pun! Purr-r-r!",
+      "Tidak ada satu kesalahan pun dalam pelajaran ini! Luar biasa!"
+     ],
+     "m": [],
+     "f": []
+    },
+    "24": {
+     "pick": [
+      "Ratingmu naik! Lanjut?",
+      "Terus naik! Siap untuk pelajaran berikutnya?"
+     ],
+     "m": [],
+     "f": []
+    },
+    "25": {
+     "pick": [
+      "Kerja bagus! Kesalahan adalah bagian dari belajar. Ayo lanjut!",
+      "Hebat! Setiap pelajaran membuatmu makin jago catur."
+     ],
+     "m": [],
+     "f": []
+    },
+    "26": {
+     "pick": [
+      "Ingat ide ini — nanti berguna!",
+      "Sekarang kamu tahu triknya!"
+     ],
+     "m": [],
+     "f": []
+    }
+   }
+  },
   "kk": {
    "words": {
     "appName": {
@@ -4883,7 +8790,7 @@
      "t": "мысалы: tema2015, Tema_chess"
     },
     "nicksHint": {
-     "t": "Үтір арқылы. Солар бойынша сайт сені Lichess пен PGN партияларында таниды."
+     "t": "Үтір арқылы. Солар бойынша сайт сені Lichess, Chess.com және PGN партияларында таниды."
     },
     "liLabel": {
      "t": "Lichess-тегі партиялар"
@@ -6828,7 +10735,7 @@
      "t": "например: tema2015, Tema_chess"
     },
     "nicksHint": {
-     "t": "Через запятую. По ним сайт узнаёт тебя в партиях с Lichess и из PGN."
+     "t": "Через запятую. По ним сайт узнаёт тебя в партиях с Lichess, Chess.com и из PGN."
     },
     "liLabel": {
      "t": "Партии с Lichess"
@@ -8817,7 +12724,7 @@
      "t": "masalan: tema2015, Tema_chess"
     },
     "nicksHint": {
-     "t": "Vergul bilan. Ular orqali sayt sizni Lichess va PGN partiyalarida taniydi."
+     "t": "Vergul bilan. Ular orqali sayt sizni Lichess, Chess.com va PGN partiyalarida taniydi."
     },
     "liLabel": {
      "t": "Lichess’dagi partiyalar"

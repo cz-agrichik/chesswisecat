@@ -32,9 +32,11 @@ const LevelCard = (function () {
   function words(rating) {
     const o = Levels.of(rating), l = o.level, to = o.next ? T.t('lvToNext', toNameOf(o.next), o.toNext) : '';
     if (o.phase === 'colour') return { title: nameOf(l), sub: to };
-    if (o.phase === 'begin') return { title: `${T.t('lvBegin')[l.id]} ${nameOf(l)}`, sub: '' };
+    // «Beginner» / «Experienced» go before the name, or — a function of the name — where the language puts them
+    const with_ = key => { const w = T.t(key)[l.id]; return typeof w === 'function' ? w(nameOf(l)) : `${w} ${nameOf(l)}`; };
+    if (o.phase === 'begin') return { title: with_('lvBegin'), sub: '' };
     if (o.phase === 'mid') return { title: nameOf(l), sub: to };
-    return { title: `${T.t('lvExp')[l.id]} ${nameOf(l)}`, sub: to };
+    return { title: with_('lvExp'), sub: to };
   }
 
   /** The card for a player's rating. */

@@ -12,8 +12,13 @@ module.exports = {
     assert((await p.innerText('.modal h2')).includes('Yangi oʻyinchi'), 'the form should switch to Uzbek');
     // every language button holds its flag and name (nothing sticks out of it)
     await shot(p, 'player-new-uz');
-    const over = await p.evaluate(() => [...document.querySelectorAll('.seg.lang .segb, .seg.gen .segb')]
-      .filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim()));
+    // … and so do the form's tabs, in every language
+    const over = await p.evaluate(async () => {
+      const bad = [], wide = () => [...document.querySelectorAll('.seg.lang .segb, .seg.gen .segb, .pf-tab')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim());
+      for (const l of Texts.LANGS.map(x => x.code)) { document.querySelector(`.lang .segb[data-l="${l}"]`).click(); await new Promise(r => setTimeout(r, 120)); bad.push(...wide().map(x => l + ': ' + x)); }
+      document.querySelector('.lang .segb[data-l="uz"]').click(); await new Promise(r => setTimeout(r, 120));
+      return bad;
+    });
     assert(!over.length, 'buttons too narrow for: ' + over.join(', '));
     await p.fill('input[name=nm]', 'Aziz');
     await p.click('button[type=submit]'); await p.waitForTimeout(300);

@@ -69,6 +69,11 @@ fun levelName(w: Words, l: Levels.Level): String =
 /** "Синий", "Конь III" — a pill's. */
 fun levelShort(w: Words, l: Levels.Level): String = if (l.isColour) w.map("lvShort")[l.id] ?: l.id else levelName(w, l)
 
+/** «Beginner» / «Experienced» with a level's name: before it, or where the template puts it ({0} — es, id: «Caballo III
+ *  principiante»), as app/level-card.js does. */
+private fun withWord(word: String?, name: String): String =
+    if (word == null) name else if ("{0}" in word) word.replace("{0}", name) else "$word $name".trim()
+
 private fun levelTo(w: Words, l: Levels.Level): String = (w.map("lvTo")[l.id] ?: l.id) + (l.num?.let { " $it" } ?: "")
 
 /** The card's words for a rating: the title and how far the next level is ("" — not said: a beginner's, the top). */
@@ -78,8 +83,8 @@ fun levelWords(w: Words, rating: Int): Pair<String, String> {
     val to = if (o.next != null && o.toNext != null) w.t("lvToNext", levelTo(w, o.next!!), o.toNext!!) else ""
     return when (o.phase) {
         "colour", "mid" -> levelName(w, l) to to
-        "begin" -> "${w.map("lvBegin")[l.id] ?: ""} ${levelName(w, l)}".trim() to ""
-        else -> "${w.map("lvExp")[l.id] ?: ""} ${levelName(w, l)}".trim() to to
+        "begin" -> withWord(w.map("lvBegin")[l.id], levelName(w, l)) to ""
+        else -> withWord(w.map("lvExp")[l.id], levelName(w, l)) to to
     }
 }
 
