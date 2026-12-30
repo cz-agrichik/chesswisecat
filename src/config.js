@@ -35,7 +35,7 @@ const CONFIG = {
   // No pause after the last mistake (arrows come instead). Default per player;
   // each player can change it in their profile (pauseOptions are the choices).
   mistakePauseSec: 3,
-  pauseOptions: [0, 2, 3, 5, 10],
+  pauseOptions: [0, 3, 5, 7, 10],
 
   // Openings (the "Openings" button, data/openings.js): lives per run; points for the
   // main line (only while lives are left) and, at the end, perLife for each life left —
