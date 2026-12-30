@@ -57,6 +57,12 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wisecatchess.core.Chess
@@ -88,7 +94,8 @@ import java.util.Locale
 /*
  * «Мои игры» — the site's app/game.js, three screens:
  *  - GamesScreen: a new game — «▶ Играть» (rated: the game rating, Games.settleRated) or «Свой режим» (Maia's level, the
- *    colour); the games being played (continue) and the finished ones (look through) by days; each — its name and
+ *    colour); the games left in the middle («Отложенные», only when there are some: continue) and the finished ones
+ *    (look through) by days; each — its name and
  *    description (✏️), the level by it (🔍), PGN (⬇; all of them — over the list), delete (🗑);
  *  - GameScreen: the game on the board against Maia (MaiaEngine: the model comes the first time). Every move is kept at
  *    once (core Games.move), so a game can be left and continued; the start and the end go to the history; a rated one —
@@ -138,9 +145,11 @@ private val WHY_MARK = mapOf("mate" to "#", "stalemate" to "=", "repetition" to 
     "resign" to "🏳", "time" to "⏱", "agreed" to "½")
 
 /**
- * «Мои игры» (the site's gamesScreen, v124…v148): a new game — «▶ Играть» (rated: Maia at the child's game rating, the
- * colour by chance; the rating under it) or «Свой режим» (folded: Maia's level and the colour; not rated); the child's
- * level by all the games; the games being played and the finished ones by days (the newest first): the result's icon
+ * «Мои игры» (the site's gamesScreen, v124…v155): a new game — the game rating as the puzzle one's card (GameRatingCard:
+ * the level it stands for), «▶ Играть» (rated: Maia at the child's game rating, the colour by chance) or «Свой режим»
+ * (folded: Maia's level and the colour; not rated); no words about Maia but the hint (she moves as a human of that
+ * level); the child's level by all the games; «Отложенные» (only when there are some) and the finished ones by days
+ * (the newest first): the result's icon
  * with how it ended and the time under it, the name (or whom with) and ✏️ by it, where from, the colour, the moves, the
  * description, the level by the game; «Продолжить» / 👁, 🔍 «Анализировать» (the level, while not counted), ⬇ PGN, 🗑.
  * Over the finished ones — «⬇ Скачать все PGN». Rated games ended elsewhere (the site) are counted on the way in.
@@ -179,12 +188,7 @@ fun GamesScreen(player: Player, saved: Int, onChanged: () -> Unit, onPlay: (Stri
         // a new game: «▶ Играть» (rated), or «Свой режим» — Maia's level, then the colour
         SiteCard {
             Text(w.t("gamesNew"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
-            Text(w.t("gameAbout"), color = Muted, fontSize = 14.sp, lineHeight = 19.sp)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(w.t("gamesRating"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Spacer(Modifier.width(6.dp))
-                Text("${player.gameRating}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
-            }
+            GameRatingCard(player.gameRating)   // the game rating as the puzzle one: the level, the badge (LevelCard.kt)
             ChunkyButton(onClick = {
                 val g = Games.start(player, if (Math.random() < 0.5) "w" else "b", mine, mine, rated = true)
                 onChanged(); onPlay(g.id)
@@ -235,7 +239,9 @@ fun GamesScreen(player: Player, saved: Int, onChanged: () -> Unit, onPlay: (Stri
         val dayFmt = remember(locale) { DateTimeFormatter.ofPattern("EEE, d MMMM", locale) }
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
-        for ((key, list) in listOf("now" to games.filter { !it.finished }, "done" to games.filter { it.finished })) {
+        // «Отложенные» (games left in the middle) — a way back, not a section: only when there are some
+        val sections = listOf("now" to games.filter { !it.finished }, "done" to games.filter { it.finished }).filter { (key, list) -> key == "done" || list.isNotEmpty() }
+        for ((key, list) in sections) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 Text(w.t(if (key == "now") "gamesNow" else "gamesDone"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp,
                     modifier = Modifier.weight(1f))
@@ -248,18 +254,18 @@ fun GamesScreen(player: Player, saved: Int, onChanged: () -> Unit, onPlay: (Stri
                 val run = GameAnalysis.run?.takeIf { !it.imp }   // «Анализ партии»'s run — not this page's
                 val left = GameAnalysis.toAnalyse(ctx, player)
                 if (run != null || left.isNotEmpty()) ChunkyButton(
-                    onClick = { if (run != null) run.stop = true else GameAnalysis.startAll(ctx, player, onChanged) },
+                    onClick = { if (run != null) GameAnalysis.stop(ctx, w) else GameAnalysis.startAll(ctx, player, onChanged) },
                     bg = Paper, small = true, enabled = run != null || !GameAnalysis.busy,
                 ) {
                     Text(if (run != null) "⏹ ${w.t("gStop")}" else "🔍 ${w.t("gAnalyseAll", left.size)}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                 }
-                if (run != null) SiteCard {
+                if (run != null && !run.one) SiteCard {   // a game alone — its row says how far
                     Text(GameAnalysis.runText(w) ?: "", color = Ink, fontSize = 14.sp)
                     ChunkyBar(GameAnalysis.runFrac(), Modifier.fillMaxWidth(), height = 10.dp)
                 }
             }
             SiteCard {
-                if (list.isEmpty()) Text(w.t(if (key == "now") "gamesNoneNow" else "gamesNoneDone"), color = Muted, fontSize = 15.sp)
+                if (list.isEmpty()) Text(w.t("gamesNoneDone"), color = Muted, fontSize = 15.sp)
                 var day: LocalDate? = null
                 for (g in list.sortedByDescending { it.t }) {
                     val at = Instant.ofEpochMilli(g.t).atZone(zone)
@@ -316,14 +322,10 @@ fun GamesScreen(player: Player, saved: Int, onChanged: () -> Unit, onPlay: (Stri
 private fun GameRow(g: GameRecord, w: Words, time: String, title: String, sub: String, level: String?, open: () -> Unit,
                     analyse: (() -> Unit)?, analyseOn: Boolean, pgn: (() -> Unit)?, edit: () -> Unit, delete: () -> Unit) {
     val buttons: @Composable () -> Unit = {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        RowActions { short ->
             if (g.finished) SmallIcon("👁", w.t("gvView"), open, bg = Sun)
             else ChunkyButton(onClick = open, small = true) { Text(w.t("gamesContinue"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp) }
-            analyse?.let { a ->
-                ChunkyButton(onClick = a, small = true, bg = Paper, enabled = analyseOn) {
-                    Text("🔍 ${w.t("gvAnalyse")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1)
-                }
-            }
+            analyse?.let { AnalyseButton(w, short, analyseOn, it) }
             pgn?.let { SmallIcon("⬇", w.t("gamesPgn"), it) }
             SmallIcon("🗑", w.t("gamesDelete"), delete)
         }
@@ -378,6 +380,30 @@ internal fun Credits(w: Words, modifier: Modifier = Modifier) {
         append(t.substring(i))
     }
     Text(text, color = Muted, fontSize = 12.sp, lineHeight = 16.sp, modifier = modifier)
+}
+
+/** A list row's buttons on one line (beside its text, or under it at the right on a phone); too many for that line —
+ *  «🔍 Анализировать» keeps only its sign (short; the words — for TalkBack), as the site's fitRows. */
+@Composable
+internal fun RowActions(content: @Composable RowScope.(short: Boolean) -> Unit) {
+    SubcomposeLayout { c ->
+        val free = Constraints(maxHeight = c.maxHeight)
+        fun row(key: String, short: Boolean) = subcompose(key) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { content(this, short) }
+        }.map { it.measure(free) }
+        var ps = row("full", false)
+        if (ps.maxOf { it.width } > c.maxWidth) ps = row("short", true)
+        layout(minOf(ps.maxOf { it.width }, c.maxWidth), ps.maxOf { it.height }) { ps.forEach { it.placeRelative(0, 0) } }
+    }
+}
+
+/** «🔍 Анализировать» of a list row; short — the sign alone. */
+@Composable
+internal fun AnalyseButton(w: Words, short: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    ChunkyButton(onClick = onClick, small = true, bg = Paper, enabled = enabled,
+        modifier = if (short) Modifier.semantics { contentDescription = w.t("gvAnalyse") } else Modifier) {
+        Text(if (short) "🔍" else "🔍 ${w.t("gvAnalyse")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1)
+    }
 }
 
 @Composable
@@ -750,29 +776,12 @@ fun GameViewScreen(player: Player, id: String, onChanged: () -> Unit, onBack: ()
             )
         },
         below = {
-            // by the moves: who played whom (when the game has its own name; where from), the description (or «none yet»),
-            // ✏️ to change both, «➕ В мои игры» (an opened game), ⇅ — the board the other way round
+            // the moves first, then what the move was — the analysis is what the page is for; who played whom, the
+            // description, ✏️ and «В мои игры» — at the bottom. ◀ ▶ ⇅ (no ⏮ ⏭: pressed by chance too easily — the site's
+            // v114); the moves in one line that scrolls (the move looked at — kept in sight); a move tapped — its position
             SiteCard {
-                if (rec != null && (name != null || Games.isOuter(rec))) Text("${fromLabel(rec)}$vs · ${w.t(if (rec.c == "w") "gamesAsW" else "gamesAsB")}",
-                    color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp)
-                if (rec == null && name != null) Text(vs, color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp)
-                Text(desc ?: w.t("gNoDesc"), color = if (desc != null) Ink else Muted, fontSize = 15.sp, lineHeight = 20.sp,
-                    fontStyle = if (desc != null) FontStyle.Normal else FontStyle.Italic)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("✏️ ${w.t("gEdit")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
-                        modifier = Modifier.weight(1f).clickable { editing = true }.padding(vertical = 4.dp).semantics { contentDescription = w.t("gInfo") })
-                    g.imp?.let { r ->
-                        ChunkyButton(onClick = { mine(r) }, small = true, enabled = GameAnalysis.counting != r.id) {
-                            Text("➕ ${w.t("toMine")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1)
-                        }
-                    }
-                    SmallIcon("⇅", w.t("gvFlip").replace(Regex("""\s*\(F\)$"""), ""), { flipped = !flipped })
-                }
-            }
-            SiteCard {
-                // ◀ ▶ (no ⏮ ⏭: pressed by chance too easily — the site's v114); a move tapped — its position
                 val nav = w.map("gvNav")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     for ((i, icon) in listOf(1 to "◀", 2 to "▶")) {
                         val on = if (i == 1) k > 0 else k < last
                         ChunkyButton(onClick = { show(if (i == 1) k - 1 else k + 1) }, bg = Paper, small = true,
@@ -780,17 +789,10 @@ fun GameViewScreen(player: Player, id: String, onChanged: () -> Unit, onBack: ()
                             Text(icon, color = Ink, fontSize = 18.sp)
                         }
                     }
+                    SmallIcon("⇅", w.t("gvFlip").replace(Regex("""\s*\(F\)$"""), ""), { flipped = !flipped })
                 }
                 if (sans.isEmpty()) Text(w.t("gamesMoves", 0), color = Muted, fontSize = 14.sp)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    for (i in sans.indices step 2) Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("${i / 2 + 1}.", color = Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(end = 2.dp))
-                        for (j in listOf(i, i + 1)) if (j < sans.size) {
-                            val mk = marks.of(j)
-                            MoveChip(sans[j], on = k == j + 1, mark = mk?.first, markColor = mk?.second ?: Ink, lamp = mk?.third == true) { show(j + 1) }
-                        }
-                    }
-                }
+                else MoveStrip(sans, k, marks) { show(it) }
             }
             // after the analysis: the move's box (its mark, what kind, the good answers), the thermometer and the graph
             if (marks.an != null && k > 0) SiteCard { MoveBox(w, marks, k, line.states, sans, g.moves, side) }
@@ -807,6 +809,24 @@ fun GameViewScreen(player: Player, id: String, onChanged: () -> Unit, onBack: ()
             if (marks.an?.ev != null) SiteCard {
                 GameStory(w, marks, line.states, sans, (g.c ?: "w")[0], names = { c -> g.name(w, player, c) },
                     ending = g.ending(w), levels = GameAnalysis.of(ctx, player.id)[g.id], onMove = { show(it) })
+            }
+            // the game itself, at the bottom: who played whom (when it has its own name; where from), the description
+            // (or «none yet»), ✏️ to change both, «➕ В мои игры» (an opened game)
+            SiteCard {
+                if (rec != null && (name != null || Games.isOuter(rec))) Text("${fromLabel(rec)}$vs · ${w.t(if (rec.c == "w") "gamesAsW" else "gamesAsB")}",
+                    color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp)
+                if (rec == null && name != null) Text(vs, color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp)
+                Text(desc ?: w.t("gNoDesc"), color = if (desc != null) Ink else Muted, fontSize = 15.sp, lineHeight = 20.sp,
+                    fontStyle = if (desc != null) FontStyle.Normal else FontStyle.Italic)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("✏️ ${w.t("gEdit")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
+                        modifier = Modifier.weight(1f).clickable { editing = true }.padding(vertical = 4.dp).semantics { contentDescription = w.t("gInfo") })
+                    g.imp?.let { r ->
+                        ChunkyButton(onClick = { mine(r) }, small = true, enabled = GameAnalysis.counting != r.id) {
+                            Text("➕ ${w.t("toMine")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1)
+                        }
+                    }
+                }
             }
         },
     )
@@ -876,16 +896,72 @@ private fun ColumnScope.AnalysisCard(player: Player, g: Seen, plies: Int, w: Wor
     when {
         here -> {
             Text(analysingText(w), color = Ink, fontSize = 14.sp)
-            ChunkyBar(A.loading ?: A.progress, Modifier.fillMaxWidth(), height = 10.dp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ChunkyBar(A.loading ?: A.progress, Modifier.weight(1f), height = 10.dp)
+                ChunkyButton(onClick = { A.stop(ctx, w) }, bg = Paper, small = true) {   // ⏹ — at once
+                    Text("⏹ ${w.t("gStop")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1)
+                }
+            }
         }
         A.failed == g.id -> Text(w.t("gLvFail"), color = Muted, fontSize = 14.sp)
     }
     if (marks.an != null) AnalysisSummary(w, marks, g.sides)
 }
 
+/** A game's name for the strip: its own, else who played whom (a game of «Мои игры», or one opened in «Анализ партии»). */
+internal fun gameTitle(w: Words, player: Player, ctx: android.content.Context, id: String): String? =
+    Games.of(player, id)?.let { it.nm ?: vsTitle(w, player, it) } ?: ImportStore.get(ctx, player.id, id)?.let { it.nm.ifEmpty { "${it.W} — ${it.B}" } }
+
+/** The analysis going, from any other screen (it goes on in the background, the site's #anbar): which game, what now and
+ *  how far («Разобрано 2 из 5» — a run of the list); tapped — to it (onOpen: the game's view, or the run's list);
+ *  ⏹ — it stops at once. */
+@Composable
+fun AnalysisStrip(player: Player, onOpen: (GameAnalysis.Run, String?) -> Unit) {
+    val r = GameAnalysis.run ?: return
+    val w = LocalWords.current
+    val ctx = LocalContext.current
+    val id = GameAnalysis.counting
+    val title = id?.let { gameTitle(w, player, ctx, it) }
+    Row(
+        Modifier.fillMaxWidth().background(Paper).clickable { onOpen(r, id) }.padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text("🔍 ${title ?: w.t("gvAnalysis")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(listOfNotNull(id?.let { analysingText(w) }, if (!r.one) w.t("gAllProgress", r.k, r.n) else null).joinToString(" · "),
+                color = Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            ChunkyBar(if (r.one) (GameAnalysis.loading ?: GameAnalysis.progress) else GameAnalysis.runFrac(), Modifier.fillMaxWidth(), height = 6.dp)
+        }
+        ChunkyButton(onClick = { GameAnalysis.stop(ctx, w) }, bg = Paper, small = true) {
+            Text("⏹ ${w.t("gStop")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, maxLines = 1)
+        }
+    }
+    Box(Modifier.fillMaxWidth().heightIn(min = if (Edition.adult) 1.dp else 2.dp).background(if (Edition.adult) Hairline else Ink))
+}
+
 /** What goes now: Maia's download, the level, the mistakes — and how far. */
 fun analysingText(w: Words): String = GameAnalysis.loading?.let { w.t("gLvLoading", Math.round(it * 100)) }
     ?: w.t(if (GameAnalysis.stage == "mistakes") "gvMkCounting" else "gLvCounting", Math.round(GameAnalysis.progress * 100))
+
+/** The game's moves in one line that scrolls sideways («1. e4 e5 2. ♘f3 …»; the marks after the analysis): the move
+ *  looked at (k) — in sight, about second from the left. */
+@Composable
+private fun MoveStrip(sans: List<String>, k: Int, marks: MoveMarks, onMove: (Int) -> Unit) {
+    val strip = rememberLazyListState()
+    LaunchedEffect(k) { if (k > 0) strip.animateScrollToItem(maxOf(0, (k - 1) / 2 - 1)) }
+    LazyRow(state = strip, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+        items((sans.size + 1) / 2) { n ->
+            val i = n * 2
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${n + 1}.", color = Muted, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.padding(end = 2.dp))
+                for (j in listOf(i, i + 1)) if (j < sans.size) {
+                    val mk = marks.of(j)
+                    MoveChip(sans[j], on = k == j + 1, mark = mk?.first, markColor = mk?.second ?: Ink, lamp = mk?.third == true) { onMove(j + 1) }
+                }
+            }
+        }
+    }
+}
 
 /** A move in the list; mark — its sign after the analysis (?! ? ?? — coloured by how bad, !? — violet, ! !! — green),
  *  lamp — 💡 something to learn there. */

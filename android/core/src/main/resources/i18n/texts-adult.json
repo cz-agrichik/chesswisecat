@@ -97,7 +97,7 @@
      "t": "Γνωριμία με {0}"
     },
     "gamesPlayHint": {
-     "t": "Η Μάια στο επίπεδό σας ({0}), το χρώμα τυχαία. Η νίκη ανεβάζει τη βαθμολογία, η ήττα την κατεβάζει."
+     "t": "Η Μάια παίζει σαν άνθρωπος του επιπέδου σας ({0}). Το χρώμα τυχαία. Η νίκη ανεβάζει τη βαθμολογία, η ήττα την κατεβάζει."
     },
     "gamesCustom": {
      "t": "Δική σας παρτίδα"
@@ -604,11 +604,8 @@
     "histDrillShown": {
      "t": "Introduced to {0}"
     },
-    "gamesRating": {
-     "t": "Game rating:"
-    },
     "gamesPlayHint": {
-     "t": "Maia at your level ({0}), the colour by chance. A win raises the rating, a loss lowers it."
+     "t": "Maia plays like a human at your level ({0}). The colour by chance. A win raises the rating, a loss lowers it."
     },
     "gamesCustom": {
      "t": "Custom game"
@@ -1116,7 +1113,7 @@
      "t": "Primera vez: {0}"
     },
     "gamesPlayHint": {
-     "t": "Maia en su nivel ({0}), el color al azar. Ganar sube el rating; perder lo baja."
+     "t": "Maia juega como una persona de su nivel ({0}). El color, al azar. Ganar sube el rating; perder lo baja."
     },
     "gamesCustom": {
      "t": "Partida libre"
@@ -1642,7 +1639,7 @@
      "t": "Dikenalkan: {0}"
     },
     "gamesPlayHint": {
-     "t": "Maia di tingkat Anda ({0}), warnanya acak. Menang menaikkan rating, kalah menurunkannya."
+     "t": "Maia bermain seperti manusia di tingkat Anda ({0}). Warnanya acak. Menang menaikkan rating, kalah menurunkannya."
     },
     "gamesCustom": {
      "t": "Permainan bebas"
@@ -2164,11 +2161,8 @@
     "histEmpty": {
      "t": "Әзірге шешілген есеп жоқ. «Шешу» батырмасын басыңыз."
     },
-    "gamesRating": {
-     "t": "Ойын рейтингі:"
-    },
     "gamesPlayHint": {
-     "t": "Майя сіздің деңгейіңізде ({0}), түсі — кездейсоқ. Жеңіс рейтингті көтереді, жеңіліс — түсіреді."
+     "t": "Майя сіздің деңгейіңіздегі адам сияқты жүреді ({0}). Түсі — кездейсоқ. Жеңіс рейтингті көтереді, жеңіліс — түсіреді."
     },
     "gamesCustom": {
      "t": "Өз режиміңіз"
@@ -2692,11 +2686,8 @@
     "histDrillShown": {
      "t": "Знакомство с {0}"
     },
-    "gamesRating": {
-     "t": "Игровой рейтинг:"
-    },
     "gamesPlayHint": {
-     "t": "Майя на вашем уровне ({0}), цвет — случайно. Победа поднимает рейтинг, поражение — опускает."
+     "t": "Майя ходит как человек вашего уровня ({0}). Цвет — случайно. Победа поднимает рейтинг, поражение — опускает."
     },
     "gamesCustom": {
      "t": "Свой режим"
@@ -3218,11 +3209,8 @@
     "histEmpty": {
      "t": "Hali yechilgan masala yoʻq. «Yechish»ni bosing."
     },
-    "gamesRating": {
-     "t": "Oʻyin reytingi:"
-    },
     "gamesPlayHint": {
-     "t": "Maia sizning darajangizda ({0}), rang — tasodifan. Gʻalaba reytingni oshiradi, magʻlubiyat — tushiradi."
+     "t": "Maia sizning darajangizdagi odamdek yuradi ({0}). Rang — tasodifan. Gʻalaba reytingni oshiradi, magʻlubiyat — tushiradi."
     },
     "gamesCustom": {
      "t": "Oʻz rejimingiz"

@@ -59,7 +59,7 @@ Texts.add('es', { name: "Español" }, ({ plural, pick, pickG, g }) => ({
   think: 'Piense',
   // «Mis partidas»: the game rating
   gamesCustom: 'Partida libre',
-  gamesPlayHint: n => `Maia en su nivel (${n}), el color al azar. Ganar sube el rating; perder lo baja.`,
+  gamesPlayHint: n => `Maia juega como una persona de su nivel (${n}). El color, al azar. Ganar sube el rating; perder lo baja.`,
   gamesCustomHint: 'Usted elige el nivel de Maia y su color. No afecta al rating.',
   // «Errores»
   mkTileSub: n => `${n} ${plural(n, ['error', 'errores'])} de sus partidas`, mkTileIdle: 'De sus partidas',

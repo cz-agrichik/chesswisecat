@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -34,6 +35,7 @@ import com.wisecatchess.core.FamilyStore
 import com.wisecatchess.core.Lesson
 import com.wisecatchess.core.Mistakes
 import com.wisecatchess.core.OpeningBook
+import com.wisecatchess.core.Player
 import com.wisecatchess.core.PuzzlePicker
 import com.wisecatchess.core.SyncResult
 import kotlinx.coroutines.Dispatchers
@@ -122,7 +124,10 @@ fun App(store: ContentStore, players: FamilyStore) {
     @Suppress("UNUSED_EXPRESSION") saved
     val words = Words.of(family.current)     // the chosen player's language and gender
     WiseCatTheme { CompositionLocalProvider(LocalWords provides words) { Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().background(Sky).systemBarsPadding()) {
+        Column(Modifier.fillMaxSize().background(Sky).systemBarsPadding()) {
+        // the analysis going in the background: seen from every screen but its own (its list, its game's view)
+        (screen as? Screen.Ready)?.let { sr -> family.current?.let { pl -> AnalysisBar(sr, pl) { screen = it } } }
+        Box(Modifier.fillMaxWidth().weight(1f)) {
             val s = screen
             if (s is Screen.Loading) { Loading(s.progress); return@Box }
             if (s is Screen.Error) { Failed(s.message) { attempt++ }; return@Box }
@@ -247,9 +252,29 @@ fun App(store: ContentStore, players: FamilyStore) {
                 is Screen.Players -> {}
             }
         }
+        }
         // the site's confetti, over every screen
         ConfettiLayer()
     } } }
+}
+
+/** The strip of the analysis going (AnalysisStrip) — not on its own places: the run's list, the view of the game going;
+ *  tapped — there. */
+@Composable
+private fun AnalysisBar(s: Screen.Ready, player: Player, go: (Screen) -> Unit) {
+    val r = GameAnalysis.run ?: return
+    val here = when (s) {
+        is Screen.Games -> !r.imp
+        is Screen.Analysis -> r.imp
+        is Screen.GameView -> s.id == GameAnalysis.counting
+        is Screen.Players -> true
+        else -> false
+    }
+    if (here) return
+    AnalysisStrip(player) { run, id ->
+        go(if (run.one && id != null) Screen.GameView(s.lib, s.note, id, from = if (run.imp) "analysis" else "games")
+            else if (run.imp) Screen.Analysis(s.lib, s.note) else Screen.Games(s.lib, s.note))
+    }
 }
 
 /** «Решать»: the next card that is not a puzzle (the site's play.js loadPuzzle), or null — a puzzle. No mistakes'

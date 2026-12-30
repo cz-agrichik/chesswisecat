@@ -48,6 +48,8 @@ import com.wisecatchess.core.Levels
  * and the Lichess rapid of players who solve at this level. The rank it stands for is the site's hint (a tooltip):
  * here a tap on the card shows it under the card's line.
  * LevelPill — a small badge and the level's short name (the openings list: who a study is for).
+ * GameRatingCard — the same for the game rating («Мои игры», the site's LevelCard.game): the level it stands for
+ * (Levels.ofGame; how far the next one is — in game rating points, no 🏅) and the rating where the rapid is.
  */
 
 private val BadgeInk = Color(0xFF23264A)
@@ -77,10 +79,12 @@ private fun withWord(word: String?, name: String): String =
 private fun levelTo(w: Words, l: Levels.Level): String = (w.map("lvTo")[l.id] ?: l.id) + (l.num?.let { " $it" } ?: "")
 
 /** The card's words for a rating: the title and how far the next level is ("" — not said: a beginner's, the top). */
-fun levelWords(w: Words, rating: Int): Pair<String, String> {
-    val o = Levels.of(rating)
+fun levelWords(w: Words, rating: Int): Pair<String, String> = levelWords(w, Levels.of(rating), "lvToNext")
+
+/** The words for a level (Levels.of / ofGame); toKey — the words for how far the next one is. */
+fun levelWords(w: Words, o: Levels.Of, toKey: String): Pair<String, String> {
     val l = o.level
-    val to = if (o.next != null && o.toNext != null) w.t("lvToNext", levelTo(w, o.next!!), o.toNext!!) else ""
+    val to = if (o.next != null && o.toNext != null) w.t(toKey, levelTo(w, o.next!!), o.toNext!!) else ""
     return when (o.phase) {
         "colour", "mid" -> levelName(w, l) to to
         "begin" -> withWord(w.map("lvBegin")[l.id], levelName(w, l)) to ""
@@ -166,6 +170,39 @@ fun LevelCard(rating: Int, modifier: Modifier = Modifier, bare: Boolean = false)
                     Text(rapid?.let { "≈ $it" } ?: w.t("lvRapidLow"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, maxLines = 1, softWrap = false)
                     Text(w.t("lvRapidNote"), color = Muted, fontSize = 10.5.sp, lineHeight = 12.5.sp, textAlign = TextAlign.End)
                 }
+            }
+        }
+        if (hint) Text(
+            if (o.level.hasRank) w.t("lvRankHint", w.map("lvRank")[o.level.id] ?: "") else w.t("lvRankNone"),
+            color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp),
+        )
+    }
+}
+
+/** The game rating as the puzzle one's card, inside the new game's card («Мои игры»; the site's LevelCard.game): on a
+ *  light panel — the badge and the words of the level the rating stands for, the rating at the right behind a dashed
+ *  line; a tap — the rank it stands for (as LevelCard). */
+@Composable
+fun GameRatingCard(rating: Int, modifier: Modifier = Modifier) {
+    val w = LocalWords.current
+    val o = remember(rating) { Levels.ofGame(rating) }
+    val (title, sub) = remember(rating, w.lang) { levelWords(w, o, "gamesToNext") }
+    var hint by remember { mutableStateOf(false) }
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Paper2).clickable { hint = !hint }.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LevelBadge(o.level)
+            Column(Modifier.weight(1f).padding(start = 14.dp, end = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 20.sp)
+                if (sub.isNotEmpty()) Text(sub, color = Muted, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, lineHeight = 17.sp)
+            }
+            Column(
+                Modifier.widthIn(max = 124.dp).drawBehind {
+                    drawLine(Grey, Offset(0f, 0f), Offset(0f, size.height), strokeWidth = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
+                }.padding(start = 12.dp),
+                horizontalAlignment = Alignment.End,
+            ) {
+                Text(w.t("gamesRating"), color = Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 14.sp, textAlign = TextAlign.End)
+                Text("$rating", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, lineHeight = 29.sp, maxLines = 1, softWrap = false)
             }
         }
         if (hint) Text(

@@ -79,8 +79,10 @@ object Levels {
     /** phase: "colour" | "begin" | "mid" | "exp"; toNext — rating points to the next level (null at the top). */
     class Of(val level: Level, val next: Level?, val phase: String, val toNext: Int?)
 
-    fun of(rating: Int): Of {
-        val r = rating.toDouble()
+    fun of(rating: Int): Of = of(rating.toDouble())
+
+    /** As of(Int), for a puzzle rating between whole numbers (ofGame's). */
+    fun of(r: Double): Of {
         val i = indexOf(r); val level = LEVELS[i]; val next = LEVELS.getOrNull(i + 1)
         val toNext = next?.let { max(1, ceil(it.at - r).toInt()) }
         if (level.isColour) return Of(level, next, "colour", toNext)
@@ -93,6 +95,14 @@ object Levels {
         var lo = -2000.0; var hi = 6000.0
         repeat(80) { val m = (lo + hi) / 2; if (rapidRaw(m) < rapid) lo = m else hi = m }
         return lo
+    }
+
+    /** The level a game rating stands for (the «Мои игры» card; the site's Levels.ofGame): the game rating is Elo against
+     *  Maia, whose levels are Lichess ones — taken as a rapid → the puzzle rating with that median rapid → its level, as
+     *  [of]; toNext — game rating points to the next level. */
+    fun ofGame(rating: Int): Of {
+        val o = of(puzzleFor(rating))
+        return Of(o.level, o.next, o.phase, o.next?.let { max(1, ceil(rapidRaw(it.at) - rating).toInt()) })
     }
 
     /** The level a study for this Lichess rapid is for: its level, or the next one with round "up". */

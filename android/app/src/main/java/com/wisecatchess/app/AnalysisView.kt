@@ -133,13 +133,16 @@ private fun moveNo(ply: Int) = "${ply / 2 + 1}${if (ply % 2 == 1) "…" else "."
 @Composable
 private fun MkDot(c: Color, size: Int = 10) { Box(Modifier.size(size.dp).clip(CircleShape).background(c)) }
 
-/** Move k's box (the site's .gvmk): the move and how the judgement moved; its mistake (what kind, what it teaches,
- *  the good answers and how many of the level play them), its tricky move, its good move; «🔎 Разобрать подробнее».
- *  ucis — the game's moves; side — the side at the bottom (the judgements told from it, as the thermometer). */
+/** Move k's box (the site's .gvmk): what matters first — the move with its mark and how the judgement moved, what it
+ *  was (a mistake's kind, a tricky move, a good one) and the better move; the why (how many of the level play it, what
+ *  it teaches, the replies, Stockfish's proof) — folded under «Почему так» (open — stays open from move to move);
+ *  «🔎 Разобрать подробнее». ucis — the game's moves; side — the side at the bottom (the judgements told from it, as
+ *  the thermometer). */
 @Composable
 fun ColumnScope.MoveBox(w: Words, marks: MoveMarks, k: Int, states: List<Position>, sans: List<String>, ucis: List<String>, side: Char) {
     val an = marks.an ?: return
     if (k < 1) return
+    var why by remember { mutableStateOf(false) }
     val ply = k - 1; val lv = marks.lvAt(ply)
     fun sanAt(at: Int, u: String): String = Chess.findMove(states[at], u)?.let { mkFig(GameRules.san(states[at], it)) } ?: u
     fun lineSan(at: Int, ucis: List<String>): String {
@@ -148,70 +151,81 @@ fun ColumnScope.MoveBox(w: Words, marks: MoveMarks, k: Int, states: List<Positio
     }
     fun wp(cp: Double) = pawns(if (ply % 2 == 1) -cp else cp)   // from White's side, as the thermometer
     val ev = an.ev
+    val small = 13.sp; val lh = 17.sp
+    val x = marks.mk[ply]; val t = marks.tr[ply]; val g = marks.ok[ply]
+    // the move, with its mark (as in the list), and how the judgement moved
+    val mk = marks.of(ply)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(moveNo(ply) + sans[ply], color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+        Text(buildAnnotatedString {
+            append(moveNo(ply) + sans[ply])
+            if (mk != null && mk.first.isNotEmpty()) withStyle(SpanStyle(color = mk.second, fontWeight = FontWeight.Black)) { append(mk.first) }
+        }, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
         if (ev != null && k < ev.size) Text("${evText(ev[k - 1], side)} → ${evText(ev[k], side)}", color = Muted, fontSize = 13.sp)
     }
-    val small = 13.sp; val lh = 17.sp
-    marks.mk[ply]?.let { x ->
-        val mark = MistakeFinder.markOf(x.cls)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MkDot(mkColor(x.col), 12)
-            Text(w.map("mkThemes")[x.theme.toString()] ?: "", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-        }
-        when (x.col) { "r", "y" -> "💡 ${w.t("mkLearnable")}"; "g" -> "🤷 ${w.t("mkExpected")}"; else -> null }?.let { Text(it, color = Ink, fontSize = 14.sp, lineHeight = 18.sp) }
-        Text(buildAnnotatedString {
-            append(moveNo(x.ply) + sanAt(ply, x.uci))
-            withStyle(SpanStyle(color = markOfClass(x.cls), fontWeight = FontWeight.Black)) { append(mark) }
-        }, color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-        val up = x.up
-        fun alts(list: List<com.wisecatchess.core.MkAlt>, extra: Boolean) = buildAnnotatedString {
-            list.forEachIndexed { i, a ->
-                if (i > 0) append(", ")
-                withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(sanAt(ply, a.uci)) }
-                if (extra) when { a.mate != null -> append(" (${w.t("mkMate", a.mate!!)})"); a.tactic != null -> append(" (${lineSan(ply, a.tactic!!)})") }
-                withStyle(SpanStyle(color = Muted, fontSize = small)) { append(" " + pcText(w, a.p)) }
-            }
-        }
-        when {
-            x.theme == MistakeFinder.IDLE -> Text(w.t("mkIdle"), color = Muted, fontSize = small, lineHeight = lh)
-            x.col == "g" && up != null -> {
-                Text(w.t("mkUpOurs", marks.lvAt(x.ply), pcText(w, x.share)), color = Ink, fontSize = 14.sp, lineHeight = 18.sp)
-                Text(if (up.lv != null) w.t("mkUp", up.lv!!, pcText(w, up.share)) else w.t("mkUpNone", MistakeFinder.UP_TOP, pcText(w, up.share)),
-                    color = Ink, fontSize = 14.sp, lineHeight = 18.sp)
-                if (up.alts.isNotEmpty()) Text(buildAnnotatedString {
-                    append((if (up.lv != null) w.t("mkUpAlts", up.lv!!) else w.t("mkUpBest", MistakeFinder.UP_TOP)) + ": ")
-                    append(alts(up.alts, false))
-                }, color = Ink, fontSize = 14.sp, lineHeight = 18.sp)
-            }
-            x.alts.isNotEmpty() -> {
-                Text(buildAnnotatedString { append(w.t(if (x.col == "g") "mkBetter" else "mkNeed") + ": "); append(alts(x.alts, true)) },
-                    color = Ink, fontSize = 14.sp, lineHeight = 18.sp)
-                Text(w.t("mkShare", pcText(w, x.share), lv), color = Muted, fontSize = small, lineHeight = lh)
-            }
-            else -> Text(w.t("mkNone", lv), color = Muted, fontSize = small, lineHeight = lh)
+    fun alts(list: List<com.wisecatchess.core.MkAlt>, extra: Boolean, shares: Boolean) = buildAnnotatedString {
+        list.forEachIndexed { i, a ->
+            if (i > 0) append(", ")
+            withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(sanAt(ply, a.uci)) }
+            if (extra) when { a.mate != null -> append(" (${w.t("mkMate", a.mate!!)})"); a.tactic != null -> append(" (${lineSan(ply, a.tactic!!)})") }
+            if (shares) withStyle(SpanStyle(color = Muted, fontSize = small)) { append(" " + pcText(w, a.p)) }
         }
     }
-    marks.tr[ply]?.let { t ->
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MkDot(TrickCol, 12); Text(w.t("gvTrick"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-        }
-        Text(moveNo(t.ply) + sanAt(ply, t.uci) + "!?", color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-        Text(w.t("gvTrickWhy", sanAt(ply, t.best), wp(t.objA), wp(t.objB), lv, wp(t.avgB), wp(t.avgA)), color = Ink, fontSize = 14.sp, lineHeight = 18.sp)
-        val reps = t.replies.joinToString(", ") { "${sanAt(k, it.uci)} ${pcText(w, it.p)} (${wp(it.cp)})" }
-        Text(w.t("gvTrickReplies", reps), color = Muted, fontSize = small, lineHeight = lh)
-        Text(w.t("gvProof", wp(t.objB), wp(t.mean), lv), color = Muted, fontSize = small, lineHeight = lh)
+    // the gist: what it was, and what was better
+    x?.let { x ->
+        MkHead(mkColor(x.col), w.map("mkThemes")[x.theme.toString()] ?: "")
+        val better = if (x.col == "g" && x.up != null) x.up!!.alts else x.alts
+        if (x.theme != MistakeFinder.IDLE && better.isNotEmpty()) Text(buildAnnotatedString {
+            append(w.t(if (x.col == "g") "mkBetter" else "mkNeed") + ": "); append(alts(better, extra = x.col != "g", shares = false))
+        }, color = Ink, fontSize = 15.sp, lineHeight = 20.sp)
     }
-    marks.ok[ply]?.let { g ->
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MkDot(GoodCol, 12)
-            Text(w.map("gvGoodKinds")[MistakeFinder.goodKind(g).toString()] ?: "", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+    t?.let { MkHead(TrickCol, w.t("gvTrick")) }
+    g?.let { MkHead(GoodCol, w.map("gvGoodKinds")[MistakeFinder.goodKind(it).toString()] ?: "") }
+    // the why — folded
+    if (x != null || t != null || g != null) {
+        Text("${if (why) "▾" else "▸"} ${w.t("gvWhy")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp,
+            modifier = Modifier.clickable { why = !why }.padding(vertical = 4.dp))
+        if (why) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            x?.let { x ->
+                when (x.col) { "r", "y" -> "💡 ${w.t("mkLearnable")}"; "g" -> "🤷 ${w.t("mkExpected")}"; else -> null }?.let { Text(it, color = Ink, fontSize = 14.sp, lineHeight = 18.sp) }
+                val up = x.up
+                when {
+                    x.theme == MistakeFinder.IDLE -> Text(w.t("mkIdle"), color = Muted, fontSize = small, lineHeight = lh)
+                    x.col == "g" && up != null -> {
+                        Text(w.t("mkUpOurs", marks.lvAt(x.ply), pcText(w, x.share)), color = Ink, fontSize = 14.sp, lineHeight = 18.sp)
+                        Text(if (up.lv != null) w.t("mkUp", up.lv!!, pcText(w, up.share)) else w.t("mkUpNone", MistakeFinder.UP_TOP, pcText(w, up.share)),
+                            color = Ink, fontSize = 14.sp, lineHeight = 18.sp)
+                        if (up.alts.isNotEmpty()) Text(buildAnnotatedString {
+                            append((if (up.lv != null) w.t("mkUpAlts", up.lv!!) else w.t("mkUpBest", MistakeFinder.UP_TOP)) + ": ")
+                            append(alts(up.alts, extra = false, shares = true))
+                        }, color = Ink, fontSize = 14.sp, lineHeight = 18.sp)
+                    }
+                    x.alts.isNotEmpty() -> {
+                        Text(buildAnnotatedString { append(w.t(if (x.col == "g") "mkBetter" else "mkNeed") + ": "); append(alts(x.alts, extra = true, shares = true)) },
+                            color = Ink, fontSize = 14.sp, lineHeight = 18.sp)
+                        Text(w.t("mkShare", pcText(w, x.share), lv), color = Muted, fontSize = small, lineHeight = lh)
+                    }
+                    else -> Text(w.t("mkNone", lv), color = Muted, fontSize = small, lineHeight = lh)
+                }
+            }
+            t?.let { t ->
+                Text(w.t("gvTrickWhy", sanAt(ply, t.best), wp(t.objA), wp(t.objB), lv, wp(t.avgB), wp(t.avgA)), color = Ink, fontSize = 14.sp, lineHeight = 18.sp)
+                val reps = t.replies.joinToString(", ") { "${sanAt(k, it.uci)} ${pcText(w, it.p)} (${wp(it.cp)})" }
+                Text(w.t("gvTrickReplies", reps), color = Muted, fontSize = small, lineHeight = lh)
+                Text(w.t("gvProof", wp(t.objB), wp(t.mean), lv), color = Muted, fontSize = small, lineHeight = lh)
+            }
+            g?.let { g ->
+                Text(w.t("gvGoodShare", pcText(w, g.share), lv), color = Muted, fontSize = small, lineHeight = lh)
+                Text(w.t("gvProof", wp(g.playedCp), wp(g.mean), lv), color = Muted, fontSize = small, lineHeight = lh)
+            }
         }
-        Text(moveNo(g.ply) + sanAt(ply, g.uci) + MistakeFinder.goodMark(g), color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-        Text(w.t("gvGoodShare", pcText(w, g.share), lv), color = Muted, fontSize = small, lineHeight = lh)
-        Text(w.t("gvProof", wp(g.playedCp), wp(g.mean), lv), color = Muted, fontSize = small, lineHeight = lh)
     }
     MoreBox(w, marks, k, states, ucis, side)
+}
+
+/** A part of the move's box: its dot (the colour of what it is) and its name. */
+@Composable
+private fun MkHead(dot: Color, title: String) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    MkDot(dot, 12); Text(title, color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
 }
 
 /** «🔎 Разобрать подробнее» (the site's .gvmore): what players of a level (both sides at it) play in the position

@@ -4,7 +4,9 @@
    is the gold numeral alone), its words ("Синий уровень, до фиолетового уровня ещё 🏅 40", "Опытный Конь
    III, до Слона II ещё 🏅 20"), and the Lichess rapid of players who solve at this level ("≈ 1200", how far
    off it may be in small print). The rank it stands for is only in the badge's hint.
-   LevelCard.pill(level) — a small badge with the level's short name (the openings list: who a study is for). */
+   LevelCard.pill(level) — a small badge with the level's short name (the openings list: who a study is for).
+   LevelCard.game(gameRating) — the same card for the game rating («Мои игры»): the level it stands for
+   (Levels.ofGame; how far the next one is — in game rating points, no 🏅) and the rating itself where the rapid is. */
 const LevelCard = (function () {
   const { h, esc } = UI;
   const T = Texts;
@@ -29,8 +31,10 @@ const LevelCard = (function () {
   }
 
   /** The words for a rating: { title, sub } (sub — how far to the next level, or ''). */
-  function words(rating) {
-    const o = Levels.of(rating), l = o.level, to = o.next ? T.t('lvToNext', toNameOf(o.next), o.toNext) : '';
+  const words = rating => wordsOf(Levels.of(rating), 'lvToNext');
+  /** The words for a level (Levels.of / ofGame): toKey — the words for how far the next one is. */
+  function wordsOf(o, toKey) {
+    const l = o.level, to = o.next ? T.t(toKey, toNameOf(o.next), o.toNext) : '';
     if (o.phase === 'colour') return { title: nameOf(l), sub: to };
     // «Beginner» / «Experienced» go before the name, or — a function of the name — where the language puts them
     const with_ = key => { const w = T.t(key)[l.id]; return typeof w === 'function' ? w(nameOf(l)) : `${w} ${nameOf(l)}`; };
@@ -55,5 +59,20 @@ const LevelCard = (function () {
     return card;
   }
 
-  return { el, words, badge, pill };
+  /** The game rating's card: the badge and the words of the level it stands for, the rating where the rapid is. */
+  function game(rating) {
+    const o = Levels.ofGame(rating), w = wordsOf(o, 'gamesToNext');
+    const hint = o.level.rank ? T.t('lvRankHint', T.t('lvRank')[o.level.id]) : T.t('lvRankNone');
+    const card = h(`<div class="lvcard grcard">
+      <span class="lvleft" title="${esc(hint)}">${badge(o.level)}</span>
+      <span class="lvtxt"><b></b><small></small></span>
+      <span class="lvrapid"><small></small><b class="grating-n"></b></span></div>`);
+    card.querySelector('.lvtxt b').textContent = w.title;
+    card.querySelector('.lvtxt small').textContent = w.sub;
+    card.querySelector('.lvrapid small').textContent = T.t('gamesRating');
+    card.querySelector('.lvrapid b').textContent = rating;
+    return card;
+  }
+
+  return { el, game, words, badge, pill };
 })();

@@ -114,8 +114,9 @@ module.exports = {
     assert(await p.evaluate(() => localStorage.getItem('chesswisecat.lichess.v1').includes('Tema_chess')), 'the login kept');
     // again: the one opened — marked, not picked
     await p.click('.imli[data-site="li"] [type=submit]'); await p.waitForSelector('.lipick .liitem');
-    const had = await p.evaluate(() => [...document.querySelectorAll('.liitem')].map(i => [i.classList.contains('had'), i.querySelector('input').disabled, i.querySelector('.lihad').textContent]));
-    assert(had[0][0] && had[0][1] && had[0][2] === '✓ уже открыта' && !had[1][0], 'opened before — marked: ' + JSON.stringify(had));
+    const had = await p.evaluate(() => [...document.querySelectorAll('.liitem')].map(i => [i.classList.contains('had'), i.querySelector('input').disabled, (i.querySelector('.lihad') || {}).textContent,
+      i.querySelector('small').textContent.startsWith('уже открыта · ')]));
+    assert(had[0][0] && had[0][1] && had[0][2] === 'уже открыта' && had[0][3] && !had[1][0] && had[1][2] === undefined, 'opened before — marked: ' + JSON.stringify(had));
     await p.keyboard.press('Escape');
 
     // the nicknames: in the player's form, kept in the progress

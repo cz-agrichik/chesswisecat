@@ -31,11 +31,11 @@ module.exports = {
     assert(row.name === 'Analysis' && /^📄 Тёма — Maia-3 600 · 1-0 · обе стороны · 9 ходов$/.test(row.sub) && row.ic === '📄' && row.kept && row.stored === 1, 'the row: ' + JSON.stringify(row));
     await shot(p, 'import-list');
 
-    // the viewer: a level for each side by name; ⇅ at the top by ✏️
+    // the viewer: a level for each side by name; ⇅ by ◀ ▶ (the board's; the game's info — at the bottom on a phone)
     await p.click(`.grow[data-gid="${row.gid}"] [data-view]`); await p.waitForSelector('.gview');
     const v = await p.evaluate(() => ({ title: document.querySelector('.ptxt b').textContent, res: document.querySelector('.ptxt span').textContent,
       lv: [...document.querySelectorAll('.gvlvl span')].map(s => s.textContent), flipTop: !!document.querySelector('.gvinfo [data-flip]'), flipNav: !!document.querySelector('.gvnav [data-flip]') }));
-    assert(v.title === 'Analysis' && v.res === 'Победа белых' && v.lv.join() === '♔ Тёма,♚ Maia-3 600' && v.flipTop && !v.flipNav, 'the viewer: ' + JSON.stringify(v));
+    assert(v.title === 'Analysis' && v.res === 'Победа белых' && v.lv.join() === '♔ Тёма,♚ Maia-3 600' && !v.flipTop && v.flipNav, 'the viewer: ' + JSON.stringify(v));
     await p.click('[data-analyse]');
     await p.waitForSelector('.gvstory:not([hidden])', { timeout: 600000 });
     const st = await p.evaluate(id => {

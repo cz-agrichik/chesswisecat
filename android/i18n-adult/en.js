@@ -57,9 +57,9 @@ Texts.add('en', { name: "English" }, ({ plural, pick, pickG, g }) => ({
   resGood: ['Lesson complete. Mistakes are part of training.', 'Good work. Shall we go on?'],
   replay: 'Watch closely…', replayDone: ['Remember this idea — it will come in handy.', 'Now you know this trick.'],
   think: 'Think',
-  // «My games»: the game rating
-  gamesRating: 'Game rating:', gamesCustom: 'Custom game',
-  gamesPlayHint: n => `Maia at your level (${n}), the colour by chance. A win raises the rating, a loss lowers it.`,
+  // «My games»: the custom game, the hint
+  gamesCustom: 'Custom game',
+  gamesPlayHint: n => `Maia plays like a human at your level (${n}). The colour by chance. A win raises the rating, a loss lowers it.`,
   gamesCustomHint: 'Maia\'s level and your colour are up to you. Not rated.',
   // «Mistakes»
   mkTileSub: n => `${n} ${plural(n, ['mistake', 'mistakes'])} from your games`, mkTileIdle: 'From your games',

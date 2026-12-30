@@ -205,7 +205,7 @@ object ChessCom : Site("cc", "Chess.com", "chesswisecat.chesscom.v1", listOf("bu
                 orEmpty(g["time_class"]), tc?.let { "${minutes(it.groupValues[1].toDouble())}+${it.groupValues[2].ifEmpty { "0" }}" } ?: "",
                 when (val x = jsStr(mine["result"])) { "win" -> "win"; in DRAW -> "draw"; else -> "loss" },
                 nums.maxOrNull() ?: 0,
-                eco?.let { decodeUriComponent(it).replace('-', ' ').replace(Regex("\\.\\.\\.$S*.*$"), "").trim() } ?: "",
+                eco?.let { decodeUriComponent(it).replace('-', ' ').replace(Regex("$S*\\d*\\.\\.\\..*$"), "").trim() } ?: "",   // «Kings Pawn Opening 1...e5» → «Kings Pawn Opening»
                 pgn, jsStr(white["username"]), jsStr(black["username"]), orEmpty(white["rating"]), orEmpty(black["rating"]),
                 if (jsStr(white["result"]) == "win") "1-0" else if (jsStr(black["result"]) == "win") "0-1" else "1/2-1/2",
             )

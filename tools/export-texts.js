@@ -33,12 +33,12 @@ const KEYS = [
   // the history's charts (v110): a week / a month / all time — the rating, by level, by book; the kept history
   'histPeriods', 'histRatingAvg', 'histKept', 'histFrom', 'histByLevel', 'histByBook', 'histNone',
   // games with Maia (app/game.js): the list, a game, the view; a game's name and description
-  'gamesBtn', 'tileGamesSub', 'gamesTitle', 'gamesNew', 'gameAbout', 'gamesLevel', 'gamesMine', 'gamesMineLow', 'gameWhite', 'gameBlack',
-  'gamesNow', 'gamesDone', 'gamesNoneNow', 'gamesNoneDone', 'gamesVs', 'gamesMoves', 'gamesContinue', 'gamesPgn', 'gamesDelete', 'gamesDeleteAsk',
+  'gamesBtn', 'tileGamesSub', 'gamesTitle', 'gamesNew', 'gamesLevel', 'gamesMine', 'gamesMineLow', 'gameWhite', 'gameBlack',
+  'gamesNow', 'gamesDone', 'gamesNoneDone', 'gamesVs', 'gamesMoves', 'gamesContinue', 'gamesPgn', 'gamesDelete', 'gamesDeleteAsk',
   'gvView', 'gvNav', 'gInfo', 'gName', 'gDesc', 'gDescPh',
   // «Мои игры» (site v124…): the game rating and «▶ Играть», «Свой режим», the change at the end; all the PGN in one file;
   // the viewer: ✏️ «Изменить», no description yet, ⇅
-  'gamesRating', 'gamesPlay', 'gamesPlayHint', 'gamesCustom', 'gamesCustomHint', 'gameRated', 'gameRatingChange', 'gamesPgnAll',
+  'gamesRating', 'gamesToNext', 'gamesPlay', 'gamesPlayHint', 'gamesCustom', 'gamesCustomHint', 'gameRated', 'gameRatingChange', 'gamesPgnAll',
   'gEdit', 'gNoDesc', 'gvFlip',
   // the books in lessons (site v114/v115): the book's page (as usual / ⭐ more often / 🚫 off), the shelf's marks, the flow's weight
   'bookModeQ', 'bookModes', ['bookModeHint', { '': ['', '{1}'], p: ['p', '{1}'], off: ['off', '{1}'] }], 'bookMarks',
@@ -62,7 +62,7 @@ const KEYS = [
   'gvMore', 'gvMoreLevel', 'gvMoreCounting', 'gvMoreHead', 'gvMorePlayed', 'gvClasses', 'gvLichess', 'gvLevel', 'gvLevelHint',
   'stTitle', 'stTurn', 'stIntro', 'stLevels', 'stExpected', 'stValue', 'stUp', 'stUpNone', 'stNeed', 'stWas', 'stMissedMate',
   'stNowMate', 'stReplyBad', 'stReplyInacc', 'stReplyGood', 'stTrick', 'stGood', 'stEndgame', 'stNothing', 'stSumH', 'stSum',
-  'stMarks', 'stNoMarks', 'gAnalyseAll', 'gStop', 'gAllProgress', 'gAllEta', 'gAllBusy',
+  'stMarks', 'stNoMarks', 'gAnalyseAll', 'gStop', 'gStopped', 'gvWhy', 'gAllProgress', 'gAllEta', 'gAllBusy',
   // «Анализ партии» (site v139…v141): a PGN file or text, whose moves, the list, «В мои игры», the nicknames
   'impAbout', 'impList', 'impOpen', 'impPaste', 'impPasteH', 'impPastePh', 'impPasteGo', 'impFound', 'impFoundText', 'impBad', 'impWhose',
   'impBoth', 'impBothShort', 'impNone', 'impNoneText', 'impAdded', 'impEmpty', 'impAs', 'impResult', 'impAuto', 'stEndImp',

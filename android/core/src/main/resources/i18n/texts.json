@@ -364,9 +364,6 @@
     "gamesNew": {
      "t": "Νέα παρτίδα"
     },
-    "gameAbout": {
-     "t": "Η Μάια είναι αντίπαλος-υπολογιστής. Παίζει σαν αληθινός παίκτης του επιπέδου που διαλέγεις: πότε δυνατά, πότε κάνει λάθη."
-    },
     "gamesLevel": {
      "t": "Επίπεδο της Μάιας:"
     },
@@ -383,13 +380,10 @@
      "t": "Με τα μαύρα"
     },
     "gamesNow": {
-     "t": "Σε εξέλιξη"
+     "t": "Σε παύση"
     },
     "gamesDone": {
      "t": "Τελειωμένες"
-    },
-    "gamesNoneNow": {
-     "t": "Καμία παρτίδα τώρα — ξεκίνα μια καινούργια!"
     },
     "gamesNoneDone": {
      "t": "Καμία ακόμη."
@@ -436,13 +430,16 @@
      "t": "Τι έγινε στην παρτίδα, τι να θυμάσαι…"
     },
     "gamesRating": {
-     "t": "Η βαθμολογία σου στις παρτίδες:"
+     "t": "βαθμολογία παρτίδων"
+    },
+    "gamesToNext": {
+     "t": "ως {0} ακόμα {1}"
     },
     "gamesPlay": {
      "t": "Παίξε"
     },
     "gamesPlayHint": {
-     "t": "Η Μάια στο επίπεδό σου ({0}), το χρώμα στην τύχη. Νίκη — η βαθμολογία ανεβαίνει, ήττα — πέφτει."
+     "t": "Η Μάια παίζει σαν άνθρωπος του επιπέδου σου ({0}). Το χρώμα στην τύχη. Νίκη — η βαθμολογία ανεβαίνει, ήττα — πέφτει."
     },
     "gamesCustom": {
      "t": "Δική σου παρτίδα"
@@ -859,6 +856,12 @@
     },
     "gStop": {
      "t": "Διακοπή"
+    },
+    "gStopped": {
+     "t": "Η ανάλυση σταμάτησε."
+    },
+    "gvWhy": {
+     "t": "Γιατί"
     },
     "gAllProgress": {
      "t": "Αναλύθηκαν {0} από {1}"
@@ -2337,9 +2340,6 @@
     "gamesNew": {
      "t": "New game"
     },
-    "gameAbout": {
-     "t": "Maia is a computer opponent. She plays like a real player of the chosen level: sometimes strong, sometimes making mistakes."
-    },
     "gamesLevel": {
      "t": "Maia's level:"
     },
@@ -2356,13 +2356,10 @@
      "t": "Black"
     },
     "gamesNow": {
-     "t": "Being played"
+     "t": "Paused"
     },
     "gamesDone": {
      "t": "Finished"
-    },
-    "gamesNoneNow": {
-     "t": "No games right now — start a new one!"
     },
     "gamesNoneDone": {
      "t": "None yet."
@@ -2409,13 +2406,16 @@
      "t": "What happened in the game, what to remember…"
     },
     "gamesRating": {
-     "t": "Your game rating:"
+     "t": "game rating"
+    },
+    "gamesToNext": {
+     "t": "{1} more to {0}"
     },
     "gamesPlay": {
      "t": "Play"
     },
     "gamesPlayHint": {
-     "t": "Maia at your level ({0}), the colour by chance. Win — your rating goes up, lose — it goes down."
+     "t": "Maia plays like a human at your level ({0}). The colour by chance. Win — your rating goes up, lose — it goes down."
     },
     "gamesCustom": {
      "t": "Custom game"
@@ -2832,6 +2832,12 @@
     },
     "gStop": {
      "t": "Stop"
+    },
+    "gStopped": {
+     "t": "Analysis stopped."
+    },
+    "gvWhy": {
+     "t": "Why"
     },
     "gAllProgress": {
      "t": "Analysed {0} of {1}"
@@ -4280,9 +4286,6 @@
     "gamesNew": {
      "t": "Partida nueva"
     },
-    "gameAbout": {
-     "t": "Maia es una rival de computadora. Juega como un jugador real del nivel elegido: a veces fuerte, a veces con errores."
-    },
     "gamesLevel": {
      "t": "Nivel de Maia:"
     },
@@ -4299,13 +4302,10 @@
      "t": "Negras"
     },
     "gamesNow": {
-     "t": "En juego"
+     "t": "En pausa"
     },
     "gamesDone": {
      "t": "Terminadas"
-    },
-    "gamesNoneNow": {
-     "t": "No hay partidas ahora: ¡empieza una nueva!"
     },
     "gamesNoneDone": {
      "t": "Todavía ninguna."
@@ -4352,13 +4352,16 @@
      "t": "Qué pasó en la partida, qué recordar…"
     },
     "gamesRating": {
-     "t": "Tu rating de partidas:"
+     "t": "rating de partidas"
+    },
+    "gamesToNext": {
+     "t": "faltan {1} para {0}"
     },
     "gamesPlay": {
      "t": "Jugar"
     },
     "gamesPlayHint": {
-     "t": "Maia en tu nivel ({0}), el color al azar. Si ganas, tu rating sube; si pierdes, baja."
+     "t": "Maia juega como una persona de tu nivel ({0}). El color, al azar. Si ganas, tu rating sube; si pierdes, baja."
     },
     "gamesCustom": {
      "t": "Partida libre"
@@ -4775,6 +4778,12 @@
     },
     "gStop": {
      "t": "Detener"
+    },
+    "gStopped": {
+     "t": "Análisis detenido."
+    },
+    "gvWhy": {
+     "t": "Por qué"
     },
     "gAllProgress": {
      "t": "Analizadas {0} de {1}"
@@ -6243,9 +6252,6 @@
     "gamesNew": {
      "t": "Permainan baru"
     },
-    "gameAbout": {
-     "t": "Maia adalah lawan komputer. Ia bermain seperti pemain sungguhan di tingkat yang dipilih: kadang kuat, kadang membuat kesalahan."
-    },
     "gamesLevel": {
      "t": "Tingkat Maia:"
     },
@@ -6262,13 +6268,10 @@
      "t": "Hitam"
     },
     "gamesNow": {
-     "t": "Sedang dimainkan"
+     "t": "Ditunda"
     },
     "gamesDone": {
      "t": "Selesai"
-    },
-    "gamesNoneNow": {
-     "t": "Tidak ada permainan sekarang — mulai yang baru!"
     },
     "gamesNoneDone": {
      "t": "Belum ada."
@@ -6315,13 +6318,16 @@
      "t": "Apa yang terjadi dalam permainan, apa yang perlu diingat…"
     },
     "gamesRating": {
-     "t": "Rating permainanmu:"
+     "t": "rating permainan"
+    },
+    "gamesToNext": {
+     "t": "{1} lagi menuju {0}"
     },
     "gamesPlay": {
      "t": "Main"
     },
     "gamesPlayHint": {
-     "t": "Maia di tingkatmu ({0}), warnanya acak. Menang — ratingmu naik, kalah — turun."
+     "t": "Maia bermain seperti manusia di tingkatmu ({0}). Warnanya acak. Menang — ratingmu naik, kalah — turun."
     },
     "gamesCustom": {
      "t": "Permainan bebas"
@@ -6738,6 +6744,12 @@
     },
     "gStop": {
      "t": "Hentikan"
+    },
+    "gStopped": {
+     "t": "Analisis dihentikan."
+    },
+    "gvWhy": {
+     "t": "Mengapa"
     },
     "gAllProgress": {
      "t": "Dianalisis {0} dari {1}"
@@ -8187,9 +8199,6 @@
     "gamesNew": {
      "t": "Жаңа партия"
     },
-    "gameAbout": {
-     "t": "Майя — компьютер қарсылас. Ол таңдалған деңгейдегі нағыз шахматшы сияқты ойнайды: бірде күшті, бірде қателеседі."
-    },
     "gamesLevel": {
      "t": "Майяның деңгейі:"
     },
@@ -8206,13 +8215,10 @@
      "t": "Қаралармен"
     },
     "gamesNow": {
-     "t": "Жүріп жатқан"
+     "t": "Кейінге қалдырылған"
     },
     "gamesDone": {
      "t": "Аяқталған"
-    },
-    "gamesNoneNow": {
-     "t": "Қазір партия жоқ — жаңасын баста!"
     },
     "gamesNoneDone": {
      "t": "Әзірге біреуі де жоқ."
@@ -8259,13 +8265,16 @@
      "t": "Партияда не болды, нені есте сақтау керек…"
     },
     "gamesRating": {
-     "t": "Ойын рейтингің:"
+     "t": "ойын рейтингі"
+    },
+    "gamesToNext": {
+     "t": "{0} деңгейіне дейін тағы {1}"
     },
     "gamesPlay": {
      "t": "Ойнау"
     },
     "gamesPlayHint": {
-     "t": "Майя сенің деңгейіңде ({0}), түсі — кездейсоқ. Жеңсең — рейтинг өседі, жеңілсең — түседі."
+     "t": "Майя сенің деңгейіңдегі адам сияқты жүреді ({0}). Түсі — кездейсоқ. Жеңсең — рейтинг өседі, жеңілсең — түседі."
     },
     "gamesCustom": {
      "t": "Өз режимің"
@@ -8682,6 +8691,12 @@
     },
     "gStop": {
      "t": "Тоқтату"
+    },
+    "gStopped": {
+     "t": "Талдау тоқтатылды."
+    },
+    "gvWhy": {
+     "t": "Неліктен"
     },
     "gAllProgress": {
      "t": "{1} ішінен {0} талданды"
@@ -10132,9 +10147,6 @@
     "gamesNew": {
      "t": "Новая партия"
     },
-    "gameAbout": {
-     "t": "Майя — компьютерная соперница. Она играет как живой шахматист выбранного уровня: то сильно, то ошибается."
-    },
     "gamesLevel": {
      "t": "Уровень Майи:"
     },
@@ -10151,13 +10163,10 @@
      "t": "Чёрными"
     },
     "gamesNow": {
-     "t": "Текущие"
+     "t": "Отложенные"
     },
     "gamesDone": {
      "t": "Прошедшие"
-    },
-    "gamesNoneNow": {
-     "t": "Сейчас партий нет — начни новую!"
     },
     "gamesNoneDone": {
      "t": "Пока ни одной."
@@ -10204,13 +10213,16 @@
      "t": "Что было в партии, что запомнить…"
     },
     "gamesRating": {
-     "t": "Твой игровой рейтинг:"
+     "t": "игровой рейтинг"
+    },
+    "gamesToNext": {
+     "t": "до {0} ещё {1}"
     },
     "gamesPlay": {
      "t": "Играть"
     },
     "gamesPlayHint": {
-     "t": "Майя на твоём уровне ({0}), цвет — случайно. Выиграл — рейтинг растёт, проиграл — падает."
+     "t": "Майя ходит как человек твоего уровня ({0}). Цвет — случайно. Выиграл — рейтинг растёт, проиграл — падает."
     },
     "gamesCustom": {
      "t": "Свой режим"
@@ -10627,6 +10639,12 @@
     },
     "gStop": {
      "t": "Остановить"
+    },
+    "gStopped": {
+     "t": "Анализ остановлен."
+    },
+    "gvWhy": {
+     "t": "Почему так"
     },
     "gAllProgress": {
      "t": "Разобрано {0} из {1}"
@@ -12121,9 +12139,6 @@
     "gamesNew": {
      "t": "Yangi partiya"
     },
-    "gameAbout": {
-     "t": "Maia — kompyuter raqib. U tanlangan darajadagi haqiqiy shaxmatchidek oʻynaydi: goh kuchli, goh xato qiladi."
-    },
     "gamesLevel": {
      "t": "Maia darajasi:"
     },
@@ -12140,13 +12155,10 @@
      "t": "Qoralar bilan"
     },
     "gamesNow": {
-     "t": "Davom etayotgan"
+     "t": "Keyinga qoldirilgan"
     },
     "gamesDone": {
      "t": "Tugagan"
-    },
-    "gamesNoneNow": {
-     "t": "Hozir partiya yoʻq — yangisini boshla!"
     },
     "gamesNoneDone": {
      "t": "Hali birorta ham yoʻq."
@@ -12193,13 +12205,16 @@
      "t": "Partiyada nima boʻldi, nimani eslab qolish kerak…"
     },
     "gamesRating": {
-     "t": "Oʻyin reytinging:"
+     "t": "oʻyin reytingi"
+    },
+    "gamesToNext": {
+     "t": "{0} darajasigacha yana {1}"
     },
     "gamesPlay": {
      "t": "Oʻynash"
     },
     "gamesPlayHint": {
-     "t": "Maia sening darajangda ({0}), rang — tasodifan. Yutsang — reyting oshadi, yutqazsang — tushadi."
+     "t": "Maia sening darajangdagi odamdek yuradi ({0}). Rang — tasodifan. Yutsang — reyting oshadi, yutqazsang — tushadi."
     },
     "gamesCustom": {
      "t": "Oʻz rejiming"
@@ -12616,6 +12631,12 @@
     },
     "gStop": {
      "t": "To‘xtatish"
+    },
+    "gStopped": {
+     "t": "Tahlil to‘xtatildi."
+    },
+    "gvWhy": {
+     "t": "Nega"
     },
     "gAllProgress": {
      "t": "{1} tadan {0} tasi tahlil qilindi"

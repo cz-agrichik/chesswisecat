@@ -9,6 +9,9 @@
      level is a zone of the puzzle rating from its threshold A to the next one's B: its first quarter is
      "beginner", the middle half plain, the last quarter "experienced"; how many rating points to the next
      level is said in the middle and the end. A colour level always says how far the next one is;
+   - Levels.ofGame(gameRating) — the level a game rating stands for (the «Мои игры» card): the game rating is Elo
+     against Maia, whose levels are Lichess ones, so it is taken as a rapid → the puzzle rating with that median
+     rapid → its level; how far the next one is — in game rating points;
    - Levels.forStudy(rapid, round) — the level of the pupils an opening study is for: the study's Lichess
      rapid → the puzzle rating with that median rapid → its level ('down') or the next one ('up').
    How a threshold is found: the rank's ЕВСК norm (the average opponents' ФШР rating for 50 % of the points)
@@ -88,11 +91,19 @@ const Levels = (function () {
   /** The puzzle rating whose players' median rapid is `rapid`. */
   function puzzleFor(rapid) { let lo = -2000, hi = 6000; for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (rapidRaw(m) < rapid) lo = m; else hi = m; } return lo; }
 
+  /** The level a game rating stands for: as `of`, through the puzzle rating whose median rapid it is; toNext — game
+      rating points to the next level. */
+  function ofGame(rating) {
+    const o = of(puzzleFor(rating));
+    o.toNext = o.next ? Math.max(1, Math.ceil(rapidRaw(o.next.at) - rating)) : null;
+    return o;
+  }
+
   /** The level a study for this Lichess rapid is for: its level, or the next one with round 'up'. */
   function forStudy(rapid, round = 'down') {
     const i = indexOf(puzzleFor(rapid));
     return LEVELS[Math.min(LEVELS.length - 1, i + (round === 'up' ? 1 : 0))];
   }
 
-  return { of, forStudy, puzzleFor, rapidOf, rapidRaw, LEVELS, COLOURS, STUDY };
+  return { of, ofGame, forStudy, puzzleFor, rapidOf, rapidRaw, LEVELS, COLOURS, STUDY };
 })();

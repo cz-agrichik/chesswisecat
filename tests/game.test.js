@@ -97,9 +97,10 @@ module.exports = {
     await p.click('[data-game]');
     await p.waitForSelector('.games');
     assert(await p.$eval('[data-pgn-all]', b => b.hidden), 'no finished games — no «Скачать все PGN»');
-    const lv = await p.evaluate(() => [document.querySelector('.grating').textContent.replace(/\s+/g, ' '), document.querySelector('[data-play]').textContent,
+    assert(await p.evaluate(() => document.querySelector('.gh-now').hidden && document.querySelector('[data-list="now"]').hidden), 'no games left in the middle — no «Отложенные»');
+    const lv = await p.evaluate(() => [document.querySelector('.grcard .lvrapid').textContent.replace(/\s+/g, ' '), document.querySelector('[data-play]').textContent,
       document.querySelector('.gcustom').open, document.querySelector('.games input[type="range"]').value]);
-    assert(lv.join('|') === 'Твой игровой рейтинг: 600|▶ Играть|false|600', 'the game rating, «Играть»; the custom mode folded, Maia\'s level there — the child\'s: ' + lv);
+    assert(lv.join('|') === 'игровой рейтинг600|▶ Играть|false|600', 'the game rating, «Играть»; the custom mode folded, Maia\'s level there — the child\'s: ' + lv);
     await p.click('.gcustom summary');
     await p.$eval('.games input[type="range"]', r => { r.value = '800'; r.dispatchEvent(new Event('input')); });
     await shot(p, 'games-list');
@@ -120,6 +121,7 @@ module.exports = {
     await p.click('[data-quit]'); await p.waitForSelector('.games');
     const now = await p.$$eval('[data-list="now"] .grow', rs => rs.map(r => r.innerText.replace(/\s+/g, ' ')));
     assert(now.length === 1 && /Майя 800/.test(now[0]) && /белыми · 1 ход/.test(now[0]), 'the game stays to be continued: ' + now);
+    assert(await p.evaluate(() => !document.querySelector('.gh-now').hidden && document.querySelector('.gh-now').textContent === 'Отложенные'), 'left in the middle — «Отложенные»');
     await p.click('[data-list="now"] [data-cont]');
     await p.waitForFunction(() => App.game.now() && App.game.now().ctrl && App.game.now().ctrl.myTurn, null, { timeout: 30000 });
     assert(await p.evaluate(() => App.game.now().ctrl.moves.length === 2), 'continued from its moves');
@@ -245,6 +247,9 @@ module.exports = {
       return ply;
     }, gid);
     await p.waitForSelector('.gview'); await p.click(`.gvm[data-k="${trk + 1}"]`); await p.waitForTimeout(100);
+    // the gist first (the move with its mark, what it was), the why — folded: «Почему так» opens it
+    assert(await p.evaluate(() => document.querySelector('.gvmk .gvwhy').hidden && /^\d+\.\S+!\?/.test(document.querySelector('.gvmk .gvmhead b').textContent)), 'the why folded');
+    await p.click('.gvmk [data-why]');
     const tb = await p.evaluate(() => ({ head: document.querySelector('.gvmk .mkh b').textContent, text: document.querySelector('.gvmk').innerText.replace(/\s+/g, ' '),
       glyph: document.querySelector('#board .glyph text').textContent, mark: document.querySelector('.gvm.tr .mkm').textContent, arrows: document.querySelectorAll('#board .arrow.alt').length }));
     assert(tb.head === 'Хитрый ход' && tb.glyph === '!?' && tb.mark === '!?' && tb.arrows === 1
@@ -284,7 +289,11 @@ module.exports = {
     await p.click('.gvm[data-k="5"]');
     const pick = await p.evaluate(() => ({ box: document.querySelector('.gvmk').hidden ? '' : document.querySelector('.gvmk').innerText.replace(/\s+/g, ' '),
       glyph: document.querySelectorAll('#board .glyph').length, arrows: document.querySelectorAll('#board .arrow.alt').length }));
-    assert(pick.glyph === 1 && pick.arrows === hang.alts.length && /^3\.d3 [+−]\d\.\d → [+−]\d\.\d Не воспользовались висячей фигурой 💡 Есть чему научиться 3\.d3\?+ Надо было: ♘xh4 .*Так сыграли бы \d+% игроков 800 🔎 Разобрать подробнее$/.test(pick.box), 'picked — the mark, the arrows, the words: ' + JSON.stringify(pick));
+    // the gist: the move with its mark, what it was, the move needed; the why folded — opened: what it teaches, how many play it
+    assert(pick.glyph === 1 && pick.arrows === hang.alts.length && /^3\.d3\?+ [+−]\d\.\d → [+−]\d\.\d Не воспользовались висячей фигурой Надо было: ♘xh4.* ▸ Почему так 🔎 Разобрать подробнее$/.test(pick.box), 'picked — the mark, the arrows, the words: ' + JSON.stringify(pick));
+    await p.click('.gvmk [data-why]');
+    const why = await p.evaluate(() => document.querySelector('.gvmk').innerText.replace(/\s+/g, ' '));
+    assert(/▾ Почему так 💡 Есть чему научиться Надо было: ♘xh4 .*Так сыграли бы \d+% игроков 800 🔎 Разобрать подробнее$/.test(why), 'the why: ' + why);
     assert(await p.evaluate(() => document.querySelector('.gvm[data-k="5"] .mklamp') && document.querySelector('.gvm[data-k="5"] .mklamp').textContent === '💡'), 'the lamp in the list: something to learn');
     // the thermometer: the child's chances, from below (it is White here); after 3.d3 (the queen left hanging) — lower
     const th = await p.evaluate(() => ({ shown: !document.querySelector('.gvtherm').hidden, h: parseFloat(document.querySelector('.gvtherm i').style.height), w: document.querySelector('.gvtherm').classList.contains('w') }));
@@ -329,7 +338,7 @@ module.exports = {
       localStorage.setItem(K, JSON.stringify(all)); App.show('gameview', id);
       return true;
     }, gid2);
-    await p.waitForSelector('.gview'); await p.click('.gvm[data-k="5"]');
+    await p.waitForSelector('.gview'); await p.click('.gvm[data-k="5"]'); await p.click('.gvmk [data-why]');
     const upt = await p.evaluate(() => [document.querySelector('.gvmk').innerText.replace(/\s+/g, ' '), document.querySelectorAll('#board .arrow.alt').length]);
     assert(up && /🤷 Ожидаемая ошибка.*На уровне 800 хороший ход здесь находят только \d+% игроков\. Ошибкой это становится с уровня 1200: там хороший ход находят 34% игроков\. Игроки 1200 нашли бы: ♘xh4 34%/.test(upt[0]) && upt[1] === 1, 'not ours, tried higher: ' + JSON.stringify(upt));
     // another move — Maia's: its name and the thermometer's change; nothing of a mistake; the section kept open there

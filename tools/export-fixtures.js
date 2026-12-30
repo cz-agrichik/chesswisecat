@@ -132,10 +132,12 @@ vm2.runInContext(fs.readFileSync(path.join(ROOT, 'src', 'game', 'levels.js'), 'u
 const Lv = ctx.Levels;
 const levels = {
   list: Lv.LEVELS.map(l => ({ id: l.id, at: Number.isFinite(l.at) ? l.at : null, colour: l.colour || null, piece: l.piece || null, num: l.num || null, metal: l.metal || null })),
-  of: [], study: [],
+  of: [], study: [], game: [],
 };
 for (let r = -100; r <= 3200; r += 5) { const o = Lv.of(r); levels.of.push({ r, id: o.level.id, next: o.next ? o.next.id : null, phase: o.phase, toNext: o.toNext, rapid: Lv.rapidOf(r) }); }
 for (let rapid = 400; rapid <= 2700; rapid += 25) for (const round of ['down', 'up']) levels.study.push({ rapid, round, id: Lv.forStudy(rapid, round).id });
+// the game rating's level (the «Мои игры» card): every 5 points from below the floor to above Maia's top
+for (let r = 50; r <= 3000; r += 5) { const o = Lv.ofGame(r); levels.game.push({ r, id: o.level.id, next: o.next ? o.next.id : null, phase: o.phase, toNext: o.toNext }); }
 
 // a game's rules (game/game-controller.js — its static part: SAN, the repetition key, too few pieces, the end): random
 // games (a seeded generator — the same every time) and special positions

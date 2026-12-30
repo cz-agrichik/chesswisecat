@@ -59,7 +59,7 @@ Texts.add('id', { name: "Indonesia" }, ({ plural, pick, pickG, g }) => ({
   think: 'Pikirkan',
   // «Permainanku»: the game rating
   gamesCustom: 'Permainan bebas',
-  gamesPlayHint: n => `Maia di tingkat Anda (${n}), warnanya acak. Menang menaikkan rating, kalah menurunkannya.`,
+  gamesPlayHint: n => `Maia bermain seperti manusia di tingkat Anda (${n}). Warnanya acak. Menang menaikkan rating, kalah menurunkannya.`,
   gamesCustomHint: 'Tingkat Maia dan warna Anda bebas dipilih. Tidak memengaruhi rating.',
   // «Kesalahan»
   mkTileSub: n => `${n} kesalahan dari permainan Anda`, mkTileIdle: 'Dari permainan Anda',

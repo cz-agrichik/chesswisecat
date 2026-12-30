@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -56,6 +57,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import com.wisecatchess.core.ImpRec
 import com.wisecatchess.core.Imports
 import com.wisecatchess.core.PgnGame
@@ -253,12 +261,12 @@ fun AnalysisPageScreen(player: Player, onChanged: () -> Unit, onView: (String) -
         val run = GameAnalysis.run?.takeIf { it.imp }   // «Мои игры»'s run — not this page's
         val left = GameAnalysis.toAnalyse(ctx, player, list)
         if (run != null || left.isNotEmpty()) ChunkyButton(
-            onClick = { if (run != null) run.stop = true else GameAnalysis.startAll(ctx, player, onChanged, imports = list) },
+            onClick = { if (run != null) GameAnalysis.stop(ctx, w) else GameAnalysis.startAll(ctx, player, onChanged, imports = list) },
             bg = Paper, small = true, enabled = run != null || !GameAnalysis.busy,
         ) {
             Text(if (run != null) "⏹ ${w.t("gStop")}" else "🔍 ${w.t("gAnalyseAll", left.size)}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
         }
-        if (run != null) SiteCard {
+        if (run != null && !run.one) SiteCard {   // a game alone — its row says how far
             Text(GameAnalysis.runText(w) ?: "", color = Ink, fontSize = 14.sp)
             ChunkyBar(GameAnalysis.runFrac(), Modifier.fillMaxWidth(), height = 10.dp)
         }
@@ -332,7 +340,7 @@ fun AnalysisPageScreen(player: Player, onChanged: () -> Unit, onView: (String) -
 
 /** An opened game in the list (the site's .grow of «Анализ партии»): 📄 with the time under it; the name (or who played
  *  whom) with ✏️; «📄 <who — whom · >1-0 · за <name> · 32 хода», the description, the levels; the buttons beside it, or
- *  under it on a narrow phone: 👁, 🔍 (until analysed), ➕ (finished), ⬇, 🗑. */
+ *  under it on a narrow phone, on one line (RowActions): 👁, 🔍 (until analysed), ➕ (finished), ⬇, 🗑. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ImpRow(r: ImpRec, w: Words, time: String, level: String?, open: () -> Unit, analyse: (() -> Unit)?, analyseOn: Boolean,
@@ -341,13 +349,9 @@ private fun ImpRow(r: ImpRec, w: Words, time: String, level: String?, open: () -
     val side = r.c?.let { w.t("impAs", r.name(it[0])) } ?: w.t("impBothShort")
     val sub = "📄 ${if (r.nm.isNotEmpty()) "$vs · " else ""}${r.R} · $side · ${w.t("gamesMoves", (r.moves.size + 1) / 2)}"
     val buttons: @Composable () -> Unit = {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        RowActions { short ->   // one line; too narrow — «🔍» alone (the site's fitRows)
             SmallIcon("👁", w.t("gvView"), open, bg = Sun)
-            analyse?.let { a ->
-                ChunkyButton(onClick = a, small = true, bg = Paper, enabled = analyseOn) {
-                    Text("🔍 ${w.t("gvAnalyse")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1)
-                }
-            }
+            analyse?.let { AnalyseButton(w, short, analyseOn, it) }
             if (mine != null && mineOn) SmallIcon("➕", w.t("toMine"), mine)
             SmallIcon("⬇", w.t("gamesPgn"), pgn)
             SmallIcon("🗑", w.t("gamesDelete"), delete)
@@ -373,7 +377,7 @@ private fun ImpRow(r: ImpRec, w: Words, time: String, level: String?, open: () -
                     if (r.ds.isNotEmpty()) Text(r.ds, color = Ink.copy(alpha = 0.8f), fontSize = 13.sp, lineHeight = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     level?.let { Text(it, color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp) }
                 }
-                if (!narrow) Box(Modifier.width(260.dp)) { buttons() }
+                if (!narrow) buttons()
             }
             if (narrow) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { buttons() }
         }
@@ -525,58 +529,73 @@ private fun SitePickPage(player: Player, site: Site, login: String, onClose: () 
     val locale = Locale.forLanguageTag(w.lang)
     val dateFmt = remember(locale) { DateTimeFormatter.ofPattern("d MMM yyyy", locale) }
     val perfs = w.map("liPerf"); val results = w.map("liRes")
-    PageColumn(max = 640.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 8.dp)) {
-            IconBtn("✕", onClick = onClose, description = w.t("cancel"))
-            Text(w.t(site.code + "Title", user?.name ?: login), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 27.sp, modifier = Modifier.weight(1f))
-        }
-        Text(say, color = Muted, fontSize = 14.sp, lineHeight = 19.sp)
-        user?.let { u ->
-            // the speeds: all, then each the player has games of
-            val items = listOf("" to "${w.t("liAll")} · ${u.total}") + site.perfs.filter { u.n(it) > 0 }.map { k -> k to "${perfs[k] ?: k} · ${u.n(k)}" }
-            Segments(items, st?.perf ?: "", columns = minOf(3, items.size)) { k ->
-                if (!busy && st?.perf != k) { st = SitePick(k); shown.clear(); end = false; page() }
+    // the top (the name, how many, the speeds) and the bottom («Ещё 20», «Открыть выбранные») stay; only the games scroll
+    // between them (the site's .lilist in its window)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(horizontal = pageSide(maxWidth, 640.dp), vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                IconBtn("✕", onClick = onClose, description = w.t("cancel"))
+                Text(w.t(site.code + "Title", user?.name ?: login), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 27.sp,
+                    modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-        }
-        if (user != null) SiteCard {
-            if (shown.isEmpty() && end) Text(w.t("liNone"), color = Muted, fontSize = 15.sp)
-            for ((i, g) in shown.withIndex()) {
-                if (i > 0) Box(Modifier.fillMaxWidth().padding(vertical = 2.dp).heightIn(min = 1.dp).background(Grey.copy(alpha = 0.6f)))
-                val was = g.src in had
-                val on = was || g.src in picked
-                val toggle: () -> Unit = { if (!was) { if (g.src in picked) picked.remove(g.src) else picked.put(g.src, g) } }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth().clickable(enabled = !was, onClick = toggle)) {
-                    Checkbox(checked = on, onCheckedChange = { toggle() }, enabled = !was,
-                        colors = CheckboxDefaults.colors(checkedColor = Ink, checkmarkColor = Paper, uncheckedColor = Muted))
-                    Text("${if (g.me == "w") "♔" else "♚"}${when (g.res) { "win" -> "🏆"; "loss" -> "🙀"; else -> "🤝" }}", fontSize = 17.sp, color = Ink)
-                    Column(Modifier.weight(1f)) {
-                        Text(w.tv("liVs", if (g.oppR.isNotEmpty()) "r" else "n", g.opp, g.oppR), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        val speed = (perfs[g.speed] ?: g.speed) + (if (g.clock.isNotEmpty() && g.speed != "daily" && g.speed != "correspondence") " ${g.clock}" else "")
-                        Text(listOf(Instant.ofEpochMilli(g.t).atZone(ZoneId.systemDefault()).format(dateFmt), speed, results[g.res] ?: "",
-                            if (g.n > 0) w.t("gamesMoves", g.n) else "", g.opening).filter { it.isNotEmpty() }.joinToString(" · "),
-                            color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
+            Text(say, color = Muted, fontSize = 14.sp, lineHeight = 19.sp)
+            user?.let { u ->
+                // the speeds: all, then each the player has games of
+                val items = listOf("" to "${w.t("liAll")} · ${u.total}") + site.perfs.filter { u.n(it) > 0 }.map { k -> k to "${perfs[k] ?: k} · ${u.n(k)}" }
+                Segments(items, st?.perf ?: "", columns = minOf(3, items.size)) { k ->
+                    if (!busy && st?.perf != k) { st = SitePick(k); shown.clear(); end = false; page() }
+                }
+            }
+            if (user != null && (shown.isNotEmpty() || end)) SiteCard(Modifier.fillMaxWidth().weight(1f, fill = false)) {
+                if (shown.isEmpty()) Text(w.t("liNone"), color = Muted, fontSize = 15.sp)
+                LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    itemsIndexed(shown) { i, g ->
+                        if (i > 0) Box(Modifier.fillMaxWidth().padding(bottom = 4.dp).heightIn(min = 1.dp).background(Grey.copy(alpha = 0.6f)))
+                        PickRow(g, w, was = g.src in had, picked = g.src in picked, dateFmt = dateFmt, perfs = perfs, results = results) {
+                            if (g.src in picked) picked.remove(g.src) else picked.put(g.src, g)
+                        }
                     }
-                    if (was) Text("✓ ${w.t("liHad")}", color = Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                }
+            }
+            if (user != null) Row(horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()) {
+                if (!end) ChunkyButton(onClick = { if (!busy) page() }, bg = Paper, small = true, enabled = !busy) {
+                    Text(w.t("liMore", Site.PAGE), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1)
+                }
+                ChunkyButton(onClick = {
+                    // «Открыть выбранные»: the newest first, the player's side known
+                    val now = System.currentTimeMillis()
+                    val recs = picked.values.sortedByDescending { it.t }.mapIndexedNotNull { i, g ->
+                        Imports.readPgn(g.pgn).first.firstOrNull()?.let { r -> Imports.picked(g, r, now, i) }
+                    }
+                    onClose()
+                    if (recs.isNotEmpty()) { ImportStore.add(ctx, player.id, recs); impToast(ctx, w.t("impAdded", recs.size)) }
+                }, small = true, enabled = picked.isNotEmpty()) {
+                    Text(w.t("liOpen", picked.size), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, maxLines = 1)
                 }
             }
         }
-        if (user != null) Row(horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End), modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)) {
-            if (!end) ChunkyButton(onClick = { if (!busy) page() }, bg = Paper, small = true, enabled = !busy) {
-                Text(w.t("liMore", Site.PAGE), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-            }
-            ChunkyButton(onClick = {
-                // «Открыть выбранные»: the newest first, the player's side known
-                val now = System.currentTimeMillis()
-                val recs = picked.values.sortedByDescending { it.t }.mapIndexedNotNull { i, g ->
-                    Imports.readPgn(g.pgn).first.firstOrNull()?.let { r -> Imports.picked(g, r, now, i) }
-                }
-                onClose()
-                if (recs.isNotEmpty()) { ImportStore.add(ctx, player.id, recs); impToast(ctx, w.t("impAdded", recs.size)) }
-            }, small = true, enabled = picked.isNotEmpty()) {
-                Text(w.t("liOpen", picked.size), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-            }
+    }
+}
+
+/** A game in the picker: ☐, the colour and how it went, against whom (the rating); when · the speed and clock · the result
+ *  · how long · the opening. Opened before — ticked, paler, «уже открыта» first in that line (the name keeps its room). */
+@Composable
+private fun PickRow(g: SiteGame, w: Words, was: Boolean, picked: Boolean, dateFmt: DateTimeFormatter, perfs: Map<String, String>,
+                    results: Map<String, String>, toggle: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.fillMaxWidth().alpha(if (was) 0.55f else 1f).clickable(enabled = !was, onClick = toggle)) {
+        Checkbox(checked = was || picked, onCheckedChange = { toggle() }, enabled = !was,
+            colors = CheckboxDefaults.colors(checkedColor = Ink, checkmarkColor = Paper, uncheckedColor = Muted, disabledCheckedColor = Muted))
+        Text("${if (g.me == "w") "♔" else "♚"}${when (g.res) { "win" -> "🏆"; "loss" -> "🙀"; else -> "🤝" }}", fontSize = 16.sp, color = Ink)
+        Column(Modifier.weight(1f)) {
+            Text(w.tv("liVs", if (g.oppR.isNotEmpty()) "r" else "n", g.opp, g.oppR), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val speed = (perfs[g.speed] ?: g.speed) + (if (g.clock.isNotEmpty() && g.speed != "daily" && g.speed != "correspondence") " ${g.clock}" else "")
+            val line = listOf(Instant.ofEpochMilli(g.t).atZone(ZoneId.systemDefault()).format(dateFmt), speed, results[g.res] ?: "",
+                if (g.n > 0) w.t("gamesMoves", g.n) else "", g.opening).filter { it.isNotEmpty() }.joinToString(" · ")
+            Text(if (was) buildAnnotatedString { withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(w.t("liHad")) }; append(" · $line") } else AnnotatedString(line),
+                color = Muted, fontSize = 13.sp, lineHeight = 17.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
     }
 }

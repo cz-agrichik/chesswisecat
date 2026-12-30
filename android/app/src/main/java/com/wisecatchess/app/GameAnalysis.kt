@@ -22,6 +22,8 @@ import com.wisecatchess.core.Player
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -142,17 +144,30 @@ object GameAnalysis {
         loading = null
     }
 
-    /** «Анализировать все» going (the site's allRun): how many games, how many done, when it began; stop — after the
-     *  game going now. */
-    class Run(val n: Int, val t0: Long = System.currentTimeMillis(), val imp: Boolean = false) {
+    /** The analysis going, one at a time (the site's allRun): a game alone (one — from its row or its view) or
+     *  «Анализировать все»; how many games, how many done, when it began; imp — of «Анализ партии». It goes on whatever
+     *  screen is open (AnalysisStrip shows it on the others); ⏹ — stop(): at once. */
+    class Run(val n: Int, val t0: Long = System.currentTimeMillis(), val imp: Boolean = false, val one: Boolean = false) {
         var k by mutableIntStateOf(0)
             internal set
-        var stop by mutableStateOf(false)
     }
     var run by mutableStateOf<Run?>(null)
         private set
+    private var going: kotlinx.coroutines.Job? = null
+    /** Each analysis's own number: one stopped and still finishing touches nothing of the next one. */
+    private var token = 0
     /** Busy: a game analysed or a run going (one at a time). */
     val busy: Boolean get() = counting != null || run != null
+
+    /** ⏹: the analysis stops at once — the game going now stays as it was (not analysed; its level, if counted already,
+     *  kept), the games done before it are kept. Said so. */
+    fun stop(ctx: Context, w: Words) {
+        val g = going ?: return
+        going = null; token++
+        g.cancel()
+        run = null; counting = null; loading = null; progress = 0f
+        impToast(ctx, w.t("gStopped"))
+    }
 
     /** The games to analyse (the site's toAnalyse): finished, more than 3 moves, not analysed by this version. */
     fun toAnalyse(ctx: Context, player: Player): List<GameRecord> =
@@ -182,11 +197,12 @@ object GameAnalysis {
     fun start(ctx: Context, player: Player, j: Job, onBook: () -> Unit = {}, levels: Map<Char, Int?> = levelsOf(ctx, player.id, j)) {
         if (busy) return
         val app = ctx.applicationContext
-        scope.launch { runCatching { analyse(app, player, j, levels, onBook) } }
+        val r = Run(1, imp = j.imp, one = true); run = r
+        going = scope.launch { try { analyse(app, player, j, levels, onBook) } finally { if (run === r) run = null } }
     }
 
     /** «Анализировать все»: the games not analysed yet, the newest first, one after another (each at its levels);
-     *  ⏹ (run.stop) — after the game going now; one failing — the run ends there. imports — «Анализ партии»'s list. */
+     *  ⏹ — stop(); one failing — the run ends there. imports — «Анализ партии»'s list. */
     fun startAll(ctx: Context, player: Player, onBook: () -> Unit, imports: List<ImpRec>? = null) {
         if (busy) return
         val app = ctx.applicationContext
@@ -194,16 +210,15 @@ object GameAnalysis {
             else toAnalyse(app, player).sortedByDescending { it.t }.map { jobOf(it) }
         if (list.isEmpty()) return
         val r = Run(list.size, imp = imports != null); run = r
-        scope.launch {
+        going = scope.launch {
             try {
                 for (j in list) {
-                    if (r.stop) break
                     // the child's game — at its level kept (else LEVEL); an opened one — each side at its level by the moves
                     val lv = if (j.imp) j.sides.associateWith { null } else levelsOf(app, player.id, j)
                     if (!analyse(app, player, j, lv, onBook)) break
                     r.k++
                 }
-            } finally { run = null }
+            } finally { if (run === r) run = null }
         }
     }
 
@@ -219,6 +234,7 @@ object GameAnalysis {
 
     /** One game: the level (if not counted yet), then the mistakes at the levels. False — it failed. */
     private suspend fun analyse(app: Context, player: Player, j: Job, levels: Map<Char, Int?>, onBook: () -> Unit): Boolean {
+        val t = ++token   // stopped (⏹) — what is still finishing writes nothing that the next one shows
         counting = j.id; progress = 0f; failed = null; loading = null; stage = "level"
         try {
             maiaReady(app)
@@ -228,7 +244,8 @@ object GameAnalysis {
                 var done = 0
                 val res = withContext(Dispatchers.Default) {
                     LevelSearch.levelOfGame({ MaiaEngine.shares(it) }, plies, j.oppo, onChunk = { k ->
-                        done += k; progress = 0.3f * minOf(0.99f, done.toFloat() / n)
+                        ensureActive()   // ⏹: Maia's counting is not a suspension — it stops here, between the chunks
+                        done += k; if (token == t) progress = 0.3f * minOf(0.99f, done.toFloat() / n)
                     })
                 }
                 load(app).getOrPut(player.id) { mutableMapOf() }[j.id] = GameLevel(res.getValue('w'), res.getValue('b'), j.c, System.currentTimeMillis())
@@ -236,12 +253,14 @@ object GameAnalysis {
             }
             // the mistakes, good moves and tricky ones of each side looked at, at its level (the site's lvs: «Наш
             // уровень»; an opened game's side not given — its level by the moves, else LEVEL)
+            currentCoroutineContext().ensureActive()
             stage = "mistakes"; progress = 0.3f
             val r = load(app)[player.id]?.get(j.id)
             val lvs = j.sides.associateWith { c -> (levels[c] ?: byMoves(r?.takeIf { j.imp }, c) ?: GameMistakes.LEVEL).coerceIn(600, 2600) }
             val rec = withContext(Dispatchers.Default) {
-                GameMistakes.count(engines, j.moves, j.sides, lvs, j.c?.get(0)) { f -> progress = 0.3f + 0.7f * f.toFloat() }
+                GameMistakes.count(engines, j.moves, j.sides, lvs, j.c?.get(0)) { f -> if (token == t) progress = 0.3f + 0.7f * f.toFloat() }
             }
+            currentCoroutineContext().ensureActive()   // stopped while the last answers came: not kept
             mkLoad(app).getOrPut(player.id) { mutableMapOf() }[j.id] = rec
             mkStore(app)
             j.rec?.let { g ->   // and into «Ошибки» — the child's games only
@@ -255,7 +274,7 @@ object GameAnalysis {
             failed = j.id
             return false
         } finally {
-            counting = null; loading = null
+            if (token == t) { counting = null; loading = null }
         }
     }
 }

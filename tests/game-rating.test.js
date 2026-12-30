@@ -15,8 +15,14 @@ module.exports = {
     await p.evaluate(() => App.go('games')); await p.waitForSelector('.games');
     const card = await p.evaluate(() => [document.querySelector('.grating-n').textContent, document.querySelector('.gplay-hint').textContent,
       document.querySelector('.gcustom summary').textContent, document.querySelector('.gcustom-hint').textContent]);
-    assert(card[0] === '600' && /уровне \(600\), цвет — случайно/.test(card[1]) && card[2] === 'Свой режим' && /На рейтинг не влияет/.test(card[3]),
+    assert(card[0] === '600' && /^Майя ходит как человек твоего уровня \(600\)\. Цвет — случайно/.test(card[1]) && card[2] === 'Свой режим' && /На рейтинг не влияет/.test(card[3]),
       'the card: the game rating 600, «Играть», the custom mode: ' + card);
+    // the game rating as the puzzle one: the level it stands for (Levels.ofGame), how far the next one is — in game points;
+    // no paragraph about Maia (no words about her mistakes)
+    const lv = await p.evaluate(() => [document.querySelector('.grcard .lvtxt b').textContent, document.querySelector('.grcard .lvtxt small').textContent,
+      document.querySelector('.grcard .lvrapid small').textContent, !!document.querySelector('.grcard .lvbadge.book'), document.querySelector('.gnew').textContent]);
+    assert(lv[0] === 'Красный уровень' && lv[1] === 'до оранжевого уровня ещё\u00A049' && lv[2] === 'игровой рейтинг' && lv[3] && !/ошиба|компьютер/.test(lv[4]),
+      'the rating\'s card: ' + JSON.stringify(lv.slice(0, 4)));
     await shot(p, 'games-rating');
 
     // «Играть» — rated, at the rating; resigned at once (the engines need not be there): 600 → 580
