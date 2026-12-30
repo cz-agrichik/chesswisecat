@@ -120,6 +120,40 @@ const Engines = (function () {
     w.wait++;
     try { return await search(await w.u, fen); } finally { w.wait--; }
   }
+  /** A deeper look at some moves of a position, side by side (level/mistakes.js 2c — each mistake checked): one search
+      (CONFIG.game.sfDeepDepth plies or sfDeepMs) of only those moves (searchmoves), each a line of its own (MultiPV) →
+      Map uci → the judgement of the position after it, from White's side, as a search of that position would say it
+      (a mate counted from there: ours in n — n − 1 after our move). A move with no exact line — not in the map. */
+  async function deep(fen, ucis) {
+    const w = analysePool().reduce((a, b) => (b.wait < a.wait ? b : a));
+    w.wait++;
+    try { return await searchMoves(await w.u, fen, ucis); } finally { w.wait--; }
+  }
+  function searchMoves(u, fen, ucis) {
+    const turn = fen.split(' ')[1] === 'b' ? 'b' : 'w', other = turn === 'w' ? 'b' : 'w';
+    const job = u.chain.then(() => {
+      const lines = new Map();
+      const done = u.until(/^bestmove/, l => {
+        const m = / multipv \d+ score (cp|mate) (-?\d+)( (lower|upper)bound)?.* pv (\S+)/.exec(l);
+        if (m && !m[3]) lines.set(m[5], { kind: m[1], v: +m[2] });
+      });
+      u.send(`setoption name MultiPV value ${ucis.length}`);
+      u.send('position fen ' + fen);
+      u.send(`go depth ${CONFIG.game.sfDeepDepth} movetime ${CONFIG.game.sfDeepMs} searchmoves ${ucis.join(' ')}`);   // searchmoves — last: it takes the rest
+      return done.then(() => {
+        u.send('setoption name MultiPV value 1');   // the worker's other searches — one line, as before
+        const out = new Map();
+        for (const [mv, s] of lines) {
+          if (!ucis.includes(mv)) continue;
+          out.set(mv, s.kind === 'cp' ? { cp: turn === 'w' ? s.v : -s.v }
+            : s.v > 0 ? { mate: s.v - 1, win: turn } : { mate: -s.v, win: other });
+        }
+        return out;
+      });
+    });
+    u.chain = job.catch(() => {});
+    return job;
+  }
 
   /** The balance of a position, from White's side: { cp } (centipawns) or { mate: moves, win: 'w' | 'b' }
       (mate: 0 — already mated). Searches go one after another. */
@@ -168,5 +202,5 @@ const Engines = (function () {
   /** The child's mistakes and their kinds (src/level/mistakes.js, an ES module: the rules of tools/maia_mistakes.py). */
   const mistakes = () => import(abs('src/level/mistakes.js'));
 
-  return { load, ask, evaluate, newGame, loadMaia, predictBatch, levelSearch, analyse, mistakes };
+  return { load, ask, evaluate, newGame, loadMaia, predictBatch, levelSearch, analyse, deep, mistakes };
 })();

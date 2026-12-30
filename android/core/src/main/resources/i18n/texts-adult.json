@@ -121,6 +121,9 @@
     "mkEmpty": {
      "t": "Εδώ θα είναι τα λάθη από τις παρτίδες σας («Οι παρτίδες μου»). Ανοίξτε μια παρτίδα: «Προβολή» → «Ανάλυσε»."
     },
+    "mkAsideHint": {
+     "t": "Το «Παίξτε τα λάθη μου» δεν τα περιλαμβάνει — ανοίξτε έναν φάκελο για να τα δείτε ή να τα παίξετε."
+    },
     "mkGoal": {
      "t": "Εδώ στην παρτίδα υπήρξε λάθος. Βρείτε μια καλή κίνηση."
     },
@@ -1136,6 +1139,9 @@
     },
     "mkEmpty": {
      "t": "Aquí van a estar los errores de sus partidas («Mis partidas»). Abra una partida: «Ver» → «Analizar»."
+    },
+    "mkAsideHint": {
+     "t": "«Jugar mis errores» no los incluye: abra una carpeta para verlos o jugarlos."
     },
     "mkGoal": {
      "t": "Aquí hubo un error en la partida. Encuentre una buena jugada."
@@ -2186,6 +2192,9 @@
     "mkEmpty": {
      "t": "Мұнда ойындарыңыздағы («Менің ойындарым») қателер болады. Ойынды ашыңыз: «Қарау» → «Талдау»."
     },
+    "mkAsideHint": {
+     "t": "«Қателерімді ойнау» оларды алмайды — көру не ойнау үшін қалтаны ашыңыз."
+    },
     "mkGoal": {
      "t": "Ойында мұнда қате болған. Жақсы жүріс табыңыз."
     },
@@ -2711,6 +2720,9 @@
     "mkEmpty": {
      "t": "Здесь будут ошибки из ваших партий («Мои игры»). Откройте партию: «Просмотр» → «Анализировать»."
     },
+    "mkAsideHint": {
+     "t": "«Играть мои ошибки» их не берёт — откройте папку, чтобы посмотреть или сыграть."
+    },
     "mkGoal": {
      "t": "В партии здесь была ошибка. Найдите хороший ход."
     },
@@ -3233,6 +3245,9 @@
     },
     "mkEmpty": {
      "t": "Bu yerda oʻyinlaringizdagi («Mening oʻyinlarim») xatolar boʻladi. Oʻyinni oching: «Koʻrish» → «Tahlil qilish»."
+    },
+    "mkAsideHint": {
+     "t": "«Xatolarimni o‘ynash» ularni olmaydi — ko‘rish yoki o‘ynash uchun jildni oching."
     },
     "mkGoal": {
      "t": "Oʻyinda bu yerda xato boʻlgan. Yaxshi yurish toping."

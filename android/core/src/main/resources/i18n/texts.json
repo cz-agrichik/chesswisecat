@@ -584,6 +584,18 @@
     "mkVolCount": {
      "t": "διορθώθηκαν {0} από {1}"
     },
+    "mkAside": {
+     "t": "Χωριστά"
+    },
+    "mkAsideHint": {
+     "t": "Το «Παίξε τα λάθη μου» δεν τα περιλαμβάνει — άνοιξε έναν φάκελο για να τα δεις ή να τα παίξεις."
+    },
+    "mkAsideNames": {
+     "map": {
+      "0": "Λάθη χωρίς θέμα",
+      "1": "Λάθη πέρα από το επίπεδό μας"
+     }
+    },
     "mkFrom": {
      "t": "Από την παρτίδα με τη Maia {0}, {1}"
     },
@@ -2560,6 +2572,18 @@
     "mkVolCount": {
      "t": "fixed {0} of {1}"
     },
+    "mkAside": {
+     "t": "Set aside"
+    },
+    "mkAsideHint": {
+     "t": "“Play my mistakes” leaves these out — open a folder to look at them or play them."
+    },
+    "mkAsideNames": {
+     "map": {
+      "0": "Mistakes without a theme",
+      "1": "Mistakes beyond our level"
+     }
+    },
     "mkFrom": {
      "t": "From the game with Maia {0}, {1}"
     },
@@ -4505,6 +4529,18 @@
     },
     "mkVolCount": {
      "t": "corregidos {0} de {1}"
+    },
+    "mkAside": {
+     "t": "Aparte"
+    },
+    "mkAsideHint": {
+     "t": "«Jugar mis errores» no los incluye: abre una carpeta para verlos o jugarlos."
+    },
+    "mkAsideNames": {
+     "map": {
+      "0": "Errores sin tema",
+      "1": "Errores fuera de nuestro nivel"
+     }
     },
     "mkFrom": {
      "t": "De la partida con Maia {0}, {1}"
@@ -6472,6 +6508,18 @@
     "mkVolCount": {
      "t": "diperbaiki {0} dari {1}"
     },
+    "mkAside": {
+     "t": "Terpisah"
+    },
+    "mkAsideHint": {
+     "t": "«Mainkan kesalahanku» tidak memasukkannya — buka folder untuk melihat atau memainkannya."
+    },
+    "mkAsideNames": {
+     "map": {
+      "0": "Kesalahan tanpa tema",
+      "1": "Kesalahan di luar tingkat kita"
+     }
+    },
     "mkFrom": {
      "t": "Dari permainan dengan Maia {0}, {1}"
     },
@@ -8418,6 +8466,18 @@
     },
     "mkVolCount": {
      "t": "{1} ішінен {0} түзетілді"
+    },
+    "mkAside": {
+     "t": "Бөлек"
+    },
+    "mkAsideHint": {
+     "t": "«Қателерімді ойнау» оларды алмайды — көру не ойнау үшін қалтаны аш."
+    },
+    "mkAsideNames": {
+     "map": {
+      "0": "Тақырыпсыз қателер",
+      "1": "Біздің деңгейден тыс қателер"
+     }
     },
     "mkFrom": {
      "t": "Maia {0}-мен ойыннан, {1}"
@@ -10366,6 +10426,18 @@
     },
     "mkVolCount": {
      "t": "исправлено {0} из {1}"
+    },
+    "mkAside": {
+     "t": "Не в общей игре"
+    },
+    "mkAsideHint": {
+     "t": "«Играть мои ошибки» их не берёт — открой папку, чтобы посмотреть или сыграть."
+    },
+    "mkAsideNames": {
+     "map": {
+      "0": "Ошибки без темы",
+      "1": "Ошибки не нашего уровня"
+     }
     },
     "mkFrom": {
      "t": "Из партии с Майей {0}, {1}"
@@ -12358,6 +12430,18 @@
     },
     "mkVolCount": {
      "t": "{1} tadan {0} tasi tuzatildi"
+    },
+    "mkAside": {
+     "t": "Alohida"
+    },
+    "mkAsideHint": {
+     "t": "«Xatolarimni o‘ynash» ularni olmaydi — ko‘rish yoki o‘ynash uchun jildni och."
+    },
+    "mkAsideNames": {
+     "map": {
+      "0": "Mavzusiz xatolar",
+      "1": "Bizning darajadan tashqari xatolar"
+     }
     },
     "mkFrom": {
      "t": "Maia {0} bilan o‘yindan, {1}"

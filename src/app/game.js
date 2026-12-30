@@ -464,7 +464,7 @@
   // the analysis's version: one kept from an earlier version (v: none — 1) counts as not analysed in the list — its
   // «Анализировать» comes back (and «Анализировать все» takes it), so new rules reach the games analysed before
   // (2 — «зевок фигуры», the good moves ! !!; 3 — idle mistakes)
-  const MK_V = 9;   // 9 — measured against the best move's position where that is worse   // 8 — Stockfish's best move: among the moves looked at, always a good answer, never a mistake itself   // 7 — up: both sides at the level tried (as investigate)   // 6 — the thermometer (ev), «не ошибка на нашем уровне» tried at higher levels (up)   // earlier: 3 — idle mistakes; 4 — tricky (!?), good ones not where too good anyway; 5 — tricky: +60 own, +10 over the best
+  const MK_V = 10;   // 10 — development by pieces only, a tricky move no mistake, each mistake checked deeper (v156)   // 9 — measured against the best move's position where that is worse   // 8 — Stockfish's best move: among the moves looked at, always a good answer, never a mistake itself   // 7 — up: both sides at the level tried (as investigate)   // 6 — the thermometer (ev), «не ошибка на нашем уровне» tried at higher levels (up)   // earlier: 3 — idle mistakes; 4 — tricky (!?), good ones not where too good anyway; 5 — tricky: +60 own, +10 over the best
   const fresh = r => !!r && r.v === MK_V;
   // Two things about a mistake, two colours (v129):
   //  - how bad it is — SEV_COL by its class (level/mistakes.js classOf): the mark on the board and
@@ -504,6 +504,32 @@
     }
     return sfMemo.get(key);
   }
+  // The deeper check of each mistake (level/mistakes.js 2c, Engines.deep): the same moves of a position asked once — and
+  // the answer kept on this device (SFD_KEY, the last SFD_MAX), so the same game analysed again says the same.
+  const SFD_KEY = 'chesswisecat.sfdeep.v1', SFD_MAX = 1500;
+  const sfdMemo = new Map();
+  let sfdStore = null, sfdTimer = 0;
+  function sfdLoad() {
+    if (sfdStore) return sfdStore;
+    try { sfdStore = new Map(Object.entries(JSON.parse(localStorage.getItem(SFD_KEY)) || {})); } catch (e) { sfdStore = new Map(); }
+    return sfdStore;
+  }
+  function deepFor(fen, ucis) {
+    const key = sfKey(fen) + '|' + ucis.slice().sort().join(' ');
+    if (!sfdMemo.has(key)) {
+      const kept = sfdLoad().get(key);
+      sfdMemo.set(key, kept ? Promise.resolve(new Map(Object.entries(kept)))
+        : Engines.deep(fen, ucis).then(r => {
+          const st = sfdLoad();
+          st.delete(key); st.set(key, Object.fromEntries(r));
+          while (st.size > SFD_MAX) st.delete(st.keys().next().value);   // the oldest first
+          clearTimeout(sfdTimer);
+          sfdTimer = setTimeout(() => { try { localStorage.setItem(SFD_KEY, JSON.stringify(Object.fromEntries(sfdStore))); } catch (e) { /* full: kept for this visit */ } }, 800);
+          return r;
+        }, e => { sfdMemo.delete(key); throw e; }));
+    }
+    return sfdMemo.get(key);
+  }
   /** Find the mistakes and good moves in a game (Maia loaded if needed): of each side looked at (sidesOf — the child's;
       an imported game of nobody's — both), at its level (lvs { w, b }; a number — the child's side); kept on this
       device. onTick(text, 0…1). */
@@ -516,9 +542,11 @@
     for (const [i, c] of sides.entries()) {
       const lv = lvs[c] || MK_LEVEL;
       const tk = (a, b) => g => { stop(); const f = (i + a + (b - a) * g) / sides.length; onTick(T.t('gvMkCounting', Math.round(100 * f)), f); };
-      x.push(...await M.findMistakes({ core: ChessCore, sf: sfFor, maia, plies, colour: c, level: lv, onTick: tk(0, 0.45) }));
-      ok.push(...await M.findGood({ core: ChessCore, sf: sfFor, maia, plies, colour: c, level: lv, onTick: tk(0.45, 0.7) }));
-      tr.push(...await M.findTricky({ core: ChessCore, sf: sfFor, maia, plies, colour: c, level: lv, onTick: tk(0.7, 1) }));
+      // the tricky moves first: no mistakes, those (level/mistakes.js 2b)
+      const t = await M.findTricky({ core: ChessCore, sf: sfFor, maia, plies, colour: c, level: lv, onTick: tk(0, 0.3) });
+      tr.push(...t);
+      x.push(...await M.findMistakes({ core: ChessCore, sf: sfFor, maia, deep: deepFor, plies, colour: c, level: lv, skip: t.map(e => e.ply), onTick: tk(0.3, 0.8) }));
+      ok.push(...await M.findGood({ core: ChessCore, sf: sfFor, maia, plies, colour: c, level: lv, onTick: tk(0.8, 1) }));
     }
     const byPly = (a, b) => a.ply - b.ply;
     x.sort(byPly); ok.sort(byPly); tr.sort(byPly);

@@ -277,6 +277,8 @@ Texts.add('kk', { name: "Қазақша", locale: 'kk-KZ',
   // «Ошибки» (app/mistakes.js): the child's mistakes from the games, to play again
   mkSection: 'Қателер', mkTileSub: n => `Ойындарыңнан ${n} қате`, mkTileIdle: "Ойындарыңнан",
   mkPlayAll: 'Қателерімді ойнау', mkNoneYet: 'Әзірге бос',
+  mkAside: 'Бөлек', mkAsideHint: '«Қателерімді ойнау» оларды алмайды — көру не ойнау үшін қалтаны аш.',   // «Ошибки»: the aside folders (v156)
+  mkAsideNames: ['Тақырыпсыз қателер', 'Біздің деңгейден тыс қателер'],
   mkEmpty: "Мұнда ойындарыңдағы («Менің ойындарым») қателер болады. Ойынды аш: «Қарау» → «Талдау».",
   mkCount: (n, ok) => `${n} қате · түзетілді ${ok}`, mkVolCount: (ok, n) => `${n} ішінен ${ok} түзетілді`,
   mkFrom: (e, date) => `Maia ${e}-мен ойыннан, ${date}`, mkPrep: 'Дайындап жатырмын…',

@@ -278,6 +278,8 @@ Texts.add('es', { name: "Español", locale: 'es-419',
   // «Ошибки» (app/mistakes.js): the child's mistakes from the games, to play again
   mkSection: 'Errores', mkTileSub: n => `${n} ${n === 1 ? 'error' : 'errores'} de tus partidas`, mkTileIdle: 'De tus partidas',
   mkPlayAll: 'Jugar mis errores', mkNoneYet: 'Todavía nada',
+  mkAside: 'Aparte', mkAsideHint: '«Jugar mis errores» no los incluye: abre una carpeta para verlos o jugarlos.',   // «Ошибки»: the aside folders (v156)
+  mkAsideNames: ['Errores sin tema', 'Errores fuera de nuestro nivel'],
   mkEmpty: 'Aquí van a estar los errores de tus partidas («Mis partidas»). Abre una partida: «Ver» → «Analizar».',
   mkCount: (n, ok) => `${n} ${n === 1 ? 'error' : 'errores'} · corregidos ${ok}`, mkVolCount: (ok, n) => `corregidos ${ok} de ${n}`,
   mkFrom: (e, date) => `De la partida con Maia ${e}, ${date}`, mkPrep: 'Preparando…',

@@ -6,7 +6,9 @@
    A worker is made from a blob: its script and its wasm are fetched by this page (the app answers the page's requests
    from its assets — a worker's own requests not every WebView lets it answer), the wasm's address in the worker's #.
    SF.go(id, fen, depth, ms) → Android.done(id, the last exact score line + '\n' + the bestmove line), or
-   Android.fail(id, why) — the engine didn't start (then the next search tries again from the start). */
+   Android.fail(id, why) — the engine didn't start (then the next search tries again from the start).
+   SF.deep(id, fen, moves, depth, ms) — a deeper look at some moves (engines.js searchMoves, v156): only those (searchmoves),
+   one line a move (MultiPV) → Android.done(id, each move's last exact line + '\n' + the bestmove line). */
 'use strict';
 const SF = (() => {
   const JS = 'stockfish-19-lite-single.js', WASM = 'stockfish-19-lite-single.wasm';
@@ -48,13 +50,31 @@ const SF = (() => {
     u.chain = job.catch(() => {});
     return job;
   }
-  async function go(id, fen, depth, ms) {
+  /** A deeper look at some moves, after the worker's earlier searches: each move's last exact line, the bestmove line. */
+  function searchMoves(u, fen, moves, depth, ms) {
+    const job = u.chain.then(() => {
+      const last = new Map();
+      const done = u.until(/^bestmove/, l => {
+        const m = / multipv \d+ score (cp|mate) -?\d+( (lower|upper)bound)?.* pv (\S+)/.exec(l);
+        if (m && !m[2]) last.set(m[4], l);
+      });
+      u.send(`setoption name MultiPV value ${moves.split(' ').length}`);
+      u.send('position fen ' + fen);
+      u.send(`go depth ${depth} movetime ${ms} searchmoves ${moves}`);   // searchmoves — last: it takes the rest
+      return done.then(best => { u.send('setoption name MultiPV value 1'); return [...last.values(), best].join('\n'); });
+    });
+    u.chain = job.catch(() => {});
+    return job;
+  }
+  async function run(id, how) {
     const w = workers().reduce((a, b) => (b.wait < a.wait ? b : a));
     w.wait++;
-    try { Android.done(id, await search(await w.u, fen, depth, ms)); }
+    try { Android.done(id, await how(await w.u)); }
     catch (e) { pool = null; urls = null; Android.fail(id, String((e && e.message) || e)); }
     finally { w.wait--; }
   }
-  return { go };
+  const go = (id, fen, depth, ms) => run(id, u => search(u, fen, depth, ms));
+  const deep = (id, fen, moves, depth, ms) => run(id, u => searchMoves(u, fen, moves, depth, ms));
+  return { go, deep };
 })();
 </script></body></html>

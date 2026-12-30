@@ -50,7 +50,7 @@ const KEYS = [
   // «Ошибки» (site v132/v143): the tile, the page and its volumes, a mistake played again, the share in lessons; a count of
   // one — its own variant (some languages say it by `n === 1`), the rest by the plural forms
   ['mkTileSub', { 1: [1], n: ['{0}'] }], 'mkTileIdle', 'mkPlayAll', 'mkNoneYet', 'mkEmpty', ['mkCount', { 1: [1, '{1}'], n: ['{0}', '{1}'] }],
-  'mkVolCount', 'mkFrom', 'mkFromImp', 'mkGoal', 'mkChecking', 'mkGuided', 'mkShownDone', 'mkWas', 'mkAlso', 'mkPlayTheme', 'mkLookCap',
+  'mkVolCount', 'mkAside', 'mkAsideHint', 'mkAsideNames', 'mkFrom', 'mkFromImp', 'mkGoal', 'mkChecking', 'mkGuided', 'mkShownDone', 'mkWas', 'mkAlso', 'mkPlayTheme', 'mkLookCap',
   'mkNotTried', 'mkNotYet', 'mkBadCount', ['mkLearn', { 0: [0], 1: [1], n: ['{0}'] }], 'mkBetter',
   'mkShareLabel', 'mkShares', 'mkShareOver',
   // «Анализировать» in the viewer (site v119…v137): the summary, a mistake's box (its theme, what it teaches, the good
@@ -124,7 +124,7 @@ function exportLang(file) {
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(file, 'utf8'), ctx);
   const out = {};
-  const KEEP = new Set(['drillShares', 'pointsW', 'lessonsW', 'puzzlesW', 'histPeriods', 'gvNav', 'mkThemes', 'bookModes', 'mkShares', 'mkCols', 'gvGoodKinds', 'gvClasses']);   // lists that are data (labels by index; the plural forms), not "pick one at random"
+  const KEEP = new Set(['drillShares', 'pointsW', 'lessonsW', 'puzzlesW', 'histPeriods', 'gvNav', 'mkThemes', 'bookModes', 'mkShares', 'mkCols', 'gvGoodKinds', 'gvClasses', 'mkAsideNames']);   // lists that are data (labels by index; the plural forms), not "pick one at random"
   const entry = (v, args, key) => {
     if (typeof v === 'function') v = v(...(args || ['{0}', '{1}', '{2}', '{3}', '{4}', '{5}']));   // up to 6 arguments (gvTrickWhy)
     if (Array.isArray(v) && KEEP.has(key)) return { map: Object.fromEntries(v.map((x, i) => [String(i), x])) };

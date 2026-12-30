@@ -1209,6 +1209,12 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .mkvol b { font-size: 1.05rem; }
 .mkvol small { color: var(--muted); font-weight: 700; }
 .mkvol .bar { height: 8px; }
+/* the aside folders («без темы», «не нашего уровня», v156): under the themes, apart — quieter, a dashed frame */
+.mkaside { margin-top: 26px; padding-top: 14px; border-top: 2px dashed var(--grey); }
+.mkaside-h { margin: 0 0 4px; font-size: 1.1rem; }
+.mkaside-p { margin: 0 0 12px; font-size: .92rem; }
+.mkvol.aside { border-style: dashed; box-shadow: none; background: var(--paper-2); }
+.mkvol.aside b { color: var(--muted); }
 .mkempty { padding: 16px; }
 .mkplay .mkfrom, .play .mkfrom { margin: 4px 0 0; display: grid; gap: 2px; }
 .mkplay .mkfrom span, .play .mkfrom span { font-weight: 700; font-size: .9rem; }

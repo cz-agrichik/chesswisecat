@@ -2,6 +2,8 @@
    tools/maia_mistakes.py (docs/MAIA_LEVEL.md — «Ошибки, которых можно было легко избежать»), for the game viewer
    (app/game.js, «Анализировать»). An ES module, no DOM, no engines of its own:
    - sf(fen) → { score: { cp } | { mate, win }, best: uci | null } — Stockfish (White's side; mate: 0 — already mated);
+   - deep(fen, ucis) → Map uci → score — a deeper Stockfish on those moves of a position, side by side (one search, ≈ 2 s:
+     engines.js deep), each the judgement of the position after it (as sf of it would say); optional — none, no check;
    - maia(inputs) → [{ moves: Map uci → share, the most common first }] — Maia, inputs [{ fen, priorFens, selfElo, oppoElo }];
    - core — ChessCore (src/core/chess.js): parseFEN, toFEN, findMove, make, status.
    A ply (as app/game.js pliesOf gives it): { ply, color, fen — the position before, prior — up to 7 before it, uci }.
@@ -18,6 +20,12 @@
       yellow — light or dark green; orange and worse — yellow-green or better; Stockfish's best move — always (exact).
    2a. Still IDLE centipawns or more for us after it (a mate for us too) — «праздная ошибка» (green): won so much it does
       not matter; not looked at further (no Maia, no themes).
+   2b. A tricky move (findTricky — the caller passes their plies: skip) is no mistake at all: it beats Stockfish's best
+      move in its own way (v156).
+   2c. Each mistake checked by a deeper Stockfish (deep, v156): the move played, the moves the level plays that pass as
+      good answers and Stockfish's best one — judged again side by side; the position's worth — the best of them. No
+      longer a mistake by that (or the deep best itself) — gone; still IDLE for us — idle; else its class and the good
+      answers — by the deep judgements (a move not judged deeply is not a good answer).
    3. The good answers played by no more than AVOID of the level — «не ошибка на нашем уровне» (green), no themes.
    4. Else the theme: the good answers of one kind alone played by more than AVOID (only they are kept), checked in this
       order — the first that fits: «зевок фигуры» (Stockfish's best reply to the move takes a piece or a pawn of ours and
@@ -25,6 +33,9 @@
       «не поставили мат», «не воспользовались висячей фигурой», «простая материальная
       тактика», «активность фигур (в дебюте)», «неудачное развитие фигур»; none — unclassified (grey, all the good
       answers). A theme by more than RED of the level — red, else yellow.
+      Development (v156): the answers — moves of a piece (not a pawn: the king — castling — is a piece) from the square
+      it has stood on since the start; the move played a pawn's (even from its own square) or not from the start at all —
+      «активность фигур» (too little developed), a piece's from the start — «неудачное развитие».
    The good moves (findGood; tools/maia_successes.py): a dark green move — if the dark green moves (the one played
    counted with them) are played by less than RARE of the level; a light green one — the light and dark green together;
    by less than VERY — «очень» (!!). Not where it was too good anyway: the average move of the level there (levelMean)
@@ -117,6 +128,9 @@ function afterMove(home, m) {
   return out;
 }
 const fromHome = (state, m, home) => !!state.board[m.from] && home.has(m.from);
+/** A developing move: a piece (not a pawn) from the square it has stood on since the start (v156: pawns are not). */
+const developing = (state, m, home) => fromHome(state, m, home) && state.board[m.from].toLowerCase() !== 'p';
+
 
 /* ---------- the kinds of answers ---------- */
 /** A blunder of a piece: the opponent's best reply to move m takes something of ours and is ahead in material than
@@ -181,9 +195,11 @@ async function tactics(core, sf, state, c, ucis) {
 /* ---------- the game ---------- */
 /** The child's mistakes in a game: [{ ply, uci, cls, loss, theme, share, avoid, pPlayed, col: 'g'|'y'|'r'|'n',
     alts: [{ uci, p, cls, loss, dev, grab, tactic: [ucis] | null, mate: n | null }] }], in the order of the game.
+    skip — the plies not judged (the tricky moves: findTricky); deep — the deeper check (2c; none — not checked).
     onTick(f) — how far, 0…1. */
-export async function findMistakes({ core, sf, maia, plies, colour, level, oppo, onTick }) {
+export async function findMistakes({ core, sf, maia, deep, plies, colour, level, oppo, skip, onTick }) {
   const tick = onTick || (() => {});
+  const skipped = new Set(skip || []);
   if (!plies.length) return [];
   const mine = [];
   let home = homeSquares(core, core.parseFEN(plies[0].fen));
@@ -210,7 +226,8 @@ export async function findMistakes({ core, sf, maia, plies, colour, level, oppo,
   for (const x of mine) {
     x.loss = lossOf(x.ref, x.aft, colour); x.cls = classOf(x.loss);
     // Stockfish's best move is not a mistake: a «loss» there is only the judgements of two positions apart
-    if (goodTo(x.cls) != null && x.p.uci !== x.best) (cpFor(x.aft, colour) >= IDLE_CP ? idle : bad).push(x);
+    // a tricky move — no mistake at all (2b)
+    if (goodTo(x.cls) != null && x.p.uci !== x.best && !skipped.has(x.p.ply)) (cpFor(x.aft, colour) >= IDLE_CP ? idle : bad).push(x);
   }
   const idles = idle.map(x => ({ ply: x.p.ply, uci: x.p.uci, cls: x.cls, loss: x.loss, theme: IDLE, share: 0, avoid: 0, pPlayed: null, col: 'i', alts: [] }));
   if (!bad.length) { tick(1); return idles; }
@@ -220,19 +237,43 @@ export async function findMistakes({ core, sf, maia, plies, colour, level, oppo,
   const kids = bad.flatMap(x => x.exp.filter(([u]) => u !== x.p.uci).map(([u]) => core.toFEN(core.make(x.state, core.findMove(x.state, u)))));
   done = 0;
   const kidEv = new Map();
-  await Promise.all([...new Set(kids)].map(f => sf(f).then(r => { kidEv.set(f, r.score); tick(0.5 + 0.4 * ++done / Math.max(1, kids.length)); })));
+  await Promise.all([...new Set(kids)].map(f => sf(f).then(r => { kidEv.set(f, r.score); tick(0.5 + 0.2 * ++done / Math.max(1, kids.length)); })));
+  for (const x of bad) {   // each move looked at: its judgement (the deep one, if 2c gives it)
+    x.ev = new Map(x.exp.filter(([u]) => u !== x.p.uci).map(([u]) => [u, kidEv.get(core.toFEN(core.make(x.state, core.findMove(x.state, u))))]));
+  }
+  // 2c. the deeper check: the move played, the moves that pass as good answers, the best — side by side
+  if (deep) {
+    done = 0;
+    await Promise.all(bad.map(async x => {
+      const lim = goodTo(x.cls);
+      const ucis = [...new Set([x.p.uci, x.best, ...x.exp.filter(([u]) => u !== x.p.uci && (u === x.best || lossOf(x.ref, x.ev.get(u), colour) <= lim)).map(([u]) => u)])].filter(Boolean);
+      const d = await deep(x.p.fen, ucis);
+      tick(0.7 + 0.2 * ++done / bad.length);
+      if (!d || !d.get(x.p.uci)) return;   // no deep answer for the move played: as it was
+      let ref = null, best = null;   // the best of them (the first of equals: the move played as good as the best — no mistake)
+      for (const u of ucis) { const sc = d.get(u); if (sc && (!ref || lossOf(sc, ref, colour) > 0)) { ref = sc; best = u; } }
+      x.ref = ref; x.aft = d.get(x.p.uci); x.best = best;
+      x.loss = lossOf(x.ref, x.aft, colour); x.cls = classOf(x.loss);
+      x.ev = new Map(ucis.filter(u => u !== x.p.uci && (d.get(u) || x.ev.get(u))).map(u => [u, d.get(u) || x.ev.get(u)]));   // the rest — not good answers (4)
+      x.deep = true;
+      x.gone = goodTo(x.cls) == null || x.p.uci === x.best;
+      if (!x.gone && cpFor(x.aft, colour) >= IDLE_CP) { x.gone = true; idle.push(x); }
+    }));
+    bad.splice(0, bad.length, ...bad.filter(x => !x.gone));
+  }
+  idles.splice(0, idles.length, ...idle.map(x => ({ ply: x.p.ply, uci: x.p.uci, cls: x.cls, loss: x.loss, theme: IDLE, share: 0, avoid: 0, pPlayed: null, col: 'i', alts: [] })));
   // 4. the good answers, the themes
   const out = [];
   for (const x of bad) {
     const lim = goodTo(x.cls), good = [];
     for (const [u, q] of x.exp) {
-      if (u === x.p.uci) continue;
-      const sc = kidEv.get(core.toFEN(core.make(x.state, core.findMove(x.state, u)))), l = lossOf(x.ref, sc, colour);
+      if (u === x.p.uci || !x.ev.has(u)) continue;
+      const sc = x.ev.get(u), l = lossOf(x.ref, sc, colour);
       if (l <= lim || u === x.best) good.push({ uci: u, p: q, cls: u === x.best ? 0 : classOf(l), loss: l, sc });   // the best — exact
     }
     const avoid = good.reduce((a, g) => a + g.p, 0);
     const pPlayed = (x.exp.find(([u]) => u === x.p.uci) || [])[1] ?? null;
-    for (const g of good) g.dev = fromHome(x.state, core.findMove(x.state, g.uci), x.home);
+    for (const g of good) g.dev = developing(x.state, core.findMove(x.state, g.uci), x.home);   // a piece from its square (v156: not a pawn)
     let theme = NOT_OURS, alts = good;
     if (avoid > AVOID) {
       // a kind counts unless the move played is of that kind itself
@@ -255,7 +296,9 @@ export async function findMistakes({ core, sf, maia, plies, colour, level, oppo,
       if (theme === UNCLASSIFIED) {
         const dev = good.filter(g => g.dev);
         if (share(dev) > AVOID) {
-          theme = !fromHome(x.state, x.m, x.home) ? (Math.floor(x.p.ply / 2) + 1 <= OPENING_MOVES ? DEV_OPENING : DEV) : BAD_DEV;
+          // the move played: a piece from the start — developed, but not that one; a pawn (even from its square) or not
+          // from the start — too little developed (v156)
+          theme = !developing(x.state, x.m, x.home) ? (Math.floor(x.p.ply / 2) + 1 <= OPENING_MOVES ? DEV_OPENING : DEV) : BAD_DEV;
           alts = dev;
         }
       }
@@ -275,7 +318,8 @@ export async function findMistakes({ core, sf, maia, plies, colour, level, oppo,
     await Promise.all(left.map(async ([o, x], i) => {
       const lim = goodTo(x.cls);
       const good = (await Promise.all(withBest(r[i].moves, x.best).filter(([u]) => u !== x.p.uci).map(async ([u, q]) => {
-        const l = lossOf(x.ref, (await sf(core.toFEN(core.make(x.state, core.findMove(x.state, u))))).score, colour);
+        // judged as in 4 where it was (deeply, if 2c judged it), else by Stockfish
+        const l = lossOf(x.ref, (x.deep ? x.ev.get(u) : null) || (await sf(core.toFEN(core.make(x.state, core.findMove(x.state, u))))).score, colour);
         return l <= lim || u === x.best ? { uci: u, p: q, cls: u === x.best ? 0 : classOf(l), loss: l } : null;
       }))).filter(Boolean);
       const share = good.reduce((a, g) => a + g.p, 0);

@@ -276,6 +276,8 @@ Texts.add('id', { name: "Indonesia", locale: 'id-ID',
   // «Ошибки» (app/mistakes.js): the child's mistakes from the games, to play again
   mkSection: 'Kesalahan', mkTileSub: n => `${n} kesalahan dari permainanmu`, mkTileIdle: 'Dari permainanmu',
   mkPlayAll: 'Mainkan kesalahanku', mkNoneYet: 'Belum ada',
+  mkAside: 'Terpisah', mkAsideHint: '«Mainkan kesalahanku» tidak memasukkannya — buka folder untuk melihat atau memainkannya.',   // «Ошибки»: the aside folders (v156)
+  mkAsideNames: ['Kesalahan tanpa tema', 'Kesalahan di luar tingkat kita'],
   mkEmpty: 'Kesalahan dari permainanmu («Permainanku») akan ada di sini. Buka permainan: «Lihat» → «Analisis».',
   mkCount: (n, ok) => `${n} kesalahan · diperbaiki ${ok}`, mkVolCount: (ok, n) => `diperbaiki ${ok} dari ${n}`,
   mkFrom: (e, date) => `Dari permainan dengan Maia ${e}, ${date}`, mkPrep: 'Menyiapkan…',

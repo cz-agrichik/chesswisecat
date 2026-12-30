@@ -44,6 +44,24 @@ class SfTest {
         assertEquals(SfResult(SfScore(cp = 0), null), Sf.parse(w, listOf("bestmove (none)")))
     }
 
+    @Test fun whatADeeperSearchSays() {
+        // engines.js searchMoves: each move's last exact line (bounds don't count), as the judgement after it, White's side
+        val w = "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1"
+        val lines = listOf(
+            "info depth 1 seldepth 2 multipv 1 score mate 1 nodes 20 pv a1a8",
+            "info depth 1 seldepth 2 multipv 2 score cp 700 nodes 20 pv g1f1 g8f8",
+            "info depth 9 seldepth 12 multipv 2 score cp 760 upperbound nodes 900 pv g1f1",
+            "info depth 9 seldepth 12 multipv 2 score cp 741 nodes 990 pv g1f1 g8f8 f1e2",
+            "info depth 9 multipv 3 score cp 5 pv h2h3",
+            "bestmove a1a8",
+        )
+        assertEquals(mapOf("a1a8" to SfScore(mate = 0, win = 'w'), "g1f1" to SfScore(cp = 741)), Sf.parseDeep(w, lines, listOf("a1a8", "g1f1")))
+        // Black to move: centipawns turned to White's side; a mate against the mover — counted from the position after
+        val b = "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 2 3"
+        assertEquals(mapOf("g8f6" to SfScore(cp = -30), "f8a3" to SfScore(mate = 4, win = 'w'), "d8h4" to SfScore(mate = 2, win = 'b')),
+            Sf.parseDeep(b, listOf("info depth 12 multipv 1 score cp 30 pv g8f6", "info depth 12 multipv 2 score mate -4 pv f8a3", "info depth 12 multipv 3 score mate 3 pv d8h4"), listOf("g8f6", "f8a3", "d8h4")))
+    }
+
     @Test fun positionsTheEngineNeedNotSee() {
         assertEquals(SfResult(SfScore(mate = 0, win = 'w'), null), Sf.terminal(Chess.parseFEN("6rk/5Npp/8/8/8/8/8/6K1 b - - 0 1")))
         assertEquals(SfResult(SfScore(cp = 0), null), Sf.terminal(Chess.parseFEN("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1")))

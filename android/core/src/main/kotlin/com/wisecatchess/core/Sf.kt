@@ -33,6 +33,25 @@ object Sf {
     /** The search (the site's CONFIG.game.sfDepth / sfMs: whichever comes first). */
     const val DEPTH = 14
     const val MOVE_MS = 1500
+    /** The deeper check of a mistake (the site's sfDeepDepth / sfDeepMs: level/mistakes.js 2c, engines.js deep). */
+    const val DEEP_DEPTH = 30
+    const val DEEP_MS = 2000
+    private val LINE = Regex(""" multipv \d+ score (cp|mate) (-?\d+)( (lower|upper)bound)?.* pv (\S+)""")
+
+    /** What a deeper search of some moves said (engines.js searchMoves): each move's last exact line (MultiPV, one line
+     *  a move) → the judgement of the position after it, from White's side, as a search of that position would say it
+     *  (a mate of ours in n — n − 1 after our move; of theirs in n — n). Only the moves asked; a move with no exact line —
+     *  not there. */
+    fun parseDeep(fen: String, lines: List<String>, ucis: List<String>): Map<String, SfScore> {
+        val turn = if (fen.split(' ').getOrNull(1) == "b") 'b' else 'w'; val other = Chess.other(turn)
+        val got = LinkedHashMap<String, Pair<String, Int>>()
+        for (l in lines) LINE.find(l)?.let { m -> if (m.groupValues[3].isEmpty()) got[m.groupValues[5]] = m.groupValues[1] to m.groupValues[2].toInt() }
+        return got.filterKeys { it in ucis }.mapValues { (_, s) ->
+            val (kind, v) = s
+            if (kind == "cp") SfScore(cp = if (turn == 'w') v else -v)
+            else if (v > 0) SfScore(mate = v - 1, win = turn) else SfScore(mate = -v, win = other)
+        }
+    }
 
     private val SCORE = Regex(""" score (cp|mate) (-?\d+)( (lower|upper)bound)?""")
     private val BEST = Regex("""^bestmove (\S+)""")

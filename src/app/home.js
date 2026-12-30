@@ -111,7 +111,7 @@
     add(tile('shelf', T.t('shelf'), T.t('shelfSub', vols.length, n ? Math.round(solved / n * 100) : 0), 'data-shelf'), () => App.go('shelf'));
     if (App.gameAvailable()) {   // «Ошибки»: the child's mistakes from the games analysed (app/mistakes.js, with the games' code)
       // the book — in the progress (synced; with v143); one of this device not moved in yet (till v142) — counted too
-      let n = (pl.mbook || []).length;
+      let n = (pl.mbook || []).filter(it => it.theme !== 6 && it.theme !== 7).length;   // the aside folders not counted (v156)
       if (!pl.mbook) try { n = Object.keys((JSON.parse(localStorage.getItem('chesswisecat.mistakebook.v1') || '{}') || {})[pl.id] || {}).length; } catch (e) { /* none */ }
       add(tile('mistakes', T.t('mkSection'), n ? T.t('mkTileSub', n) : T.t('mkTileIdle'), 'data-mistakes'), () => App.openMistakes());
     }

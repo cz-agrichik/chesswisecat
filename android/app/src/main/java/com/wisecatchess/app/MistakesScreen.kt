@@ -24,7 +24,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -46,8 +51,9 @@ import java.util.Locale
 
 /* «Ошибки» (the site's app/mistakes.js): the child's own mistakes from their games, to play again. The analysis of a
    game finds them («Анализировать» — here, GameAnalysis, or on the site; the book is the player's, synced); here — the
-   page (all, then a volume for each theme), a volume (its mistakes to look through, the one picked on the board), and
-   playing (PuzzleScreen: LessonItem.Mistake). */
+   page (all, then a volume for each theme; under them, apart — the aside folders «без темы» and «не нашего уровня»,
+   v156: not in «Играть мои ошибки»), a volume (its mistakes to look through, the one picked on the board), and playing
+   (PuzzleScreen: LessonItem.Mistake). */
 
 /** What a mistake teaches, its colour (styles.css --mk-…: 'r' easy to avoid … 'i' idle; else as 'y', the site's COL). */
 private val MK_COL = mapOf("r" to 0xFFDF5353, "y" to 0xFFE8B10C, "n" to 0xFF7C8DB5, "g" to 0xFF9AA0A6, "i" to 0xFF22AC38).mapValues { Color(it.value) }
@@ -75,16 +81,20 @@ fun mkFrom(w: Words, p: Player, it: MbookItem): String {
 fun mkCount(w: Words, key: String, n: Int, vararg more: Any): String = w.tv(key, if (n == 1) "1" else "n", n, *more)
 
 private fun countText(w: Words, its: List<MbookItem>) = w.t("mkVolCount", its.count { it.lrn > 0 }, its.size)
+/** A volume's name: a theme's, or an aside folder's (the site's volName: mkAsideNames). */
+fun mkVolName(w: Words, th: Int): String =
+    if (th in Mistakes.ASIDE) w.map("mkAsideNames")[Mistakes.ASIDE.indexOf(th).toString()] ?: "" else w.map("mkThemes")[th.toString()] ?: ""
 private fun badCount(its: List<MbookItem>) = its.count { Mistakes.state(it) == "bad" }
 
-/** The page: «▶ Играть мои ошибки» and how many, then a volume for each theme (its count, fixed / not yet as a bar). */
+/** The page: «▶ Играть мои ошибки» and how many, then a volume for each theme (its count, fixed / not yet as a bar);
+ *  under them, apart — the aside folders (a heading, «not in Играть мои ошибки», quieter: dashed, on paper). */
 @Composable
 fun MistakesScreen(player: Player, onTheme: (Int) -> Unit, onPlayAll: () -> Unit, onBack: () -> Unit, onPlayers: () -> Unit) {
     BackHandler(onBack = onBack)
     LaunchedEffect(Unit) { Stockfish.warm() }   // the judge of «Играть», ready by then
     val w = LocalWords.current
     val items = remember(player.mbook) { Mistakes.items(player) }
-    val names = w.map("mkThemes")
+    val aside = remember(player.mbook) { Mistakes.aside(player) }
     PageColumn(max = 640.dp) {
         PageBar(player, onPlayers, onHome = onBack)
         Text(w.t("mkSection"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
@@ -95,29 +105,51 @@ fun MistakesScreen(player: Player, onTheme: (Int) -> Unit, onPlayAll: () -> Unit
             Text(if (items.isEmpty()) w.t("mkNoneYet") else mkCount(w, "mkCount", items.size, items.count { it.lrn > 0 }),
                 color = Muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
         }
-        if (items.isEmpty()) SiteCard { Text(w.t("mkEmpty"), color = Ink, fontSize = 15.sp, lineHeight = 20.sp) }
+        if (items.isEmpty() && aside.isEmpty()) SiteCard { Text(w.t("mkEmpty"), color = Ink, fontSize = 15.sp, lineHeight = 20.sp) }
         else {
             for (th in Mistakes.THEMES) {
                 val its = items.filter { it.theme == th }
-                if (its.isEmpty()) continue
-                val ok = its.count { it.lrn > 0 }; val bad = badCount(its)
+                if (its.isNotEmpty()) MkVolume(w, th, its, aside = false) { onTheme(th) }
+            }
+            if (aside.isNotEmpty()) {
                 Column(
-                    Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).clickable { onTheme(th) }.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    Modifier.fillMaxWidth().padding(top = 12.dp).drawBehind {
+                        drawLine(Grey, Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
+                    }.padding(top = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(names[th.toString()] ?: "", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-                    Text(buildAnnotatedString {
-                        append(countText(w, its))
-                        if (bad > 0) { append(" · "); withStyle(SpanStyle(color = BadRed)) { append(w.t("mkBadCount", bad)) } }
-                    }, color = Muted, fontSize = 13.sp)
-                    // fixed — green, not yet — red, the rest — paper
-                    Row(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(Paper2)) {
-                        if (ok > 0) Box(Modifier.weight(ok.toFloat()).fillMaxHeight().background(Meadow))
-                        if (bad > 0) Box(Modifier.weight(bad.toFloat()).fillMaxHeight().background(BadRed))
-                        if (its.size - ok - bad > 0) Box(Modifier.weight((its.size - ok - bad).toFloat()).fillMaxHeight())
-                    }
+                    Text(w.t("mkAside"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    Text(w.t("mkAsideHint"), color = Muted, fontSize = 13.5.sp, lineHeight = 18.sp)
+                }
+                for (th in Mistakes.ASIDE) {
+                    val its = aside.filter { it.theme == th }
+                    if (its.isNotEmpty()) MkVolume(w, th, its, aside = true) { onTheme(th) }
                 }
             }
+        }
+    }
+}
+
+/** A volume on the page: its name, how many fixed (not yet — red), the bar; an aside folder — quieter (paper, dashed). */
+@Composable
+private fun MkVolume(w: Words, th: Int, its: List<MbookItem>, aside: Boolean, onClick: () -> Unit) {
+    val ok = its.count { it.lrn > 0 }; val bad = badCount(its)
+    val shape = RoundedCornerShape(24.dp)
+    val look = if (!aside) Modifier.chunky(Paper, radius = 24.dp)
+        else Modifier.clip(shape).background(Paper2).drawBehind {
+            drawRoundRect(Grey, cornerRadius = CornerRadius(24.dp.toPx()), style = Stroke(width = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))))
+        }
+    Column(Modifier.fillMaxWidth().then(look).clickable(onClick = onClick).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(mkVolName(w, th), color = if (aside) Muted else Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+        Text(buildAnnotatedString {
+            append(countText(w, its))
+            if (bad > 0) { append(" · "); withStyle(SpanStyle(color = BadRed)) { append(w.t("mkBadCount", bad)) } }
+        }, color = Muted, fontSize = 13.sp)
+        // fixed — green, not yet — red, the rest — paper
+        Row(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(if (aside) Paper else Paper2)) {
+            if (ok > 0) Box(Modifier.weight(ok.toFloat()).fillMaxHeight().background(Meadow))
+            if (bad > 0) Box(Modifier.weight(bad.toFloat()).fillMaxHeight().background(BadRed))
+            if (its.size - ok - bad > 0) Box(Modifier.weight((its.size - ok - bad).toFloat()).fillMaxHeight())
         }
     }
 }
@@ -138,7 +170,7 @@ fun MistakeThemeScreen(player: Player, theme: Int, onPlay: () -> Unit, onBack: (
         left = {
             PageBar(player, onPlayers, onHome = onHome)
             BackButton("← ${w.t("mkSection")}", onBack)
-            Text(w.map("mkThemes")[theme.toString()] ?: "", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
+            Text(mkVolName(w, theme), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ChunkyButton(onClick = onPlay, enabled = items.isNotEmpty()) {
                     Text("▶ ${w.t("mkPlayTheme")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)

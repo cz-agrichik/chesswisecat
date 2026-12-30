@@ -274,6 +274,8 @@ Texts.add('el', { name: "Ελληνικά", locale: 'el-GR',
   // «Ошибки» (app/mistakes.js): the child's mistakes from the games, to play again
   mkSection: 'Λάθη', mkTileSub: n => `${n} ${n === 1 ? 'λάθος' : 'λάθη'} από τις παρτίδες σου`, mkTileIdle: "Από τις παρτίδες σου",
   mkPlayAll: 'Παίξε τα λάθη μου', mkNoneYet: 'Τίποτα ακόμη',
+  mkAside: 'Χωριστά', mkAsideHint: 'Το «Παίξε τα λάθη μου» δεν τα περιλαμβάνει — άνοιξε έναν φάκελο για να τα δεις ή να τα παίξεις.',   // «Ошибки»: the aside folders (v156)
+  mkAsideNames: ['Λάθη χωρίς θέμα', 'Λάθη πέρα από το επίπεδό μας'],
   mkEmpty: "Εδώ θα είναι τα λάθη από τις παρτίδες σου («Οι παρτίδες μου»). Άνοιξε μια παρτίδα: «Προβολή» → «Ανάλυση».",
   mkCount: (n, ok) => `${n} ${n === 1 ? 'λάθος' : 'λάθη'} · διορθώθηκαν ${ok}`, mkVolCount: (ok, n) => `διορθώθηκαν ${ok} από ${n}`,
   mkFrom: (e, date) => `Από την παρτίδα με τη Maia ${e}, ${date}`, mkPrep: 'Ετοιμάζω…',

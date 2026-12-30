@@ -33,18 +33,25 @@ module.exports = {
     // the book — in the progress (synced with the account), as it is: the analysis itself — not (this device only)
     const syn = await p.evaluate(() => { const pl = Progress.current(); return [JSON.stringify(Progress._sync.sanitize(pl.id, JSON.parse(JSON.stringify(pl))).mbook) === JSON.stringify(pl.mbook), JSON.stringify(pl).includes('"x":[')]; });
     assert(syn[0] && !syn[1], 'the book in the progress, kept as is; the analysis not: ' + syn);
-    assert(book.every(x => x.theme < 6), 'only our themes — not «без темы», not «не ошибка на нашем уровне»: ' + book.map(x => x.theme));
+    assert(book.every(x => x.theme <= 8), 'our themes and the aside ones («без темы», «не ошибка на нашем уровне») — no idle ones: ' + book.map(x => x.theme));
+    const ours = book.filter(x => x.theme < 6 || x.theme === 8), aside = book.filter(x => x.theme === 6 || x.theme === 7);
 
     // home: the tile counts; the page: all + a volume per theme
     await p.evaluate(() => App.go('home'));
     await p.waitForSelector('[data-mistakes]');
     const tileSub = await p.$eval('[data-mistakes] small', e => e.textContent);
-    assert(new RegExp(`^${book.length} ошиб\\S+ из твоих партий$`).test(tileSub), 'the tile counts: ' + tileSub);
+    assert(new RegExp(`^${ours.length} ошиб\\S+ из твоих партий$`).test(tileSub), 'the tile counts our themes only: ' + tileSub);
     await p.click('[data-mistakes]');
     await p.waitForSelector('.mkvol');
-    const vols = await p.$$eval('.mkvol', bs => bs.map(b => [+b.dataset.theme, b.querySelector('b').textContent, b.querySelector('small').textContent]));
+    const vols = await p.$$eval('.mkpage > .mkvols .mkvol', bs => bs.map(b => [+b.dataset.theme, b.querySelector('b').textContent, b.querySelector('small').textContent]));
     assert(vols.some(([th, name, sub]) => th === 3 && name === 'Не воспользовались висячей фигурой' && /^исправлено 0 из \d+$/.test(sub))
-      && vols.every(([th]) => th < 6), 'the volumes — our themes only: ' + JSON.stringify(vols));
+      && vols.every(([th]) => th < 6 || th === 8), 'the volumes — our themes only: ' + JSON.stringify(vols));
+    // the aside folders: apart, under them (only when there are some); their names — a list kept whole (not one at random)
+    assert(await p.evaluate(() => JSON.stringify(Texts.t('mkAsideNames')) === JSON.stringify(['Ошибки без темы', 'Ошибки не нашего уровня'])), 'the folders\' names');
+    const asideVols = await p.evaluate(() => ({ shown: !document.querySelector('.mkaside').hidden, h: document.querySelector('.mkaside-h').textContent,
+      vols: [...document.querySelectorAll('.mkaside .mkvol.aside')].map(b => [+b.dataset.theme, b.querySelector('b').textContent]) }));
+    assert(asideVols.shown === !!aside.length && asideVols.vols.every(([th, n]) => (th === 6 && n === 'Ошибки без темы') || (th === 7 && n === 'Ошибки не нашего уровня'))
+      && asideVols.vols.length === new Set(aside.map(x => x.theme)).size && (!aside.length || asideVols.h === 'Не в общей игре'), 'the aside folders: ' + JSON.stringify(asideVols));
     assert(await p.$eval('[data-all]', b => b.classList.contains('btn') && !b.classList.contains('cta') && b.textContent === '▶ Играть мои ошибки'), '«Играть мои ошибки» — an ordinary button');
     await shot(p, 'mistakes-page');
 

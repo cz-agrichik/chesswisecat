@@ -272,6 +272,8 @@ Texts.add('en', { name: "English", locale: 'en-GB',
   // «Ошибки» (app/mistakes.js): the child's mistakes from the games, to play again
   mkSection: 'Mistakes', mkTileSub: n => `${n} ${n === 1 ? 'mistake' : 'mistakes'} from your games`, mkTileIdle: "From your games",
   mkPlayAll: 'Play my mistakes', mkNoneYet: 'Nothing yet',
+  mkAside: 'Set aside', mkAsideHint: '“Play my mistakes” leaves these out — open a folder to look at them or play them.',   // «Ошибки»: the aside folders (v156)
+  mkAsideNames: ['Mistakes without a theme', 'Mistakes beyond our level'],
   mkEmpty: "Mistakes from your games («My games») will be here. Open a game: «View» → «Analyse».",
   mkCount: (n, ok) => `${n} ${n === 1 ? 'mistake' : 'mistakes'} · fixed ${ok}`, mkVolCount: (ok, n) => `fixed ${ok} of ${n}`,
   mkFrom: (e, date) => `From the game with Maia ${e}, ${date}`, mkPrep: 'Getting ready…',

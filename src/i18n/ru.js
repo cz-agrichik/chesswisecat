@@ -274,6 +274,8 @@ Texts.add('ru', { name: "Русский", locale: 'ru-RU',
   // «Ошибки» (app/mistakes.js): the child's mistakes from the games, to play again
   mkSection: 'Ошибки', mkTileSub: n => `${n} ${plural(n, ['ошибка', 'ошибки', 'ошибок'])} из твоих партий`, mkTileIdle: "Из твоих игр",
   mkPlayAll: 'Играть мои ошибки', mkNoneYet: 'Пока пусто',
+  mkAside: 'Не в общей игре', mkAsideHint: '«Играть мои ошибки» их не берёт — открой папку, чтобы посмотреть или сыграть.',   // «Ошибки»: the aside folders (v156)
+  mkAsideNames: ['Ошибки без темы', 'Ошибки не нашего уровня'],
   mkEmpty: "Здесь будут ошибки из твоих игр («Мои игры»). Открой партию: «Просмотр» → «Анализировать».",
   mkCount: (n, ok) => `${n} ${plural(n, ['ошибка', 'ошибки', 'ошибок'])} · исправлено ${ok}`, mkVolCount: (ok, n) => `исправлено ${ok} из ${n}`,
   mkFrom: (e, date) => `Из партии с Майей ${e}, ${date}`, mkPrep: 'Готовлю…',

@@ -57,17 +57,23 @@
     return o;
   }
   const keep = (pl, o) => Progress.setMistakeBook(pl, Object.values(o));
-  // only the mistakes of our themes, in the order of the list (level/mistakes.js ORDER: 8 — a blunder, 0…5 — activity,
-  // poor development, a hanging piece, a tactic, a mate); «без темы» (6) and «не ошибка на нашем уровне» (7) are not for this book
-  const ORDER = [8, 0, 1, 2, 3, 4, 5];
-  const themed = th => ORDER.includes(th);
+  // the mistakes of our themes, in the order of the list (level/mistakes.js ORDER: 8 — a blunder, 0…5 — activity,
+  // poor development, a hanging piece, a tactic, a mate); and apart (v156) — «без темы» (6) and «не ошибка на нашем
+  // уровне» (7): kept, a folder each under the themes, to look at or play there, not in «Играть мои ошибки», not in the
+  // lessons, not counted on the tile; idle ones (9) — not kept
+  const ORDER = [8, 0, 1, 2, 3, 4, 5], ASIDE = [6, 7];
+  const themed = th => ORDER.includes(th), kept = th => themed(th) || ASIDE.includes(th);
+  /** A volume's name: a theme's, or an aside folder's (mkAsideNames). */
+  const volName = th => (ASIDE.includes(th) ? T.t('mkAsideNames')[ASIDE.indexOf(th)] : T.t('mkThemes')[th]);
   // a move in words, with the pieces' figurines (as the game viewer: ♘xh4)
   const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
   const sanOf = (state, u) => {
     const m = ChessCore.findMove(state, u); if (!m) return u;
     return GameController.san(state, m).replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
   };
-  const itemsOf = pl => Object.values(bookOf(pl)).filter(it => themed(it.theme));
+  const allOf = pl => Object.values(bookOf(pl)).filter(it => kept(it.theme));
+  /** The book's mistakes of our themes (the aside folders not: allOf). */
+  const itemsOf = pl => allOf(pl).filter(it => themed(it.theme));
 
   /** A game's mistakes into the book (those of an earlier analysis of it replaced; how each went — kept). */
   function addGame(pl, rec, x, lv) {
@@ -78,7 +84,7 @@
     let s = ChessCore.parseFEN(START);
     for (const u of ms) { const m = ChessCore.findMove(s, u); if (!m) break; s = ChessCore.make(s, m); fens.push(ChessCore.toFEN(s)); }
     for (const e of x) {
-      if (e.ply >= fens.length - 1 || !themed(e.theme)) continue;
+      if (e.ply >= fens.length - 1 || !kept(e.theme)) continue;
       const id = `${rec.id}:${e.ply}`, was = old[id] || {};
       mine[id] = { id, gid: rec.id, ply: e.ply, fen0: e.ply ? fens[e.ply - 1] : null, opp: e.ply ? ms[e.ply - 1] : null, fen: fens[e.ply],
         uci: e.uci, cls: e.cls, theme: e.theme, col: e.col, alts: e.alts.map(a => a.uci), lv, t: was.t || Date.now(),
@@ -94,11 +100,11 @@
   }
   /** Games analysed before the book: their mistakes in (once — a game already there is not touched). */
   function importOld(pl) {
-    const have = new Set(itemsOf(pl).map(it => it.gid));
+    const have = new Set(allOf(pl).map(it => it.gid));
     for (const g of pl.games || []) {
       if (have.has(g.id)) continue;
       const r = App.game.mistakesOf(pl, g.id);
-      if (r && r.x && r.x.some(e => themed(e.theme))) addGame(pl, g, r.x, r.lv);
+      if (r && r.x && r.x.some(e => kept(e.theme))) addGame(pl, g, r.x, r.lv);
     }
   }
   /** How it went: at once — one step more learned (its weight a third), else back to not learned (weight 1). */
@@ -134,23 +140,33 @@
   function pageScreen() {
     const pl = Progress.current();
     importOld(pl);
-    const items = itemsOf(pl), names = T.t('mkThemes');
+    const items = itemsOf(pl), aside = allOf(pl).filter(it => ASIDE.includes(it.theme));
     const el = h(`<section class="page mkpage"><h1></h1>
       <div class="mkall"><button class="btn" data-all></button><small class="muted"></small></div>
-      <div class="mkvols"></div></section>`);
+      <div class="mkvols"></div>
+      <div class="mkaside" hidden><h2 class="mkaside-h"></h2><p class="muted mkaside-p"></p><div class="mkvols"></div></div></section>`);
     el.querySelector('h1').textContent = T.t('mkSection');
     const all = el.querySelector('[data-all]');
     all.textContent = `▶ ${T.t('mkPlayAll')}`;
-    if (!items.length) {
+    if (!items.length && !aside.length) {
       all.disabled = true; el.querySelector('.mkall small').textContent = T.t('mkNoneYet');
       el.append(h(`<p class="card mkempty">${esc(T.t('mkEmpty'))}</p>`));
       return el;
     }
-    el.querySelector('.mkall small').textContent = T.t('mkCount', items.length, items.filter(it => it.lrn).length);
-    all.onclick = () => { UI.sound.unlock(); start(null); };
+    if (items.length) {
+      el.querySelector('.mkall small').textContent = T.t('mkCount', items.length, items.filter(it => it.lrn).length);
+      all.onclick = () => { UI.sound.unlock(); start(null); };
+    } else { all.disabled = true; el.querySelector('.mkall small').textContent = T.t('mkNoneYet'); }
     const vols = el.querySelector('.mkvols');
-    ORDER.forEach(th => {
-      const name = names[th], its = items.filter(it => it.theme === th); if (!its.length) return;
+    // the aside folders: under the themes, apart — their own heading, «not in Играть мои ошибки», a quieter look
+    if (aside.length) {
+      const box = el.querySelector('.mkaside');
+      box.hidden = false;
+      box.querySelector('h2').textContent = T.t('mkAside');
+      box.querySelector('p').textContent = T.t('mkAsideHint');
+    }
+    ORDER.concat(ASIDE).forEach(th => {
+      const name = volName(th), its = (ASIDE.includes(th) ? aside : items).filter(it => it.theme === th); if (!its.length) return;
       const ok = its.filter(it => it.lrn).length;
       const bad = badCount(its);
       const b = h(`<button class="card mkvol" data-theme="${th}"><b></b><small></small><span class="bar"><i style="width:${Math.round(ok / its.length * 100)}%"></i><i class="bad" style="width:${Math.round(bad / its.length * 100)}%"></i></span></button>`);
@@ -158,7 +174,7 @@
       b.querySelector('small').textContent = countText(its);
       if (bad) b.querySelector('small').append(' · ', h(`<span class="mkbad">${esc(T.t('mkBadCount', bad))}</span>`));
       b.onclick = () => App.go('mktheme', th);
-      vols.append(b);
+      if (ASIDE.includes(th)) { b.classList.add('aside'); el.querySelector('.mkaside .mkvols').append(b); } else vols.append(b);
     });
     return el;
   }
@@ -166,14 +182,14 @@
   /* ---------- a volume: its mistakes to look through, and «Играть эту тему» ---------- */
   let look = null;   // the board of the volume's page
   function themeScreen(th) {
-    const pl = Progress.current(), names = T.t('mkThemes');
-    const items = itemsOf(pl).filter(it => it.theme === th).sort((a, b) => b.t - a.t || a.ply - b.ply);
+    const pl = Progress.current();
+    const items = allOf(pl).filter(it => it.theme === th).sort((a, b) => b.t - a.t || a.ply - b.ply);
     const el = h(`<section class="page mktheme"><button class="linkbtn mkback" data-back></button><h1></h1>
       <div class="mkall"><button class="btn" data-play></button><small class="muted"></small></div>
       <div class="mklook"><div class="mkboard"><div id="board"></div><p class="mkcap muted"></p></div><div class="card mklist"></div></div></section>`);
     el.querySelector('[data-back]').textContent = `← ${T.t('mkSection')}`;
     el.querySelector('[data-back]').onclick = () => App.go('mistakes');
-    el.querySelector('h1').textContent = names[th] || '';
+    el.querySelector('h1').textContent = volName(th) || '';
     const play = el.querySelector('[data-play]');
     play.textContent = `▶ ${T.t('mkPlayTheme')}`;
     play.disabled = !items.length;
@@ -286,7 +302,7 @@
   }
   function next() {
     const pl = Progress.current(), s = session;
-    const items = itemsOf(pl).filter(it => s.theme == null || it.theme === s.theme);
+    const items = s.theme == null ? itemsOf(pl) : allOf(pl).filter(it => it.theme === s.theme);   // all — our themes only
     const it = s.it = pick(items, s.lastId);
     $('#sheet').hidden = true;
     if (!it) { say(T.t('mkEmpty')); return; }

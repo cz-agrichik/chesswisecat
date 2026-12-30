@@ -12,6 +12,7 @@ import com.wisecatchess.core.GameMistakesRec
 import com.wisecatchess.core.MistakeFinder
 import com.wisecatchess.core.Mistakes
 import com.wisecatchess.core.SfResult
+import com.wisecatchess.core.SfScore
 import com.wisecatchess.core.GameLevels
 import com.wisecatchess.core.GameRecord
 import com.wisecatchess.core.Games
@@ -127,9 +128,11 @@ object GameAnalysis {
     /** An opened game: against the other side's Elo of the PGN (none — 1500). */
     fun jobOf(r: ImpRec): Job = Job(r.id, r.moves, r.c, Imports.oppoOf(r), null)
 
-    /** The app's engines for the analysis: the site's Stockfish, Maia on a batch (the most common moves first). */
+    /** The app's engines for the analysis: the site's Stockfish (and its deeper look at a mistake's moves, v156), Maia on
+     *  a batch (the most common moves first). */
     val engines: MistakeFinder.Engines = object : MistakeFinder.Engines {
         override suspend fun sf(fen: String): SfResult = Stockfish.judge(fen)
+        override suspend fun deep(fen: String, ucis: List<String>): Map<String, SfScore> = Stockfish.deep(fen, ucis)
         override suspend fun maia(batch: List<MistakeFinder.Ask>): List<List<Pair<String, Double>>> = withContext(Dispatchers.Default) {
             batch.chunked(64).flatMap { part ->
                 MaiaEngine.shares(part.map { q -> LevelSearch.Query((q.prior + q.fen).map(Chess::parseFEN), q.selfElo, q.oppoElo) })

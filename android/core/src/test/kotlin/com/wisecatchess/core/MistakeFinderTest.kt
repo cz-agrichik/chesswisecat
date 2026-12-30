@@ -62,6 +62,14 @@ class MistakeFinderTest {
             var t = 0.0; for ((_, v) in w) t += v
             w.map { (u, v) -> u to v / t }.sortedByDescending { it.second }
         }
+        /** The made-up deeper Stockfish (v156): the made-up judgement after each move, a centipawn one moved by the hash ±40. */
+        override suspend fun deep(fen: String, ucis: List<String>): Map<String, SfScore> {
+            val st = Chess.parseFEN(fen)
+            return ucis.associateWith { u ->
+                val sc = sf(Chess.toFEN(Chess.make(st, Chess.findMove(st, u)!!))).score
+                if (sc.mate != null) sc else SfScore(cp = sc.cp!! + hash("$fen|$u") % 81 - 40)
+            }
+        }
     }
 
     @Test fun mistakesGoodAndTrickyAsTheSite() = runBlocking {
@@ -73,11 +81,14 @@ class MistakeFinderTest {
             val plies = MistakeFinder.pliesOf(moves)
             val e = Fake(); val what = "$colour $level (${moves.size} plies)"
             var last = -1.0
-            val x = MistakeFinder.findMistakes(e, plies, colour, level, oppo) { f -> assertTrue("$what: progress $f", f in 0.0..1.0); last = f }
+            // the tricky moves first: no mistakes, those (v156)
+            val tr = MistakeFinder.findTricky(e, plies, colour, level, oppo)
+            same("$what: tricky", o.getValue("tr"), out.encodeToJsonElement(tr))
+            val x = MistakeFinder.findMistakes(e, plies, colour, level, oppo, tr.map { it.ply }.toSet()) { f -> assertTrue("$what: progress $f", f in 0.0..1.0); last = f }
             assertEquals("$what: done", 1.0, last, 0.0)
+            assertTrue("$what: no tricky move a mistake", x.none { m -> tr.any { it.ply == m.ply } })
             same("$what: mistakes", o.getValue("x"), out.encodeToJsonElement(x))
             same("$what: good", o.getValue("ok"), out.encodeToJsonElement(MistakeFinder.findGood(e, plies, colour, level, oppo)))
-            same("$what: tricky", o.getValue("tr"), out.encodeToJsonElement(MistakeFinder.findTricky(e, plies, colour, level, oppo)))
         }
     }
 
@@ -97,7 +108,7 @@ class MistakeFinderTest {
         val g = GameRecord(b.getValue("gid").jsonPrimitive.content, m = b.getValue("moves").jsonArray.joinToString(" ") { it.jsonPrimitive.content })
         val x = dec.decodeFromJsonElement(kotlinx.serialization.builtins.ListSerializer(MkFound.serializer()), b.getValue("x"))
         Mistakes.addGame(p, g, x, b.getValue("lv").jsonPrimitive.int, now = b.getValue("now").jsonPrimitive.content.toLong())
-        assertEquals(Mistakes.clean(b.getValue("after")), Mistakes.items(p))
+        assertEquals(Mistakes.clean(b.getValue("after")), Mistakes.clean(p.mbook))   // the whole book (the aside folders too, v156)
         // the analysis kept as the site keeps it: read back the same
         val rec = GameMistakesRec(GameMistakes.V, 800, mapOf("w" to 800), 5, x, emptyList(), emptyList(), listOf(SfScore(cp = 12), SfScore(mate = 2, win = 'b')))
         val text = GameMistakes.encode(mapOf("p1" to mapOf("g1" to rec)))

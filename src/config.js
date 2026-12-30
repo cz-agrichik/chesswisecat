@@ -50,9 +50,10 @@ const CONFIG = {
   // puzzle rating means, game/levels.js), picking her move at random by how often such players make it; she waits
   // at least maiaMs. After each move of the child: how often players of the child's level make it, and
   // Stockfish's balance (sfDepth plies or sfMs, whichever first). A move is marked ?! / ? / ?? when the child's
-  // winning chances (−1…1, as on Lichess) fell by `marks` or more.
+  // winning chances (−1…1, as on Lichess) fell by `marks` or more. Each mistake the analysis finds — checked deeper:
+  // its moves side by side, sfDeepDepth plies or sfDeepMs (level/mistakes.js 2c, engines.js deep).
   // rating: the child's game rating (Elo against Maia's level): from start, K as FIDE's for children, never below floor
-  game: { min: 600, max: 2600, step: 50, rating: { start: 600, k: 40, floor: 100 }, maiaMs: 700, sfDepth: 14, sfMs: 1500, marks: { '?!': 0.1, '?': 0.2, '??': 0.3 } },
+  game: { min: 600, max: 2600, step: 50, rating: { start: 600, k: 40, floor: 100 }, maiaMs: 700, sfDepth: 14, sfMs: 1500, sfDeepDepth: 30, sfDeepMs: 2000, marks: { '?!': 0.1, '?': 0.2, '??': 0.3 } },
 
   // Opening cards inside a lesson (game/drill.js). Each player chooses how often a lesson gives an
   // opening card instead of a puzzle (%): shares[i] with the names in i18n → drillShares.

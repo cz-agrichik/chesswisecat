@@ -13,6 +13,10 @@ import com.wisecatchess.core.Chess
 import com.wisecatchess.core.Sf
 import com.wisecatchess.core.SfCache
 import com.wisecatchess.core.SfResult
+import com.wisecatchess.core.SfScore
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
@@ -40,6 +44,8 @@ import java.util.concurrent.atomic.AtomicInteger
  * requests the app answers from its assets (a made-up https address — the files never leave the phone).
  * judge(fen) — the site's sfFor: mate / stalemate without the engine; else from the judgements kept on this device
  * (files/sfcache.json — the site's chesswisecat.sfcache.v1), else a search (depth 14 or 1.5 s) — kept then.
+ * deep(fen, ucis) — the site's deepFor (each mistake checked deeper, v156): some moves side by side, one search (2 s),
+ * kept too (files/sfdeep.json — the site's chesswisecat.sfdeep.v1).
  */
 @SuppressLint("SetJavaScriptEnabled")
 object Stockfish {
@@ -74,6 +80,30 @@ object Stockfish {
         return job.await()
     }
     private val going = ConcurrentHashMap<String, Deferred<SfResult>>()
+
+    /** A deeper look at some moves of a position (the site's deepFor): each move → the judgement after it, White's side
+     *  (Sf.parseDeep); from the ones kept on this device, else one search — kept then. Throws when the engine can't run. */
+    suspend fun deep(fen: String, ucis: List<String>): Map<String, SfScore> {
+        val key = SfCache.key(fen) + "|" + ucis.sorted().joinToString(" ")
+        withContext(Dispatchers.IO) { deepKept(key) }?.let { return it }
+        if (failed) throw IllegalStateException("stockfish: failed to start")
+        val job = goingDeep.computeIfAbsent(key) { scope.async(start = CoroutineStart.LAZY) { Sf.parseDeep(fen, searchDeep(fen, ucis), ucis).also { deepKeep(key, it) } } }
+        job.invokeOnCompletion { goingDeep.remove(key, job) }
+        job.start()
+        return job.await()
+    }
+    private val goingDeep = ConcurrentHashMap<String, Deferred<Map<String, SfScore>>>()
+
+    private suspend fun searchDeep(fen: String, ucis: List<String>): List<String> {
+        val w = open()
+        val id = ids.incrementAndGet()
+        val answer = CompletableDeferred<List<String>>()
+        waiting[id] = answer
+        try {
+            withContext(Dispatchers.Main) { w.evaluateJavascript("SF.deep($id, ${JSONObject.quote(fen)}, ${JSONObject.quote(ucis.joinToString(" "))}, ${Sf.DEEP_DEPTH}, ${Sf.DEEP_MS})", null) }
+            return answer.await()
+        } finally { waiting.remove(id) }
+    }
 
     /** The engine started ahead (a lesson with mistakes opens): the first search then doesn't wait for it. */
     fun warm() { scope.launch { runCatching { open() } } }
@@ -148,10 +178,31 @@ object Stockfish {
     }
     private fun store() {
         val text = synchronized(this) { cache?.encode() } ?: return
+        write(file(), text)
+    }
+    private fun write(f: File, text: String) {
         runCatching {
-            val f = file(); val tmp = File(f.path + ".tmp")
+            val tmp = File(f.path + ".tmp")
             tmp.writeText(text)
             if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
         }
+    }
+
+    /* ---- the deeper looks kept on this device (the site's SFD_KEY: the last 1500) ---- */
+    private const val DEEP_FILE = "sfdeep.json"
+    private const val DEEP_MAX = 1500
+    private val DEEP_SER = MapSerializer(String.serializer(), MapSerializer(String.serializer(), SfScore.serializer()))
+    private val DEEP_JSON = Json { ignoreUnknownKeys = true; explicitNulls = false }
+    private var deepCache: LinkedHashMap<String, Map<String, SfScore>>? = null
+    private var savingDeep: Job? = null
+    private fun deepFile() = File(app.filesDir, DEEP_FILE)
+    @Synchronized private fun deepAll(): LinkedHashMap<String, Map<String, SfScore>> = deepCache
+        ?: LinkedHashMap(runCatching { DEEP_JSON.decodeFromString(DEEP_SER, deepFile().readText()) }.getOrDefault(emptyMap())).also { deepCache = it }
+    @Synchronized private fun deepKept(key: String): Map<String, SfScore>? = deepAll()[key]
+    @Synchronized private fun deepKeep(key: String, r: Map<String, SfScore>) {
+        val m = deepAll(); m.remove(key); m[key] = r
+        while (m.size > DEEP_MAX) m.remove(m.keys.first())
+        savingDeep?.cancel()
+        savingDeep = scope.launch { delay(800); val text = synchronized(this@Stockfish) { deepCache?.let { DEEP_JSON.encodeToString(DEEP_SER, it) } } ?: return@launch; write(deepFile(), text) }
     }
 }

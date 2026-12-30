@@ -276,6 +276,8 @@ Texts.add('uz', { name: "Oʻzbekcha", locale: 'uz-UZ',
   // «Ошибки» (app/mistakes.js): the child's mistakes from the games, to play again
   mkSection: 'Xatolar', mkTileSub: n => `O‘yinlaringdan ${n} ta xato`, mkTileIdle: "Oʻyinlaringdan",
   mkPlayAll: 'Xatolarimni o‘ynash', mkNoneYet: 'Hozircha bo‘sh',
+  mkAside: 'Alohida', mkAsideHint: '«Xatolarimni o‘ynash» ularni olmaydi — ko‘rish yoki o‘ynash uchun jildni och.',   // «Ошибки»: the aside folders (v156)
+  mkAsideNames: ['Mavzusiz xatolar', 'Bizning darajadan tashqari xatolar'],
   mkEmpty: "Bu yerda oʻyinlaringdagi («Mening oʻyinlarim») xatolar boʻladi. Oʻyinni och: «Koʻrish» → «Tahlil qilish».",
   mkCount: (n, ok) => `${n} ta xato · tuzatildi ${ok}`, mkVolCount: (ok, n) => `${n} tadan ${ok} tasi tuzatildi`,
   mkFrom: (e, date) => `Maia ${e} bilan o‘yindan, ${date}`, mkPrep: 'Tayyorlayapman…',

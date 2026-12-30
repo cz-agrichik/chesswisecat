@@ -65,4 +65,5 @@ Texts.add('uz', { name: "Oʻzbekcha" }, ({ plural, pick, pickG, g }) => ({
   mkGoal: 'Oʻyinda bu yerda xato boʻlgan. Yaxshi yurish toping.', mkGuided: 'Strelkalar — yaxshi yurishlar. Istalganini oʻynang.',
   mkShownDone: 'Bu yurishni eslab qoling.',
   mkEmpty: 'Bu yerda oʻyinlaringizdagi («Mening oʻyinlarim») xatolar boʻladi. Oʻyinni oching: «Koʻrish» → «Tahlil qilish».',
+  mkAsideHint: '«Xatolarimni o‘ynash» ularni olmaydi — ko‘rish yoki o‘ynash uchun jildni oching.',   // «Ошибки»: the aside folders — on «вы»
 }));

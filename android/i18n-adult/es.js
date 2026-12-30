@@ -75,4 +75,5 @@ Texts.add('es', { name: "Español" }, ({ plural, pick, pickG, g }) => ({
   liBad: 'Escriba un usuario de Lichess: letras latinas, números, _ y -.', liFail: 'Lichess no respondió. Intente de nuevo un poco más tarde.',
   liTotal: (n, k) => `Partidas en total: ${n}. Mostradas: ${k}. Marque las que quiera abrir.`,
   ccBad: 'Escriba un usuario de Chess.com: letras latinas, números, _ y -.', ccFail: 'Chess.com no respondió. Intente de nuevo un poco más tarde.',
+  mkAsideHint: '«Jugar mis errores» no los incluye: abra una carpeta para verlos o jugarlos.',   // «Ошибки»: the aside folders — on «вы»
 }));

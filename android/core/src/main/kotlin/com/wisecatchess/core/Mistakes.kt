@@ -15,7 +15,7 @@ import kotlin.random.Random
  * A mistake of the child's own in the book «Ошибки» (the site's app/mistakes.js, the player's `mbook`, docs/DATA.md):
  * id «gameId:ply», the game (gid) and the ply; fen0 — the position before the opponent's last move (null: the child's
  * first move of the game) and that move (opp); fen — the position before the mistake, uci — the mistake; cls — its class
- * (0…6, how bad), theme (8, 0…5), col — what it teaches ('r' easy to avoid, 'y' could be avoided, 'n' no theme, 'g'
+ * (0…6, how bad), theme (8, 0…5; 6, 7 — the aside folders, v156), col — what it teaches ('r' easy to avoid, 'y' could be avoided, 'n' no theme, 'g'
  * expected, 'i' idle); alts — the good answers (UCI, up to 12); lv — the level of the analysis; t — when it came in;
  * how it went: n played, ok solved at once, lrn solved at once so many times in a row, s the last result
  * ('clean' | 'mistakes' | 'shown'), last — when.
@@ -38,8 +38,12 @@ object Mistakes {
     /** Two hearts (the site's LIVES): a wrong move — one; both gone — the arrows of the good answers. */
     const val LIVES = 2
     /** The themes of the book in the order of the list: 8 — a piece blundered, 0…5 — activity in the opening, activity,
-     *  poor development, a hanging piece, a simple tactic, a mate (6 «без темы», 7 «не ошибка на нашем уровне» — never here). */
+     *  poor development, a hanging piece, a simple tactic, a mate. */
     val THEMES = listOf(8, 0, 1, 2, 3, 4, 5)
+    /** Apart (v156, the site's ASIDE): 6 «без темы», 7 «не ошибка на нашем уровне» — kept, a folder each under the
+     *  themes, to look at or play there; not in «Играть мои ошибки», not in the lessons, not counted on the tile. */
+    val ASIDE = listOf(6, 7)
+    private val KEPT = THEMES + ASIDE
     private val RESULTS = listOf("clean", "mistakes", "shown")
     private val COLS = listOf("r", "y", "n", "g", "i")
     private val UCI = Regex("""^[a-h][1-8][a-h][1-8][qrbn]?$""")
@@ -66,7 +70,7 @@ object Mistakes {
         if (!ID.matches(id) || !GID.matches(gid) || !id.startsWith("$gid:")) return null
         val fen = str(x["fen"]); val uci = str(x["uci"])
         val th = num(x["theme"])
-        if (!FEN.matches(fen) || !UCI.matches(uci) || th == null || th != Math.floor(th) || th.toInt() !in THEMES) return null
+        if (!FEN.matches(fen) || !UCI.matches(uci) || th == null || th != Math.floor(th) || th.toInt() !in KEPT) return null
         val fen0 = str(x["fen0"]).takeIf { FEN.matches(it) }
         val alts = (x["alts"] as? JsonArray)?.map(::str)?.filter { UCI.matches(it) }?.take(12) ?: emptyList()
         return MbookItem(
@@ -83,8 +87,11 @@ object Mistakes {
         return ((raw as? JsonArray) ?: emptyList()).mapNotNull(::cleanItem).filter { seen.add(it.id) }.sortedByDescending { it.t }.take(MAX)
     }
 
-    /** The player's book; theme — only its mistakes (null — all). */
-    fun items(p: Player, theme: Int? = null): List<MbookItem> = clean(p.mbook).filter { theme == null || it.theme == theme }
+    /** The player's book: theme — only its mistakes (an aside folder's too); null — all of our themes (not the aside ones:
+     *  «Играть мои ошибки», the lessons, the tile — the site's itemsOf). */
+    fun items(p: Player, theme: Int? = null): List<MbookItem> = clean(p.mbook).filter { if (theme == null) it.theme in THEMES else it.theme == theme }
+    /** The aside folders' mistakes (the site's allOf, 6 and 7). */
+    fun aside(p: Player): List<MbookItem> = clean(p.mbook).filter { it.theme in ASIDE }
 
     /** How it went (the site's record): played once more, when, the result; at once — one step more learned (its weight a
      *  third), else back to not learned. Written into the item as it came (its other fields stay). */
@@ -102,7 +109,7 @@ object Mistakes {
     }
 
     /** A game's mistakes into the book (the site's addGame, after «Анализировать»): those of an earlier analysis of it
-     *  replaced (how each went — kept), only our themes, each with the position before it, the opponent's move before
+     *  replaced (how each went — kept), our themes and the aside ones (not idle), each with the position before it, the opponent's move before
      *  that, the good answers, the level; the other mistakes stay as they came; newest first, at most MAX. */
     fun addGame(p: Player, g: GameRecord, x: List<MkFound>, lv: Int?, now: Long = System.currentTimeMillis()) {
         val raw = (p.mbook as? JsonArray) ?: JsonArray(emptyList())
@@ -110,7 +117,7 @@ object Mistakes {
         for (e in raw) { val it = cleanItem(e); if (it != null && it.gid == g.id) old.putIfAbsent(it.id, it) else others += e }
         val line = GameRules.line(g.moves)
         val fens = line.states.map(Chess::toFEN)
-        val fresh = x.filter { it.ply < fens.size - 1 && it.theme in THEMES }.map { e ->
+        val fresh = x.filter { it.ply < fens.size - 1 && it.theme in KEPT }.map { e ->
             val id = "${g.id}:${e.ply}"; val was = old[id]
             JsonObject(mapOf(
                 "id" to JsonPrimitive(id), "gid" to JsonPrimitive(g.id), "ply" to JsonPrimitive(e.ply),

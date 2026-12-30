@@ -112,10 +112,12 @@ object MistakeFinder {
     /** A question to Maia: a player of selfElo against oppoElo in the position fen, the positions before it (up to 7). */
     data class Ask(val fen: String, val prior: List<String>, val selfElo: Int, val oppoElo: Int)
     /** The engines: Stockfish on a position (White's side, its best move), Maia on a batch (each question — the legal
-     *  moves with their shares, the most common first). */
+     *  moves with their shares, the most common first); deep — a deeper Stockfish on some moves of a position, side by
+     *  side (the site's deep: each the judgement of the position after it; null — no deeper check, as before v156). */
     interface Engines {
         suspend fun sf(fen: String): SfResult
         suspend fun maia(batch: List<Ask>): List<List<Pair<String, Double>>>
+        suspend fun deep(fen: String, ucis: List<String>): Map<String, SfScore>? = null
     }
 
     /** A game's moves → its plies (the site's app/game.js pliesOf): an illegal move ends them. */
@@ -189,6 +191,8 @@ object MistakeFinder {
         return out
     }
     private fun fromHome(st: Position, m: Move, home: Set<Int>) = st.board[m.from] != EMPTY && m.from in home
+    /** A developing move (v156): a piece — not a pawn — from the square it has stood on since the start. */
+    private fun developing(st: Position, m: Move, home: Set<Int>) = fromHome(st, m, home) && st.board[m.from].lowercaseChar() != 'p'
     private fun takenSq(m: Move) = if (m.flag == 'e') (m.from and 7.inv()) or (m.to and 7) else m.to
 
     /* ---------- the kinds of answers ---------- */
@@ -246,14 +250,17 @@ object MistakeFinder {
         lateinit var ref: SfScore; lateinit var aft: SfScore; var best: String? = null
         var loss = 0.0; var cls = 0
         var exp: List<Pair<String, Double>> = emptyList()
+        var ev: Map<String, SfScore> = emptyMap()   // each move looked at — its judgement (the deep one, if 2c gave it)
+        var deep = false; var gone = false
     }
     private class Good(val uci: String, val p: Double, val cls: Int, val loss: Double, val sc: SfScore) {
         var dev = false; var grab = false; var tactic: List<String>? = null; var mate: Int? = null; var save = false
         fun alt() = MkAlt(uci, p, cls, loss, dev, grab, tactic, mate, save)
     }
 
-    /** The mistakes of colour in a game, at the level (findMistakes): in the order of the game; tick(0…1) — how far. */
-    suspend fun findMistakes(e: Engines, plies: List<Ply>, colour: Char, level: Int, oppo: Int? = null, tick: (Double) -> Unit = {}): List<MkFound> = coroutineScope {
+    /** The mistakes of colour in a game, at the level (findMistakes): in the order of the game; skip — the plies not judged
+     *  (the tricky moves: findTricky, v156); tick(0…1) — how far. */
+    suspend fun findMistakes(e: Engines, plies: List<Ply>, colour: Char, level: Int, oppo: Int? = null, skip: Set<Int> = emptySet(), tick: (Double) -> Unit = {}): List<MkFound> = coroutineScope {
         if (plies.isEmpty()) return@coroutineScope emptyList()
         val mine = mutableListOf<Mine>()
         var home = homeSquares(Chess.parseFEN(plies[0].fen))
@@ -277,16 +284,37 @@ object MistakeFinder {
         val bad = mutableListOf<Mine>(); val idle = mutableListOf<Mine>()
         for (x in mine) {
             x.loss = Sf.lossOf(x.ref, x.aft, colour); x.cls = Sf.classOf(x.loss)
-            if (Sf.goodTo(x.cls) != null && x.p.uci != x.best) (if (cpFor(x.aft, colour) >= IDLE_CP) idle else bad) += x
+            // a tricky move — no mistake at all (2b)
+            if (Sf.goodTo(x.cls) != null && x.p.uci != x.best && x.p.ply !in skip) (if (cpFor(x.aft, colour) >= IDLE_CP) idle else bad) += x
         }
-        val idles = idle.map { x -> MkFound(x.p.ply, x.p.uci, x.cls, x.loss, IDLE, 0.0, 0.0, null, "i", emptyList()) }
-        if (bad.isEmpty()) { tick(1.0); return@coroutineScope idles }
+        fun idleOf(x: Mine) = MkFound(x.p.ply, x.p.uci, x.cls, x.loss, IDLE, 0.0, 0.0, null, "i", emptyList())
+        if (bad.isEmpty()) { tick(1.0); return@coroutineScope idle.map(::idleOf) }
         // 2. Maia at the level; 3. Stockfish on the moves expected
         val res = e.maia(bad.map { x -> Ask(x.p.fen, x.p.prior, level, oppo ?: level) })
         bad.forEachIndexed { i, x -> x.exp = withBest(res[i], x.best) }
         val kids = bad.flatMap { x -> x.exp.filter { it.first != x.p.uci }.map { (u) -> fenAfter(x.state, u) } }.distinct()
         done = 0
-        val kidEv = kids.map { f -> async { f to e.sf(f).score.also { tick(0.5 + 0.4 * ++done / max(1, kids.size)) } } }.awaitAll().toMap()
+        val kidEv = kids.map { f -> async { f to e.sf(f).score.also { tick(0.5 + 0.2 * ++done / max(1, kids.size)) } } }.awaitAll().toMap()
+        for (x in bad) x.ev = x.exp.filter { it.first != x.p.uci }.associate { (u) -> u to kidEv.getValue(fenAfter(x.state, u)) }
+        // 2c. the deeper check (v156): the move played, the moves that pass as good answers, the best — side by side
+        done = 0
+        bad.map { x -> async {
+            val lim = Sf.goodTo(x.cls)!!
+            val ucis = (listOfNotNull(x.p.uci, x.best) + x.exp.filter { (u) -> u != x.p.uci && (u == x.best || Sf.lossOf(x.ref, x.ev.getValue(u), colour) <= lim) }.map { it.first }).distinct()
+            val d = e.deep(x.p.fen, ucis)
+            if (d != null) tick(0.7 + 0.2 * ++done / bad.size)
+            val aft = d?.get(x.p.uci) ?: return@async   // no deep answer for the move played: as it was
+            var ref: SfScore? = null; var best: String? = null   // the best of them (the first of equals)
+            for (u in ucis) { val sc = d[u] ?: continue; if (ref == null || Sf.lossOf(sc, ref, colour) > 0) { ref = sc; best = u } }
+            x.ref = ref!!; x.aft = aft; x.best = best
+            x.loss = Sf.lossOf(x.ref, x.aft, colour); x.cls = Sf.classOf(x.loss)
+            x.ev = ucis.filter { it != x.p.uci }.mapNotNull { u -> (d[u] ?: x.ev[u])?.let { u to it } }.toMap()   // the rest — not good answers (4)
+            x.deep = true
+            x.gone = Sf.goodTo(x.cls) == null || x.p.uci == x.best
+            if (!x.gone && cpFor(x.aft, colour) >= IDLE_CP) { x.gone = true; synchronized(idle) { idle += x } }
+        } }.awaitAll()
+        bad.removeAll { it.gone }
+        val idles = idle.sortedBy { it.p.ply }.map(::idleOf)
         // 4. the good answers, the themes
         val out = mutableListOf<MkFound>()
         for (x in bad) {
@@ -294,12 +322,12 @@ object MistakeFinder {
             val good = mutableListOf<Good>()
             for ((u, q) in x.exp) {
                 if (u == x.p.uci) continue
-                val sc = kidEv.getValue(fenAfter(x.state, u)); val l = Sf.lossOf(x.ref, sc, colour)
+                val sc = x.ev[u] ?: continue; val l = Sf.lossOf(x.ref, sc, colour)
                 if (l <= lim || u == x.best) good += Good(u, q, if (u == x.best) 0 else Sf.classOf(l), l, sc)
             }
             val avoid = good.sumOf { it.p }
             val pPlayed = x.exp.firstOrNull { it.first == x.p.uci }?.second
-            for (g in good) g.dev = fromHome(x.state, Chess.findMove(x.state, g.uci)!!, x.home)
+            for (g in good) g.dev = developing(x.state, Chess.findMove(x.state, g.uci)!!, x.home)   // v156: not a pawn
             var theme = NOT_OURS; var alts: List<Good> = good
             if (avoid > AVOID) {
                 val grab = if (grabs(e, x.state, colour, listOf(x.p.uci)).isNotEmpty()) emptySet() else grabs(e, x.state, colour, good.map { it.uci })
@@ -320,7 +348,8 @@ object MistakeFinder {
                 if (theme == UNCLASSIFIED) {
                     val dev = good.filter { it.dev }
                     if (dev.sumOf { it.p } > AVOID) {
-                        theme = if (!fromHome(x.state, x.m, x.home)) (if (x.p.ply / 2 + 1 <= OPENING_MOVES) DEV_OPENING else DEV) else BAD_DEV
+                        // a pawn played (even from its square) or not from the start — too little developed (v156)
+                        theme = if (!developing(x.state, x.m, x.home)) (if (x.p.ply / 2 + 1 <= OPENING_MOVES) DEV_OPENING else DEV) else BAD_DEV
                         alts = dev
                     }
                 }
@@ -338,7 +367,7 @@ object MistakeFinder {
             val next = left.mapIndexed { i, (o, x) -> async {
                 val lim = Sf.goodTo(x.cls)!!
                 val good = withBest(r[i], x.best).filter { it.first != x.p.uci }.map { (u, q) -> async {
-                    val l = Sf.lossOf(x.ref, e.sf(fenAfter(x.state, u)).score, colour)
+                    val l = Sf.lossOf(x.ref, (if (x.deep) x.ev[u] else null) ?: e.sf(fenAfter(x.state, u)).score, colour)
                     if (l <= lim || u == x.best) MkAlt(u, q, if (u == x.best) 0 else Sf.classOf(l), l) else null
                 } }.awaitAll().filterNotNull()
                 val share = good.sumOf { it.p }
@@ -495,8 +524,9 @@ data class GameMistakesRec(
 
 object GameMistakes {
     const val FILE = "mistakes.json"
-    /** The analysis's version (the site's MK_V): one kept from an earlier version counts as not analysed. */
-    const val V = 9
+    /** The analysis's version (the site's MK_V): one kept from an earlier version counts as not analysed (10 —
+     *  development by pieces only, a tricky move no mistake, each mistake checked deeper: v156). */
+    const val V = 10
     /** The level the child's mistakes are looked at (the site's MK_LEVEL, for now). */
     const val LEVEL = 800
     private val J = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
@@ -516,16 +546,18 @@ object GameMistakes {
     fun encode(all: Map<String, Map<String, GameMistakesRec>>): String = J.encodeToString(SER, all)
 
     /** A finished game analysed (countMistakes): for each side looked at (sides — the child's), at its level, the
-     *  mistakes, the good moves, the tricky ones; then Stockfish on every position. tick(0…1) — how far. */
+     *  tricky moves (first: no mistakes, those — v156), the mistakes, the good moves; then Stockfish on every position.
+     *  tick(0…1) — how far. */
     suspend fun count(e: MistakeFinder.Engines, moves: List<String>, sides: List<Char>, lvs: Map<Char, Int>, mine: Char?, now: () -> Long = System::currentTimeMillis, tick: (Double) -> Unit = {}): GameMistakesRec {
         val plies = MistakeFinder.pliesOf(moves)
         val x = mutableListOf<MkFound>(); val ok = mutableListOf<GoodMove>(); val tr = mutableListOf<TrickyMove>()
         for ((i, c) in sides.withIndex()) {
             val lv = lvs[c] ?: LEVEL
             fun tk(a: Double, b: Double): (Double) -> Unit = { g -> tick((i + a + (b - a) * g) / sides.size) }
-            x += MistakeFinder.findMistakes(e, plies, c, lv, tick = tk(0.0, 0.45))
-            ok += MistakeFinder.findGood(e, plies, c, lv, tick = tk(0.45, 0.7))
-            tr += MistakeFinder.findTricky(e, plies, c, lv, tick = tk(0.7, 1.0))
+            val t = MistakeFinder.findTricky(e, plies, c, lv, tick = tk(0.0, 0.3))
+            tr += t
+            x += MistakeFinder.findMistakes(e, plies, c, lv, skip = t.map { it.ply }.toSet(), tick = tk(0.3, 0.8))
+            ok += MistakeFinder.findGood(e, plies, c, lv, tick = tk(0.8, 1.0))
         }
         // the thermometer: every position of the game (most already judged above)
         var last = Chess.parseFEN(Chess.START)

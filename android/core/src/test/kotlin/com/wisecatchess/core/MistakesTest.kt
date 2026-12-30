@@ -47,7 +47,7 @@ class MistakesTest {
         val acc = """{"players":[{"id":"p1","name":"m","mistakeShare":36,"mbook":${fx.messy}},{"id":"p2","name":"n"}]}"""
         val f = familyFromAccount(acc)
         assertEquals(36, f.players[0].mistakeShare)
-        assertEquals(fx.cleaned, Mistakes.items(f.players[0]))
+        assertEquals(fx.cleaned, Mistakes.clean(f.players[0].mbook))
         assertEquals(emptyList<MbookItem>(), Mistakes.items(f.players[1]))
         val back = AccountJson.parseToJsonElement(familyToAccount(f, acc)).jsonObject["players"]!!.jsonArray
         val b0 = back[0].jsonObject["mbook"]!!.jsonArray
@@ -81,7 +81,7 @@ class MistakesTest {
     }
 
     @Test fun pickByWeightNeverTheLastOne() {
-        val items = fx.cleaned // lrn: gaaa9 0, gaaa2 0, g_out1 3, gaaa3 0, gaaa1 1
+        val items = fx.cleaned.filter { it.theme in Mistakes.THEMES } // lrn: gaaa9 0, gaaa2 0, g_out1 3, gaaa3 0, gaaa1 1
         val rnd = Random(11); val n = 20000; val c = HashMap<String, Int>()
         repeat(n) { val x = Mistakes.pick(items, "gaaa9:2", rnd)!!; c[x.id] = (c[x.id] ?: 0) + 1 }
         assertNull(c["gaaa9:2"])
@@ -116,8 +116,8 @@ class MistakesTest {
             games = mutableListOf(GameRecord("gaaa1", t0 = 1, t = 2, m = "e2e4"), GameRecord("gaaa3", t0 = 1, t = 2, m = "e2e4"))
         }
         Games.delete(p, "gaaa1")
-        assertTrue(Mistakes.items(p).none { it.gid == "gaaa1" })
-        assertEquals(fx.cleaned.size - 1, Mistakes.items(p).size)
+        assertTrue(Mistakes.clean(p.mbook).none { it.gid == "gaaa1" })
+        assertEquals(fx.cleaned.size - 1, Mistakes.clean(p.mbook).size)
         // the last ones gone — no book at all (the site: no mbook)
         p.mbook = JsonArray(fx.messy.filter { (it as? JsonObject)?.get("gid")?.jsonPrimitive?.content == "gaaa3" })
         Games.delete(p, "gaaa3")
@@ -143,5 +143,12 @@ class MistakesTest {
         assertEquals(listOf("?", "?", "?!", "?!", "?", "?", "??"), (0..6).map(Mistakes::mark))
         assertEquals(listOf("1.", "1…", "12.", "12…"), listOf(0, 1, 22, 23).map(Mistakes::moveNo))
         assertTrue(Mistakes.THEMES.none { it == 6 || it == 7 })
+        assertEquals(listOf(6, 7), Mistakes.ASIDE)
+        // the aside folders (v156): kept in the book, apart — not among all (our themes), each its own folder; idle — not kept
+        val p = Player(id = "p1", name = "m").apply { mbook = fx.messy }
+        assertTrue(Mistakes.items(p).none { it.theme == 6 || it.theme == 7 })
+        assertEquals(setOf("gaaa4:1", "gaab1:3"), Mistakes.aside(p).map { it.id }.toSet())
+        assertEquals(listOf("gaab1:3"), Mistakes.items(p, 7).map { it.id })
+        assertTrue(fx.cleaned.none { it.theme == 9 })
     }
 }
