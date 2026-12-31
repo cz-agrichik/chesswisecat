@@ -156,6 +156,36 @@ const Engines = (function () {
     return job;
   }
 
+  /** The n best moves of a position, each with its line (MultiPV n; CONFIG.game.sfMs / sfDepth or opt): [{ uci, score }],
+      the best first — score from White's side, as search says it (the position's judgement if that move is played,
+      a mate counted from here). Fewer than n — as many as there are legal moves. On the analysis's workers. */
+  async function top(fen, n = 2, opt) {
+    const w = analysePool().reduce((a, b) => (b.wait < a.wait ? b : a));
+    w.wait++;
+    try { return await searchTop(await w.u, fen, n, opt); } finally { w.wait--; }
+  }
+  function searchTop(u, fen, n, opt = {}) {
+    const turn = fen.split(' ')[1] === 'b' ? 'b' : 'w', other = turn === 'w' ? 'b' : 'w';
+    const job = u.chain.then(() => {
+      const lines = new Map();   // multipv index → the last exact line
+      const done = u.until(/^bestmove/, l => {
+        const m = / multipv (\d+) score (cp|mate) (-?\d+)( (lower|upper)bound)?.* pv (\S+)/.exec(l);
+        if (m && !m[4]) lines.set(+m[1], { uci: m[6], kind: m[2], v: +m[3] });
+      });
+      u.send(`setoption name MultiPV value ${n}`);
+      u.send('position fen ' + fen);
+      u.send(`go depth ${opt.depth || CONFIG.game.sfDepth} movetime ${opt.ms || CONFIG.game.sfMs}`);
+      return done.then(() => {
+        u.send('setoption name MultiPV value 1');
+        return [...lines.entries()].sort((a, b) => a[0] - b[0]).map(([, s]) => ({ uci: s.uci,
+          score: s.kind === 'cp' ? { cp: turn === 'w' ? s.v : -s.v } : { mate: Math.abs(s.v), win: s.v > 0 ? turn : other } }))
+          .filter(x => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(x.uci));
+      });
+    });
+    u.chain = job.catch(() => {});
+    return job;
+  }
+
   /** The balance of a position, from White's side: { cp } (centipawns) or { mate: moves, win: 'w' | 'b' }
       (mate: 0 — already mated). Searches go one after another. */
   function evaluate(fen) {
@@ -203,5 +233,5 @@ const Engines = (function () {
   /** The child's mistakes and their kinds (src/level/mistakes.js, an ES module: the rules of tools/maia_mistakes.py). */
   const mistakes = () => import(abs('src/level/mistakes.js'));
 
-  return { load, ask, evaluate, newGame, loadMaia, predictBatch, levelSearch, analyse, deep, mistakes };
+  return { load, ask, evaluate, newGame, loadMaia, predictBatch, levelSearch, analyse, deep, top, mistakes };
 })();

@@ -444,10 +444,17 @@
 - **v158 — в томе «Ошибок» под доской «♞ Эта позиция на Lichess» и «⚖️ Апеллировать»** (src/app/mistakes.js
   appealOf / dismiss; Engines.analyse и deep — с временем `{ ms, depth }`, CONFIG.game.appealMs 5000): Stockfish 5 с,
   не ошибка — в тему 10. **v159 — третья серая папка «Обжалованные ошибки»** (тема 10: core Mistakes.kt — принять 10,
-  при addGame оставлять обжалованную; в томе — без «Играть» и «Апеллировать», вместо «исправлено» — mkAppealedSub).
+  при addGame оставлять обжалованную; в томе — без «Играть» и «Апеллировать», вместо «исправлено» — mkAppealedSub). **v160** — «Апеллировать» и в папке
+  «не нашего уровня» (тема 7 → 10).
   В приложении — app/MistakesScreen.kt (том) и app/Stockfish.kt (время поиска); тексты mkAppeal, mkAppealing,
   mkAppealWon, mkAppealLost, mkAppealFail, mkAppealedNote, mkAppealedSub и третье имя в mkAsideNames — в KEYS
   tools/export-texts.js. ⚠️ совместимость: тема 10 в `mbook` (docs/DATA.md).
+- **v161 — в томе «Ошибок» «👀 Лучший ответ соперника»** (src/app/mistakes.js reply.onclick: позиция после ошибки,
+  ошибка — последний ход, Engines.analyse → стрелка 'solution' и подпись mkReplyCap; ещё раз — назад). **Тема 11
+  «Недооценили ответ соперника»** (level/mistakes.js MISSED_REPLY, REPLY_CP 100; Engines.top — MultiPV 2): в приложении —
+  core Mistakes.kt принять 11 (как MB_THEMES сайта) и поставить в ORDER после мата; тома — app/MistakesScreen.kt.
+  Тексты mkReply, mkReplyBack, mkReplyThinking, mkReplyCap, mkReplyNone — в KEYS tools/export-texts.js; mkThemes стал из
+  12 имён (10 — «Обжалованная ошибка», 11 — новая тема). ⚠️ совместимость: тема 11 в `mbook` (docs/DATA.md).
 
 Не отставание, но заметить при следующей работе над взрослой редакцией: по-испански её свои реплики (android/i18n-adult/es.js)
 на usted, а общие тексты сайта — на tú («Tu rating de partidas»), на экране это вперемешку.

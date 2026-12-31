@@ -67,7 +67,7 @@
   // lessons, not counted on the tile; idle ones (9) — not kept
   // and (v159) «Обжалованные» (10): an appeal won — Stockfish, looking longer, says the move is not a mistake at all;
   // only to look at (nothing to play), kept through a new analysis of the game
-  const ORDER = [8, 0, 1, 2, 3, 4, 5], ASIDE = [6, 7, 10];
+  const ORDER = [8, 0, 1, 2, 3, 4, 5, 11], ASIDE = [6, 7, 10];
   const themed = th => ORDER.includes(th), kept = th => themed(th) || ASIDE.includes(th);
   /** A volume's name: a theme's, or an aside folder's (mkAsideNames). */
   const volName = th => (ASIDE.includes(th) ? T.t('mkAsideNames')[ASIDE.indexOf(th)] : T.t('mkThemes')[th]);
@@ -224,7 +224,7 @@
     const el = h(`<section class="page mktheme"><button class="linkbtn mkback" data-back></button><h1></h1>
       <div class="mkall"><button class="btn" data-play></button><small class="muted"></small></div>
       <div class="mklook"><div class="mkboard"><div id="board"></div><p class="mkcap muted"></p>
-        <div class="mkacts"><a class="mkli" target="_blank" rel="noopener"></a><button class="btn small ghost" data-appeal></button></div>
+        <div class="mkacts"><a class="mkli" target="_blank" rel="noopener"></a><button class="btn small ghost" data-reply></button><button class="btn small ghost" data-appeal></button></div>
         <p class="mkappres" hidden></p></div><div class="card mklist"></div></div></section>`);
     el.querySelector('[data-back]').textContent = `← ${T.t('mkSection')}`;
     el.querySelector('[data-back]').onclick = () => App.go('mistakes');
@@ -239,22 +239,45 @@
     look = new BoardController(el.querySelector('#board'));
     const list = el.querySelector('.mklist'), cap = el.querySelector('.mkcap');
     const li = el.querySelector('.mkli'), appeal = el.querySelector('[data-appeal]'), res = el.querySelector('.mkappres');
-    let shown = null;
+    const reply = el.querySelector('[data-reply]'), replies = new Map();   // item id → Stockfish's best reply (uci | null)
+    let shown = null, replyOn = false;
     const df = new Intl.DateTimeFormat(T.locale(), { day: 'numeric', month: 'short' });
     const show = it => {
       const st = ChessCore.parseFEN(it.fen), mv = ChessCore.findMove(st, it.uci);
-      look.setPosition(st, st.turn);
+      look.setPosition(st, st.turn); look.setLastMove(null);
       if (mv) look.showArrow(mv.from, mv.to, 'bad');
+      replyOn = false; reply.disabled = false; reply.textContent = `👀 ${T.t('mkReply')}`;
       for (const u of it.alts) { const m = ChessCore.findMove(st, u); if (m) look.showArrow(m.from, m.to, 'alt'); }
       cap.textContent = T.t('mkLookCap');
       list.querySelectorAll('.mkitem').forEach(r => r.classList.toggle('on', r.dataset.id === it.id));
       // the position on Lichess's analysis board (from the side that moved), as the game viewer
       li.href = `https://lichess.org/analysis/standard/${encodeURI(it.fen.replace(/ /g, '_'))}?color=${st.turn === 'w' ? 'white' : 'black'}`;
       li.textContent = `♞ ${T.t('gvLichess')} ↗`;
-      // «Апеллировать»: not in the folder «не ошибка на нашем уровне» (already not one)
+      // «Апеллировать»: in every folder but «Обжалованные» (v160: «не нашего уровня» too — won, it goes to «Обжалованные»)
       shown = it;
-      appeal.hidden = it.theme === 7 || it.theme === 10; appeal.disabled = false; appeal.textContent = `⚖️ ${T.t('mkAppeal')}`;
+      appeal.hidden = it.theme === 10; appeal.disabled = false; appeal.textContent = `⚖️ ${T.t('mkAppeal')}`;
       res.hidden = true; res.className = 'mkappres';
+    };
+    // «Лучший ответ соперника»: the position after the mistake, the mistake as the last move, Stockfish's best reply —
+    // an arrow; again — back to the mistake
+    reply.onclick = async () => {
+      const it = shown; if (!it) return;
+      if (replyOn) { show(it); return; }
+      const st = ChessCore.parseFEN(it.fen), mv = ChessCore.findMove(st, it.uci); if (!mv) return;
+      const after = ChessCore.make(st, mv);
+      if (!replies.has(it.id)) {
+        reply.disabled = true; reply.textContent = `⏳ ${T.t('mkReplyThinking')}`;
+        let best = null;
+        try { best = (await Engines.analyse(ChessCore.toFEN(after))).best; } catch (e) { console.warn('mistakes: reply', e); }
+        replies.set(it.id, best);
+        if (shown !== it || !el.isConnected) return;
+      }
+      const best = replies.get(it.id), rm = best && ChessCore.findMove(after, best);
+      look.setPosition(after, st.turn); look.setLastMove(mv);
+      if (rm) look.showArrow(rm.from, rm.to, 'solution');
+      const no = k => `${Math.floor(k / 2) + 1}${k % 2 ? '…' : '.'}`;
+      cap.textContent = rm ? T.t('mkReplyCap', no(it.ply) + sanOf(st, it.uci), no(it.ply + 1) + sanOf(after, best)) : T.t('mkReplyNone');
+      replyOn = true; reply.disabled = false; reply.textContent = `↩ ${T.t('mkReplyBack')}`;
     };
     appeal.onclick = async () => {
       const it = shown; if (!it) return;

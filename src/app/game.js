@@ -561,7 +561,7 @@
       // the tricky moves first: no mistakes, those (level/mistakes.js 2b)
       const t = await M.findTricky({ core: ChessCore, sf: sfFor, maia, plies, colour: c, level: lv, onTick: tk(0, 0.3) });
       tr.push(...t);
-      x.push(...await M.findMistakes({ core: ChessCore, sf: sfFor, maia, deep, plies, colour: c, level: lv, skip: t.map(e => e.ply), onTick: tk(0.3, 0.8) }));
+      x.push(...await M.findMistakes({ core: ChessCore, sf: sfFor, maia, deep, top: f => Engines.top(f, 2).catch(() => null), plies, colour: c, level: lv, skip: t.map(e => e.ply), onTick: tk(0.3, 0.8) }));
       ok.push(...await M.findGood({ core: ChessCore, sf: sfFor, maia, plies, colour: c, level: lv, onTick: tk(0.8, 1) }));
     }
     const byPly = (a, b) => a.ply - b.ply;

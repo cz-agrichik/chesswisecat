@@ -5,6 +5,8 @@
    - deep(fen, ucis) → Map uci → score — a deeper Stockfish on those moves of a position, side by side (one search, ≈ 2 s:
      engines.js deep), each the judgement of the position after it (as sf of it would say); optional — none, no check;
    - maia(inputs) → [{ moves: Map uci → share, the most common first }] — Maia, inputs [{ fen, priorFens, selfElo, oppoElo }];
+   - top(fen) → [{ uci, score }] — Stockfish's two best moves of a position, the best first (engines.js top; v161);
+     optional — none, no «недооценили ответ соперника»;
    - core — ChessCore (src/core/chess.js): parseFEN, toFEN, findMove, make, status.
    A ply (as app/game.js pliesOf gives it): { ply, color, fen — the position before, prior — up to 7 before it, uci }.
 
@@ -31,8 +33,10 @@
       order — the first that fits: «зевок фигуры» (Stockfish's best reply to the move takes a piece or a pawn of ours and
       wins material, our best reply does not win it back; the answers — moves of exactly the piece taken there),
       «не поставили мат», «не воспользовались висячей фигурой», «простая материальная
-      тактика», «активность фигур (в дебюте)», «неудачное развитие фигур»; none — unclassified (grey, all the good
-      answers). A theme by more than RED of the level — red, else yellow.
+      тактика», «активность фигур (в дебюте)», «неудачное развитие фигур»; then (v161) «недооценили ответ соперника»:
+      after the move Stockfish's best reply beats its second best by more than REPLY_CP centipawns (for the opponent,
+      within ±1000, a mate — ±1000) — there was one strong answer the move did not see (the answers — all the good
+      ones); none — unclassified (grey, all the good answers). A theme by more than RED of the level — red, else yellow.
       Development (v156): the answers — moves of a piece (not a pawn: the king — castling — is a piece) from the square
       it has stood on since the start; the move played a pawn's (even from its own square) or not from the start at all —
       «активность фигур» (too little developed), a piece's from the start — «неудачное развитие».
@@ -56,10 +60,14 @@ export const MARKS = ['', '', '?!', '?!', '?', '?', '??'];
 /** The themes (their order — the order of the lists); the words — the site's dictionaries (mkThemes, by index). */
 // The numbers are kept (stored and synced: the mistakes' book, the history), so the blunder — added later — is 8, though
 // checked and listed first (ORDER).
-export const DEV_OPENING = 0, DEV = 1, BAD_DEV = 2, HANGING = 3, TACTIC = 4, MATE = 5, UNCLASSIFIED = 6, NOT_OURS = 7, BLUNDER = 8, IDLE = 9;
+// 10 — «Обжалованные» (the book's own folder: app/mistakes.js), never given here; 11 — «недооценили ответ соперника» (v161)
+export const DEV_OPENING = 0, DEV = 1, BAD_DEV = 2, HANGING = 3, TACTIC = 4, MATE = 5, UNCLASSIFIED = 6, NOT_OURS = 7, BLUNDER = 8, IDLE = 9,
+  MISSED_REPLY = 11;
+/** «Недооценили ответ соперника»: the best reply beats the second best by more than this (centipawns). */
+export const REPLY_CP = 100;
 export const IDLE_CP = 600;   // «праздная ошибка»: still +6 pawns or more after it
 /** The themes in the order of the lists (not «без темы», not «не ошибки на нашем уровне»). */
-export const ORDER = [BLUNDER, DEV_OPENING, DEV, BAD_DEV, HANGING, TACTIC, MATE];
+export const ORDER = [BLUNDER, DEV_OPENING, DEV, BAD_DEV, HANGING, TACTIC, MATE, MISSED_REPLY];
 export const RARE = 0.3, VERY = 0.1, TRICK_CP = 60, BEAT_CP = 10;
 /** «Не ошибка на нашем уровне»: tried again at the level + UP_STEP, + 2·UP_STEP… up to UP_TOP. */
 export const UP_STEP = 200, UP_TOP = 2600;
@@ -197,7 +205,7 @@ async function tactics(core, sf, state, c, ucis) {
     alts: [{ uci, p, cls, loss, dev, grab, tactic: [ucis] | null, mate: n | null }] }], in the order of the game.
     skip — the plies not judged (the tricky moves: findTricky); deep — the deeper check (2c; none — not checked).
     onTick(f) — how far, 0…1. */
-export async function findMistakes({ core, sf, maia, deep, plies, colour, level, oppo, skip, onTick }) {
+export async function findMistakes({ core, sf, maia, deep, top, plies, colour, level, oppo, skip, onTick }) {
   const tick = onTick || (() => {});
   const skipped = new Set(skip || []);
   if (!plies.length) return [];
@@ -301,6 +309,11 @@ export async function findMistakes({ core, sf, maia, deep, plies, colour, level,
           theme = !developing(x.state, x.m, x.home) ? (Math.floor(x.p.ply / 2) + 1 <= OPENING_MOVES ? DEV_OPENING : DEV) : BAD_DEV;
           alts = dev;
         }
+      }
+      if (theme === UNCLASSIFIED && top) {
+        // «недооценили ответ соперника» (v161): one reply far above the rest — the move did not see it
+        const r = await top(x.after), opp = colour === 'w' ? 'b' : 'w';
+        if (r && r.length >= 2 && cpOf(r[0].score, opp) - cpOf(r[1].score, opp) > REPLY_CP) theme = MISSED_REPLY;
       }
     }
     const share = alts.reduce((a, g) => a + g.p, 0);

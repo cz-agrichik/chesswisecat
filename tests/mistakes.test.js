@@ -76,6 +76,21 @@ module.exports = {
       themes: (Progress.current().mbook || []).map(x => x.theme) }));
     assert(lost.cls === 'mkappres bad' && /^Stockfish подтверждает: это ошибка \(теряется \d+ % шансов\)\.$/.test(lost.text) && !lost.themes.includes(7), 'appeal lost: ' + JSON.stringify(lost));
     await shot(p, 'mistakes-appeal');
+    // «Лучший ответ соперника»: the position after 3.d3, 3.d3 as the last move, Stockfish's reply — an arrow and its name;
+    // again — back to the mistake
+    await p.click('[data-reply]');
+    await p.waitForFunction(() => /^После 3\.d3 лучший ответ соперника по Stockfish — 3…\S+ \(стрелка\)\.$/.test(document.querySelector('.mkcap').textContent), null, { timeout: 30000 });
+    const rp = await p.evaluate(() => ({ btn: document.querySelector('[data-reply]').textContent, sol: document.querySelectorAll('.mktheme .arrow.solution').length,
+      bad: document.querySelectorAll('.mktheme .arrow.bad').length, last: document.querySelectorAll('.mktheme .last').length }));
+    assert(rp.btn === '↩ Назад к ошибке' && rp.sol === 1 && rp.bad === 0 && rp.last === 2, 'the best reply: ' + JSON.stringify(rp));
+    await shot(p, 'mistakes-reply');
+    await p.click('[data-reply]');
+    const back = await p.evaluate(() => ({ btn: document.querySelector('[data-reply]').textContent, bad: document.querySelectorAll('.mktheme .arrow.bad').length,
+      sol: document.querySelectorAll('.mktheme .arrow.solution').length }));
+    assert(back.btn === '👀 Лучший ответ соперника' && back.bad === 1 && back.sol === 0, 'back to the mistake: ' + JSON.stringify(back));
+    // Stockfish's two best moves (engines.js top — for «недооценили ответ соперника»): two, the best first, each with a score
+    const t2 = await p.evaluate(() => Engines.top('rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', 2));
+    assert(t2.length === 2 && t2.every(x => /^[a-h][1-8][a-h][1-8]$/.test(x.uci) && x.score && (x.score.cp != null || x.score.mate != null)) && t2[0].uci !== t2[1].uci, 'top 2: ' + JSON.stringify(t2));
 
     // play the volume: Maia's 2…Qh4 is shown, then the child's turn; the header — the lesson (the same 40 stars)
     const pts0 = await p.evaluate(() => Progress.lessonOf(Progress.current()).pts);
@@ -208,6 +223,12 @@ module.exports = {
       App.mistakes.addGame(pl, g, [{ ply: it.ply, uci: it.uci, cls: it.cls, theme: 3, col: it.col, alts: it.alts.map(u => ({ uci: u })) }], it.lv);
       return Progress.current().mbook.find(x => x.id === it.id).theme; });
     assert(kept10 === 10, 'a new analysis keeps the appeal: ' + kept10);
+    // «не нашего уровня» can be appealed too (v160): the button is there, and only «Обжалованные» lacks it
+    const in7 = await p.evaluate(async () => { const pl = Progress.current(), it = pl.mbook.find(x => x.theme === 10);
+      it.theme = 7; it.ulv = 1800; Progress.save(); App.go('mktheme', 7); await new Promise(r => setTimeout(r, 300));
+      const b = document.querySelector('[data-appeal]'); const out = { hidden: b.hidden, text: b.textContent };
+      it.theme = 10; delete it.ulv; Progress.save(); return out; });
+    assert(!in7.hidden && in7.text === '⚖️ Апеллировать', 'appeal in «не нашего уровня»: ' + JSON.stringify(in7));
     // the game deleted — its mistakes go too
     await p.evaluate(id => { App.mistakes.removeGame(Progress.current(), id); }, gid);
     assert(await p.evaluate(() => !Progress.current().mbook), 'gone with the game');
