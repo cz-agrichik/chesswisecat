@@ -47,7 +47,7 @@ module.exports = {
     assert(vols.some(([th, name, sub]) => th === 3 && name === 'Не воспользовались висячей фигурой' && /^исправлено 0 из \d+$/.test(sub))
       && vols.every(([th]) => th < 6 || th === 8), 'the volumes — our themes only: ' + JSON.stringify(vols));
     // the aside folders: apart, under them (only when there are some); their names — a list kept whole (not one at random)
-    assert(await p.evaluate(() => JSON.stringify(Texts.t('mkAsideNames')) === JSON.stringify(['Ошибки без темы', 'Ошибки не нашего уровня'])), 'the folders\' names');
+    assert(await p.evaluate(() => JSON.stringify(Texts.t('mkAsideNames')) === JSON.stringify(['Ошибки без темы', 'Ошибки не нашего уровня', 'Обжалованные ошибки'])), 'the folders\' names');
     const asideVols = await p.evaluate(() => ({ shown: !document.querySelector('.mkaside').hidden, h: document.querySelector('.mkaside-h').textContent,
       vols: [...document.querySelectorAll('.mkaside .mkvol.aside')].map(b => [+b.dataset.theme, b.querySelector('b').textContent]) }));
     assert(asideVols.shown === !!aside.length && asideVols.vols.every(([th, n]) => (th === 6 && n === 'Ошибки без темы') || (th === 7 && n === 'Ошибки не нашего уровня'))
@@ -64,6 +64,18 @@ module.exports = {
     assert(lookAt.h1 === 'Не воспользовались висячей фигурой' && lookAt.items >= 1 && /^3\.d3\?+ Лучше было: ♘xh4.* Из партии с Майей 800, .* ○○○○○ ещё не пробовали$/.test(lookAt.first) && lookAt.state === 'mklv new'
       && lookAt.bad === 1 && lookAt.alt >= 1 && lookAt.play === '▶ Играть эту тему', 'the volume: ' + JSON.stringify(lookAt));
     await shot(p, 'mistakes-theme');
+    // the position on Lichess's analysis board, and «Апеллировать»: Stockfish looks 5 s — 3.d3 stays a mistake
+    const li = await p.evaluate(() => { const a = document.querySelector('.mkacts .mkli'), b = document.querySelector('[data-appeal]');
+      return { href: a.href, text: a.textContent, target: a.target, btn: b.textContent, hidden: b.hidden }; });
+    assert(/^https:\/\/lichess\.org\/analysis\/standard\/rnb1kbnr\/pppp1ppp\/.+_w_.+\?color=white$/.test(li.href) && li.text === '♞ Эта позиция на Lichess ↗'
+      && li.target === '_blank' && li.btn === '⚖️ Апеллировать' && !li.hidden, 'the link and the appeal: ' + JSON.stringify(li));
+    await p.click('[data-appeal]');
+    assert(/^⏳ Stockfish смотрит 5 с…$/.test(await p.textContent('[data-appeal]')) && await p.$eval('[data-appeal]', b => b.disabled), 'the appeal — 5 s of Stockfish');
+    await p.waitForSelector('.mkappres:not([hidden])', { timeout: 30000 });
+    const lost = await p.evaluate(() => ({ cls: document.querySelector('.mkappres').className, text: document.querySelector('.mkappres').textContent,
+      themes: (Progress.current().mbook || []).map(x => x.theme) }));
+    assert(lost.cls === 'mkappres bad' && /^Stockfish подтверждает: это ошибка \(теряется \d+ % шансов\)\.$/.test(lost.text) && !lost.themes.includes(7), 'appeal lost: ' + JSON.stringify(lost));
+    await shot(p, 'mistakes-appeal');
 
     // play the volume: Maia's 2…Qh4 is shown, then the child's turn; the header — the lesson (the same 40 stars)
     const pts0 = await p.evaluate(() => Progress.lessonOf(Progress.current()).pts);
@@ -172,6 +184,30 @@ module.exports = {
     await p.evaluate(() => App.go('home'));
     const kept = await p.evaluate(() => { const pl = Progress.current(); return [pl.mistakeShare, Progress._sync.sanitize(pl.id, JSON.parse(JSON.stringify(pl))).mistakeShare]; });
     assert(kept.join() === '100,100', 'the share kept and synced: ' + kept);
+    // an appeal won (Stockfish's best is the move of the game): the mistake goes to the third grey folder «Обжалованные
+    // ошибки» (theme 10) — only to look at; a new analysis of the game keeps it there
+    await p.evaluate(() => App.go('mktheme', 3)); await p.waitForSelector('.mktheme [data-appeal]');
+    await p.evaluate(() => { window.__an = Engines.analyse; const u = App.mistakes.itemsOf(Progress.current()).find(x => x.theme === 3).uci;
+      Engines.analyse = async () => ({ score: { cp: 0 }, best: u }); });
+    await p.click('[data-appeal]');
+    await p.waitForSelector('.mkappres:not([hidden])', { timeout: 30000 });
+    const won = await p.evaluate(() => { Engines.analyse = window.__an; const pl = Progress.current();
+      return { cls: document.querySelector('.mkappres').className, text: document.querySelector('.mkappres').textContent, gone: !!document.querySelector('.mkitem.on.gone'),
+        hidden: document.querySelector('[data-appeal]').hidden, b10: (pl.mbook || []).filter(x => x.theme === 10).map(x => x.ulv), ours: App.mistakes.itemsOf(pl).filter(x => x.theme === 3).length }; });
+    assert(won.cls === 'mkappres ok' && /^Stockfish: это не ошибка \(теряется 0 % шансов\)\. Ход убран из ошибок — в папку «Обжалованные ошибки»\.$/.test(won.text)
+      && won.gone && won.hidden && won.b10.length >= 1 && won.b10.every(x => x === undefined) && won.ours === 0, 'appeal won: ' + JSON.stringify(won));
+    await p.evaluate(() => App.go('mistakes')); await p.waitForSelector('.mkaside:not([hidden]) .mkvol[data-theme="10"]');
+    const f10 = await p.evaluate(() => { const b = document.querySelector('.mkaside .mkvol[data-theme="10"]'); return { name: b.querySelector('b').textContent, sub: b.querySelector('small').textContent, bar: !!b.querySelector('.bar') }; });
+    await shot(p, 'mistakes-aside', true);
+    assert(f10.name === 'Обжалованные ошибки' && /^\d+ · Stockfish: не ошибки$/.test(f10.sub) && !f10.bar, 'the third grey folder: ' + JSON.stringify(f10));
+    await p.click('.mkvol[data-theme="10"]'); await p.waitForSelector('.mktheme .mkitem');
+    const in10 = await p.evaluate(() => ({ play: document.querySelector('[data-play]').hidden, appeal: document.querySelector('[data-appeal]').hidden,
+      row: document.querySelector('.mkitem').innerText.replace(/\s+/g, ' '), li: !!document.querySelector('.mkli').href }));
+    assert(in10.play && in10.appeal && /обжалована: Stockfish — не ошибка/.test(in10.row) && !/ещё не пробовали/.test(in10.row) && in10.li, 'inside it: ' + JSON.stringify(in10));
+    const kept10 = await p.evaluate(() => { const pl = Progress.current(), it = pl.mbook.find(x => x.theme === 10), g = pl.games.find(x => x.id === it.gid);
+      App.mistakes.addGame(pl, g, [{ ply: it.ply, uci: it.uci, cls: it.cls, theme: 3, col: it.col, alts: it.alts.map(u => ({ uci: u })) }], it.lv);
+      return Progress.current().mbook.find(x => x.id === it.id).theme; });
+    assert(kept10 === 10, 'a new analysis keeps the appeal: ' + kept10);
     // the game deleted — its mistakes go too
     await p.evaluate(id => { App.mistakes.removeGame(Progress.current(), id); }, gid);
     assert(await p.evaluate(() => !Progress.current().mbook), 'gone with the game');

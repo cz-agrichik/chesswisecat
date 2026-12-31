@@ -441,6 +441,13 @@
 - **v151 — паузы после ошибки: нет, 3, 5, 7, 10 с** (было нет, 2, 3, 5, 10; src/config.js `pauseOptions`). В
   приложении — `PAUSE_OPTIONS` в app/PlayersScreen.kt. Игроку с сохранённой паузой 2 с она остаётся,
   кнопка просто не подсвечена.
+- **v158 — в томе «Ошибок» под доской «♞ Эта позиция на Lichess» и «⚖️ Апеллировать»** (src/app/mistakes.js
+  appealOf / dismiss; Engines.analyse и deep — с временем `{ ms, depth }`, CONFIG.game.appealMs 5000): Stockfish 5 с,
+  не ошибка — в тему 10. **v159 — третья серая папка «Обжалованные ошибки»** (тема 10: core Mistakes.kt — принять 10,
+  при addGame оставлять обжалованную; в томе — без «Играть» и «Апеллировать», вместо «исправлено» — mkAppealedSub).
+  В приложении — app/MistakesScreen.kt (том) и app/Stockfish.kt (время поиска); тексты mkAppeal, mkAppealing,
+  mkAppealWon, mkAppealLost, mkAppealFail, mkAppealedNote, mkAppealedSub и третье имя в mkAsideNames — в KEYS
+  tools/export-texts.js. ⚠️ совместимость: тема 10 в `mbook` (docs/DATA.md).
 
 Не отставание, но заметить при следующей работе над взрослой редакцией: по-испански её свои реплики (android/i18n-adult/es.js)
 на usted, а общие тексты сайта — на tú («Tu rating de partidas»), на экране это вперемешку.

@@ -82,7 +82,7 @@ const Engines = (function () {
   }
 
   /** One search on a worker: the balance (as evaluate) and the best move (uci, or null — none: mate, stalemate). */
-  function search(u, fen) {
+  function search(u, fen, opt = {}) {
     const turn = fen.split(' ')[1] === 'b' ? 'b' : 'w', other = turn === 'w' ? 'b' : 'w';
     const job = u.chain.then(() => {
       let score = null;
@@ -91,7 +91,7 @@ const Engines = (function () {
         if (m && !m[3]) score = { kind: m[1], v: +m[2] };
       });
       u.send('position fen ' + fen);
-      u.send(`go depth ${CONFIG.game.sfDepth} movetime ${CONFIG.game.sfMs}`);
+      u.send(`go depth ${opt.depth || CONFIG.game.sfDepth} movetime ${opt.ms || CONFIG.game.sfMs}`);
       return done.then(line => {
         const b = /^bestmove (\S+)/.exec(line), best = b && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(b[1]) ? b[1] : null;
         if (!score) return { score: { cp: 0 }, best };
@@ -114,22 +114,23 @@ const Engines = (function () {
     }
     return apool;
   }
-  /** Stockfish on a position for the analysis: { score: { cp } | { mate, win }, best: uci | null }. */
-  async function analyse(fen) {
+  /** Stockfish on a position for the analysis: { score: { cp } | { mate, win }, best: uci | null }. opt — { ms, depth }
+      instead of CONFIG.game.sfMs / sfDepth (the appeal in «Ошибки»: a longer look). */
+  async function analyse(fen, opt) {
     const w = analysePool().reduce((a, b) => (b.wait < a.wait ? b : a));
     w.wait++;
-    try { return await search(await w.u, fen); } finally { w.wait--; }
+    try { return await search(await w.u, fen, opt); } finally { w.wait--; }
   }
   /** A deeper look at some moves of a position, side by side (level/mistakes.js 2c — each mistake checked): one search
       (CONFIG.game.sfDeepDepth plies or sfDeepMs) of only those moves (searchmoves), each a line of its own (MultiPV) →
       Map uci → the judgement of the position after it, from White's side, as a search of that position would say it
       (a mate counted from there: ours in n — n − 1 after our move). A move with no exact line — not in the map. */
-  async function deep(fen, ucis) {
+  async function deep(fen, ucis, opt) {
     const w = analysePool().reduce((a, b) => (b.wait < a.wait ? b : a));
     w.wait++;
-    try { return await searchMoves(await w.u, fen, ucis); } finally { w.wait--; }
+    try { return await searchMoves(await w.u, fen, ucis, opt); } finally { w.wait--; }
   }
-  function searchMoves(u, fen, ucis) {
+  function searchMoves(u, fen, ucis, opt = {}) {
     const turn = fen.split(' ')[1] === 'b' ? 'b' : 'w', other = turn === 'w' ? 'b' : 'w';
     const job = u.chain.then(() => {
       const lines = new Map();
@@ -139,7 +140,7 @@ const Engines = (function () {
       });
       u.send(`setoption name MultiPV value ${ucis.length}`);
       u.send('position fen ' + fen);
-      u.send(`go depth ${CONFIG.game.sfDeepDepth} movetime ${CONFIG.game.sfDeepMs} searchmoves ${ucis.join(' ')}`);   // searchmoves — last: it takes the rest
+      u.send(`go depth ${opt.depth || CONFIG.game.sfDeepDepth} movetime ${opt.ms || CONFIG.game.sfDeepMs} searchmoves ${ucis.join(' ')}`);   // searchmoves — last: it takes the rest
       return done.then(() => {
         u.send('setoption name MultiPV value 1');   // the worker's other searches — one line, as before
         const out = new Map();

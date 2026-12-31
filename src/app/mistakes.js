@@ -42,7 +42,7 @@
   }
   /** At which level a mistake is one (v157, said outright): found at — «уровень 800»; «не ошибка на нашем уровне» — from
       which level it is one («ошибка с уровня 1200»; none — «не ошибка и на 2600»). */
-  const lvText = it => (it.theme === 7 ? (it.ulv ? T.t('mkUpLevel', it.ulv) : T.t('mkUpNone')) : it.lv ? T.t('mkAtLevel', it.lv) : '');
+  const lvText = it => (it.theme === 10 ? T.t('mkAppealedNote') : it.theme === 7 ? (it.ulv ? T.t('mkUpLevel', it.ulv) : T.t('mkUpNone')) : it.lv ? T.t('mkAtLevel', it.lv) : '');
   const fromLv = (pl, it, fmt) => [fromText(pl, it, fmt), lvText(it)].filter(Boolean).join(' · ');
 
   /* ---------- the book ---------- */
@@ -65,7 +65,9 @@
   // poor development, a hanging piece, a tactic, a mate); and apart (v156) — «без темы» (6) and «не ошибка на нашем
   // уровне» (7): kept, a folder each under the themes, to look at or play there, not in «Играть мои ошибки», not in the
   // lessons, not counted on the tile; idle ones (9) — not kept
-  const ORDER = [8, 0, 1, 2, 3, 4, 5], ASIDE = [6, 7];
+  // and (v159) «Обжалованные» (10): an appeal won — Stockfish, looking longer, says the move is not a mistake at all;
+  // only to look at (nothing to play), kept through a new analysis of the game
+  const ORDER = [8, 0, 1, 2, 3, 4, 5], ASIDE = [6, 7, 10];
   const themed = th => ORDER.includes(th), kept = th => themed(th) || ASIDE.includes(th);
   /** A volume's name: a theme's, or an aside folder's (mkAsideNames). */
   const volName = th => (ASIDE.includes(th) ? T.t('mkAsideNames')[ASIDE.indexOf(th)] : T.t('mkThemes')[th]);
@@ -90,10 +92,11 @@
     for (const e of x) {
       if (e.ply >= fens.length - 1 || !kept(e.theme)) continue;
       const id = `${rec.id}:${e.ply}`, was = old[id] || {};
+      const appealed = was.theme === 10 && was.uci === e.uci;   // an appeal won stays won
       mine[id] = { id, gid: rec.id, ply: e.ply, fen0: e.ply ? fens[e.ply - 1] : null, opp: e.ply ? ms[e.ply - 1] : null, fen: fens[e.ply],
-        uci: e.uci, cls: e.cls, theme: e.theme, col: e.col, alts: e.alts.map(a => a.uci), lv, t: was.t || Date.now(),
+        uci: e.uci, cls: e.cls, theme: appealed ? 10 : e.theme, col: e.col, alts: e.alts.map(a => a.uci), lv, t: was.t || Date.now(),
         n: was.n || 0, ok: was.ok || 0, lrn: was.lrn || 0, s: was.s || null, last: was.last || 0,
-        v, ulv: e.theme === 7 && e.up ? e.up.lv || null : undefined };   // the analysis's version; from which level it is one
+        v, ulv: !appealed && e.theme === 7 && e.up ? e.up.lv || null : undefined };   // the analysis's version; from which level it is one
     }
     keep(pl, mine);
   }
@@ -117,6 +120,32 @@
     const mine = bookOf(pl), it = mine[id]; if (!it) return;
     it.n++; it.last = Date.now(); it.s = kind;
     if (kind === 'clean') { it.ok++; it.lrn = (it.lrn || 0) + 1; } else it.lrn = 0;
+    keep(pl, mine);
+  }
+  /** «Апеллировать»: Stockfish looks longer at the position (CONFIG.game.appealMs: half the whole position, half the
+      move of the game against Stockfish's best, side by side — Engines.deep) → { loss (win % lost), mistake }. Not a
+      mistake — the move is Stockfish's best, or it loses too little to be one (level/mistakes.js: goodTo of its class
+      is null, as the analysis decides). */
+  async function appealOf(it) {
+    const M = await Engines.mistakes(), half = { ms: Math.round(CONFIG.game.appealMs / 2), depth: 40 };
+    const c = it.fen.split(' ')[1] === 'b' ? 'b' : 'w';
+    const top = await Engines.analyse(it.fen, half);
+    if (top.best === it.uci) return { loss: 0, mistake: false };
+    const d = await Engines.deep(it.fen, [...new Set([it.uci, top.best].filter(Boolean))], half);
+    let after = d.get(it.uci);
+    if (!after) {   // no exact line of the move (a mate, say): the position after it, on its own
+      const st = ChessCore.parseFEN(it.fen), m = ChessCore.findMove(st, it.uci);
+      after = (await Engines.analyse(ChessCore.toFEN(ChessCore.make(st, m)), half)).score;
+    }
+    const ref = (top.best && d.get(top.best)) || top.score;
+    const loss = M.lossOf(ref, after, c);
+    return { loss, mistake: M.goodTo(M.classOf(loss)) != null };
+  }
+  /** An appeal won: the move goes to the folder «Обжалованные» (theme 10) — not played, not counted; a new
+      «Анализировать» of the game keeps it there (addGame). */
+  function dismiss(pl, id) {
+    const mine = bookOf(pl), it = mine[id]; if (!it) return;
+    it.theme = 10; delete it.ulv;
     keep(pl, mine);
   }
   const weight = it => Math.pow(3, -(it.lrn || 0));
@@ -178,7 +207,8 @@
       const bad = badCount(its);
       const b = h(`<button class="card mkvol" data-theme="${th}"><b></b><small></small><span class="bar"><i style="width:${Math.round(ok / its.length * 100)}%"></i><i class="bad" style="width:${Math.round(bad / its.length * 100)}%"></i></span></button>`);
       b.querySelector('b').textContent = name;
-      b.querySelector('small').textContent = countText(its);
+      b.querySelector('small').textContent = th === 10 ? T.t('mkAppealedSub', its.length) : countText(its);
+      if (th === 10) b.querySelector('.bar').remove();
       if (bad) b.querySelector('small').append(' · ', h(`<span class="mkbad">${esc(T.t('mkBadCount', bad))}</span>`));
       b.onclick = () => App.go('mktheme', th);
       if (ASIDE.includes(th)) { b.classList.add('aside'); el.querySelector('.mkaside .mkvols').append(b); } else vols.append(b);
@@ -193,18 +223,23 @@
     const items = allOf(pl).filter(it => it.theme === th).sort((a, b) => b.t - a.t || a.ply - b.ply);
     const el = h(`<section class="page mktheme"><button class="linkbtn mkback" data-back></button><h1></h1>
       <div class="mkall"><button class="btn" data-play></button><small class="muted"></small></div>
-      <div class="mklook"><div class="mkboard"><div id="board"></div><p class="mkcap muted"></p></div><div class="card mklist"></div></div></section>`);
+      <div class="mklook"><div class="mkboard"><div id="board"></div><p class="mkcap muted"></p>
+        <div class="mkacts"><a class="mkli" target="_blank" rel="noopener"></a><button class="btn small ghost" data-appeal></button></div>
+        <p class="mkappres" hidden></p></div><div class="card mklist"></div></div></section>`);
     el.querySelector('[data-back]').textContent = `← ${T.t('mkSection')}`;
     el.querySelector('[data-back]').onclick = () => App.go('mistakes');
     el.querySelector('h1').textContent = volName(th) || '';
     const play = el.querySelector('[data-play]');
     play.textContent = `▶ ${T.t('mkPlayTheme')}`;
-    play.disabled = !items.length;
+    play.disabled = !items.length || th === 10;   // «Обжалованные» — not mistakes: nothing to play
+    play.hidden = th === 10;
     play.onclick = () => { UI.sound.unlock(); start(th); };
-    el.querySelector('.mkall small').textContent = countText(items);
+    el.querySelector('.mkall small').textContent = th === 10 ? T.t('mkAppealedSub', items.length) : countText(items);
     if (badCount(items)) el.querySelector('.mkall small').append(' · ', h(`<span class="mkbad">${esc(T.t('mkBadCount', badCount(items)))}</span>`));
     look = new BoardController(el.querySelector('#board'));
     const list = el.querySelector('.mklist'), cap = el.querySelector('.mkcap');
+    const li = el.querySelector('.mkli'), appeal = el.querySelector('[data-appeal]'), res = el.querySelector('.mkappres');
+    let shown = null;
     const df = new Intl.DateTimeFormat(T.locale(), { day: 'numeric', month: 'short' });
     const show = it => {
       const st = ChessCore.parseFEN(it.fen), mv = ChessCore.findMove(st, it.uci);
@@ -213,11 +248,37 @@
       for (const u of it.alts) { const m = ChessCore.findMove(st, u); if (m) look.showArrow(m.from, m.to, 'alt'); }
       cap.textContent = T.t('mkLookCap');
       list.querySelectorAll('.mkitem').forEach(r => r.classList.toggle('on', r.dataset.id === it.id));
+      // the position on Lichess's analysis board (from the side that moved), as the game viewer
+      li.href = `https://lichess.org/analysis/standard/${encodeURI(it.fen.replace(/ /g, '_'))}?color=${st.turn === 'w' ? 'white' : 'black'}`;
+      li.textContent = `♞ ${T.t('gvLichess')} ↗`;
+      // «Апеллировать»: not in the folder «не ошибка на нашем уровне» (already not one)
+      shown = it;
+      appeal.hidden = it.theme === 7 || it.theme === 10; appeal.disabled = false; appeal.textContent = `⚖️ ${T.t('mkAppeal')}`;
+      res.hidden = true; res.className = 'mkappres';
+    };
+    appeal.onclick = async () => {
+      const it = shown; if (!it) return;
+      appeal.disabled = true; appeal.textContent = `⏳ ${T.t('mkAppealing', Math.round(CONFIG.game.appealMs / 1000))}`;
+      res.hidden = true;
+      let v;
+      try { v = await appealOf(it); } catch (e) { console.warn('mistakes: appeal', e); v = null; }
+      if (shown !== it || !el.isConnected) return;
+      appeal.textContent = `⚖️ ${T.t('mkAppeal')}`;
+      res.hidden = false;
+      if (!v) { appeal.disabled = false; res.className = 'mkappres bad'; res.textContent = T.t('mkAppealFail'); return; }
+      const p = Math.round(v.loss);
+      if (!v.mistake) {
+        dismiss(Progress.current(), it.id); it.theme = 10;
+        res.className = 'mkappres ok'; res.textContent = T.t('mkAppealWon', p, volName(10));
+        appeal.hidden = true;
+        const row = list.querySelector(`.mkitem[data-id="${CSS.escape(it.id)}"]`);
+        if (row) row.classList.add('gone');
+      } else { res.className = 'mkappres bad'; res.textContent = T.t('mkAppealLost', p); }
     };
     for (const it of items) {
       const st = ChessCore.parseFEN(it.fen);
       const no = `${Math.floor(it.ply / 2) + 1}${it.ply % 2 ? '…' : '.'}`, mark = ['', '', '?!', '?!', '?', '?', '??'][it.cls] || '?';
-      const row = h(`<button class="mkitem" data-id="${esc(it.id)}"><span class="mkmv"><b></b><i></i></span><span class="mkgood"></span><small></small>${lvDots(it)}</button>`);
+      const row = h(`<button class="mkitem" data-id="${esc(it.id)}"><span class="mkmv"><b></b><i></i></span><span class="mkgood"></span><small></small>${it.theme === 10 ? '' : lvDots(it)}</button>`);
       row.querySelector('.mkmv b').textContent = `${no}${sanOf(st, it.uci)}`;
       row.querySelector('.mkmv i').textContent = mark;
       row.querySelector('.mkmv i').style.color = COL(it.col);

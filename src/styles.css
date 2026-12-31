@@ -1187,6 +1187,13 @@ svg.hicon { width: 20px; height: 20px; display: block; }
 .mktheme { --bs: min(calc(100vw - 40px), 420px); }
 @media (min-width: 760px) { .mktheme { --bs: min(420px, calc(50vw - 60px)); } }
 .mkcap { margin: 12px 0 0; font-weight: 700; font-size: .88rem; max-width: var(--bs); }
+.mkacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 10px 0 0; max-width: var(--bs); }
+.mkli { font-weight: 700; color: var(--ink); }
+.mkappres { margin: 8px 0 0; max-width: var(--bs); font-weight: 700; font-size: .9rem; padding: 8px 12px; border-radius: 12px; }
+.mkappres.ok { background: rgba(88, 180, 90, .18); }
+.mkappres.bad { background: rgba(230, 80, 80, .14); }
+.mkitem.gone { opacity: .45; }
+.mkitem.gone .mkmv b { text-decoration: line-through; }
 .mklist { padding: 6px; display: grid; gap: 2px; }
 .mkitem { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 2px; align-items: center; text-align: left;
   border: 0; background: none; font: inherit; color: var(--text); padding: 10px 10px; border-radius: 12px; cursor: pointer; }

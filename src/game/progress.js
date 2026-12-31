@@ -38,7 +38,7 @@ const Progress = (function () {
       the mistake, cls, theme, col, alts — the good answers (UCI), lv, t, n, ok, lrn, s ('clean'|'mistakes'|'shown'|
       null), last }], newest first, up to MBOOK_MAX (the oldest go). */
   const MB_V = 10;   // the book keeps the mistakes of the analysis from this version (app/game.js MK_V) on
-  const MBOOK_MAX = 400, MB_THEMES = [8, 0, 1, 2, 3, 4, 5, 6, 7],   // 6, 7 — the aside folders (v156)
+  const MBOOK_MAX = 400, MB_THEMES = [8, 0, 1, 2, 3, 4, 5, 6, 7, 10],   // 6, 7 — the aside folders (v156); 10 — «Обжалованные» (v159)
     MB_S = ['clean', 'mistakes', 'shown'];
   const UCI_RE = /^[a-h][1-8][a-h][1-8][qrbn]?$/, FEN_RE = /^[1-8pnbrqkPNBRQK/]{15,71} [wb] (-|[KQkq]{1,4}) (-|[a-h][36]) \d{1,4} \d{1,4}$/;
   function cleanMbookItem(x) {
