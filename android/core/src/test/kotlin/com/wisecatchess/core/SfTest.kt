@@ -62,6 +62,19 @@ class SfTest {
             Sf.parseDeep(b, listOf("info depth 12 multipv 1 score cp 30 pv g8f6", "info depth 12 multipv 2 score mate -4 pv f8a3", "info depth 12 multipv 3 score mate 3 pv d8h4"), listOf("g8f6", "f8a3", "d8h4")))
     }
 
+    @Test fun theTwoBestAsTheSite() {
+        // the site's searchTop: each line's last exact one by its number, the best first; White's side; a mate counted
+        // from here (mate n, its winner); a bound — not taken
+        val b = "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 2 3"
+        val lines = listOf(
+            "info depth 10 multipv 2 score cp 10 pv f8c5 b1c3", "info depth 10 multipv 1 score cp 40 pv g8f6 b1c3",
+            "info depth 11 multipv 1 score cp 55 lowerbound pv d7d6", "info depth 11 multipv 2 score mate -3 pv d8h4", "bestmove g8f6 ponder b1c3")
+        assertEquals(listOf("g8f6" to SfScore(cp = -40), "d8h4" to SfScore(mate = 3, win = 'w')), Sf.parseTop(b, lines))
+        val w = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+        assertEquals(listOf("e2e4" to SfScore(mate = 2, win = 'w')), Sf.parseTop(w, listOf("info depth 5 multipv 1 score mate 2 pv e2e4", "bestmove e2e4")))
+        assertEquals(emptyList<Pair<String, SfScore>>(), Sf.parseTop(w, listOf("bestmove (none)")))
+    }
+
     @Test fun positionsTheEngineNeedNotSee() {
         assertEquals(SfResult(SfScore(mate = 0, win = 'w'), null), Sf.terminal(Chess.parseFEN("6rk/5Npp/8/8/8/8/8/6K1 b - - 0 1")))
         assertEquals(SfResult(SfScore(cp = 0), null), Sf.terminal(Chess.parseFEN("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1")))

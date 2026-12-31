@@ -76,4 +76,5 @@ Texts.add('es', { name: "Español" }, ({ plural, pick, pickG, g }) => ({
   liTotal: (n, k) => `Partidas en total: ${n}. Mostradas: ${k}. Marque las que quiera abrir.`,
   ccBad: 'Escriba un usuario de Chess.com: letras latinas, números, _ y -.', ccFail: 'Chess.com no respondió. Intente de nuevo un poco más tarde.',
   mkAsideHint: '«Jugar mis errores» no los incluye: abra una carpeta para verlos o jugarlos.',   // «Ошибки»: the aside folders — on «вы»
+  mkAppealFail: 'Stockfish no respondió. Inténtelo de nuevo.',   // «Апеллировать»: Stockfish didn't answer — on «вы»
 }));

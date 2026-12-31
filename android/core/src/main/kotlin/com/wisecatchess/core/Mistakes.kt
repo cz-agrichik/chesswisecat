@@ -43,11 +43,14 @@ object Mistakes {
     /** Two hearts (the site's LIVES): a wrong move — one; both gone — the arrows of the good answers. */
     const val LIVES = 2
     /** The themes of the book in the order of the list: 8 — a piece blundered, 0…5 — activity in the opening, activity,
-     *  poor development, a hanging piece, a simple tactic, a mate. */
-    val THEMES = listOf(8, 0, 1, 2, 3, 4, 5)
+     *  poor development, a hanging piece, a simple tactic, a mate; 11 — «недооценили ответ соперника» (site v161). */
+    val THEMES = listOf(8, 0, 1, 2, 3, 4, 5, 11)
     /** Apart (v156, the site's ASIDE): 6 «без темы», 7 «не ошибка на нашем уровне» — kept, a folder each under the
-     *  themes, to look at or play there; not in «Играть мои ошибки», not in the lessons, not counted on the tile. */
-    val ASIDE = listOf(6, 7)
+     *  themes, to look at or play there; not in «Играть мои ошибки», not in the lessons, not counted on the tile;
+     *  10 «Обжалованные» (site v159) — an appeal won: only to look at, kept through a new analysis of the game. */
+    val ASIDE = listOf(6, 7, 10)
+    /** «Апеллировать» (site v158): how long Stockfish looks — half the position, half the move against its best. */
+    const val APPEAL_MS = 5000
     private val KEPT = THEMES + ASIDE
     private val RESULTS = listOf("clean", "mistakes", "shown")
     private val COLS = listOf("r", "y", "n", "g", "i")
@@ -116,6 +119,33 @@ object Mistakes {
         p.mbook = JsonArray(list); p.updatedAt = now
     }
 
+    /** An appeal won (the site's dismiss, v159): the move goes to «Обжалованные» (theme 10) — not played, not counted; a
+     *  new «Анализировать» of the game keeps it there (addGame). The item is changed as it came (its other fields kept). */
+    fun dismiss(p: Player, id: String, now: Long = System.currentTimeMillis()) {
+        val raw = (p.mbook as? JsonArray) ?: return
+        var changed = false
+        val list = raw.map { e ->
+            val o = e as? JsonObject
+            if (o == null || changed || cleanItem(e)?.id != id) e
+            else { changed = true; JsonObject(o.filterKeys { it != "ulv" } + ("theme" to JsonPrimitive(10))) }
+        }
+        if (!changed) return
+        p.mbook = JsonArray(list); p.updatedAt = now
+    }
+
+    /** «Апеллировать» (the site's appealOf): the position judged longer — top: Stockfish on it (its best move and score);
+     *  deep: the move of the game and that best one, side by side; alone: the position after the move on its own (no exact
+     *  line of it in deep). → the chances lost (win %) and whether it is still a mistake (as the analysis decides: goodTo
+     *  of its class). The best move itself — no mistake. */
+    fun appealVerdict(fen: String, uci: String, top: SfResult, deep: Map<String, SfScore>, alone: SfScore?): Pair<Double, Boolean> {
+        if (top.best == uci) return 0.0 to false
+        val c = if (fen.split(' ').getOrNull(1) == "b") 'b' else 'w'
+        val after = deep[uci] ?: alone ?: return 0.0 to true
+        val ref = top.best?.let { deep[it] } ?: top.score
+        val loss = Sf.lossOf(ref, after, c)
+        return loss to (Sf.goodTo(Sf.classOf(loss)) != null)
+    }
+
     /** A game's mistakes into the book (the site's addGame, after «Анализировать»): those of an earlier analysis of it
      *  replaced (how each went — kept), our themes and the aside ones (not idle), each with the position before it, the opponent's move before
      *  that, the good answers, the level, the analysis's version (v) and — «не ошибка на нашем уровне» — from which level it
@@ -128,15 +158,16 @@ object Mistakes {
         val fens = line.states.map(Chess::toFEN)
         val fresh = x.filter { it.ply < fens.size - 1 && it.theme in KEPT }.map { e ->
             val id = "${g.id}:${e.ply}"; val was = old[id]
+            val appealed = was?.theme == 10 && was.uci == e.uci   // an appeal won stays won (site v159)
             JsonObject(mapOf(
                 "id" to JsonPrimitive(id), "gid" to JsonPrimitive(g.id), "ply" to JsonPrimitive(e.ply),
                 "fen0" to (if (e.ply > 0) JsonPrimitive(fens[e.ply - 1]) else JsonNull), "opp" to (if (e.ply > 0) JsonPrimitive(g.moves[e.ply - 1]) else JsonNull),
-                "fen" to JsonPrimitive(fens[e.ply]), "uci" to JsonPrimitive(e.uci), "cls" to JsonPrimitive(e.cls), "theme" to JsonPrimitive(e.theme),
+                "fen" to JsonPrimitive(fens[e.ply]), "uci" to JsonPrimitive(e.uci), "cls" to JsonPrimitive(e.cls), "theme" to JsonPrimitive(if (appealed) 10 else e.theme),
                 "col" to JsonPrimitive(e.col), "alts" to JsonArray(e.alts.map { JsonPrimitive(it.uci) }), "lv" to (lv?.let(::JsonPrimitive) ?: JsonNull),
                 "t" to JsonPrimitive(was?.t?.takeIf { it != 0L } ?: now), "n" to JsonPrimitive(was?.n ?: 0), "ok" to JsonPrimitive(was?.ok ?: 0),
                 "lrn" to JsonPrimitive(was?.lrn ?: 0), "s" to (was?.s?.let(::JsonPrimitive) ?: JsonNull), "last" to JsonPrimitive(was?.last ?: 0L),
                 "v" to JsonPrimitive(v),
-            ) + (e.up?.lv?.takeIf { e.theme == 7 }?.let { mapOf("ulv" to JsonPrimitive(it)) } ?: emptyMap()))
+            ) + (e.up?.lv?.takeIf { e.theme == 7 && !appealed }?.let { mapOf("ulv" to JsonPrimitive(it)) } ?: emptyMap()))
         }
         val all = (others + fresh).sortedByDescending { e -> cleanItem(e)?.t ?: -1L }
         val kept = all.take(MAX)

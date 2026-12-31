@@ -401,6 +401,9 @@ console.log(`${path.relative(ROOT, out)}: ${positions.length} positions, perft $
 // much more (by what it takes), normalised, the most common first — so the answers of every kind come up. Both use the
 // same hash as the level search above. The made-up deeper Stockfish (deep, v156): each move — the made-up judgement of
 // the position after it, a centipawn one moved by the hash of the position and the move (±40), so the check matters.
+// The made-up two best moves (top, v161): the made-up Stockfish's move and judgement, then the first other legal move in
+// UCI order, 0…199 centipawns worse for the side to move by the hash (a mate first — from the material), so about half
+// the unclassified mistakes become «недооценили ответ соперника».
 // The tricky moves first, their plies not judged as mistakes (as app/game.js countMistakes).
 (async () => {
   const src = fs.readFileSync(path.join(ROOT, 'src', 'level', 'mistakes.js'), 'utf8').replace(/^export /gm, '');
@@ -444,12 +447,19 @@ console.log(`${path.relative(ROOT, out)}: ${positions.length} positions, perft $
     }
     return out;
   };
+  const top = async fen => {
+    const st = CC.parseFEN(fen), legal = byUci(st);
+    if (legal.length < 2) return [];
+    const r = await sf(fen), s = st.turn === 'w' ? 1 : -1, best = r.best || legal[0][0];
+    const second = legal.find(([u]) => u !== best)[0];
+    return [{ uci: best, score: r.score }, { uci: second, score: { cp: (r.score.mate != null ? matW(st) : r.score.cp) - s * (hash(fen + '|top') % 200) } }];
+  };
   const runs = [];
   for (const [gi, n, colour, level, oppo] of [[0, 90, 'w', 800], [0, 90, 'b', 1200, 1500], [1, 120, 'b', 600], [2, 70, 'w', 2500], [3, 160, 'w', 1000], [4, 100, 'b', 1800]]) {
     const moves = gamesFx[gi].slice(0, n).map(x => x.uci), plies = pliesOf({ m: moves.join(' ') });
     const args = { core: CC, sf, maia, plies, colour, level, oppo };
     const tr = await M.findTricky(args);
-    runs.push({ moves, colour, level, oppo: oppo || null, x: await M.findMistakes(Object.assign({ deep, skip: tr.map(t => t.ply) }, args)), ok: await M.findGood(args), tr });
+    runs.push({ moves, colour, level, oppo: oppo || null, x: await M.findMistakes(Object.assign({ deep, top, skip: tr.map(t => t.ply) }, args)), ok: await M.findGood(args), tr });
   }
   const looks = [];
   for (const [gi, k, level] of [[0, 10, 800], [1, 33, 1500], [2, 51, 600], [3, 20, 2600]]) {
@@ -464,11 +474,12 @@ console.log(`${path.relative(ROOT, out)}: ${positions.length} positions, perft $
   const B = new Function('ChessCore', 'Progress', 'GameController', 'START', 'MKBOOK_KEY', 'Date', bookSrc + '; return { addGame, removeGame };')(
     CC, P, GC, GC.START, 'chesswisecat.mistakebook.v1', { now: () => NOW });
   const r0 = runs[0], gid = 'gfx0', fensOf = ms => { let s = CC.parseFEN(GC.START); const f = [CC.toFEN(s)]; for (const u of ms) { s = CC.make(s, CC.findMove(s, u)); f.push(CC.toFEN(s)); } return f; };
-  const f0 = fensOf(r0.moves), themed = r0.x.filter(e => [8, 0, 1, 2, 3, 4, 5].includes(e.theme));   // (6, 7 go in too, v156 — the aside folders)
+  const f0 = fensOf(r0.moves), themed = r0.x.filter(e => [8, 0, 1, 2, 3, 4, 5, 11].includes(e.theme));   // (6, 7 go in too, v156 — the aside folders)
   const item = (g, ply, extra) => Object.assign({ id: `${g}:${ply}`, gid: g, ply, fen0: ply ? f0[ply - 1] : null, opp: ply ? r0.moves[ply - 1] : null, fen: f0[ply],
     uci: r0.moves[ply], cls: 3, theme: 1, col: 'y', alts: [], lv: 800, t: NOW - 5e8, n: 0, ok: 0, lrn: 0, s: null, last: 0, v: 10 }, extra);
   const before = [item(gid, themed[0].ply, { n: 3, ok: 2, lrn: 2, s: 'clean', last: NOW - 1e6, t: NOW - 9e8 }), item(gid, themed[1].ply, { n: 1, s: 'shown', last: NOW - 2e6 }),
-    item(gid, 1, { theme: 3 }), item('gother1', 4, { t: NOW - 1e8 }), item('gother1', 6, { t: NOW + 1e8 }), item('gother2', 4, { v: 9 })];
+    item(gid, 1, { theme: 3 }), item('gother1', 4, { t: NOW - 1e8 }), item('gother1', 6, { t: NOW + 1e8 }), item('gother2', 4, { v: 9 }),
+    item(gid, themed[2].ply, { theme: 10, n: 2, lrn: 1 })];   // an appeal won (v159): stays in «Обжалованные» through a new analysis
   const pl = { id: 'p1', mbook: P._sync.sanitize('p1', { id: 'p1', v: 2, name: 'm', mbook: before }).mbook };
   B.addGame(pl, { id: gid, m: r0.moves.join(' ') }, r0.x, 800, 10);
   const book = { before, gid, moves: r0.moves, x: r0.x, lv: 800, now: NOW, after: pl.mbook };

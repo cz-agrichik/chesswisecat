@@ -133,6 +133,9 @@
     "mkShownDone": {
      "t": "Θυμηθείτε αυτή την κίνηση."
     },
+    "mkAppealFail": {
+     "t": "Το Stockfish δεν απάντησε. Δοκιμάστε ξανά."
+    },
     "gAllBusy": {
      "t": "Γίνεται ανάλυση — περιμένετε να τελειώσει."
     },
@@ -1151,6 +1154,9 @@
     },
     "mkShownDone": {
      "t": "Recuerde esta jugada."
+    },
+    "mkAppealFail": {
+     "t": "Stockfish no respondió. Inténtelo de nuevo."
     },
     "gAllBusy": {
      "t": "Hay un análisis en marcha: espere a que termine."
@@ -2207,6 +2213,9 @@
     "mkShownDone": {
      "t": "Осы жүрісті есте сақтаңыз."
     },
+    "mkAppealFail": {
+     "t": "Stockfish жауап бермеді. Тағы байқап көріңіз."
+    },
     "gAllBusy": {
      "t": "Қазір талдау жүріп жатыр — біткенін күтіңіз."
     },
@@ -2734,6 +2743,9 @@
     },
     "mkShownDone": {
      "t": "Запомните этот ход."
+    },
+    "mkAppealFail": {
+     "t": "Stockfish не ответил. Попробуйте ещё раз."
     },
     "gAllBusy": {
      "t": "Сейчас идёт анализ — подождите, пока он закончится."
@@ -3263,6 +3275,9 @@
     },
     "mkShownDone": {
      "t": "Bu yurishni eslab qoling."
+    },
+    "mkAppealFail": {
+     "t": "Stockfish javob bermadi. Yana urinib ko‘ring."
     },
     "adultOpenings": {
      "t": "Debyutlar"

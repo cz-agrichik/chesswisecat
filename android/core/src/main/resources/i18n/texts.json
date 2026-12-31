@@ -537,7 +537,9 @@
       "6": "Λάθος χωρίς θέμα",
       "7": "Όχι λάθος στο επίπεδό μας",
       "8": "Άφησε κομμάτι να χαθεί",
-      "9": "Αδιάφορο λάθος"
+      "9": "Αδιάφορο λάθος",
+      "10": "Λάθος σε ένσταση",
+      "11": "Υποτίμησε την απάντηση του αντιπάλου"
      }
     },
     "histMkClean": {
@@ -593,7 +595,8 @@
     "mkAsideNames": {
      "map": {
       "0": "Λάθη χωρίς θέμα",
-      "1": "Λάθη πέρα από το επίπεδό μας"
+      "1": "Λάθη πέρα από το επίπεδό μας",
+      "2": "Λάθη σε ένσταση"
      }
     },
     "mkLevelL": {
@@ -649,6 +652,42 @@
     },
     "mkLookCap": {
      "t": "Το κόκκινο βέλος είναι η κίνηση της παρτίδας, τα πράσινα — καλές κινήσεις"
+    },
+    "mkAppeal": {
+     "t": "Ένσταση"
+    },
+    "mkAppealing": {
+     "t": "Το Stockfish κοιτάζει {0} δευτ.…"
+    },
+    "mkAppealWon": {
+     "t": "Stockfish: δεν είναι λάθος (χάνεται {0} % των πιθανοτήτων). Η κίνηση βγήκε από τα λάθη — στον φάκελο «{1}»."
+    },
+    "mkAppealLost": {
+     "t": "Το Stockfish επιβεβαιώνει: είναι λάθος (χάνεται {0} % των πιθανοτήτων)."
+    },
+    "mkAppealFail": {
+     "t": "Το Stockfish δεν απάντησε. Δοκίμασε ξανά."
+    },
+    "mkAppealedNote": {
+     "t": "ένσταση: κατά το Stockfish δεν είναι λάθος"
+    },
+    "mkAppealedSub": {
+     "t": "{0} · κατά το Stockfish δεν είναι λάθη"
+    },
+    "mkReply": {
+     "t": "Η καλύτερη απάντηση του αντιπάλου"
+    },
+    "mkReplyBack": {
+     "t": "Πίσω στο λάθος"
+    },
+    "mkReplyThinking": {
+     "t": "Το Stockfish ψάχνει την απάντηση…"
+    },
+    "mkReplyCap": {
+     "t": "Μετά το {0} η καλύτερη απάντηση του αντιπάλου κατά το Stockfish είναι {1} (το βέλος)."
+    },
+    "mkReplyNone": {
+     "t": "Δεν υπάρχει απάντηση: είναι ματ ή πατ."
     },
     "mkNotTried": {
      "t": "δεν δοκιμάστηκε ακόμα"
@@ -1004,6 +1043,15 @@
     },
     "nicksHint": {
      "t": "Με κόμματα. Με αυτά ο ιστότοπος σε αναγνωρίζει σε παρτίδες από το Lichess, το Chess.com και από PGN."
+    },
+    "pfTab_who": {
+     "t": "Βασικά"
+    },
+    "pfTab_learn": {
+     "t": "Μάθηση"
+    },
+    "pfTab_nicks": {
+     "t": "Ψευδώνυμα"
     },
     "liLabel": {
      "t": "Παρτίδες από το Lichess"
@@ -2546,7 +2594,9 @@
       "6": "A mistake with no theme",
       "7": "Not a mistake at our level",
       "8": "Hung a piece",
-      "9": "Idle mistake"
+      "9": "Idle mistake",
+      "10": "An appealed mistake",
+      "11": "Underestimated the reply"
      }
     },
     "histMkClean": {
@@ -2602,7 +2652,8 @@
     "mkAsideNames": {
      "map": {
       "0": "Mistakes without a theme",
-      "1": "Mistakes beyond our level"
+      "1": "Mistakes beyond our level",
+      "2": "Appealed mistakes"
      }
     },
     "mkLevelL": {
@@ -2658,6 +2709,42 @@
     },
     "mkLookCap": {
      "t": "The red arrow is the move of the game, the green ones are good moves"
+    },
+    "mkAppeal": {
+     "t": "Appeal"
+    },
+    "mkAppealing": {
+     "t": "Stockfish is looking for {0} s…"
+    },
+    "mkAppealWon": {
+     "t": "Stockfish: not a mistake (it loses {0} % of the chances). The move is out of your mistakes — in the folder «{1}»."
+    },
+    "mkAppealLost": {
+     "t": "Stockfish confirms: it is a mistake (it loses {0} % of the chances)."
+    },
+    "mkAppealFail": {
+     "t": "Stockfish did not answer. Try again."
+    },
+    "mkAppealedNote": {
+     "t": "appealed: Stockfish says not a mistake"
+    },
+    "mkAppealedSub": {
+     "t": "{0} · not mistakes, says Stockfish"
+    },
+    "mkReply": {
+     "t": "The opponent’s best reply"
+    },
+    "mkReplyBack": {
+     "t": "Back to the mistake"
+    },
+    "mkReplyThinking": {
+     "t": "Stockfish is looking for the reply…"
+    },
+    "mkReplyCap": {
+     "t": "After {0} the opponent’s best reply by Stockfish is {1} (the arrow)."
+    },
+    "mkReplyNone": {
+     "t": "No reply: it is mate or stalemate."
     },
     "mkNotTried": {
      "t": "not tried yet"
@@ -3013,6 +3100,15 @@
     },
     "nicksHint": {
      "t": "Separated by commas. By them the site knows you in games from Lichess, Chess.com and PGN."
+    },
+    "pfTab_who": {
+     "t": "Basics"
+    },
+    "pfTab_learn": {
+     "t": "Learning"
+    },
+    "pfTab_nicks": {
+     "t": "Nicknames"
     },
     "liLabel": {
      "t": "Games from Lichess"
@@ -4525,7 +4621,9 @@
       "6": "Un error sin tema",
       "7": "No es un error en nuestro nivel",
       "8": "Dejó una pieza colgada",
-      "9": "Error sin consecuencias"
+      "9": "Error sin consecuencias",
+      "10": "Error apelado",
+      "11": "Subestimó la respuesta del rival"
      }
     },
     "histMkClean": {
@@ -4581,7 +4679,8 @@
     "mkAsideNames": {
      "map": {
       "0": "Errores sin tema",
-      "1": "Errores fuera de nuestro nivel"
+      "1": "Errores fuera de nuestro nivel",
+      "2": "Errores apelados"
      }
     },
     "mkLevelL": {
@@ -4637,6 +4736,42 @@
     },
     "mkLookCap": {
      "t": "La flecha roja es la jugada de la partida; las verdes, buenas jugadas"
+    },
+    "mkAppeal": {
+     "t": "Apelar"
+    },
+    "mkAppealing": {
+     "t": "Stockfish está mirando {0} s…"
+    },
+    "mkAppealWon": {
+     "t": "Stockfish: no es un error (se pierde un {0} % de las posibilidades). La jugada sale de tus errores y pasa a la carpeta «{1}»."
+    },
+    "mkAppealLost": {
+     "t": "Stockfish lo confirma: es un error (se pierde un {0} % de las posibilidades)."
+    },
+    "mkAppealFail": {
+     "t": "Stockfish no respondió. Inténtalo de nuevo."
+    },
+    "mkAppealedNote": {
+     "t": "apelado: según Stockfish no es un error"
+    },
+    "mkAppealedSub": {
+     "t": "{0} · según Stockfish no son errores"
+    },
+    "mkReply": {
+     "t": "La mejor respuesta del rival"
+    },
+    "mkReplyBack": {
+     "t": "Volver al error"
+    },
+    "mkReplyThinking": {
+     "t": "Stockfish busca la respuesta…"
+    },
+    "mkReplyCap": {
+     "t": "Tras {0}, la mejor respuesta del rival según Stockfish es {1} (la flecha)."
+    },
+    "mkReplyNone": {
+     "t": "No hay respuesta: es mate o ahogado."
     },
     "mkNotTried": {
      "t": "todavía sin intentar"
@@ -4992,6 +5127,15 @@
     },
     "nicksHint": {
      "t": "Separados por comas. Con ellos el sitio te reconoce en partidas de Lichess, Chess.com y PGN."
+    },
+    "pfTab_who": {
+     "t": "Básico"
+    },
+    "pfTab_learn": {
+     "t": "Aprendizaje"
+    },
+    "pfTab_nicks": {
+     "t": "Usuarios"
     },
     "liLabel": {
      "t": "Partidas de Lichess"
@@ -6524,7 +6668,9 @@
       "6": "Kesalahan tanpa tema",
       "7": "Bukan kesalahan di tingkat kita",
       "8": "Meninggalkan bidak tak terlindungi",
-      "9": "Kesalahan tanpa pengaruh"
+      "9": "Kesalahan tanpa pengaruh",
+      "10": "Kesalahan yang dibanding",
+      "11": "Meremehkan balasan lawan"
      }
     },
     "histMkClean": {
@@ -6580,7 +6726,8 @@
     "mkAsideNames": {
      "map": {
       "0": "Kesalahan tanpa tema",
-      "1": "Kesalahan di luar tingkat kita"
+      "1": "Kesalahan di luar tingkat kita",
+      "2": "Kesalahan yang dibanding"
      }
     },
     "mkLevelL": {
@@ -6636,6 +6783,42 @@
     },
     "mkLookCap": {
      "t": "Panah merah adalah langkah dalam permainan, panah hijau adalah langkah bagus"
+    },
+    "mkAppeal": {
+     "t": "Ajukan banding"
+    },
+    "mkAppealing": {
+     "t": "Stockfish menganalisis selama {0} detik…"
+    },
+    "mkAppealWon": {
+     "t": "Stockfish: ini bukan kesalahan (peluang berkurang {0} %). Langkah ini dikeluarkan dari kesalahanmu — ke folder «{1}»."
+    },
+    "mkAppealLost": {
+     "t": "Stockfish menegaskan: ini kesalahan (peluang berkurang {0} %)."
+    },
+    "mkAppealFail": {
+     "t": "Stockfish tidak menjawab. Coba lagi."
+    },
+    "mkAppealedNote": {
+     "t": "dibanding: menurut Stockfish bukan kesalahan"
+    },
+    "mkAppealedSub": {
+     "t": "{0} · menurut Stockfish bukan kesalahan"
+    },
+    "mkReply": {
+     "t": "Balasan terbaik lawan"
+    },
+    "mkReplyBack": {
+     "t": "Kembali ke kesalahan"
+    },
+    "mkReplyThinking": {
+     "t": "Stockfish mencari balasan…"
+    },
+    "mkReplyCap": {
+     "t": "Setelah {0}, balasan terbaik lawan menurut Stockfish adalah {1} (panah)."
+    },
+    "mkReplyNone": {
+     "t": "Tidak ada balasan: skakmat atau pat."
     },
     "mkNotTried": {
      "t": "belum dicoba"
@@ -6991,6 +7174,15 @@
     },
     "nicksHint": {
      "t": "Pisahkan dengan koma. Dengan ini situs mengenalimu di permainan dari Lichess, Chess.com, dan PGN."
+    },
+    "pfTab_who": {
+     "t": "Dasar"
+    },
+    "pfTab_learn": {
+     "t": "Belajar"
+    },
+    "pfTab_nicks": {
+     "t": "Nama pengguna"
     },
     "liLabel": {
      "t": "Permainan dari Lichess"
@@ -8504,7 +8696,9 @@
       "6": "Тақырыпсыз қате",
       "7": "Біздің деңгейде қате емес",
       "8": "Фигураны қағып алдырды",
-      "9": "Бос қате"
+      "9": "Бос қате",
+      "10": "Шағымданған қате",
+      "11": "Қарсыластың жауабын бағаламады"
      }
     },
     "histMkClean": {
@@ -8560,7 +8754,8 @@
     "mkAsideNames": {
      "map": {
       "0": "Тақырыпсыз қателер",
-      "1": "Біздің деңгейден тыс қателер"
+      "1": "Біздің деңгейден тыс қателер",
+      "2": "Шағымданған қателер"
      }
     },
     "mkLevelL": {
@@ -8616,6 +8811,42 @@
     },
     "mkLookCap": {
      "t": "Қызыл бағыттауыш — ойындағы жүріс, жасылдары — жақсы жүрістер"
+    },
+    "mkAppeal": {
+     "t": "Шағымдану"
+    },
+    "mkAppealing": {
+     "t": "Stockfish {0} секунд қарап жатыр…"
+    },
+    "mkAppealWon": {
+     "t": "Stockfish: бұл қате емес (мүмкіндіктің {0} % жоғалады). Жүріс қателерден алынды — «{1}» папкасына."
+    },
+    "mkAppealLost": {
+     "t": "Stockfish растайды: бұл қате (мүмкіндіктің {0} % жоғалады)."
+    },
+    "mkAppealFail": {
+     "t": "Stockfish жауап бермеді. Тағы байқап көр."
+    },
+    "mkAppealedNote": {
+     "t": "шағым: Stockfish бойынша қате емес"
+    },
+    "mkAppealedSub": {
+     "t": "{0} · Stockfish бойынша қате емес"
+    },
+    "mkReply": {
+     "t": "Қарсыластың ең жақсы жауабы"
+    },
+    "mkReplyBack": {
+     "t": "Қатеге оралу"
+    },
+    "mkReplyThinking": {
+     "t": "Stockfish жауап іздеп жатыр…"
+    },
+    "mkReplyCap": {
+     "t": "{0} жүрісінен кейін Stockfish бойынша қарсыластың ең жақсы жауабы — {1} (нұсқар)."
+    },
+    "mkReplyNone": {
+     "t": "Жауап жоқ: бұл мат не пат."
     },
     "mkNotTried": {
      "t": "әлі көрілмеген"
@@ -8971,6 +9202,15 @@
     },
     "nicksHint": {
      "t": "Үтір арқылы. Солар бойынша сайт сені Lichess, Chess.com және PGN партияларында таниды."
+    },
+    "pfTab_who": {
+     "t": "Негізгі"
+    },
+    "pfTab_learn": {
+     "t": "Оқу"
+    },
+    "pfTab_nicks": {
+     "t": "Лақап аттар"
     },
     "liLabel": {
      "t": "Lichess-тегі партиялар"
@@ -10485,7 +10725,9 @@
       "6": "Ошибка без темы",
       "7": "Не ошибка на нашем уровне",
       "8": "Зевок фигуры",
-      "9": "Праздная ошибка"
+      "9": "Праздная ошибка",
+      "10": "Обжалованная ошибка",
+      "11": "Недооценили ответ соперника"
      }
     },
     "histMkClean": {
@@ -10541,7 +10783,8 @@
     "mkAsideNames": {
      "map": {
       "0": "Ошибки без темы",
-      "1": "Ошибки не нашего уровня"
+      "1": "Ошибки не нашего уровня",
+      "2": "Обжалованные ошибки"
      }
     },
     "mkLevelL": {
@@ -10597,6 +10840,42 @@
     },
     "mkLookCap": {
      "t": "Красная стрелка — ход из партии, зелёные — хорошие ходы"
+    },
+    "mkAppeal": {
+     "t": "Апеллировать"
+    },
+    "mkAppealing": {
+     "t": "Stockfish смотрит {0} с…"
+    },
+    "mkAppealWon": {
+     "t": "Stockfish: это не ошибка (теряется {0} % шансов). Ход убран из ошибок — в папку «{1}»."
+    },
+    "mkAppealLost": {
+     "t": "Stockfish подтверждает: это ошибка (теряется {0} % шансов)."
+    },
+    "mkAppealFail": {
+     "t": "Stockfish не ответил. Попробуй ещё раз."
+    },
+    "mkAppealedNote": {
+     "t": "обжалована: Stockfish — не ошибка"
+    },
+    "mkAppealedSub": {
+     "t": "{0} · Stockfish: не ошибки"
+    },
+    "mkReply": {
+     "t": "Лучший ответ соперника"
+    },
+    "mkReplyBack": {
+     "t": "Назад к ошибке"
+    },
+    "mkReplyThinking": {
+     "t": "Stockfish ищет ответ…"
+    },
+    "mkReplyCap": {
+     "t": "После {0} лучший ответ соперника по Stockfish — {1} (стрелка)."
+    },
+    "mkReplyNone": {
+     "t": "Ответа нет: это мат или пат."
     },
     "mkNotTried": {
      "t": "ещё не пробовали"
@@ -10952,6 +11231,15 @@
     },
     "nicksHint": {
      "t": "Через запятую. По ним сайт узнаёт тебя в партиях с Lichess, Chess.com и из PGN."
+    },
+    "pfTab_who": {
+     "t": "Основное"
+    },
+    "pfTab_learn": {
+     "t": "Обучение"
+    },
+    "pfTab_nicks": {
+     "t": "Ники"
     },
     "liLabel": {
      "t": "Партии с Lichess"
@@ -12510,7 +12798,9 @@
       "6": "Mavzusiz xato",
       "7": "Bizning darajamizda xato emas",
       "8": "Donani boy berdi",
-      "9": "Bekorchi xato"
+      "9": "Bekorchi xato",
+      "10": "Eʼtiroz bildirilgan xato",
+      "11": "Raqib javobini past baholadi"
      }
     },
     "histMkClean": {
@@ -12566,7 +12856,8 @@
     "mkAsideNames": {
      "map": {
       "0": "Mavzusiz xatolar",
-      "1": "Bizning darajadan tashqari xatolar"
+      "1": "Bizning darajadan tashqari xatolar",
+      "2": "Eʼtiroz bildirilgan xatolar"
      }
     },
     "mkLevelL": {
@@ -12622,6 +12913,42 @@
     },
     "mkLookCap": {
      "t": "Qizil strelka — o‘yindagi yurish, yashillari — yaxshi yurishlar"
+    },
+    "mkAppeal": {
+     "t": "Eʼtiroz bildirish"
+    },
+    "mkAppealing": {
+     "t": "Stockfish {0} soniya qarayapti…"
+    },
+    "mkAppealWon": {
+     "t": "Stockfish: bu xato emas (imkoniyatlarning {0} % i yo‘qoladi). Yurish xatolardan olindi — «{1}» papkasiga."
+    },
+    "mkAppealLost": {
+     "t": "Stockfish tasdiqlaydi: bu xato (imkoniyatlarning {0} % i yo‘qoladi)."
+    },
+    "mkAppealFail": {
+     "t": "Stockfish javob bermadi. Yana urinib ko‘r."
+    },
+    "mkAppealedNote": {
+     "t": "eʼtiroz: Stockfish bo‘yicha xato emas"
+    },
+    "mkAppealedSub": {
+     "t": "{0} · Stockfish bo‘yicha xato emas"
+    },
+    "mkReply": {
+     "t": "Raqibning eng yaxshi javobi"
+    },
+    "mkReplyBack": {
+     "t": "Xatoga qaytish"
+    },
+    "mkReplyThinking": {
+     "t": "Stockfish javob qidiryapti…"
+    },
+    "mkReplyCap": {
+     "t": "{0} dan keyin Stockfish bo‘yicha raqibning eng yaxshi javobi — {1} (strelka)."
+    },
+    "mkReplyNone": {
+     "t": "Javob yo‘q: bu mat yoki pat."
     },
     "mkNotTried": {
      "t": "hali urinib koʻrilmagan"
@@ -12977,6 +13304,15 @@
     },
     "nicksHint": {
      "t": "Vergul bilan. Ular orqali sayt sizni Lichess, Chess.com va PGN partiyalarida taniydi."
+    },
+    "pfTab_who": {
+     "t": "Asosiy"
+    },
+    "pfTab_learn": {
+     "t": "Oʻqish"
+    },
+    "pfTab_nicks": {
+     "t": "Laqablar"
     },
     "liLabel": {
      "t": "Lichess’dagi partiyalar"

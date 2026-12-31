@@ -17,12 +17,21 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextDecoration
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -82,7 +91,7 @@ fun mkFrom(w: Words, p: Player, it: MbookItem): String {
 /** At which level a mistake is one (site v157, said outright): found at — «уровень 800»; «не ошибка на нашем уровне» —
  *  from which level it is one («ошибка с уровня 1200»; none — «не ошибка и на 2600»). */
 fun mkLvText(w: Words, it: MbookItem): String =
-    if (it.theme == 7) (it.ulv?.let { w.t("mkUpLevel", it) } ?: w.t("mkUpNone")) else it.lv?.let { w.t("mkAtLevel", it) } ?: ""
+    if (it.theme == 10) w.t("mkAppealedNote") else if (it.theme == 7) (it.ulv?.let { w.t("mkUpLevel", it) } ?: w.t("mkUpNone")) else it.lv?.let { w.t("mkAtLevel", it) } ?: ""
 /** Where it came from and its level, one line. */
 fun mkFromLv(w: Words, p: Player, it: MbookItem): String = listOf(mkFrom(w, p, it), mkLvText(w, it)).filter { it.isNotEmpty() }.joinToString(" · ")
 
@@ -179,11 +188,11 @@ private fun MkVolume(w: Words, th: Int, its: List<MbookItem>, aside: Boolean, on
     Column(Modifier.fillMaxWidth().then(look).clickable(onClick = onClick).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(mkVolName(w, th), color = if (aside) Muted else Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
         Text(buildAnnotatedString {
-            append(countText(w, its))
+            append(if (th == 10) w.t("mkAppealedSub", its.size) else countText(w, its))
             if (bad > 0) { append(" · "); withStyle(SpanStyle(color = BadRed)) { append(w.t("mkBadCount", bad)) } }
         }, color = Muted, fontSize = 13.sp)
-        // fixed — green, not yet — red, the rest — paper
-        Row(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(if (aside) Paper else Paper2)) {
+        // fixed — green, not yet — red, the rest — paper («Обжалованные» — nothing to learn: no bar)
+        if (th != 10) Row(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(if (aside) Paper else Paper2)) {
             if (ok > 0) Box(Modifier.weight(ok.toFloat()).fillMaxHeight().background(Meadow))
             if (bad > 0) Box(Modifier.weight(bad.toFloat()).fillMaxHeight().background(BadRed))
             if (its.size - ok - bad > 0) Box(Modifier.weight((its.size - ok - bad).toFloat()).fillMaxHeight())
@@ -195,13 +204,33 @@ private fun MkVolume(w: Words, th: Int, its: List<MbookItem>, aside: Boolean, on
  *  it teaches), «Лучше было: …», where it came from, how well learned (●●○○○); the one picked — on the board (the move
  *  of the game a red arrow, the good answers green ones). */
 @Composable
-fun MistakeThemeScreen(player: Player, theme: Int, onPlay: () -> Unit, onBack: () -> Unit, onHome: () -> Unit, onPlayers: () -> Unit) {
+fun MistakeThemeScreen(player: Player, theme: Int, onChanged: () -> Unit, onPlay: () -> Unit, onBack: () -> Unit, onHome: () -> Unit, onPlayers: () -> Unit) {
     BackHandler(onBack = onBack)
     LaunchedEffect(Unit) { Stockfish.warm() }
     val w = LocalWords.current
-    val items = remember(player.mbook, theme) { Mistakes.items(player, theme).sortedWith(compareByDescending<MbookItem> { it.t }.thenBy { it.ply }) }
+    val items = remember(theme) { Mistakes.items(player, theme).sortedWith(compareByDescending<MbookItem> { it.t }.thenBy { it.ply }) }
     var picked by remember(theme) { mutableStateOf(items.firstOrNull()?.id) }
     val it0 = items.firstOrNull { it.id == picked }
+    val gone = remember(theme) { mutableStateMapOf<String, Boolean>() }   // appeals won here: greyed, struck out in the list
+    // «👀 Лучший ответ соперника» (site v161): Stockfish's best reply after the mistake, by item ("" — none: a mate, a
+    // stalemate, no answer); on — the board shows it, the mistake as the last move
+    val replies = remember(theme) { mutableStateMapOf<String, String>() }
+    var replyOn by remember(picked) { mutableStateOf(false) }
+    var replyBusy by remember(picked) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    fun reply(it: MbookItem) {
+        if (replyOn) { replyOn = false; return }
+        if (it.id in replies) { replyOn = true; return }
+        replyBusy = true
+        scope.launch {
+            val st = Chess.parseFEN(it.fen); val m = Chess.findMove(st, it.uci)
+            val best = if (m == null) null else try { Stockfish.judge(Chess.toFEN(Chess.make(st, m))).best }
+                catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+            replies[it.id] = best ?: ""
+            replyBusy = false
+            if (picked == it.id) replyOn = true
+        }
+    }
     val sc = screenShape()
     TwoPanePage(max = 640.dp, leftWeight = 1f, rightWeight = 1f,
         left = {
@@ -209,54 +238,137 @@ fun MistakeThemeScreen(player: Player, theme: Int, onPlay: () -> Unit, onBack: (
             BackButton("← ${w.t("mkSection")}", onBack)
             Text(mkVolName(w, theme), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ChunkyButton(onClick = onPlay, enabled = items.isNotEmpty()) {
+                // «Обжалованные» — not mistakes: nothing to play
+                if (theme != 10) ChunkyButton(onClick = onPlay, enabled = items.any { it.id !in gone }) {
                     Text("▶ ${w.t("mkPlayTheme")}", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                 }
                 val bad = badCount(items)
                 Text(buildAnnotatedString {
-                    append(countText(w, items))
+                    append(if (theme == 10) w.t("mkAppealedSub", items.size) else countText(w, items))
                     if (bad > 0) { append(" · "); withStyle(SpanStyle(color = BadRed)) { append(w.t("mkBadCount", bad)) } }
                 }, color = Muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
             }
             if (it0 != null) {
                 val pos = remember(it0.id) { Chess.parseFEN(it0.fen) }
+                val mv = remember(it0.id) { Chess.findMove(pos, it0.uci) }
+                val after = remember(it0.id) { mv?.let { Chess.make(pos, it) } }
                 val arrows = remember(it0.id) {
                     val good = it0.alts.mapNotNull { u -> Chess.findMove(pos, u)?.let { BoardArrow(it.from, it.to, ArrowKind.GOOD) } }
-                    val bad = Chess.findMove(pos, it0.uci)?.let { BoardArrow(it.from, it.to, ArrowKind.BAD) }
+                    val bad = mv?.let { BoardArrow(it.from, it.to, ArrowKind.BAD) }
                     listOfNotNull(bad) + good
                 }
+                // the reply shown: the position after the mistake (from the same side), the mistake as the last move,
+                // Stockfish's best reply — an arrow
+                val best = replies[it0.id]
+                val on = replyOn && after != null && best != null
+                val rm = if (on) best?.takeIf { it.isNotEmpty() }?.let { Chess.findMove(after!!, it) } else null
                 Box(Modifier.widthIn(max = 520.dp).fillMaxWidth().aspectRatio(1f).align(Alignment.CenterHorizontally)) {
-                    Board(position = pos, flip = pos.turn == 'b', selected = null, targets = emptySet(), lastMove = null,
-                        arrow = null, arrowColor = ArrowGreen, dimmed = false, onTap = {}, slideLast = false, sounds = false, arrows = arrows)
+                    Board(position = if (on) after!! else pos, flip = pos.turn == 'b', selected = null, targets = emptySet(), lastMove = if (on) mv else null,
+                        arrow = null, arrowColor = ArrowGreen, dimmed = false, onTap = {}, slideLast = false, sounds = false,
+                        arrows = if (on) listOfNotNull(rm?.let { BoardArrow(it.from, it.to, ArrowKind.HINT) }) else arrows)
                 }
-                Text(w.t("mkLookCap"), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
+                Text(when {
+                    !on -> w.t("mkLookCap")
+                    rm != null -> w.t("mkReplyCap", Mistakes.moveNo(it0.ply) + mkSan(pos, it0.uci), Mistakes.moveNo(it0.ply + 1) + mkSan(after!!, best!!))
+                    else -> w.t("mkReplyNone")
+                }, color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
+                val replyLabel = when { replyBusy -> "⏳ ${w.t("mkReplyThinking")}"; on -> "↩ ${w.t("mkReplyBack")}"; else -> "👀 ${w.t("mkReply")}" }
+                MkLookActions(player, it0, gone, onChanged, replyLabel, !replyBusy) { reply(it0) }
             }
-            if (!sc.lying) MistakeList(w, player, items, picked) { picked = it }
+            if (!sc.lying) MistakeList(w, player, items, picked, gone) { picked = it }
         },
-        right = { if (sc.lying) MistakeList(w, player, items, picked) { picked = it } },
+        right = { if (sc.lying) MistakeList(w, player, items, picked, gone) { picked = it } },
     )
 }
 
+/** The result of «Апеллировать» for a mistake: won (Stockfish: not a mistake), lost, or Stockfish didn't answer. */
+private data class Appeal(val loss: Double?, val mistake: Boolean)
+
+/** Under the board (site v158–161): «♞ Эта позиция на Lichess ↗» (from the side that moved), «👀 Лучший ответ
+ *  соперника» (replyLabel: its words now — to look, thinking, back; onReply) and «⚖️ Апеллировать» —
+ *  Stockfish looks at the position longer (Mistakes.APPEAL_MS: half the position, half the move of the game against
+ *  its best, side by side). Not a mistake — it goes to «Обжалованные» (Mistakes.dismiss; kept, onChanged), in every
+ *  folder but that one. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MistakeList(w: Words, player: Player, items: List<MbookItem>, picked: String?, onPick: (String) -> Unit) {
+private fun MkLookActions(player: Player, item: MbookItem, gone: MutableMap<String, Boolean>, onChanged: () -> Unit,
+                          replyLabel: String, replyEnabled: Boolean, onReply: () -> Unit) {
+    val w = LocalWords.current
+    val uri = LocalUriHandler.current
+    val scope = rememberCoroutineScope()
+    var going by remember(item.id) { mutableStateOf(false) }
+    var res by remember(item.id) { mutableStateOf<Appeal?>(null) }
+    val won = gone[item.id] == true
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.padding(top = 4.dp)) {
+        val li = "https://lichess.org/analysis/standard/${item.fen.replace(' ', '_')}?color=${if (item.fen.split(' ').getOrNull(1) == "b") "black" else "white"}"
+        Text("♞ ${w.t("gvLichess")} ↗", color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp, textDecoration = TextDecoration.Underline,
+            modifier = Modifier.align(Alignment.CenterVertically).clickable { runCatching { uri.openUri(li) } }.padding(vertical = 4.dp))
+        ChunkyButton(onClick = onReply, small = true, bg = Paper, enabled = replyEnabled) {
+            Text(replyLabel, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        }
+        if (item.theme != 10 && !won) ChunkyButton(onClick = {
+            going = true; res = null
+            scope.launch {
+                val v = try { appealOf(item) } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+                going = false
+                res = v ?: Appeal(null, true)
+                if (v != null && !v.mistake) { Mistakes.dismiss(player, item.id); gone[item.id] = true; onChanged() }
+            }
+        }, small = true, bg = Paper, enabled = !going) {
+            Text(if (going) "⏳ ${w.t("mkAppealing", Mistakes.APPEAL_MS / 1000)}" else "⚖️ ${w.t("mkAppeal")}",
+                color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        }
+    }
+    res?.let { r ->
+        val p = r.loss?.let { Math.round(it).toInt() }
+        val (text, ok) = when {
+            p == null -> w.t("mkAppealFail") to false
+            !r.mistake -> w.t("mkAppealWon", p, mkVolName(w, 10)) to true
+            else -> w.t("mkAppealLost", p) to false
+        }
+        Text(text, color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 19.sp,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .background(if (ok) Color(0x2E58B45A) else Color(0x24E65050)).padding(horizontal = 12.dp, vertical = 8.dp))
+    }
+}
+
+/** «Апеллировать» (the site's appealOf): the best move — not a mistake; else the move and the best side by side; no
+ *  exact line of the move (a mate, say) — the position after it, on its own. Throws when Stockfish can't run. */
+private suspend fun appealOf(item: MbookItem): Appeal {
+    val half = Mistakes.APPEAL_MS / 2
+    val top = Stockfish.lookLonger(item.fen, half)
+    if (top.best == item.uci) return Appeal(0.0, false)
+    val d = Stockfish.deepLonger(item.fen, listOfNotNull(item.uci, top.best).distinct(), half)
+    val alone = if (d[item.uci] != null) null else {
+        val pos = Chess.parseFEN(item.fen); val m = Chess.findMove(pos, item.uci) ?: throw IllegalStateException("appeal: no move ${item.uci}")
+        Stockfish.lookLonger(Chess.toFEN(Chess.make(pos, m)), half).score
+    }
+    val (loss, mistake) = Mistakes.appealVerdict(item.fen, item.uci, top, d, alone)
+    return Appeal(loss, mistake)
+}
+
+@Composable
+private fun MistakeList(w: Words, player: Player, items: List<MbookItem>, picked: String?, gone: Map<String, Boolean>, onPick: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().chunky(Paper, radius = 24.dp).padding(vertical = 6.dp)) {
         for (it in items) {
             val pos = remember(it.id) { Chess.parseFEN(it.fen) }
             val st = Mistakes.state(it)
             Column(
                 Modifier.fillMaxWidth().background(if (it.id == picked) SunSoft else Color.Transparent).clickable { onPick(it.id) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .padding(horizontal = 14.dp, vertical = 8.dp).alpha(if (gone[it.id] == true) 0.45f else 1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(Mistakes.moveNo(it.ply) + mkSan(pos, it.uci)) }
+                    withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold,
+                        textDecoration = if (gone[it.id] == true) TextDecoration.LineThrough else null)) { append(Mistakes.moveNo(it.ply) + mkSan(pos, it.uci)) }
                     withStyle(SpanStyle(color = mkColor(it.col), fontWeight = FontWeight.ExtraBold)) { append(Mistakes.mark(it.cls)) }
                 }, color = Ink, fontSize = 17.sp)
                 if (it.alts.isNotEmpty()) Text("${w.t("mkBetter")}: ${it.alts.joinToString(", ") { u -> mkSan(pos, u) }}", color = Ink, fontSize = 14.sp)
                 mkFromLv(w, player, it).takeIf { s -> s.isNotEmpty() }?.let { s -> Text(s, color = Muted, fontSize = 12.sp) }
                 // how well learned: ●●○○○ (solved at once n times in a row); not tried / not yet — in words too
                 val words = when (st) { "new" -> w.t("mkNotTried"); "bad" -> w.t("mkNotYet"); else -> "" }
-                Text(buildAnnotatedString {
+                if (it.theme != 10) Text(buildAnnotatedString {
                     append("●".repeat(minOf(5, it.lrn)) + "○".repeat(maxOf(0, 5 - it.lrn)))
                     if (words.isNotEmpty()) { append(" "); withStyle(SpanStyle(fontStyle = FontStyle.Italic, fontSize = 12.sp)) { append(words) } }
                 }, color = when (st) { "bad" -> BadRed; "new" -> Muted; else -> Meadow }, fontSize = 14.sp)

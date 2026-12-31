@@ -72,4 +72,5 @@ Texts.add('el', { name: "Ελληνικά" }, ({ plural, pick, pickG, g }) => ({
   nicksHint: 'Με κόμματα. Με αυτά σας αναγνωρίζει σε παρτίδες από το Lichess, το Chess.com και από PGN.',
   gAllBusy: 'Γίνεται ανάλυση — περιμένετε να τελειώσει.',
   mkAsideHint: 'Το «Παίξτε τα λάθη μου» δεν τα περιλαμβάνει — ανοίξτε έναν φάκελο για να τα δείτε ή να τα παίξετε.',   // «Ошибки»: the aside folders — on «вы»
+  mkAppealFail: 'Το Stockfish δεν απάντησε. Δοκιμάστε ξανά.',   // «Апеллировать»: Stockfish didn't answer — on «вы»
 }));

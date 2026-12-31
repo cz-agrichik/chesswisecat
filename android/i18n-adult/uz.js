@@ -67,4 +67,5 @@ Texts.add('uz', { name: "Oʻzbekcha" }, ({ plural, pick, pickG, g }) => ({
   mkEmpty: 'Bu yerda oʻyinlaringizdagi («Mening oʻyinlarim») xatolar boʻladi. Oʻyinni oching: «Koʻrish» → «Tahlil qilish».',
   mkAsideHint: '«Xatolarimni o‘ynash» ularni olmaydi — ko‘rish yoki o‘ynash uchun jildni oching.',   // «Ошибки»: the aside folders — on «вы»
   mkLevelH: 'Daraja oʻyinchilar nima yurishini belgilaydi: mavzular va «bizning darajadan tashqari». Oʻzgartirsangiz — tahlil qilingan partiyalar qayta hisoblanadi, Stockfish baholari oʻzgarmaydi.',   // «Ошибки ищем на уровне …» — on «вы»
+  mkAppealFail: 'Stockfish javob bermadi. Yana urinib ko‘ring.',   // «Апеллировать»: Stockfish didn't answer — on «вы»
 }));

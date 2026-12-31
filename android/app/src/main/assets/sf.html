@@ -8,7 +8,9 @@
    SF.go(id, fen, depth, ms) → Android.done(id, the last exact score line + '\n' + the bestmove line), or
    Android.fail(id, why) — the engine didn't start (then the next search tries again from the start).
    SF.deep(id, fen, moves, depth, ms) — a deeper look at some moves (engines.js searchMoves, v156): only those (searchmoves),
-   one line a move (MultiPV) → Android.done(id, each move's last exact line + '\n' + the bestmove line). */
+   one line a move (MultiPV) → Android.done(id, each move's last exact line + '\n' + the bestmove line).
+   SF.top(id, fen, n, depth, ms) — the n best moves (engines.js searchTop, MultiPV n, v161) → Android.done(id, each line's
+   last exact one, by its number + '\n' + the bestmove line). */
 'use strict';
 const SF = (() => {
   const JS = 'stockfish-19-lite-single.js', WASM = 'stockfish-19-lite-single.wasm';
@@ -66,6 +68,25 @@ const SF = (() => {
     u.chain = job.catch(() => {});
     return job;
   }
+  /** The n best moves, after the worker's earlier searches: each MultiPV line's last exact one, in their order. */
+  function searchTop(u, fen, n, depth, ms) {
+    const job = u.chain.then(() => {
+      const lines = new Map();
+      const done = u.until(/^bestmove/, l => {
+        const m = / multipv (\d+) score (cp|mate) -?\d+( (lower|upper)bound)?.* pv (\S+)/.exec(l);
+        if (m && !m[3]) lines.set(+m[1], l);
+      });
+      u.send(`setoption name MultiPV value ${n}`);
+      u.send('position fen ' + fen);
+      u.send(`go depth ${depth} movetime ${ms}`);
+      return done.then(best => {
+        u.send('setoption name MultiPV value 1');
+        return [...[...lines.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l), best].join('\n');
+      });
+    });
+    u.chain = job.catch(() => {});
+    return job;
+  }
   async function run(id, how) {
     const w = workers().reduce((a, b) => (b.wait < a.wait ? b : a));
     w.wait++;
@@ -75,6 +96,7 @@ const SF = (() => {
   }
   const go = (id, fen, depth, ms) => run(id, u => search(u, fen, depth, ms));
   const deep = (id, fen, moves, depth, ms) => run(id, u => searchMoves(u, fen, moves, depth, ms));
-  return { go, deep };
+  const top = (id, fen, n, depth, ms) => run(id, u => searchTop(u, fen, n, depth, ms));
+  return { go, deep, top };
 })();
 </script></body></html>

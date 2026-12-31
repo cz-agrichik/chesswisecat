@@ -70,6 +70,14 @@ class MistakeFinderTest {
                 if (sc.mate != null) sc else SfScore(cp = sc.cp!! + hash("$fen|$u") % 81 - 40)
             }
         }
+        /** The made-up two best (v161): the made-up Stockfish's move, then the first other legal one, 0…199 worse by the hash. */
+        override suspend fun top(fen: String): List<Pair<String, SfScore>> {
+            val st = Chess.parseFEN(fen); val legal = byUci(st)
+            if (legal.size < 2) return emptyList()
+            val r = sf(fen); val s = if (st.turn == 'w') 1 else -1; val best = r.best ?: legal[0].first
+            val second = legal.first { it.first != best }.first
+            return listOf(best to r.score, second to SfScore(cp = (if (r.score.mate != null) matW(st) else r.score.cp!!) - s * (hash("$fen|top") % 200)))
+        }
     }
 
     @Test fun mistakesGoodAndTrickyAsTheSite() = runBlocking {

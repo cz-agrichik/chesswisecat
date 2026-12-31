@@ -98,27 +98,54 @@ object Stockfish {
     }
     private val goingDeep = ConcurrentHashMap<String, Deferred<Map<String, SfScore>>>()
 
-    private suspend fun searchDeep(fen: String, ucis: List<String>): List<String> {
+    private suspend fun searchDeep(fen: String, ucis: List<String>, depth: Int = Sf.DEEP_DEPTH, ms: Int = Sf.DEEP_MS): List<String> {
         val w = open()
         val id = ids.incrementAndGet()
         val answer = CompletableDeferred<List<String>>()
         waiting[id] = answer
         try {
-            withContext(Dispatchers.Main) { w.evaluateJavascript("SF.deep($id, ${JSONObject.quote(fen)}, ${JSONObject.quote(ucis.joinToString(" "))}, ${Sf.DEEP_DEPTH}, ${Sf.DEEP_MS})", null) }
+            withContext(Dispatchers.Main) { w.evaluateJavascript("SF.deep($id, ${JSONObject.quote(fen)}, ${JSONObject.quote(ucis.joinToString(" "))}, $depth, $ms)", null) }
             return answer.await()
         } finally { waiting.remove(id) }
+    }
+
+    /** The n best moves of a position, each with the judgement if it is played (the site's Engines.top, MultiPV n,
+     *  CONFIG sfDepth / sfMs; v161 «недооценили ответ соперника»); not kept, as on the site. Throws when it can't run. */
+    suspend fun top(fen: String, n: Int = 2): List<Pair<String, SfScore>> {
+        if (Sf.terminal(Chess.parseFEN(fen)) != null) return emptyList()
+        if (failed) throw IllegalStateException("stockfish: failed to start")
+        val w = open()
+        val id = ids.incrementAndGet()
+        val answer = CompletableDeferred<List<String>>()
+        waiting[id] = answer
+        try {
+            withContext(Dispatchers.Main) { w.evaluateJavascript("SF.top($id, ${JSONObject.quote(fen)}, $n, ${Sf.DEPTH}, ${Sf.MOVE_MS})", null) }
+            return Sf.parseTop(fen, answer.await())
+        } finally { waiting.remove(id) }
+    }
+
+    /** A longer look, not kept (the site's Engines.analyse with { ms, depth }: «Апеллировать», v158): the position. */
+    suspend fun lookLonger(fen: String, ms: Int, depth: Int = 40): SfResult {
+        Sf.terminal(Chess.parseFEN(fen))?.let { return it }
+        if (failed) throw IllegalStateException("stockfish: failed to start")
+        return Sf.parse(fen, search(fen, depth, ms))
+    }
+    /** … and some of its moves side by side (Engines.deep with { ms, depth }). */
+    suspend fun deepLonger(fen: String, ucis: List<String>, ms: Int, depth: Int = 40): Map<String, SfScore> {
+        if (failed) throw IllegalStateException("stockfish: failed to start")
+        return Sf.parseDeep(fen, searchDeep(fen, ucis, depth, ms), ucis)
     }
 
     /** The engine started ahead (a lesson with mistakes opens): the first search then doesn't wait for it. */
     fun warm() { scope.launch { runCatching { open() } } }
 
-    private suspend fun search(fen: String): List<String> {
+    private suspend fun search(fen: String, depth: Int = Sf.DEPTH, ms: Int = Sf.MOVE_MS): List<String> {
         val w = open()
         val id = ids.incrementAndGet()
         val answer = CompletableDeferred<List<String>>()
         waiting[id] = answer
         try {
-            withContext(Dispatchers.Main) { w.evaluateJavascript("SF.go($id, ${JSONObject.quote(fen)}, ${Sf.DEPTH}, ${Sf.MOVE_MS})", null) }
+            withContext(Dispatchers.Main) { w.evaluateJavascript("SF.go($id, ${JSONObject.quote(fen)}, $depth, $ms)", null) }
             // no time limit here: an analysis asks hundreds at once, each waits its turn at a worker (as on the site)
             return answer.await()
         } finally { waiting.remove(id) }

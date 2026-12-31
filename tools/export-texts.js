@@ -51,6 +51,10 @@ const KEYS = [
   // one — its own variant (some languages say it by `n === 1`), the rest by the plural forms
   ['mkTileSub', { 1: [1], n: ['{0}'] }], 'mkTileIdle', 'mkPlayAll', 'mkNoneYet', 'mkEmpty', ['mkCount', { 1: [1, '{1}'], n: ['{0}', '{1}'] }],
   'mkVolCount', 'mkAside', 'mkAsideHint', 'mkAsideNames', 'mkLevelL', 'mkLevelH', 'mkLevelDown', 'mkLevelUp', 'mkAtLevel', 'mkUpLevel', 'mkUpNone', 'mkRelevel', 'mkFrom', 'mkFromImp', 'mkGoal', 'mkChecking', 'mkGuided', 'mkShownDone', 'mkWas', 'mkAlso', 'mkPlayTheme', 'mkLookCap',
+  // «Апеллировать» in a volume (site v158–160): Stockfish looks longer; won — the folder «Обжалованные»
+  'mkAppeal', 'mkAppealing', 'mkAppealWon', 'mkAppealLost', 'mkAppealFail', 'mkAppealedNote', 'mkAppealedSub',
+  // «👀 Лучший ответ соперника» in a volume (site v161)
+  'mkReply', 'mkReplyBack', 'mkReplyThinking', 'mkReplyCap', 'mkReplyNone',
   'mkNotTried', 'mkNotYet', 'mkBadCount', ['mkLearn', { 0: [0], 1: [1], n: ['{0}'] }], 'mkBetter',
   'mkShareLabel', 'mkShares', 'mkShareOver',
   // «Анализировать» in the viewer (site v119…v137): the summary, a mistake's box (its theme, what it teaches, the good
@@ -66,7 +70,7 @@ const KEYS = [
   // «Анализ партии» (site v139…v141): a PGN file or text, whose moves, the list, «В мои игры», the nicknames
   'impAbout', 'impList', 'impOpen', 'impPaste', 'impPasteH', 'impPastePh', 'impPasteGo', 'impFound', 'impFoundText', 'impBad', 'impWhose',
   'impBoth', 'impBothShort', 'impNone', 'impNoneText', 'impAdded', 'impEmpty', 'impAs', 'impResult', 'impAuto', 'stEndImp',
-  'toMine', 'toMineQ', 'toMineHint', 'toMineDone', 'toMineOld', 'toMineUnfinished', 'nicksLabel', 'nicksPh', 'nicksHint',
+  'toMine', 'toMineQ', 'toMineHint', 'toMineDone', 'toMineOld', 'toMineUnfinished', 'nicksLabel', 'nicksPh', 'nicksHint', 'pfTab_who', 'pfTab_learn', 'pfTab_nicks',
   // a login's games on Lichess and Chess.com (site v142…v144)
   'liLabel', 'liPh', 'liShow', 'liBad', 'liTitle', 'liLoading', 'liFail', 'liNoUser', 'liTotal', 'liAll', 'liPerf', 'liMore', 'liOpen', 'liHad', 'liNone',
   ['liVs', { r: ['{0}', '{1}'], n: ['{0}', ''] }], 'liRes', 'ccLabel', 'ccPh', 'ccBad', 'ccTitle', 'ccLoading', 'ccFail', 'ccNoUser',

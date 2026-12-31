@@ -71,7 +71,7 @@ import com.wisecatchess.core.PuzzlePicker
 
 /** The site's avatars and the think-pause choices (src/game/progress.js AVATARS, config.js pauseOptions). */
 val AVATARS = listOf("🦸", "🧚", "🧑‍🚀", "🦄", "🐱", "🦖")
-val PAUSE_OPTIONS = listOf(0, 2, 3, 5, 10)
+val PAUSE_OPTIONS = listOf(0, 3, 5, 7, 10)   // the site's pauseOptions (v151); a pause kept as 2 s stays, its button just not lit
 const val NAME_MAX = 14
 /** The puzzle level set by hand: 0 … LEVEL_MAX (the site's Progress.LEVEL_MAX); empty — by the rating. */
 const val LEVEL_MAX = 3000
@@ -83,7 +83,9 @@ const val LEVEL_MAX = 3000
  * the pause after a mistake, the share of opening cards, the puzzle level (🎯: empty — by the rating, a number — puzzles
  * around it; the rating itself never changes by hand). Deleting asks to type the name (a child can't wipe a profile by tapping around).
  * The form speaks the language chosen in it. The look is the site's (v110): a card for every player; the form — a sheet
- * from the bottom (PlayerSheet: editing saves every change at once, «Done» only closes; a new player — on «Done»).
+ * from the bottom (PlayerSheet: editing saves every change at once, «Done» only closes; a new player — on «Done»), on
+ * tabs as the site's v149 — «Основное» (who, the language, delete), «Обучение» (the pause: none, 3, 5, 7, 10 s — v151;
+ * the shares, the level), «Ники».
  * rev — App's «saved» counter: a player is changed in place (the same object), so Compose can't see it by itself;
  * the cards are drawn anew when it moves (a name changed in the form shows on its card at once). bookIds — the books
  * of the catalog (the form's «Вес обычных задач» counts the player's ⭐ books among them).
@@ -219,6 +221,11 @@ private fun PlayerSheet(
     // the nicknames on chess sites, typed through commas (the site's v141): «В мои игры» knows the child's side by them
     var nk by remember { mutableStateOf(player?.nicks?.joinToString(", ") ?: "") }
     var deleting by remember { mutableStateOf(false) }
+    // the form on tabs (the site's v149): «Основное» (who, the language, delete), «Обучение» (the pause, the shares, the
+    // level), «Ники»; one at a time, the values kept across them (a new player's draft too)
+    var tab by remember { mutableStateOf("who") }
+    val scroll = rememberScrollState()
+    LaunchedEffect(tab) { scroll.scrollTo(0) }
     var saved by remember { mutableStateOf(0) }       // bumps on every save: «✓ Saved» shows for a moment
     var showSaved by remember { mutableStateOf(false) }
     val w = Words(lang, gender)      // the form speaks the language chosen in it
@@ -261,7 +268,7 @@ private fun PlayerSheet(
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp).imePadding(),
+            Modifier.fillMaxWidth().verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, bottom = 24.dp).imePadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // the head: the title, «✓ Saved», «Done»
@@ -271,6 +278,9 @@ private fun PlayerSheet(
                 if (showSaved) Text("✓ ${w.t("saved")}", color = Color(0xFF1F8A4C), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 ChunkyButton(onClick = done, small = true) { Text(w.t("done"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
             }
+            // the tabs (the site's .pf-tabs: 🙂 Основное, 🎓 Обучение, ♟ Ники)
+            Segments(listOf("who" to "🙂 ${w.t("pfTab_who")}", "learn" to "🎓 ${w.t("pfTab_learn")}", "nicks" to "♟ ${w.t("pfTab_nicks")}"), tab) { tab = it }
+            if (tab == "who") {
             // who: the avatar big, the name beside it; the avatars under them
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AvatarCircle(avatar, 64.dp)
@@ -305,8 +315,12 @@ private fun PlayerSheet(
                 val genderList = listOf("m" to "👦 ${genders["m"]}", "f" to "👧 ${genders["f"]}") + if (Edition.genderNeutral) listOf("n" to "🙂 ${genders["n"]}") else emptyList()
                 Segments(genderList, gender) { gender = it }
             }
+            if (onDelete != null && player != null) {
+                TextButton(onClick = { deleting = true }, modifier = Modifier.fillMaxWidth()) { Text("🗑 ${w.t("delPlayer")}", color = Color(0xFFB3261E), fontWeight = FontWeight.Bold) }
+            }
+            }
             // the pause, the openings in lessons, the puzzle level
-            FormGroup {
+            if (tab == "learn") FormGroup {
                 Label(w.t("pauseLabel"))
                 Segments(PAUSE_OPTIONS.map { it to (if (it == 0) w.t("none") else w.t("sec", it)) }, pause) { pause = it }
                 // how often a lesson gives an opening card instead of a puzzle: a slider, its word and % beside the label
@@ -359,13 +373,10 @@ private fun PlayerSheet(
                 Text(w.t("levelHint", player?.rating ?: Config.RATING_START), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
             }
             // the nicknames on chess sites (the site's v141; in the account too)
-            FormGroup {
+            if (tab == "nicks") FormGroup {
                 Label("♟ ${w.t("nicksLabel")}")
                 NameField(nk, w.t("nicksPh"), plain = true) { nk = it.take(400) }
                 Text(w.t("nicksHint"), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
-            }
-            if (onDelete != null && player != null) {
-                TextButton(onClick = { deleting = true }, modifier = Modifier.fillMaxWidth()) { Text("🗑 ${w.t("delPlayer")}", color = Color(0xFFB3261E), fontWeight = FontWeight.Bold) }
             }
             footer?.invoke()
         }

@@ -53,6 +53,21 @@ object Sf {
         }
     }
 
+    /** What a search of the n best said (engines.js searchTop, MultiPV, v161): its lines in their order → [uci, the
+     *  position's judgement if it is played, White's side; a mate counted from here (as the site: mate n, its winner)]. */
+    fun parseTop(fen: String, lines: List<String>): List<Pair<String, SfScore>> {
+        val turn = if (fen.split(' ').getOrNull(1) == "b") 'b' else 'w'; val other = Chess.other(turn)
+        val got = sortedMapOf<Int, Pair<String, SfScore>>()
+        for (l in lines) TOP.find(l)?.let { m ->
+            if (m.groupValues[4].isNotEmpty()) return@let
+            val v = m.groupValues[3].toInt()
+            got[m.groupValues[1].toInt()] = m.groupValues[6] to
+                (if (m.groupValues[2] == "cp") SfScore(cp = if (turn == 'w') v else -v) else SfScore(mate = kotlin.math.abs(v), win = if (v > 0) turn else other))
+        }
+        return got.values.filter { UCI.matches(it.first) }
+    }
+    private val TOP = Regex(""" multipv (\d+) score (cp|mate) (-?\d+)( (lower|upper)bound)?.* pv (\S+)""")
+
     private val SCORE = Regex(""" score (cp|mate) (-?\d+)( (lower|upper)bound)?""")
     private val BEST = Regex("""^bestmove (\S+)""")
     private val UCI = Regex("""^[a-h][1-8][a-h][1-8][qrbn]?$""")

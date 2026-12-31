@@ -98,6 +98,10 @@ object MistakeFinder {
     const val NOT_OURS = 7
     const val BLUNDER = 8
     const val IDLE = 9
+    /** «Недооценили ответ соперника» (site v161); 10 — «Обжалованные», the book's own folder (Mistakes), never given here. */
+    const val MISSED_REPLY = 11
+    /** «Недооценили ответ соперника»: the best reply beats the second best by more than this (centipawns). */
+    const val REPLY_CP = 100
     /** «Праздная ошибка»: still +6 pawns or more after it. */
     const val IDLE_CP = 600
     const val RARE = 0.3
@@ -113,11 +117,14 @@ object MistakeFinder {
     data class Ask(val fen: String, val prior: List<String>, val selfElo: Int, val oppoElo: Int)
     /** The engines: Stockfish on a position (White's side, its best move), Maia on a batch (each question — the legal
      *  moves with their shares, the most common first); deep — a deeper Stockfish on some moves of a position, side by
-     *  side (the site's deep: each the judgement of the position after it; null — no deeper check, as before v156). */
+     *  side (the site's deep: each the judgement of the position after it; null — no deeper check, as before v156);
+     *  top — Stockfish's two best moves of a position, the best first, each with the position's judgement if it is played
+     *  (the site's top, MultiPV 2, v161; null — none, no «недооценили ответ соперника»). */
     interface Engines {
         suspend fun sf(fen: String): SfResult
         suspend fun maia(batch: List<Ask>): List<List<Pair<String, Double>>>
         suspend fun deep(fen: String, ucis: List<String>): Map<String, SfScore>? = null
+        suspend fun top(fen: String): List<Pair<String, SfScore>>? = null
     }
 
     /** A game's moves → its plies (the site's app/game.js pliesOf): an illegal move ends them. */
@@ -353,6 +360,11 @@ object MistakeFinder {
                         alts = dev
                     }
                 }
+                if (theme == UNCLASSIFIED) {
+                    // «недооценили ответ соперника» (v161): one reply far above the rest — the move did not see it
+                    val r = e.top(x.after); val opp = if (colour == 'w') 'b' else 'w'
+                    if (r != null && r.size >= 2 && cpOf(r[0].second, opp) - cpOf(r[1].second, opp) > REPLY_CP) theme = MISSED_REPLY
+                }
             }
             val share = alts.sumOf { it.p }
             val col = if (theme == NOT_OURS) "g" else if (theme == UNCLASSIFIED) "n" else if (share > RED) "r" else "y"
@@ -564,6 +576,7 @@ object GameMistakes {
         val e = object : MistakeFinder.Engines {
             override suspend fun sf(fen: String): SfResult = seed[SfCache.key(fen)] ?: e0.sf(fen)
             override suspend fun maia(batch: List<MistakeFinder.Ask>) = e0.maia(batch)
+            override suspend fun top(fen: String) = e0.top(fen)
             override suspend fun deep(fen: String, ucis: List<String>): Map<String, SfScore>? {
                 val k = { u: String -> SfCache.key(fen) + "|" + u }
                 val out = LinkedHashMap<String, SfScore>(); val missing = mutableListOf<String>()

@@ -192,7 +192,7 @@ fun App(store: ContentStore, players: FamilyStore) {
                     onTheme = { th -> screen = Screen.MistakeTheme(lib, note, th) },
                     onPlayAll = { screen = Screen.MistakesPlay(lib, note, null) },
                     onBack = shelf, onPlayers = toPlayers)
-                is Screen.MistakeTheme -> MistakeThemeScreen(player, s.theme,
+                is Screen.MistakeTheme -> MistakeThemeScreen(player, s.theme, onChanged = save,
                     onPlay = { screen = Screen.MistakesPlay(lib, note, s.theme) },
                     onBack = { screen = Screen.MistakeBook(lib, note) }, onHome = shelf, onPlayers = toPlayers)
                 is Screen.MistakesPlay -> {

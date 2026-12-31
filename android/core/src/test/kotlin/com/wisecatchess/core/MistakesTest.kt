@@ -143,7 +143,7 @@ class MistakesTest {
         assertEquals(listOf("?", "?", "?!", "?!", "?", "?", "??"), (0..6).map(Mistakes::mark))
         assertEquals(listOf("1.", "1…", "12.", "12…"), listOf(0, 1, 22, 23).map(Mistakes::moveNo))
         assertTrue(Mistakes.THEMES.none { it == 6 || it == 7 })
-        assertEquals(listOf(6, 7), Mistakes.ASIDE)
+        assertEquals(listOf(6, 7, 10), Mistakes.ASIDE)
         // the aside folders (v156): kept in the book, apart — not among all (our themes), each its own folder; idle — not kept
         val p = Player(id = "p1", name = "m").apply { mbook = fx.messy }
         assertTrue(Mistakes.items(p).none { it.theme == 6 || it.theme == 7 })
@@ -159,5 +159,40 @@ class MistakesTest {
         val q = Player(id = "p9", name = "m")
         assertEquals(800, Progress.mkLevel(q)); assertEquals(1000, Progress.setMkLevel(q, 1000)); assertEquals(1000, q.mklv)
         Progress.setMkLevel(q, 800); assertEquals(null, q.mklv)
+    }
+
+    @Test fun anAppealWonGoesToItsFolder() {
+        // the site's dismiss (v159): theme 10, its «from which level» gone, the rest of the item as it came
+        val p = Player(id = "p1", name = "m").apply { mbook = fx.messy }
+        val id = "gaab1:3"
+        Mistakes.dismiss(p, id, now = 5)
+        assertEquals(5L, p.updatedAt)
+        val it = Mistakes.clean(p.mbook).first { it.id == id }
+        assertEquals(10, it.theme); assertNull(it.ulv)
+        assertEquals(listOf(id), Mistakes.items(p, 10).map { it.id })
+        assertTrue(Mistakes.items(p).none { it.id == id })
+        val raw = (p.mbook as JsonArray).first { (it as JsonObject)["id"]?.jsonPrimitive?.content == id }.jsonObject
+        assertTrue("ulv" !in raw)
+        assertEquals(fx.cleaned.size, Mistakes.clean(p.mbook).size)
+        Mistakes.dismiss(p, "none:1", now = 9); assertEquals(5L, p.updatedAt)   // none such — nothing changed
+    }
+
+    @Test fun anAppealJudgedAsTheAnalysis() {
+        val fen = Chess.START
+        // the best move itself — no mistake
+        assertEquals(0.0 to false, Mistakes.appealVerdict(fen, "e2e4", SfResult(SfScore(cp = 30), "e2e4"), emptyMap(), null))
+        // the move and the best side by side: a little lost — not a mistake; much — one
+        val top = SfResult(SfScore(cp = 30), "e2e4")
+        val (l1, m1) = Mistakes.appealVerdict(fen, "d2d4", top, mapOf("e2e4" to SfScore(cp = 30), "d2d4" to SfScore(cp = 25)), null)
+        assertTrue(l1 < 1.0); assertEquals(false, m1)
+        val (l2, m2) = Mistakes.appealVerdict(fen, "g2g4", top, mapOf("e2e4" to SfScore(cp = 30), "g2g4" to SfScore(cp = -400)), null)
+        assertTrue(l2 > 20.0); assertEquals(true, m2)
+        // no line of the move: the position after it, alone; the best's line missing — the position's own score
+        val (l3, m3) = Mistakes.appealVerdict(fen, "g2g4", top, emptyMap(), SfScore(mate = 3, win = 'b'))
+        assertTrue(l3 > 40.0); assertEquals(true, m3)
+        // Black to move: the side's own chances
+        val bf = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"
+        val (l4, m4) = Mistakes.appealVerdict(bf, "g7g5", SfResult(SfScore(cp = 30), "e7e5"), mapOf("e7e5" to SfScore(cp = 30), "g7g5" to SfScore(cp = 450)), null)
+        assertTrue(l4 > 20.0); assertEquals(true, m4)
     }
 }
