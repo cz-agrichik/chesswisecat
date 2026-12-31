@@ -20,6 +20,7 @@ import com.wisecatchess.core.ImpRec
 import com.wisecatchess.core.Imports
 import com.wisecatchess.core.LevelSearch
 import com.wisecatchess.core.Player
+import com.wisecatchess.core.Progress
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
