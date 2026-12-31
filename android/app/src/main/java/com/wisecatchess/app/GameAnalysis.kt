@@ -93,6 +93,9 @@ object GameAnalysis {
     fun mistakesOf(ctx: Context, playerId: String, gameId: String): GameMistakesRec? = mkLoad(ctx)[playerId]?.get(gameId)
     /** Analysed by this version (else «Анализировать» comes back: new rules reach the games analysed before). */
     fun analysed(ctx: Context, playerId: String, gameId: String): Boolean = GameMistakes.fresh(mistakesOf(ctx, playerId, gameId))
+    /** Up to date (the site's freshFor): this version, and a game of the child's — at the level set now (v157). */
+    fun analysed(ctx: Context, player: Player, gameId: String, imp: Boolean): Boolean =
+        GameMistakes.fresh(mistakesOf(ctx, player.id, gameId), imp, Progress.mkLevel(player))
 
     /** A game deleted: its level and its analysis go too (its mistakes in «Ошибки» — Games.delete). */
     fun forget(ctx: Context, playerId: String, gameId: String) {
@@ -174,7 +177,11 @@ object GameAnalysis {
 
     /** The games to analyse (the site's toAnalyse): finished, more than 3 moves, not analysed by this version. */
     fun toAnalyse(ctx: Context, player: Player): List<GameRecord> =
-        player.games.orEmpty().filter { it.finished && (it.moves.size + 1) / 2 > 3 && !analysed(ctx, player.id, it.id) }
+        player.games.orEmpty().filter { it.finished && (it.moves.size + 1) / 2 > 3 && !analysed(ctx, player, it.id, false) }
+    /** The child's games analysed before (any version, any level) and not up to date now — counted again when the level
+     *  changes (relevel; the site's toRedo): not the ones never analysed. */
+    fun toRedo(ctx: Context, player: Player): List<GameRecord> =
+        player.games.orEmpty().filter { it.finished && (it.moves.size + 1) / 2 > 3 && mistakesOf(ctx, player.id, it.id) != null && !analysed(ctx, player, it.id, false) }
     /** The opened games to analyse: more than 3 moves (finished or not), not analysed by this version. */
     fun toAnalyse(ctx: Context, player: Player, imports: List<ImpRec>): List<ImpRec> =
         imports.filter { (it.moves.size + 1) / 2 > 3 && !analysed(ctx, player.id, it.id) }
@@ -182,11 +189,11 @@ object GameAnalysis {
     /** The levels a game's mistakes are looked at by default, by side: as analysed before; else the child's game —
      *  GameMistakes.LEVEL, an opened one — its side's level by the moves (on the step of 50; not counted yet — null:
      *  «по ходам», counted first). The site's lvDefault. */
-    fun levelsOf(ctx: Context, playerId: String, j: Job): Map<Char, Int?> {
-        val got = mistakesOf(ctx, playerId, j.id); val r = of(ctx, playerId)[j.id]
+    fun levelsOf(ctx: Context, player: Player, j: Job): Map<Char, Int?> {
+        val got = mistakesOf(ctx, player.id, j.id); val r = of(ctx, player.id)[j.id]
         return j.sides.associateWith { c ->
-            got?.lvs?.get(c.toString()) ?: got?.lv?.takeIf { c.toString() == j.c } ?: when {
-                !j.imp -> GameMistakes.LEVEL
+            if (!j.imp) Progress.mkLevel(player)   // the child's game — the level set (v157)
+            else got?.lvs?.get(c.toString()) ?: got?.lv?.takeIf { c.toString() == j.c } ?: when {
                 r == null -> null
                 else -> byMoves(r, c) ?: GameMistakes.LEVEL
             }
@@ -197,32 +204,54 @@ object GameAnalysis {
     /** Analyse a game (nothing if busy) at the levels by side («Наш уровень»; null — an opened game's by the moves): its
      *  level, if not counted yet (≈ 30 % of the way), then the mistakes; done — kept; the child's game — its mistakes
      *  into «Ошибки», onBook() (the family saved). */
-    fun start(ctx: Context, player: Player, j: Job, onBook: () -> Unit = {}, levels: Map<Char, Int?> = levelsOf(ctx, player.id, j)) {
+    fun start(ctx: Context, player: Player, j: Job, onBook: () -> Unit = {}, levels: Map<Char, Int?> = levelsOf(ctx, player, j)) {
         if (busy) return
         val app = ctx.applicationContext
         val r = Run(1, imp = j.imp, one = true); run = r
-        going = scope.launch { try { analyse(app, player, j, levels, onBook) } finally { if (run === r) run = null } }
+        going = scope.launch { try { analyse(app, player, j, levels, onBook) } finally { if (run === r) run = null; afterRun(app, player, onBook) } }
     }
 
     /** «Анализировать все»: the games not analysed yet, the newest first, one after another (each at its levels);
      *  ⏹ — stop(); one failing — the run ends there. imports — «Анализ партии»'s list. */
-    fun startAll(ctx: Context, player: Player, onBook: () -> Unit, imports: List<ImpRec>? = null) {
+    fun startAll(ctx: Context, player: Player, onBook: () -> Unit, imports: List<ImpRec>? = null, redo: Boolean = false) {
         if (busy) return
         val app = ctx.applicationContext
         val list = if (imports != null) toAnalyse(app, player, imports).sortedByDescending { it.t }.map { jobOf(it) }
-            else toAnalyse(app, player).sortedByDescending { it.t }.map { jobOf(it) }
+            else (if (redo) toRedo(app, player) else toAnalyse(app, player)).sortedByDescending { it.t }.map { jobOf(it) }
         if (list.isEmpty()) return
         val r = Run(list.size, imp = imports != null); run = r
         going = scope.launch {
             try {
                 for (j in list) {
                     // the child's game — at its level kept (else LEVEL); an opened one — each side at its level by the moves
-                    val lv = if (j.imp) j.sides.associateWith { null } else levelsOf(app, player.id, j)
+                    val lv = if (j.imp) j.sides.associateWith { null } else levelsOf(app, player, j)
                     if (!analyse(app, player, j, lv, onBook)) break
                     r.k++
                 }
-            } finally { if (run === r) run = null }
+            } finally { if (run === r) run = null; afterRun(app, player, onBook) }
         }
+    }
+
+    /* ---- the level the child's games are analysed at changed (v157: «Ошибки ищем на уровне …», the site's relevel) ---- */
+    private var relevelWait = false
+    private var relevelJob: kotlinx.coroutines.Job? = null
+    /** Set at once (the player saved by the caller); a moment later (more taps — one change) the games analysed before and
+     *  not at it now — counted again in the background (the strip at the top, ⏹), Stockfish's part not asked again (kept
+     *  with each game: GameMistakes.count before); another analysis going — stopped, then this one. */
+    fun relevel(ctx: Context, w: Words, player: Player, onBook: () -> Unit) {
+        val app = ctx.applicationContext
+        relevelJob?.cancel()
+        relevelJob = scope.launch {
+            kotlinx.coroutines.delay(1200)
+            if (busy) { relevelWait = true; if (run != null) stop(app, w); return@launch }
+            val n = toRedo(app, player).size
+            if (n > 0) { impToast(app, w.t("mkRelevel", Progress.mkLevel(player), n)); startAll(app, player, onBook, redo = true) }
+        }
+    }
+    private fun afterRun(app: Context, player: Player, onBook: () -> Unit) {
+        if (!relevelWait) return
+        relevelWait = false
+        scope.launch { kotlinx.coroutines.delay(300); if (!busy) startAll(app, player, onBook, redo = true) }
     }
 
     /** How far a run is, in words: «Разобрано 2 из 5 · осталось ≈ 4 мин». */
@@ -260,8 +289,9 @@ object GameAnalysis {
             stage = "mistakes"; progress = 0.3f
             val r = load(app)[player.id]?.get(j.id)
             val lvs = j.sides.associateWith { c -> (levels[c] ?: byMoves(r?.takeIf { j.imp }, c) ?: GameMistakes.LEVEL).coerceIn(600, 2600) }
+            val before = mistakesOf(app, player.id, j.id)   // what Stockfish said about it before: not asked again (v157)
             val rec = withContext(Dispatchers.Default) {
-                GameMistakes.count(engines, j.moves, j.sides, lvs, j.c?.get(0)) { f -> if (token == t) progress = 0.3f + 0.7f * f.toFloat() }
+                GameMistakes.count(engines, j.moves, j.sides, lvs, j.c?.get(0), before) { f -> if (token == t) progress = 0.3f + 0.7f * f.toFloat() }
             }
             currentCoroutineContext().ensureActive()   // stopped while the last answers came: not kept
             mkLoad(app).getOrPut(player.id) { mutableMapOf() }[j.id] = rec

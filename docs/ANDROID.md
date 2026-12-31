@@ -422,6 +422,13 @@
      deep оценки сдвинуты хэшем ±40: analysis.json). «Ошибки»: в книге хранятся и темы 6, 7 (Mistakes.ASIDE; items() без
      темы — только наши: «Играть мои ошибки», уроки, плитка), на странице — отдельные папки под темами (MkVolume, пунктир;
      `mkAside`, `mkAsideHint`, `mkAsideNames`).
+   - 31.12.2026, уровень разбора (сайт v157 — так же): Player.mklv (core Progress.mkLevel / setMkLevel, 600…2600 шагом
+     100, нет — 800); «Ошибки ищем на уровне 800 [− +]» — MkLevelLine (MistakesScreen.kt) в «Моих играх» и «Ошибках»;
+     сменили — GameAnalysis.relevel: через 1,2 с партии, разобранные не на этом уровне (toRedo), пересчитываются в фоне
+     (startAll(redo)); занято — остановить и потом. GameMistakesRec.bm / dp и GameMistakes.count(before): оценки позиций,
+     лучшие ходы и ходы, проверенные глубоко, — из прошлого разбора (Stockfish заново не спрашивают); Stockfish.deep — по
+     ходу (files/sfdeep2.json). Книга: MbookItem.v (меньше Mistakes.MB_V = 10 — не читается), ulv у темы 7; у ошибки в
+     томе и в карточке — её уровень (mkFromLv: `mkAtLevel`, `mkUpLevel`, `mkUpNone`).
 
 ## Отставание от сайта (копим, догоняем по запросу)
 

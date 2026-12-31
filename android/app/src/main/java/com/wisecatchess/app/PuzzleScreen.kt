@@ -624,7 +624,7 @@ private fun MistakeBody(game: MistakeGame, player: Player, w: Words, title: Stri
         cat = {
             CatSays(game.say, minHeight = 64.dp)
             // its theme and where it came from (the site's .mkfrom)
-            val from = mkFrom(w, player, game.item)
+            val from = mkFromLv(w, player, game.item)
             Text(buildAnnotatedString {
                 withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(w.map("mkThemes")[game.item.theme.toString()] ?: w.t("mkSection")) }
                 if (from.isNotEmpty()) withStyle(SpanStyle(color = Muted)) { append("  ·  $from") }

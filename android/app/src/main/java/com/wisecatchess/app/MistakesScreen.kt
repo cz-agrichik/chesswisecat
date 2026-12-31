@@ -44,6 +44,9 @@ import com.wisecatchess.core.MbookItem
 import com.wisecatchess.core.Mistakes
 import com.wisecatchess.core.Player
 import com.wisecatchess.core.Position
+import com.wisecatchess.core.Progress
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -76,6 +79,39 @@ fun mkFrom(w: Words, p: Player, it: MbookItem): String {
     val date = Instant.ofEpochMilli(g.t0).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag(w.lang)))
     return if (Games.isOuter(g)) w.t("mkFromImp", g.op ?: w.t("outerOpp"), date) else w.t("mkFrom", g.e, date)
 }
+/** At which level a mistake is one (site v157, said outright): found at — «уровень 800»; «не ошибка на нашем уровне» —
+ *  from which level it is one («ошибка с уровня 1200»; none — «не ошибка и на 2600»). */
+fun mkLvText(w: Words, it: MbookItem): String =
+    if (it.theme == 7) (it.ulv?.let { w.t("mkUpLevel", it) } ?: w.t("mkUpNone")) else it.lv?.let { w.t("mkAtLevel", it) } ?: ""
+/** Where it came from and its level, one line. */
+fun mkFromLv(w: Words, p: Player, it: MbookItem): String = listOf(mkFrom(w, p, it), mkLvText(w, it)).filter { it.isNotEmpty() }.joinToString(" · ")
+
+/** «Ошибки ищем на уровне 800 [− +]» (site v157: «Мои игры», «Ошибки»): the level the child's games are analysed at —
+ *  who of that level would have played what. Changed — kept at once (Progress.setMkLevel; onChanged — the family saved),
+ *  and a moment later the games analysed before are counted again in the background (GameAnalysis.relevel). */
+@Composable
+fun MkLevelLine(player: Player, onChanged: () -> Unit) {
+    val w = LocalWords.current; val ctx = LocalContext.current
+    var lv by remember(player.id) { mutableStateOf(Progress.mkLevel(player)) }
+    fun change(d: Int) {
+        lv = Progress.setMkLevel(player, lv + d * Progress.MK_STEP)
+        onChanged()
+        GameAnalysis.relevel(ctx, w, player, onChanged)
+    }
+    SiteCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(w.t("mkLevelL"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            ChunkyButton(onClick = { change(-1) }, small = true, bg = Paper, enabled = lv > Progress.MK_MIN) {
+                Text("−", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+            }
+            Text("$lv", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, textAlign = TextAlign.Center, modifier = Modifier.widthIn(min = 56.dp))
+            ChunkyButton(onClick = { change(1) }, small = true, bg = Paper, enabled = lv < Progress.MK_MAX) {
+                Text("+", color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+            }
+        }
+        Text(w.t("mkLevelH"), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
+    }
+}
 
 /** A count by its variant: one — its own words, else the plural forms (export-texts.js: mkTileSub, mkCount). */
 fun mkCount(w: Words, key: String, n: Int, vararg more: Any): String = w.tv(key, if (n == 1) "1" else "n", n, *more)
@@ -89,12 +125,12 @@ private fun badCount(its: List<MbookItem>) = its.count { Mistakes.state(it) == "
 /** The page: «▶ Играть мои ошибки» and how many, then a volume for each theme (its count, fixed / not yet as a bar);
  *  under them, apart — the aside folders (a heading, «not in Играть мои ошибки», quieter: dashed, on paper). */
 @Composable
-fun MistakesScreen(player: Player, onTheme: (Int) -> Unit, onPlayAll: () -> Unit, onBack: () -> Unit, onPlayers: () -> Unit) {
+fun MistakesScreen(player: Player, saved: Int, onChanged: () -> Unit, onTheme: (Int) -> Unit, onPlayAll: () -> Unit, onBack: () -> Unit, onPlayers: () -> Unit) {
     BackHandler(onBack = onBack)
     LaunchedEffect(Unit) { Stockfish.warm() }   // the judge of «Играть», ready by then
     val w = LocalWords.current
-    val items = remember(player.mbook) { Mistakes.items(player) }
-    val aside = remember(player.mbook) { Mistakes.aside(player) }
+    val items = remember(player.mbook, saved) { Mistakes.items(player) }   // saved — the book changed (a game counted again)
+    val aside = remember(player.mbook, saved) { Mistakes.aside(player) }
     PageColumn(max = 640.dp) {
         PageBar(player, onPlayers, onHome = onBack)
         Text(w.t("mkSection"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp)
@@ -105,6 +141,7 @@ fun MistakesScreen(player: Player, onTheme: (Int) -> Unit, onPlayAll: () -> Unit
             Text(if (items.isEmpty()) w.t("mkNoneYet") else mkCount(w, "mkCount", items.size, items.count { it.lrn > 0 }),
                 color = Muted, fontSize = 14.sp, modifier = Modifier.weight(1f))
         }
+        MkLevelLine(player, onChanged)
         if (items.isEmpty() && aside.isEmpty()) SiteCard { Text(w.t("mkEmpty"), color = Ink, fontSize = 15.sp, lineHeight = 20.sp) }
         else {
             for (th in Mistakes.THEMES) {
@@ -216,7 +253,7 @@ private fun MistakeList(w: Words, player: Player, items: List<MbookItem>, picked
                     withStyle(SpanStyle(color = mkColor(it.col), fontWeight = FontWeight.ExtraBold)) { append(Mistakes.mark(it.cls)) }
                 }, color = Ink, fontSize = 17.sp)
                 if (it.alts.isNotEmpty()) Text("${w.t("mkBetter")}: ${it.alts.joinToString(", ") { u -> mkSan(pos, u) }}", color = Ink, fontSize = 14.sp)
-                mkFrom(w, player, it).takeIf { s -> s.isNotEmpty() }?.let { s -> Text(s, color = Muted, fontSize = 12.sp) }
+                mkFromLv(w, player, it).takeIf { s -> s.isNotEmpty() }?.let { s -> Text(s, color = Muted, fontSize = 12.sp) }
                 // how well learned: ●●○○○ (solved at once n times in a row); not tried / not yet — in words too
                 val words = when (st) { "new" -> w.t("mkNotTried"); "bad" -> w.t("mkNotYet"); else -> "" }
                 Text(buildAnnotatedString {

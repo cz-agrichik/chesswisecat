@@ -515,11 +515,13 @@ object MistakeFinder {
 /** A game analysed (the site's app/game.js countMistakes — localStorage chesswisecat.mistakes.v1, here files/mistakes.json,
  *  the same JSON; on this device only, not in the account): the analysis's version, the level (the child's side) and
  *  the level of each side looked at, when, the mistakes, the good moves, the tricky ones, and Stockfish on every
- *  position of the game (ev — the thermometer and the graph). */
+ *  position of the game (ev — the thermometer and the graph); what Stockfish said, kept for the next time (v157: another
+ *  level — not asked again): each position's best move (bm, as ev), the moves judged deeply (dp: "position|uci"). */
 @Serializable
 data class GameMistakesRec(
     val v: Int, val lv: Int? = null, val lvs: Map<String, Int>? = null, val t: Long,
     val x: List<MkFound> = emptyList(), val ok: List<GoodMove> = emptyList(), val tr: List<TrickyMove> = emptyList(), val ev: List<SfScore>? = null,
+    val bm: List<String?>? = null, val dp: Map<String, SfScore>? = null,
 )
 
 object GameMistakes {
@@ -527,12 +529,14 @@ object GameMistakes {
     /** The analysis's version (the site's MK_V): one kept from an earlier version counts as not analysed (10 —
      *  development by pieces only, a tricky move no mistake, each mistake checked deeper: v156). */
     const val V = 10
-    /** The level the child's mistakes are looked at (the site's MK_LEVEL, for now). */
+    /** The level of a side nobody set (an opened game not counted; the site's MK_LEVEL); the child's — Progress.mkLevel. */
     const val LEVEL = 800
     private val J = kotlinx.serialization.json.Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
     private val SER = MapSerializer(String.serializer(), MapSerializer(String.serializer(), GameMistakesRec.serializer()))
 
     fun fresh(r: GameMistakesRec?): Boolean = r != null && r.v == V
+    /** Up to date (the site's freshFor): of this version, and a game of the child's — at the level set now. */
+    fun fresh(r: GameMistakesRec?, imp: Boolean, level: Int): Boolean = fresh(r) && (imp || r!!.lv == null || r.lv == level)
     /** playerId → gameId → the analysis (anything unreadable — none; a game unreadable — left out). */
     fun parse(text: String?): MutableMap<String, MutableMap<String, GameMistakesRec>> {
         val o = runCatching { J.parseToJsonElement(text ?: return mutableMapOf()) as kotlinx.serialization.json.JsonObject }.getOrNull() ?: return mutableMapOf()
@@ -548,8 +552,29 @@ object GameMistakes {
     /** A finished game analysed (countMistakes): for each side looked at (sides — the child's), at its level, the
      *  tricky moves (first: no mistakes, those — v156), the mistakes, the good moves; then Stockfish on every position.
      *  tick(0…1) — how far. */
-    suspend fun count(e: MistakeFinder.Engines, moves: List<String>, sides: List<Char>, lvs: Map<Char, Int>, mine: Char?, now: () -> Long = System::currentTimeMillis, tick: (Double) -> Unit = {}): GameMistakesRec {
+    suspend fun count(e0: MistakeFinder.Engines, moves: List<String>, sides: List<Char>, lvs: Map<Char, Int>, mine: Char?, before: GameMistakesRec? = null, now: () -> Long = System::currentTimeMillis, tick: (Double) -> Unit = {}): GameMistakesRec {
         val plies = MistakeFinder.pliesOf(moves)
+        // what Stockfish said about this game before (v157, any version, any level): not asked again — each position's
+        // judgement and best move (ev, bm), the moves judged deeply (dp); only the level's part is counted again
+        val fens = plies.map { it.fen } + Chess.toFEN(plies.fold(Chess.parseFEN(Chess.START)) { s, p -> Chess.make(s, Chess.findMove(s, p.uci)!!) })
+        val seed = HashMap<String, SfResult>()
+        if (before?.ev != null && before.bm != null && before.ev.size == fens.size && before.bm.size == fens.size)
+            fens.forEachIndexed { i, f -> seed[SfCache.key(f)] = SfResult(before.ev[i], before.bm[i]) }
+        val dp = java.util.concurrent.ConcurrentHashMap<String, SfScore>(before?.dp.orEmpty())
+        val e = object : MistakeFinder.Engines {
+            override suspend fun sf(fen: String): SfResult = seed[SfCache.key(fen)] ?: e0.sf(fen)
+            override suspend fun maia(batch: List<MistakeFinder.Ask>) = e0.maia(batch)
+            override suspend fun deep(fen: String, ucis: List<String>): Map<String, SfScore>? {
+                val k = { u: String -> SfCache.key(fen) + "|" + u }
+                val out = LinkedHashMap<String, SfScore>(); val missing = mutableListOf<String>()
+                for (u in ucis) { val sc = dp[k(u)]; if (sc != null) out[u] = sc else missing += u }
+                if (missing.isNotEmpty()) {
+                    val r = e0.deep(fen, missing) ?: return if (out.isEmpty()) null else out
+                    for ((u, sc) in r) { out[u] = sc; dp[k(u)] = sc }
+                }
+                return out
+            }
+        }
         val x = mutableListOf<MkFound>(); val ok = mutableListOf<GoodMove>(); val tr = mutableListOf<TrickyMove>()
         for ((i, c) in sides.withIndex()) {
             val lv = lvs[c] ?: LEVEL
@@ -559,13 +584,10 @@ object GameMistakes {
             x += MistakeFinder.findMistakes(e, plies, c, lv, skip = t.map { it.ply }.toSet(), tick = tk(0.3, 0.8))
             ok += MistakeFinder.findGood(e, plies, c, lv, tick = tk(0.8, 1.0))
         }
-        // the thermometer: every position of the game (most already judged above)
-        var last = Chess.parseFEN(Chess.START)
-        for (p in plies) last = Chess.make(last, Chess.findMove(last, p.uci)!!)
-        val ev = kotlinx.coroutines.coroutineScope {
-            (plies.map { it.fen } + Chess.toFEN(last)).map { f -> async { e.sf(f).score } }.awaitAll()
-        }
+        // the thermometer: every position of the game (most already judged above) — and each one's best move, kept (bm)
+        // with the moves judged deeply (dp): the objective part, for the next time (another level)
+        val sfs = kotlinx.coroutines.coroutineScope { fens.map { f -> async { e.sf(f) } }.awaitAll() }
         return GameMistakesRec(V, mine?.let { lvs[it] }, lvs.mapKeys { it.key.toString() }, now(),
-            x.sortedBy { it.ply }, ok.sortedBy { it.ply }, tr.sortedBy { it.ply }, ev)
+            x.sortedBy { it.ply }, ok.sortedBy { it.ply }, tr.sortedBy { it.ply }, sfs.map { it.score }, sfs.map { it.best }, dp.toSortedMap())
     }
 }

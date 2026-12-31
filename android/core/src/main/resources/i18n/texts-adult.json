@@ -2195,6 +2195,9 @@
     "mkAsideHint": {
      "t": "«Қателерімді ойнау» оларды алмайды — көру не ойнау үшін қалтаны ашыңыз."
     },
+    "mkLevelH": {
+     "t": "Деңгей ойыншылар не жүретінін анықтайды: тақырыптар және «біздің деңгейден тыс». Өзгертсеңіз — талданған партиялар қайта есептеледі, Stockfish бағалары өзгермейді."
+    },
     "mkGoal": {
      "t": "Ойында мұнда қате болған. Жақсы жүріс табыңыз."
     },
@@ -3248,6 +3251,9 @@
     },
     "mkAsideHint": {
      "t": "«Xatolarimni o‘ynash» ularni olmaydi — ko‘rish yoki o‘ynash uchun jildni oching."
+    },
+    "mkLevelH": {
+     "t": "Daraja oʻyinchilar nima yurishini belgilaydi: mavzular va «bizning darajadan tashqari». Oʻzgartirsangiz — tahlil qilingan partiyalar qayta hisoblanadi, Stockfish baholari oʻzgarmaydi."
     },
     "mkGoal": {
      "t": "Oʻyinda bu yerda xato boʻlgan. Yaxshi yurish toping."

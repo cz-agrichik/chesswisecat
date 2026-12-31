@@ -37,6 +37,7 @@ const Progress = (function () {
       [{ id: gameId:ply, gid, ply, fen0 (null — the first move), opp (the opponent's move before; null), fen, uci —
       the mistake, cls, theme, col, alts — the good answers (UCI), lv, t, n, ok, lrn, s ('clean'|'mistakes'|'shown'|
       null), last }], newest first, up to MBOOK_MAX (the oldest go). */
+  const MB_V = 10;   // the book keeps the mistakes of the analysis from this version (app/game.js MK_V) on
   const MBOOK_MAX = 400, MB_THEMES = [8, 0, 1, 2, 3, 4, 5, 6, 7],   // 6, 7 — the aside folders (v156)
     MB_S = ['clean', 'mistakes', 'shown'];
   const UCI_RE = /^[a-h][1-8][a-h][1-8][qrbn]?$/, FEN_RE = /^[1-8pnbrqkPNBRQK/]{15,71} [wb] (-|[KQkq]{1,4}) (-|[a-h][36]) \d{1,4} \d{1,4}$/;
@@ -48,7 +49,13 @@ const Progress = (function () {
     const out = { id, gid, ply: int(x.ply), fen0: FEN_RE.test(String(x.fen0 || '')) ? x.fen0 : null, opp: UCI_RE.test(String(x.opp || '')) ? x.opp : null,
       fen: x.fen, uci: x.uci, cls: Math.min(6, int(x.cls)), theme: +x.theme, col: ['r', 'y', 'n', 'g', 'i'].includes(x.col) ? x.col : 'n',
       alts: (Array.isArray(x.alts) ? x.alts : []).filter(u => UCI_RE.test(String(u))).slice(0, 12),
-      lv: Math.min(3000, int(x.lv)) || null, t: int(x.t), n: int(x.n), ok: int(x.ok), lrn: int(x.lrn), s: MB_S.includes(x.s) ? x.s : null, last: int(x.last) };
+      lv: Math.min(3000, int(x.lv)) || null, t: int(x.t), n: int(x.n), ok: int(x.ok), lrn: int(x.lrn), s: MB_S.includes(x.s) ? x.s : null, last: int(x.last),
+      v: int(x.v) };
+    // the analysis's version (v157): found by the rules before 10 (development by pawns too, a tricky move a mistake, no
+    // deeper check) — not kept
+    if (out.v < MB_V) return null;
+    // «не ошибка на нашем уровне»: from which level it is a mistake (up.lv of the analysis; none — not even at 2600)
+    if (out.theme === 7) out.ulv = Math.min(3000, int(x.ulv)) || null;
     if (!out.fen0) out.opp = null;
     return out;
   }
@@ -68,6 +75,17 @@ const Progress = (function () {
       if (out.length >= NICKS_MAX) break;
     }
     return out;
+  }
+  /** The level the child's games are analysed at (v157, «Ошибки ищем на уровне …»: who of that level would have played
+      what — the themes, «не ошибка на нашем уровне»): MK_MIN…MK_MAX by MK_STEP; none — MK_LEVEL. */
+  const MK_LEVEL = 800, MK_MIN = 600, MK_MAX = 2600, MK_STEP = 100;
+  const cleanMkLevel = x => (Number.isFinite(+x) && x !== null && x !== '' ? Math.min(MK_MAX, Math.max(MK_MIN, Math.round(+x / MK_STEP) * MK_STEP)) : MK_LEVEL);
+  const mkLevel = p => cleanMkLevel(p && p.mklv);
+  function setMkLevel(p, v) {
+    const lv = cleanMkLevel(v);
+    if (lv === MK_LEVEL) delete p.mklv; else p.mklv = lv;
+    touch(p);
+    return lv;
   }
   /** The puzzle level: a whole number 0 … LEVEL_MAX, or null (by the rating). */
   const cleanLevel = x => (x === null || x === undefined || x === '' || !Number.isFinite(+x) ? null : Math.min(LEVEL_MAX, Math.max(0, Math.round(+x))));
@@ -106,6 +124,7 @@ const Progress = (function () {
     if (validFlow(v.bookFlow)) p.bookFlow = v.bookFlow;
     const nicks = cleanNicks(v.nicks); if (nicks.length) p.nicks = nicks;
     const mbook = cleanMbook(v.mbook); if (mbook.length) p.mbook = mbook;
+    const mklv = cleanMkLevel(v.mklv); if (mklv !== MK_LEVEL) p.mklv = mklv;
     if (v.books && typeof v.books === 'object') {
       for (const k of Object.keys(v.books).slice(0, 200)) if (BOOK_MODES.includes(v.books[k])) p.books[String(k).slice(0, 40)] = v.books[k];
     }
@@ -547,7 +566,7 @@ const Progress = (function () {
     AVATARS, NAME_MAX, HISTORY_MAX, cleanNicks, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
     record, recordMistake, recordOpening, openingWindow, setDrillOn, setDrillFam, recordDrill, pointsFor, expected, lessonOf, volumeStats, bookMode, setBookMode,
     startGame, gameMove, endGame, gameLevel, settleRated, isRated, deleteGame, setGameInfo, gameOf, gameMoves, GAMES_MAX, GAME_NAME_MAX, GAME_DESC_MAX,
-    addOuterGame, isOuterGame, GAME_ENDS, setMistakeBook, MBOOK_MAX,
+    addOuterGame, isOuterGame, GAME_ENDS, setMistakeBook, MBOOK_MAX, mkLevel, setMkLevel, MK_LEVEL, MK_MIN, MK_MAX, MK_STEP,
     family, normFamily, familyEmpty, applyFamily, canon, hasProgress,
     initCloud: () => Cloud.init(), markBusy: (id, on) => Cloud.markBusy(id, on),
     onChange: fn => listeners.add(fn),

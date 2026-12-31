@@ -88,6 +88,9 @@ data class Player(
     /** The nicknames on chess sites (the site's v140: Lichess, Chess.com…): by them a game from elsewhere knows the
      *  child's side («В мои игры»). Up to 10, each up to 40 letters, no repeats (letter case aside); none — no field. */
     var nicks: MutableList<String>? = null,
+    /** The level the child's games are analysed at (site v157, «Ошибки ищем на уровне …»): 600…2600 by 100; none — 800
+     *  (Progress.mkLevel). */
+    var mklv: Int? = null,
     var createdAt: Long = 0,
     var updatedAt: Long = 0,
 ) {
@@ -130,6 +133,7 @@ object Progress {
         if (p.bookFlow !in 0..Config.BOOK_FLOW_MAX) p.bookFlow = Config.BOOK_FLOW
         if (p.mistakeShare !in Config.DRILL_SHARES) p.mistakeShare = 0
         p.nicks = cleanNicks(p.nicks.orEmpty()).toMutableList().ifEmpty { null }
+        p.mklv = cleanMkLevel(p.mklv).takeIf { it != MK_LEVEL }
         p.gameRating = maxOf(Config.GAME_RATING_FLOOR, p.gameRating)
         p.ratedGames = p.ratedGames.filter { RATED_ID.matches(it) }.take(20).toMutableList()
     }
@@ -263,6 +267,17 @@ object Progress {
 
     /** The nicknames as the site keeps them (its cleanNicks): the spaces in each one, up to 40 letters, no repeats
      *  (letter case aside), up to 10. */
+    /** The level the child's games are analysed at (the site's Progress.mkLevel): MK_MIN…MK_MAX by MK_STEP; none — MK_LEVEL. */
+    const val MK_LEVEL = 800; const val MK_MIN = 600; const val MK_MAX = 2600; const val MK_STEP = 100
+    fun cleanMkLevel(v: Int?): Int = if (v == null) MK_LEVEL else ((Math.round(v / MK_STEP.toDouble()) * MK_STEP).toInt()).coerceIn(MK_MIN, MK_MAX)
+    fun mkLevel(p: Player): Int = cleanMkLevel(p.mklv)
+    /** Set (the site's setMkLevel): kept as the field (the default — none), the player changed. */
+    fun setMkLevel(p: Player, v: Int, now: Long = System.currentTimeMillis()): Int {
+        val lv = cleanMkLevel(v)
+        p.mklv = lv.takeIf { it != MK_LEVEL }; p.updatedAt = now
+        return lv
+    }
+
     fun cleanNicks(v: List<String>): List<String> {
         val out = mutableListOf<String>(); val seen = HashSet<String>()
         for (x in v) {

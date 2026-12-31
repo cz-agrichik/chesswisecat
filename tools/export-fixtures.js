@@ -247,25 +247,27 @@ const extrasMessy = [
 ];
 const extras = extrasMessy.map(v => { const c = P._sync.sanitize(v.id, v); return { messy: v, books: c.books, bookFlow: c.bookFlow, gameRating: c.gameRating, ratedGames: c.ratedGames }; });
 // «Ошибки» (progress.js cleanMbook, v143): the book as read — a bad item left out, each id once (the first), newest
-// first, at most 400 (v156: the aside folders' 6, 7 — kept; idle 9 — not); the shares of mistakes in lessons (mistakeShare — the openings' shares, else 0)
+// first, at most 400 (v156: the aside folders' 6, 7 — kept; idle 9 — not; v157: of the analysis before 10 — not, ulv of a 7); the shares of mistakes in lessons (mistakeShare — the openings' shares, else 0)
 const MF = 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', MF0 = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2';
 const mbookMessy = [
-  { id: 'gaaa1:4', gid: 'gaaa1', ply: 4, fen0: MF0, opp: 'b8c6', fen: MF, uci: 'f1c4', cls: 4, theme: 8, col: 'r', alts: ['d2d4', 'xx', 'b1c3', 5], lv: 800, t: 30, n: 2, ok: 1, lrn: 1, s: 'clean', last: 99, extra: 'a newer field' },
-  { id: 'gaaa1:4', gid: 'gaaa1', ply: 4, fen: MF, uci: 'f1c4', theme: 8, t: 31 },
-  { id: 'gaaa2:0', gid: 'gaaa2', ply: 0, fen0: null, opp: 'e7e5', fen: MF, uci: 'e2e4', cls: 9, theme: '0', col: 'z', alts: 'no', lv: 5000, t: 50, n: -2, s: 'maybe' },
-  { id: 'gaaa3:7', gid: 'gaaa3', ply: 7, fen0: 'bad fen', opp: 'e7e5', fen: MF, uci: 'e2e4', cls: 2, theme: 3, t: 40 },
-  { id: 'gaaa4:1', gid: 'gaaa4', fen: MF, uci: 'e2e4', theme: 6, t: 1 },
-  { id: 'gaab1:3', gid: 'gaab1', fen: MF, uci: 'e2e4', theme: 7, col: 'g', t: 2 },
-  { id: 'gaab2:3', gid: 'gaab2', fen: MF, uci: 'e2e4', theme: 9, col: 'i', t: 3 },
-  { id: 'gbbb5:1', gid: 'gaaa4', fen: MF, uci: 'e2e4', theme: 8, t: 1 },
-  { id: 'gaaa6:2', gid: 'gaaa6', fen: 'nonsense', uci: 'e2e4', theme: 8, t: 1 },
-  { id: 'gaaa7:2', gid: 'gaaa7', fen: MF, uci: 'e2e9', theme: 8, t: 1 },
-  { id: 'gaaa8:2', gid: 'gaaa8', fen: MF, uci: 'e2e4', t: 1 },
-  { id: 'gaaa9:2', gid: 'gaaa9', fen: MF, uci: 'e2e4', theme: null, t: 60, alts: ['g1f3', 'g1f3'] },
-  { id: 'g_out1:5', gid: 'g_out1', ply: 5, fen0: MF0, opp: 'b8c6', fen: MF, uci: 'd2d4', cls: 6, theme: 5, col: 'y', alts: [], t: 45, lrn: 3, n: 4, ok: 3, s: 'mistakes' },
+  { id: 'gaaa1:4', gid: 'gaaa1', ply: 4, fen0: MF0, opp: 'b8c6', fen: MF, uci: 'f1c4', cls: 4, theme: 8, col: 'r', alts: ['d2d4', 'xx', 'b1c3', 5], lv: 800, t: 30, n: 2, ok: 1, lrn: 1, s: 'clean', last: 99, extra: 'a newer field', v: 10 },
+  { id: 'gaaa1:4', gid: 'gaaa1', ply: 4, fen: MF, uci: 'f1c4', theme: 8, t: 31, v: 10 },
+  { id: 'gaaa2:0', gid: 'gaaa2', ply: 0, fen0: null, opp: 'e7e5', fen: MF, uci: 'e2e4', cls: 9, theme: '0', col: 'z', alts: 'no', lv: 5000, t: 50, n: -2, s: 'maybe', v: 10 },
+  { id: 'gaaa3:7', gid: 'gaaa3', ply: 7, fen0: 'bad fen', opp: 'e7e5', fen: MF, uci: 'e2e4', cls: 2, theme: 3, t: 40, v: 10 },
+  { id: 'gaaa4:1', gid: 'gaaa4', fen: MF, uci: 'e2e4', theme: 6, t: 1, v: 10 },
+  { id: 'gaab1:3', gid: 'gaab1', fen: MF, uci: 'e2e4', theme: 7, col: 'g', t: 2, v: 10, ulv: 1200 },
+  { id: 'gaab2:3', gid: 'gaab2', fen: MF, uci: 'e2e4', theme: 9, col: 'i', t: 3, v: 10 },
+  { id: 'gbbb5:1', gid: 'gaaa4', fen: MF, uci: 'e2e4', theme: 8, t: 1, v: 10 },
+  { id: 'gaaa6:2', gid: 'gaaa6', fen: 'nonsense', uci: 'e2e4', theme: 8, t: 1, v: 10 },
+  { id: 'gaaa7:2', gid: 'gaaa7', fen: MF, uci: 'e2e9', theme: 8, t: 1, v: 10 },
+  { id: 'gaaa8:2', gid: 'gaaa8', fen: MF, uci: 'e2e4', t: 1, v: 10 },
+  { id: 'gaaa9:2', gid: 'gaaa9', fen: MF, uci: 'e2e4', theme: null, t: 60, alts: ['g1f3', 'g1f3'], v: 10 },
+  { id: 'g_out1:5', gid: 'g_out1', ply: 5, fen0: MF0, opp: 'b8c6', fen: MF, uci: 'd2d4', cls: 6, theme: 5, col: 'y', alts: [], t: 45, lrn: 3, n: 4, ok: 3, s: 'mistakes', v: 10 },
+  { id: 'gold1:4', gid: 'gold1', ply: 4, fen: MF, uci: 'f1c4', theme: 3, t: 70, v: 9 },
+  { id: 'gold2:4', gid: 'gold2', ply: 4, fen: MF, uci: 'f1c4', theme: 3, t: 71 },
   'junk', null, 7,
 ];
-const mbookBig = Array.from({ length: 405 }, (_, i) => ({ id: `gbig${i}:1`, gid: `gbig${i}`, ply: 1, fen: MF, uci: 'e2e4', theme: 8, t: i }));
+const mbookBig = Array.from({ length: 405 }, (_, i) => ({ id: `gbig${i}:1`, gid: `gbig${i}`, ply: 1, fen: MF, uci: 'e2e4', theme: 8, t: i, v: 10 }));
 const mbook = {
   messy: mbookMessy, cleaned: P._sync.sanitize('p6', { id: 'p6', v: 2, name: 'm', mbook: mbookMessy }).mbook,
   bigFirst: P._sync.sanitize('p7', { id: 'p7', v: 2, name: 'm', mbook: mbookBig }).mbook.map(x => x.id),
@@ -464,11 +466,11 @@ console.log(`${path.relative(ROOT, out)}: ${positions.length} positions, perft $
   const r0 = runs[0], gid = 'gfx0', fensOf = ms => { let s = CC.parseFEN(GC.START); const f = [CC.toFEN(s)]; for (const u of ms) { s = CC.make(s, CC.findMove(s, u)); f.push(CC.toFEN(s)); } return f; };
   const f0 = fensOf(r0.moves), themed = r0.x.filter(e => [8, 0, 1, 2, 3, 4, 5].includes(e.theme));   // (6, 7 go in too, v156 — the aside folders)
   const item = (g, ply, extra) => Object.assign({ id: `${g}:${ply}`, gid: g, ply, fen0: ply ? f0[ply - 1] : null, opp: ply ? r0.moves[ply - 1] : null, fen: f0[ply],
-    uci: r0.moves[ply], cls: 3, theme: 1, col: 'y', alts: [], lv: 800, t: NOW - 5e8, n: 0, ok: 0, lrn: 0, s: null, last: 0 }, extra);
+    uci: r0.moves[ply], cls: 3, theme: 1, col: 'y', alts: [], lv: 800, t: NOW - 5e8, n: 0, ok: 0, lrn: 0, s: null, last: 0, v: 10 }, extra);
   const before = [item(gid, themed[0].ply, { n: 3, ok: 2, lrn: 2, s: 'clean', last: NOW - 1e6, t: NOW - 9e8 }), item(gid, themed[1].ply, { n: 1, s: 'shown', last: NOW - 2e6 }),
-    item(gid, 1, { theme: 3 }), item('gother1', 4, { t: NOW - 1e8 }), item('gother1', 6, { t: NOW + 1e8 })];
+    item(gid, 1, { theme: 3 }), item('gother1', 4, { t: NOW - 1e8 }), item('gother1', 6, { t: NOW + 1e8 }), item('gother2', 4, { v: 9 })];
   const pl = { id: 'p1', mbook: P._sync.sanitize('p1', { id: 'p1', v: 2, name: 'm', mbook: before }).mbook };
-  B.addGame(pl, { id: gid, m: r0.moves.join(' ') }, r0.x, 800);
+  B.addGame(pl, { id: gid, m: r0.moves.join(' ') }, r0.x, 800, 10);
   const book = { before, gid, moves: r0.moves, x: r0.x, lv: 800, now: NOW, after: pl.mbook };
   const file = path.join(ROOT, 'android', 'core', 'src', 'test', 'resources', 'fixtures', 'analysis.json');
   fs.writeFileSync(file, JSON.stringify({ runs, looks, book }));

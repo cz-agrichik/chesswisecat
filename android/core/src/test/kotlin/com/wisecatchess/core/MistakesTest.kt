@@ -26,7 +26,7 @@ class MistakesTest {
         assertEquals(fx.cleaned, Mistakes.clean(fx.messy))
         val big = JsonArray((0 until 405).map { i ->
             JsonObject(mapOf("id" to JsonPrimitive("gbig$i:1"), "gid" to JsonPrimitive("gbig$i"), "ply" to JsonPrimitive(1),
-                "fen" to JsonPrimitive(fx.cleaned[0].fen), "uci" to JsonPrimitive("e2e4"), "theme" to JsonPrimitive(8), "t" to JsonPrimitive(i)))
+                "fen" to JsonPrimitive(fx.cleaned[0].fen), "uci" to JsonPrimitive("e2e4"), "theme" to JsonPrimitive(8), "t" to JsonPrimitive(i), "v" to JsonPrimitive(10)))
         })
         assertEquals(fx.bigFirst, Mistakes.clean(big).map { it.id })
         assertEquals(emptyList<MbookItem>(), Mistakes.clean(null))
@@ -150,5 +150,14 @@ class MistakesTest {
         assertEquals(setOf("gaaa4:1", "gaab1:3"), Mistakes.aside(p).map { it.id }.toSet())
         assertEquals(listOf("gaab1:3"), Mistakes.items(p, 7).map { it.id })
         assertTrue(fx.cleaned.none { it.theme == 9 })
+        // v157: only the analysis from version 10 on (one of 9, one with none — gone); a 7 — from which level it is one
+        assertTrue(Mistakes.clean(fx.messy).none { it.gid == "gold1" || it.gid == "gold2" })
+        assertTrue(fx.cleaned.all { it.v >= Mistakes.MB_V })
+        assertEquals(1200, Mistakes.aside(p).first { it.id == "gaab1:3" }.ulv)
+        // the level the games are analysed at: 600…2600 by 100, none — 800
+        assertEquals(listOf(800, 600, 2600, 1000, 1200, 800), listOf(null, 100, 9000, 1049, 1150, 800).map(Progress::cleanMkLevel))
+        val q = Player(id = "p9", name = "m")
+        assertEquals(800, Progress.mkLevel(q)); assertEquals(1000, Progress.setMkLevel(q, 1000)); assertEquals(1000, q.mklv)
+        Progress.setMkLevel(q, 800); assertEquals(null, q.mklv)
     }
 }

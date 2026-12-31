@@ -25,6 +25,9 @@ data class MbookItem(
     val id: String, val gid: String, val ply: Int, val fen0: String?, val opp: String?, val fen: String, val uci: String,
     val cls: Int, val theme: Int, val col: String, val alts: List<String>, val lv: Int?, val t: Long,
     val n: Int, val ok: Int, val lrn: Int, val s: String?, val last: Long,
+    /** The analysis's version it came from (v157: before Mistakes.MB_V — not kept); «не ошибка на нашем уровне» (7) —
+     *  from which level it is one (ulv; null — not even at 2600). */
+    val v: Int = 0, val ulv: Int? = null,
 )
 
 /**
@@ -35,6 +38,8 @@ data class MbookItem(
  */
 object Mistakes {
     const val MAX = 400
+    /** The book keeps the mistakes of the analysis from this version on (the site's MB_V = MK_V 10, v157). */
+    const val MB_V = 10
     /** Two hearts (the site's LIVES): a wrong move — one; both gone — the arrows of the good answers. */
     const val LIVES = 2
     /** The themes of the book in the order of the list: 8 — a piece blundered, 0…5 — activity in the opening, activity,
@@ -73,11 +78,14 @@ object Mistakes {
         if (!FEN.matches(fen) || !UCI.matches(uci) || th == null || th != Math.floor(th) || th.toInt() !in KEPT) return null
         val fen0 = str(x["fen0"]).takeIf { FEN.matches(it) }
         val alts = (x["alts"] as? JsonArray)?.map(::str)?.filter { UCI.matches(it) }?.take(12) ?: emptyList()
+        val v = int(x["v"]).toInt()
+        if (v < MB_V) return null   // found by the rules before 10 (pawns developing, a tricky move a mistake, no deeper check)
         return MbookItem(
             id, gid, int(x["ply"]).toInt(), fen0, if (fen0 == null) null else str(x["opp"]).takeIf { UCI.matches(it) },
             fen, uci, minOf(6L, int(x["cls"])).toInt(), th.toInt(), str(x["col"]).takeIf { it in COLS } ?: "n", alts,
             minOf(3000L, int(x["lv"])).toInt().takeIf { it != 0 }, int(x["t"]), int(x["n"]).toInt(), int(x["ok"]).toInt(),
             int(x["lrn"]).toInt(), (x["s"] as? JsonPrimitive)?.contentOrNull?.takeIf { it in RESULTS }, int(x["last"]),
+            v, if (th.toInt() == 7) minOf(3000L, int(x["ulv"])).toInt().takeIf { it != 0 } else null,
         )
     }
 
@@ -110,8 +118,9 @@ object Mistakes {
 
     /** A game's mistakes into the book (the site's addGame, after «Анализировать»): those of an earlier analysis of it
      *  replaced (how each went — kept), our themes and the aside ones (not idle), each with the position before it, the opponent's move before
-     *  that, the good answers, the level; the other mistakes stay as they came; newest first, at most MAX. */
-    fun addGame(p: Player, g: GameRecord, x: List<MkFound>, lv: Int?, now: Long = System.currentTimeMillis()) {
+     *  that, the good answers, the level, the analysis's version (v) and — «не ошибка на нашем уровне» — from which level it
+     *  is one (ulv); the other mistakes stay as they came; newest first, at most MAX. */
+    fun addGame(p: Player, g: GameRecord, x: List<MkFound>, lv: Int?, v: Int = GameMistakes.V, now: Long = System.currentTimeMillis()) {
         val raw = (p.mbook as? JsonArray) ?: JsonArray(emptyList())
         val old = HashMap<String, MbookItem>(); val others = mutableListOf<JsonElement>()
         for (e in raw) { val it = cleanItem(e); if (it != null && it.gid == g.id) old.putIfAbsent(it.id, it) else others += e }
@@ -126,7 +135,8 @@ object Mistakes {
                 "col" to JsonPrimitive(e.col), "alts" to JsonArray(e.alts.map { JsonPrimitive(it.uci) }), "lv" to (lv?.let(::JsonPrimitive) ?: JsonNull),
                 "t" to JsonPrimitive(was?.t?.takeIf { it != 0L } ?: now), "n" to JsonPrimitive(was?.n ?: 0), "ok" to JsonPrimitive(was?.ok ?: 0),
                 "lrn" to JsonPrimitive(was?.lrn ?: 0), "s" to (was?.s?.let(::JsonPrimitive) ?: JsonNull), "last" to JsonPrimitive(was?.last ?: 0L),
-            ))
+                "v" to JsonPrimitive(v),
+            ) + (e.up?.lv?.takeIf { e.theme == 7 }?.let { mapOf("ulv" to JsonPrimitive(it)) } ?: emptyMap()))
         }
         val all = (others + fresh).sortedByDescending { e -> cleanItem(e)?.t ?: -1L }
         val kept = all.take(MAX)

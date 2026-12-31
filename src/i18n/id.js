@@ -278,6 +278,10 @@ Texts.add('id', { name: "Indonesia", locale: 'id-ID',
   mkPlayAll: 'Mainkan kesalahanku', mkNoneYet: 'Belum ada',
   mkAside: 'Terpisah', mkAsideHint: '«Mainkan kesalahanku» tidak memasukkannya — buka folder untuk melihat atau memainkannya.',   // «Ошибки»: the aside folders (v156)
   mkAsideNames: ['Kesalahan tanpa tema', 'Kesalahan di luar tingkat kita'],
+  mkLevelL: 'Mencari kesalahan di tingkat', mkLevelDown: 'Lebih rendah', mkLevelUp: 'Lebih tinggi',   // «Ошибки ищем на уровне …» (v157)
+  mkLevelH: 'Tingkat menentukan langkah apa yang dimainkan pemainnya: tema dan «di luar tingkat kita». Diganti — permainan yang sudah dianalisis dihitung ulang; penilaian Stockfish tetap.',
+  mkAtLevel: n => `tingkat ${n}`, mkUpLevel: n => `kesalahan mulai tingkat ${n}`, mkUpNone: 'bukan kesalahan bahkan di 2600',
+  mkRelevel: (n, k) => `Menghitung ulang kesalahan di tingkat ${n}: ${k} permainan`,
   mkEmpty: 'Kesalahan dari permainanmu («Permainanku») akan ada di sini. Buka permainan: «Lihat» → «Analisis».',
   mkCount: (n, ok) => `${n} kesalahan · diperbaiki ${ok}`, mkVolCount: (ok, n) => `diperbaiki ${ok} dari ${n}`,
   mkFrom: (e, date) => `Dari permainan dengan Maia ${e}, ${date}`, mkPrep: 'Menyiapkan…',

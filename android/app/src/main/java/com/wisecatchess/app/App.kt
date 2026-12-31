@@ -188,7 +188,7 @@ fun App(store: ContentStore, players: FamilyStore) {
                 is Screen.Analysis -> AnalysisPageScreen(player, onChanged = save,
                     onView = { id -> screen = Screen.GameView(lib, note, id, from = "analysis") },
                     onBack = shelf, onPlayers = toPlayers)
-                is Screen.MistakeBook -> MistakesScreen(player,
+                is Screen.MistakeBook -> MistakesScreen(player, saved, onChanged = save,
                     onTheme = { th -> screen = Screen.MistakeTheme(lib, note, th) },
                     onPlayAll = { screen = Screen.MistakesPlay(lib, note, null) },
                     onBack = shelf, onPlayers = toPlayers)

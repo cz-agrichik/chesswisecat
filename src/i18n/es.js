@@ -280,6 +280,10 @@ Texts.add('es', { name: "Español", locale: 'es-419',
   mkPlayAll: 'Jugar mis errores', mkNoneYet: 'Todavía nada',
   mkAside: 'Aparte', mkAsideHint: '«Jugar mis errores» no los incluye: abre una carpeta para verlos o jugarlos.',   // «Ошибки»: the aside folders (v156)
   mkAsideNames: ['Errores sin tema', 'Errores fuera de nuestro nivel'],
+  mkLevelL: 'Buscamos errores al nivel', mkLevelDown: 'Más bajo', mkLevelUp: 'Más alto',   // «Ошибки ищем на уровне …» (v157)
+  mkLevelH: 'El nivel decide qué jugarían sus jugadores: los temas y «fuera de nuestro nivel». Si cambia, las partidas analizadas se recalculan; las valoraciones de Stockfish se quedan.',
+  mkAtLevel: n => `nivel ${n}`, mkUpLevel: n => `error desde el nivel ${n}`, mkUpNone: 'no es error ni a 2600',
+  mkRelevel: (n, k) => `Recalculando los errores al nivel ${n}: ${k} partidas`,
   mkEmpty: 'Aquí van a estar los errores de tus partidas («Mis partidas»). Abre una partida: «Ver» → «Analizar».',
   mkCount: (n, ok) => `${n} ${n === 1 ? 'error' : 'errores'} · corregidos ${ok}`, mkVolCount: (ok, n) => `corregidos ${ok} de ${n}`,
   mkFrom: (e, date) => `De la partida con Maia ${e}, ${date}`, mkPrep: 'Preparando…',

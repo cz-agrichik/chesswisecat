@@ -40,6 +40,10 @@
     if (!g) return '';
     return Progress.isOuterGame(g) ? T.t('mkFromImp', g.op || T.t('outerOpp'), fmt(new Date(g.t0))) : T.t('mkFrom', g.e, fmt(new Date(g.t0)));
   }
+  /** At which level a mistake is one (v157, said outright): found at — «уровень 800»; «не ошибка на нашем уровне» — from
+      which level it is one («ошибка с уровня 1200»; none — «не ошибка и на 2600»). */
+  const lvText = it => (it.theme === 7 ? (it.ulv ? T.t('mkUpLevel', it.ulv) : T.t('mkUpNone')) : it.lv ? T.t('mkAtLevel', it.lv) : '');
+  const fromLv = (pl, it, fmt) => [fromText(pl, it, fmt), lvText(it)].filter(Boolean).join(' · ');
 
   /* ---------- the book ---------- */
   /** The player's book by id (copies: changed, then kept by keep()); the one of this device till v142 — moved in once. */
@@ -76,7 +80,7 @@
   const itemsOf = pl => allOf(pl).filter(it => themed(it.theme));
 
   /** A game's mistakes into the book (those of an earlier analysis of it replaced; how each went — kept). */
-  function addGame(pl, rec, x, lv) {
+  function addGame(pl, rec, x, lv, v = App.game.MK_V) {
     const mine = bookOf(pl);
     const old = {};
     for (const [id, it] of Object.entries(mine)) if (it.gid === rec.id) { old[id] = it; delete mine[id]; }
@@ -88,7 +92,8 @@
       const id = `${rec.id}:${e.ply}`, was = old[id] || {};
       mine[id] = { id, gid: rec.id, ply: e.ply, fen0: e.ply ? fens[e.ply - 1] : null, opp: e.ply ? ms[e.ply - 1] : null, fen: fens[e.ply],
         uci: e.uci, cls: e.cls, theme: e.theme, col: e.col, alts: e.alts.map(a => a.uci), lv, t: was.t || Date.now(),
-        n: was.n || 0, ok: was.ok || 0, lrn: was.lrn || 0, s: was.s || null, last: was.last || 0 };
+        n: was.n || 0, ok: was.ok || 0, lrn: was.lrn || 0, s: was.s || null, last: was.last || 0,
+        v, ulv: e.theme === 7 && e.up ? e.up.lv || null : undefined };   // the analysis's version; from which level it is one
     }
     keep(pl, mine);
   }
@@ -104,7 +109,7 @@
     for (const g of pl.games || []) {
       if (have.has(g.id)) continue;
       const r = App.game.mistakesOf(pl, g.id);
-      if (r && r.x && r.x.some(e => kept(e.theme))) addGame(pl, g, r.x, r.lv);
+      if (r && r.x && r.v === App.game.MK_V && r.x.some(e => kept(e.theme))) addGame(pl, g, r.x, r.lv, r.v);   // by today's rules only
     }
   }
   /** How it went: at once — one step more learned (its weight a third), else back to not learned (weight 1). */
@@ -143,9 +148,11 @@
     const items = itemsOf(pl), aside = allOf(pl).filter(it => ASIDE.includes(it.theme));
     const el = h(`<section class="page mkpage"><h1></h1>
       <div class="mkall"><button class="btn" data-all></button><small class="muted"></small></div>
+      <div class="mklvbox"></div>
       <div class="mkvols"></div>
       <div class="mkaside" hidden><h2 class="mkaside-h"></h2><p class="muted mkaside-p"></p><div class="mkvols"></div></div></section>`);
     el.querySelector('h1').textContent = T.t('mkSection');
+    el.querySelector('.mklvbox').append(App.game.levelLine(() => App.go('mistakes')));   // «Ошибки ищем на уровне …» (app/game.js)
     const all = el.querySelector('[data-all]');
     all.textContent = `▶ ${T.t('mkPlayAll')}`;
     if (!items.length && !aside.length) {
@@ -215,7 +222,7 @@
       row.querySelector('.mkmv i').textContent = mark;
       row.querySelector('.mkmv i').style.color = COL(it.col);
       row.querySelector('.mkgood').textContent = it.alts.length ? `${T.t('mkBetter')}: ${it.alts.map(u => sanOf(st, u)).join(', ')}` : '';
-      row.querySelector('small').textContent = fromText(pl, it, d => df.format(d));
+      row.querySelector('small').textContent = fromLv(pl, it, d => df.format(d));
       row.onclick = () => show(it);
       list.append(row);
     }
@@ -314,7 +321,7 @@
     s.board.clearHints(); s.board.clearGlyphs();
     lessonBar(Progress.lessonOf(pl));   // the lesson of the puzzles: the same 40 stars
     $('.mkfrom b').textContent = T.t('mkThemes')[it.theme];
-    $('.mkfrom span').textContent = fromText(pl, it, d => d.toLocaleDateString(T.locale(), { day: 'numeric', month: 'short' }));
+    $('.mkfrom span').textContent = fromLv(pl, it, d => d.toLocaleDateString(T.locale(), { day: 'numeric', month: 'short' }));
     hearts(LIVES);
     const board = s.board, st = ChessCore.parseFEN(it.fen);
     s.player = st.turn;

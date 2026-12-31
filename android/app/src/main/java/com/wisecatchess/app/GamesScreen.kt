@@ -234,6 +234,7 @@ fun GamesScreen(player: Player, saved: Int, onChanged: () -> Unit, onPlay: (Stri
                 Text(w.t("gLvAllSub", a.v.lo, a.v.hi, a.games, a.plies), color = Muted, fontSize = 13.sp, lineHeight = 17.sp)
             }
         }
+        MkLevelLine(player, onChanged)   // «Ошибки ищем на уровне …» (MistakesScreen.kt; site v157)
         val locale = Locale.forLanguageTag(w.lang)
         val timeFmt = remember(locale) { DateTimeFormatter.ofPattern("HH:mm", locale) }
         val dayFmt = remember(locale) { DateTimeFormatter.ofPattern("EEE, d MMMM", locale) }
@@ -284,7 +285,7 @@ fun GamesScreen(player: Player, saved: Int, onChanged: () -> Unit, onPlay: (Stri
                     val counting = GameAnalysis.counting == g.id
                     // not analysed yet (or by an earlier version — the site's toAnalyse): 🔍 — the level, then the mistakes
                     val analyse: (() -> Unit)? =
-                        if (g.finished && !GameAnalysis.analysed(ctx, player.id, g.id) && g.moves.size > 6 && !counting) ({ GameAnalysis.start(ctx, player, GameAnalysis.jobOf(g), onChanged) }) else null
+                        if (g.finished && !GameAnalysis.analysed(ctx, player, g.id, false) && g.moves.size > 6 && !counting) ({ GameAnalysis.start(ctx, player, GameAnalysis.jobOf(g), onChanged) }) else null
                     val pgn: (() -> Unit)? = if (g.finished) ({ pgnOf = g; saveOne.launch(Games.fileName(player, g)) }) else null
                     GameRow(
                         g, w, time = at.format(timeFmt),
@@ -856,9 +857,9 @@ private fun ColumnScope.AnalysisCard(player: Player, g: Seen, plies: Int, w: Wor
     val job = remember(g.id) { g.job }
     // «Наш уровень»: the level the mistakes are looked at (what players of it would play — Maia), 600…2600; an opened
     // game of both — each side's, by its name; not counted yet — «по ходам» (its level by the moves, counted first)
-    var levels by remember(g.id) { mutableStateOf(A.levelsOf(ctx, player.id, job)) }
+    var levels by remember(g.id) { mutableStateOf(A.levelsOf(ctx, player, job)) }
     LaunchedEffect(g.id, r) {   // the level counted: the sides left «по ходам» get it
-        if (r != null && levels.values.any { it == null }) levels = A.levelsOf(ctx, player.id, job).mapValues { (c, v) -> levels[c] ?: v }
+        if (r != null && levels.values.any { it == null }) levels = A.levelsOf(ctx, player, job).mapValues { (c, v) -> levels[c] ?: v }
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(w.t("gvAnalysis"), color = Ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.weight(1f))

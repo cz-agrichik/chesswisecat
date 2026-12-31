@@ -278,6 +278,10 @@ Texts.add('uz', { name: "Oʻzbekcha", locale: 'uz-UZ',
   mkPlayAll: 'Xatolarimni o‘ynash', mkNoneYet: 'Hozircha bo‘sh',
   mkAside: 'Alohida', mkAsideHint: '«Xatolarimni o‘ynash» ularni olmaydi — ko‘rish yoki o‘ynash uchun jildni och.',   // «Ошибки»: the aside folders (v156)
   mkAsideNames: ['Mavzusiz xatolar', 'Bizning darajadan tashqari xatolar'],
+  mkLevelL: 'Xatolarni qidiradigan daraja', mkLevelDown: 'Pastroq', mkLevelUp: 'Yuqoriroq',   // «Ошибки ищем на уровне …» (v157)
+  mkLevelH: 'Daraja oʻyinchilar nima yurishini belgilaydi: mavzular va «bizning darajadan tashqari». Oʻzgartirsang — tahlil qilingan partiyalar qayta hisoblanadi, Stockfish baholari oʻzgarmaydi.',
+  mkAtLevel: n => `daraja ${n}`, mkUpLevel: n => `${n} darajasidan xato`, mkUpNone: '2600 da ham xato emas',
+  mkRelevel: (n, k) => `Xatolar ${n} darajasida qayta hisoblanmoqda: ${k} ta partiya`,
   mkEmpty: "Bu yerda oʻyinlaringdagi («Mening oʻyinlarim») xatolar boʻladi. Oʻyinni och: «Koʻrish» → «Tahlil qilish».",
   mkCount: (n, ok) => `${n} ta xato · tuzatildi ${ok}`, mkVolCount: (ok, n) => `${n} tadan ${ok} tasi tuzatildi`,
   mkFrom: (e, date) => `Maia ${e} bilan o‘yindan, ${date}`, mkPrep: 'Tayyorlayapman…',

@@ -50,7 +50,7 @@ const KEYS = [
   // «Ошибки» (site v132/v143): the tile, the page and its volumes, a mistake played again, the share in lessons; a count of
   // one — its own variant (some languages say it by `n === 1`), the rest by the plural forms
   ['mkTileSub', { 1: [1], n: ['{0}'] }], 'mkTileIdle', 'mkPlayAll', 'mkNoneYet', 'mkEmpty', ['mkCount', { 1: [1, '{1}'], n: ['{0}', '{1}'] }],
-  'mkVolCount', 'mkAside', 'mkAsideHint', 'mkAsideNames', 'mkFrom', 'mkFromImp', 'mkGoal', 'mkChecking', 'mkGuided', 'mkShownDone', 'mkWas', 'mkAlso', 'mkPlayTheme', 'mkLookCap',
+  'mkVolCount', 'mkAside', 'mkAsideHint', 'mkAsideNames', 'mkLevelL', 'mkLevelH', 'mkLevelDown', 'mkLevelUp', 'mkAtLevel', 'mkUpLevel', 'mkUpNone', 'mkRelevel', 'mkFrom', 'mkFromImp', 'mkGoal', 'mkChecking', 'mkGuided', 'mkShownDone', 'mkWas', 'mkAlso', 'mkPlayTheme', 'mkLookCap',
   'mkNotTried', 'mkNotYet', 'mkBadCount', ['mkLearn', { 0: [0], 1: [1], n: ['{0}'] }], 'mkBetter',
   'mkShareLabel', 'mkShares', 'mkShareOver',
   // «Анализировать» in the viewer (site v119…v137): the summary, a mistake's box (its theme, what it teaches, the good

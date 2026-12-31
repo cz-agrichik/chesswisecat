@@ -349,6 +349,7 @@
         </details>
       </div>
       <div class="card glvall" hidden></div>
+      <div class="gmkbox"></div>
       <h2 class="gh gh-now" hidden></h2><div class="card glist" data-list="now" hidden></div>
       <div class="gh-row"><h2 class="gh gh-done"></h2><span class="gh-btns"><button class="btn ghost small" data-an-all hidden></button><button class="btn ghost small" data-pgn-all hidden></button></span></div>
       <div class="card gallprog" hidden><span class="gall-now"></span><span class="gbar gall-bar"><i></i></span></div>
@@ -359,6 +360,7 @@
     el.querySelector('.gnew-h').textContent = T.t('gamesNew');
     el.querySelector('.gnew-h').after(LevelCard.game(pl.gameRating));   // the game rating as the puzzle one: the level, the badge
     el.querySelector('.glv-l').textContent = T.t('gamesLevel');
+    el.querySelector('.gmkbox').append(levelLine(() => fill(el, Progress.current())));   // «Ошибки ищем на уровне …»
     el.querySelector('[data-play]').textContent = `▶ ${T.t('gamesPlay')}`;
     el.querySelector('[data-play]').onclick = () => playRated();
     el.querySelector('.gplay-hint').textContent = T.t('gamesPlayHint', mine);
@@ -460,12 +462,15 @@
     if (rec) mine[gid] = rec; else delete mine[gid];
     try { localStorage.setItem(MISTAKES_KEY, JSON.stringify(all)); } catch (e) { /* storage full or unavailable */ }
   }
-  const MK_LEVEL = 800;   // the level typed by default (for now)
+  const MK_LEVEL = 800;   // the level of a side nobody set (an imported game not counted); the child's — Progress.mkLevel
   // the analysis's version: one kept from an earlier version (v: none — 1) counts as not analysed in the list — its
   // «Анализировать» comes back (and «Анализировать все» takes it), so new rules reach the games analysed before
   // (2 — «зевок фигуры», the good moves ! !!; 3 — idle mistakes)
   const MK_V = 10;   // 10 — development by pieces only, a tricky move no mistake, each mistake checked deeper (v156)   // 9 — measured against the best move's position where that is worse   // 8 — Stockfish's best move: among the moves looked at, always a good answer, never a mistake itself   // 7 — up: both sides at the level tried (as investigate)   // 6 — the thermometer (ev), «не ошибка на нашем уровне» tried at higher levels (up)   // earlier: 3 — idle mistakes; 4 — tricky (!?), good ones not where too good anyway; 5 — tricky: +60 own, +10 over the best
   const fresh = r => !!r && r.v === MK_V;
+  /** A game's analysis up to date: of this version, and a game of the child's — at the level set now (Progress.mkLevel,
+      v157: changed — the subjective part counted again; what Stockfish said, kept with the game, is not asked again). */
+  const freshFor = (pl, g, r) => fresh(r) && (g.imp || !r.lv || r.lv === Progress.mkLevel(pl));
   // Two things about a mistake, two colours (v129):
   //  - how bad it is — SEV_COL by its class (level/mistakes.js classOf): the mark on the board and
   //    in the list (?! ? ??) — a blunder is dark red even if nobody of the level would have seen it;
@@ -504,31 +509,32 @@
     }
     return sfMemo.get(key);
   }
-  // The deeper check of each mistake (level/mistakes.js 2c, Engines.deep): the same moves of a position asked once — and
-  // the answer kept on this device (SFD_KEY, the last SFD_MAX), so the same game analysed again says the same.
-  const SFD_KEY = 'chesswisecat.sfdeep.v1', SFD_MAX = 1500;
-  const sfdMemo = new Map();
+  // The deeper check of each mistake (level/mistakes.js 2c, Engines.deep): a move of a position judged deeply once — the
+  // answer kept with the game's analysis (dp: what Stockfish said is not asked again when the level changes, v157) and on
+  // this device (SFD_KEY, the last SFD_MAX moves); the moves not judged yet — one search together.
+  const SFD_KEY = 'chesswisecat.sfdeep.v2', SFD_MAX = 6000;
+  try { localStorage.removeItem('chesswisecat.sfdeep.v1'); } catch (e) { /* none */ }   // v156's: by sets of moves
   let sfdStore = null, sfdTimer = 0;
   function sfdLoad() {
     if (sfdStore) return sfdStore;
     try { sfdStore = new Map(Object.entries(JSON.parse(localStorage.getItem(SFD_KEY)) || {})); } catch (e) { sfdStore = new Map(); }
     return sfdStore;
   }
-  function deepFor(fen, ucis) {
-    const key = sfKey(fen) + '|' + ucis.slice().sort().join(' ');
-    if (!sfdMemo.has(key)) {
-      const kept = sfdLoad().get(key);
-      sfdMemo.set(key, kept ? Promise.resolve(new Map(Object.entries(kept)))
-        : Engines.deep(fen, ucis).then(r => {
-          const st = sfdLoad();
-          st.delete(key); st.set(key, Object.fromEntries(r));
-          while (st.size > SFD_MAX) st.delete(st.keys().next().value);   // the oldest first
-          clearTimeout(sfdTimer);
-          sfdTimer = setTimeout(() => { try { localStorage.setItem(SFD_KEY, JSON.stringify(Object.fromEntries(sfdStore))); } catch (e) { /* full: kept for this visit */ } }, 800);
-          return r;
-        }, e => { sfdMemo.delete(key); throw e; }));
+  /** The deeper judgements of some moves of a position: Map uci → score; dp — the game's (key "position|uci"), filled. */
+  async function deepFor(fen, ucis, dp) {
+    const k = u => sfKey(fen) + '|' + u, st = sfdLoad(), out = new Map(), missing = [];
+    for (const u of ucis) {
+      const sc = dp.get(k(u)) || st.get(k(u));
+      if (sc) { out.set(u, sc); dp.set(k(u), sc); } else missing.push(u);
     }
-    return sfdMemo.get(key);
+    if (missing.length) {
+      const r = await Engines.deep(fen, missing);
+      for (const [u, sc] of r) { out.set(u, sc); dp.set(k(u), sc); st.delete(k(u)); st.set(k(u), sc); }
+      while (st.size > SFD_MAX) st.delete(st.keys().next().value);   // the oldest first
+      clearTimeout(sfdTimer);
+      sfdTimer = setTimeout(() => { try { localStorage.setItem(SFD_KEY, JSON.stringify(Object.fromEntries(sfdStore))); } catch (e) { /* full: kept for this visit */ } }, 800);
+    }
+    return out;
   }
   /** Find the mistakes and good moves in a game (Maia loaded if needed): of each side looked at (sidesOf — the child's;
       an imported game of nobody's — both), at its level (lvs { w, b }; a number — the child's side); kept on this
@@ -538,6 +544,16 @@
     await Engines.loadMaia(p => onTick(T.t('gLvLoading', Math.round(p * 100)), p));
     const plies = pliesOf(rec), maia = inputs => Engines.predictBatch(inputs), sides = sidesOf(rec);
     if (typeof lvs === 'number') lvs = { [sides[0]]: lvs };
+    // what Stockfish said about this game before (v157, any version, any level): not asked again — each position's
+    // judgement and best move (ev, bm), the moves judged deeply (dp); only the level's part is counted again
+    let last = ChessCore.parseFEN(GameController.START);
+    const fens = [ChessCore.toFEN(last)];
+    for (const u of Progress.gameMoves(rec).slice(0, plies.length)) { last = ChessCore.make(last, ChessCore.findMove(last, u)); fens.push(ChessCore.toFEN(last)); }
+    const before = mistakesOf(pl, rec.id), dp = new Map(Object.entries((before && before.dp) || {}));
+    if (before && Array.isArray(before.ev) && Array.isArray(before.bm) && before.ev.length === fens.length) {
+      fens.forEach((f, i) => { if (before.ev[i] && !sfMemo.has(sfKey(f))) sfMemo.set(sfKey(f), Promise.resolve({ score: before.ev[i], best: before.bm[i] || null })); });
+    }
+    const deep = (fen, ucis) => deepFor(fen, ucis, dp);
     const x = [], ok = [], tr = [];
     for (const [i, c] of sides.entries()) {
       const lv = lvs[c] || MK_LEVEL;
@@ -545,18 +561,18 @@
       // the tricky moves first: no mistakes, those (level/mistakes.js 2b)
       const t = await M.findTricky({ core: ChessCore, sf: sfFor, maia, plies, colour: c, level: lv, onTick: tk(0, 0.3) });
       tr.push(...t);
-      x.push(...await M.findMistakes({ core: ChessCore, sf: sfFor, maia, deep: deepFor, plies, colour: c, level: lv, skip: t.map(e => e.ply), onTick: tk(0.3, 0.8) }));
+      x.push(...await M.findMistakes({ core: ChessCore, sf: sfFor, maia, deep, plies, colour: c, level: lv, skip: t.map(e => e.ply), onTick: tk(0.3, 0.8) }));
       ok.push(...await M.findGood({ core: ChessCore, sf: sfFor, maia, plies, colour: c, level: lv, onTick: tk(0.8, 1) }));
     }
     const byPly = (a, b) => a.ply - b.ply;
     x.sort(byPly); ok.sort(byPly); tr.sort(byPly);
     const lv = rec.c ? lvs[rec.c] : null;
-    // the thermometer: Stockfish on every position of the game (most already asked above)
-    let last = ChessCore.parseFEN(GameController.START);
-    for (const u of Progress.gameMoves(rec).slice(0, plies.length)) last = ChessCore.make(last, ChessCore.findMove(last, u));
-    const ev = (await Promise.all(plies.map(p => p.fen).concat(ChessCore.toFEN(last)).map(f => sfFor(f)))).map(r => r.score);
+    // the thermometer: Stockfish on every position of the game (most already asked above) — and each one's best move,
+    // kept (bm) with the moves judged deeply (dp): the objective part, for the next time (another level)
+    const sfs = await Promise.all(fens.map(f => sfFor(f)));
+    const ev = sfs.map(r => r.score), bm = sfs.map(r => r.best || null);
     stop();   // ⏹ while the last answers came: not kept
-    mistakesSave(pl, rec.id, { v: MK_V, lv, lvs, t: Date.now(), x, ok, tr, ev });
+    mistakesSave(pl, rec.id, { v: MK_V, lv, lvs, t: Date.now(), x, ok, tr, ev, bm, dp: Object.fromEntries(dp) });
     if (App.mistakes && !rec.imp) App.mistakes.addGame(pl, rec, x, lv);   // and into «Ошибки» (app/mistakes.js) — the child's games
     return x;
   }
@@ -633,7 +649,7 @@
     const got = mistakesOf(pl, rec.id), lv = levelsOf(pl)[rec.id];
     if (got) { mistakesSave(pl, g.id, Object.assign({}, got)); mistakesSave(pl, rec.id, null); }
     if (lv) levelsSave(pl, g.id, Object.assign({}, lv, { c }));
-    if (got && fresh(got) && App.mistakes) {
+    if (got && fresh(got) && App.mistakes) {   // by today's rules, at the level it was analysed at (each mistake says it)
       const side = e => (e.ply % 2 ? 'b' : 'w') === c;
       App.mistakes.addGame(pl, g, got.x.filter(side), (got.lvs && got.lvs[c]) || got.lv);
     }
@@ -868,7 +884,7 @@
         + (alts ? `<p class="mkalts">${esc(x.up.lv ? T.t('mkUpAlts', x.up.lv) : T.t('mkUpBest', 2600))}: ${alts}</p>` : '');
     };
     /** The level a ply's side was looked at (each side its own: lvs), else the one level of the analysis. */
-    const lvAt = ply => { const got = mistakesOf(Progress.current(), rec.id) || {}; return (got.lvs && got.lvs[ply % 2 ? 'b' : 'w']) || got.lv || MK_LEVEL; };
+    const lvAt = ply => { const got = mistakesOf(Progress.current(), rec.id) || {}; return (got.lvs && got.lvs[ply % 2 ? 'b' : 'w']) || got.lv || (rec.imp ? MK_LEVEL : Progress.mkLevel(Progress.current())); };
     // «Разобрать подробнее»: the half-move the move was made from — what players of a level (ours by default) play there,
     // how often, how good (the colour of its class, Stockfish's judgement from the child's side); the move played marked
     const more = { open: false, lv: null, run: 0 };
@@ -951,7 +967,7 @@
       const got = mistakesOf(Progress.current(), rec.id) || {}, r = levelsOf(Progress.current())[rec.id];
       for (const i of lvIns()) {
         const c = i.dataset.level, kept = (got.lvs && got.lvs[c]) || (c === rec.c && got.lv);
-        if (!i.value && (kept || !rec.imp || r)) i.value = kept || (rec.imp && r && r[c] && r[c].n ? Math.round(r[c].best / 50) * 50 : MK_LEVEL);
+        if (!i.value && (kept || !rec.imp || r)) i.value = !rec.imp ? Progress.mkLevel(Progress.current()) : kept || (r && r[c] && r[c].n ? Math.round(r[c].best / 50) * 50 : MK_LEVEL);   // the child's game — the level set
         i.placeholder = T.t('impAuto');   // an imported game not counted yet: its level by the moves, at «Анализировать»
       }
     };
@@ -1084,12 +1100,12 @@
         if (!levelsOf(Progress.current())[rec.id]) { say(T.t('gLvCounting', 0), 0); await countLevel(Progress.current(), rec, say, stopped); levels(); lvDefault(); }
         stopped();
         const lvs = {};
-        for (const i of lvIns()) { i.value = lvs[i.dataset.level] = Math.max(600, Math.min(2600, Math.round(+i.value || MK_LEVEL))); }
+        for (const i of lvIns()) { i.value = lvs[i.dataset.level] = Math.max(600, Math.min(2600, Math.round(+i.value || (rec.imp ? MK_LEVEL : Progress.mkLevel(Progress.current()))))); }
         say(T.t('gvMkCounting', 0), 0);
         await countMistakes(Progress.current(), rec, lvs, say, stopped);
         bar.remove(); marks(); story();
       } catch (e) { if (run.stop) bar.remove(); else { console.warn('analysis:', e); say(T.t('gLvFail')); } }   // ⏹ — said already
-      finally { counting = null; if (allRun === run) allRun = null; paintBar(); btn.disabled = false; lvIns().forEach(i => { i.disabled = false; }); }
+      finally { counting = null; if (allRun === run) allRun = null; paintBar(); btn.disabled = false; lvIns().forEach(i => { i.disabled = false; }); afterRun(); }
     };
     return el;
   }
@@ -1147,7 +1163,7 @@
           look.setAttribute('aria-label', T.t('gvView')); look.title = T.t('gvView');
           look.onclick = () => { UI.sound.unlock(); App.go('gameview', g.id); };
           row.append(look);
-          if (!fresh(mistakesOf(pl, g.id)) && fullMoves(g) > 3) {
+          if (!freshFor(pl, g, mistakesOf(pl, g.id)) && fullMoves(g) > 3) {
             const an = anBtn();
             an.onclick = () => { if (!counting && !allRun) analyseOne(el, g); };
             row.append(an);
@@ -1175,7 +1191,7 @@
           look.setAttribute('aria-label', T.t('gvView')); look.title = T.t('gvView');
           look.onclick = () => { UI.sound.unlock(); App.go('gameview', g.id); };
           row.append(look);
-          if (!fresh(mistakesOf(pl, g.id)) && fullMoves(g) > 3) {   // not analysed yet, or by an earlier version (as the viewer: more than 6 plies)
+          if (!freshFor(pl, g, mistakesOf(pl, g.id)) && fullMoves(g) > 3) {   // not analysed yet, or by an earlier version (as the viewer: more than 6 plies)
             const an = anBtn();
             an.onclick = () => { if (!counting && !allRun) analyseOne(el, g); };
             row.append(an);
@@ -1238,7 +1254,10 @@
     bar.querySelector('.anb-stop').textContent = `⏹ ${T.t('gStop')}`;
     bar.querySelector('i').style.width = Math.round(100 * (r.one ? r.f : (r.k + r.f) / r.n)) + '%';
   }
-  const toAnalyse = (pl, imp) => listOf(pl, imp).filter(g => (g.res || g.imp) && fullMoves(g) > 3 && !fresh(mistakesOf(pl, g.id)));
+  const toAnalyse = (pl, imp) => listOf(pl, imp).filter(g => (g.res || g.imp) && fullMoves(g) > 3 && !freshFor(pl, g, mistakesOf(pl, g.id)));
+  /** The child's games analysed before (by any version, at any level) and not up to date now: counted again when the
+      level changes (relevel) — not the ones never analysed. */
+  const toRedo = pl => listOf(pl, false).filter(g => g.res && fullMoves(g) > 3 && mistakesOf(pl, g.id) && !freshFor(pl, g, mistakesOf(pl, g.id)));
   /** The list page of a run, if open now («Мои игры» or «Анализ партии»). */
   const livePage = imp => [...document.querySelectorAll('section.games')].find(e => (e.dataset.mode === 'imp') === !!imp) || null;
   /** The run on its page: the bar over the list (all: how many of how many, about how long still) and the row's. */
@@ -1268,12 +1287,51 @@
     try {
       const pl = Progress.current();
       if (!levelsOf(pl)[g.id]) await countLevel(pl, g, (t, f) => { if (f != null) onFrac(f * 0.3, t); }, stopped);
-      // the levels: the child's — MK_LEVEL; an imported game's sides — their levels by the moves
+      // the levels: the child's — the level set (Progress.mkLevel); an imported game's sides — their levels by the moves
       const r = levelsOf(pl)[g.id], lvs = {};
-      for (const c of sidesOf(g)) lvs[c] = g.imp && r && r[c] && r[c].n ? Math.round(r[c].best / 50) * 50 : MK_LEVEL;
+      for (const c of sidesOf(g)) lvs[c] = g.imp ? (r && r[c] && r[c].n ? Math.round(r[c].best / 50) * 50 : MK_LEVEL) : Progress.mkLevel(pl);
       await countMistakes(pl, g, lvs, (t, f) => { if (f != null) onFrac(0.3 + f * 0.7, t); }, stopped);
     } finally { counting = null; }
   }
+  /** «Ошибки ищем на уровне 800 [− +]» (v157; «Мои игры», «Ошибки»): the level the child's games are analysed at —
+      who of that level would have played what. Changed — kept at once (Progress.setMkLevel, synced), and a moment later
+      (more taps — one change) the games analysed before are counted again in the background (relevel); onChange — the
+      page drawn again. */
+  function levelLine(onChange) {
+    const P = Progress;
+    const el = h(`<div class="card gmklv"><span class="gmklv-l"></span>
+      <span class="gmklv-c"><button type="button" class="icon-btn small" data-mk="-1">−</button><b class="gmklv-n"></b><button type="button" class="icon-btn small" data-mk="1">+</button></span>
+      <small class="muted gmklv-h"></small></div>`);
+    const paint = () => {
+      const lv = P.mkLevel(P.current());
+      el.querySelector('.gmklv-n').textContent = lv;
+      el.querySelector('[data-mk="-1"]').disabled = lv <= P.MK_MIN;
+      el.querySelector('[data-mk="1"]').disabled = lv >= P.MK_MAX;
+    };
+    el.querySelector('.gmklv-l').textContent = T.t('mkLevelL');
+    el.querySelector('.gmklv-h').textContent = T.t('mkLevelH');
+    el.querySelector('[data-mk="-1"]').setAttribute('aria-label', T.t('mkLevelDown'));
+    el.querySelector('[data-mk="1"]').setAttribute('aria-label', T.t('mkLevelUp'));
+    for (const b of el.querySelectorAll('[data-mk]')) b.onclick = () => {
+      const pl = P.current();
+      P.setMkLevel(pl, P.mkLevel(pl) + P.MK_STEP * +b.dataset.mk);
+      paint();
+      clearTimeout(relevelTimer);
+      relevelTimer = setTimeout(() => { relevel(); if (onChange && el.isConnected) onChange(); }, 1200);
+    };
+    paint();
+    return el;
+  }
+  let relevelTimer = 0, relevelWait = false;
+  /** The level changed: the child's games analysed before and not at it now — counted again, one after another in the
+      background (the strip at the top, ⏹); another analysis going — stopped, then this one. */
+  function relevel() {
+    if (counting || allRun) { relevelWait = true; if (live()) stopRun(); return; }
+    const list = toRedo(Progress.current()).sort((x, y) => y.t - x.t);
+    if (list.length) { UI.toast(T.t('mkRelevel', Progress.mkLevel(Progress.current()), list.length)); runAnalysis(list, false, false); }
+  }
+  /** An analysis ended (or was stopped): a level change waiting — now. */
+  function afterRun() { if (relevelWait && !counting && !allRun) { relevelWait = false; setTimeout(relevel, 0); } }
   /** A run: the games one after another; ⏹ (all) stops after the game going now. Then the list again, if open. */
   async function runAnalysis(list, imp, one) {
     if (!list.length || counting || allRun) return;
@@ -1291,6 +1349,7 @@
     allRun = null; paintBar();
     const el = livePage(imp);
     if (el) { el.querySelector('.gallprog').hidden = true; fill(el, Progress.current()); }
+    afterRun();
   }
   const analyseOne = (el, g) => runAnalysis([g], el.dataset.mode === 'imp', true);
   /** All not yet analysed (the newest first). */
@@ -1582,7 +1641,7 @@
   App.screen('analysis', analysisScreen);
   App.screen('game', gameScreen, end);
   App.screen('gameview', viewScreen, endView);
-  App.game = { now: () => g, pgn: pgnOf, fileName: fileOf, allPgn, allFileName: allFileOf, myLevel, levelsOf, LEVELS_KEY, MISTAKES_KEY, mistakesOf, sfFor, SF_KEY, IMPORTS_KEY, importsOf, readPgn, recOf,
+  App.game = { MK_V, levelLine, relevel, now: () => g, pgn: pgnOf, fileName: fileOf, allPgn, allFileName: allFileOf, myLevel, levelsOf, LEVELS_KEY, MISTAKES_KEY, mistakesOf, sfFor, SF_KEY, IMPORTS_KEY, importsOf, readPgn, recOf,
     openPgn: () => { wantOpen = true; App.go('analysis'); },
     // «Анализ партии»: the page as it is — the ways in are on it (a file is only one of them: no picker by itself)
     openAnalysis: () => { wantOpen = false; App.go('analysis'); } };

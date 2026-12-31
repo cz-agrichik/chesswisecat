@@ -596,6 +596,30 @@
       "1": "Λάθη πέρα από το επίπεδό μας"
      }
     },
+    "mkLevelL": {
+     "t": "Ψάχνουμε λάθη στο επίπεδο"
+    },
+    "mkLevelH": {
+     "t": "Το επίπεδο ορίζει τι θα έπαιζαν οι παίκτες του: τα θέματα και το «πέρα από το επίπεδό μας». Αν αλλάξει, οι αναλυμένες παρτίδες ξαναμετριούνται· οι εκτιμήσεις του Stockfish μένουν."
+    },
+    "mkLevelDown": {
+     "t": "Χαμηλότερα"
+    },
+    "mkLevelUp": {
+     "t": "Υψηλότερα"
+    },
+    "mkAtLevel": {
+     "t": "επίπεδο {0}"
+    },
+    "mkUpLevel": {
+     "t": "λάθος από το επίπεδο {0}"
+    },
+    "mkUpNone": {
+     "t": "όχι λάθος ούτε στο 2600"
+    },
+    "mkRelevel": {
+     "t": "Ξαναμετράμε τα λάθη στο επίπεδο {0}: {1} παρτίδες"
+    },
     "mkFrom": {
      "t": "Από την παρτίδα με τη Maia {0}, {1}"
     },
@@ -717,9 +741,6 @@
     },
     "mkUp": {
      "t": "Γίνεται λάθος από το επίπεδο {0}: εκεί καλή κίνηση βρίσκει το {1} των παικτών."
-    },
-    "mkUpNone": {
-     "t": "Δεν είναι λάθος ούτε στο επίπεδο {0} (καλή κίνηση εκεί βρίσκει το {1}) — το επίπεδο αυτού του λάθους είναι πάνω από {0}."
     },
     "mkUpAlts": {
      "t": "Οι παίκτες {0} θα έβρισκαν"
@@ -2584,6 +2605,30 @@
       "1": "Mistakes beyond our level"
      }
     },
+    "mkLevelL": {
+     "t": "Looking for mistakes at level"
+    },
+    "mkLevelH": {
+     "t": "The level decides what its players would play: the themes and “beyond our level”. Changed — analysed games are counted again; Stockfish's judgements stay."
+    },
+    "mkLevelDown": {
+     "t": "Lower"
+    },
+    "mkLevelUp": {
+     "t": "Higher"
+    },
+    "mkAtLevel": {
+     "t": "level {0}"
+    },
+    "mkUpLevel": {
+     "t": "a mistake from level {0}"
+    },
+    "mkUpNone": {
+     "t": "not a mistake even at 2600"
+    },
+    "mkRelevel": {
+     "t": "Counting mistakes again at level {0}: {1} games"
+    },
     "mkFrom": {
      "t": "From the game with Maia {0}, {1}"
     },
@@ -2705,9 +2750,6 @@
     },
     "mkUp": {
      "t": "It becomes a mistake from level {0}: there {1} of players find a good move."
-    },
-    "mkUpNone": {
-     "t": "It is not a mistake even at level {0} (a good move is found by {1} there) — this mistake's level is above {0}."
     },
     "mkUpAlts": {
      "t": "Players at {0} would find"
@@ -4542,6 +4584,30 @@
       "1": "Errores fuera de nuestro nivel"
      }
     },
+    "mkLevelL": {
+     "t": "Buscamos errores al nivel"
+    },
+    "mkLevelH": {
+     "t": "El nivel decide qué jugarían sus jugadores: los temas y «fuera de nuestro nivel». Si cambia, las partidas analizadas se recalculan; las valoraciones de Stockfish se quedan."
+    },
+    "mkLevelDown": {
+     "t": "Más bajo"
+    },
+    "mkLevelUp": {
+     "t": "Más alto"
+    },
+    "mkAtLevel": {
+     "t": "nivel {0}"
+    },
+    "mkUpLevel": {
+     "t": "error desde el nivel {0}"
+    },
+    "mkUpNone": {
+     "t": "no es error ni a 2600"
+    },
+    "mkRelevel": {
+     "t": "Recalculando los errores al nivel {0}: {1} partidas"
+    },
     "mkFrom": {
      "t": "De la partida con Maia {0}, {1}"
     },
@@ -4663,9 +4729,6 @@
     },
     "mkUp": {
      "t": "Se vuelve un error desde el nivel {0}: ahí {1} de los jugadores encuentra una buena jugada."
-    },
-    "mkUpNone": {
-     "t": "No es un error ni siquiera en el nivel {0} (ahí una buena jugada la encuentra {1}): el nivel de este error está por encima de {0}."
     },
     "mkUpAlts": {
      "t": "Los jugadores de {0} encontrarían"
@@ -6520,6 +6583,30 @@
       "1": "Kesalahan di luar tingkat kita"
      }
     },
+    "mkLevelL": {
+     "t": "Mencari kesalahan di tingkat"
+    },
+    "mkLevelH": {
+     "t": "Tingkat menentukan langkah apa yang dimainkan pemainnya: tema dan «di luar tingkat kita». Diganti — permainan yang sudah dianalisis dihitung ulang; penilaian Stockfish tetap."
+    },
+    "mkLevelDown": {
+     "t": "Lebih rendah"
+    },
+    "mkLevelUp": {
+     "t": "Lebih tinggi"
+    },
+    "mkAtLevel": {
+     "t": "tingkat {0}"
+    },
+    "mkUpLevel": {
+     "t": "kesalahan mulai tingkat {0}"
+    },
+    "mkUpNone": {
+     "t": "bukan kesalahan bahkan di 2600"
+    },
+    "mkRelevel": {
+     "t": "Menghitung ulang kesalahan di tingkat {0}: {1} permainan"
+    },
     "mkFrom": {
      "t": "Dari permainan dengan Maia {0}, {1}"
     },
@@ -6641,9 +6728,6 @@
     },
     "mkUp": {
      "t": "Ini menjadi kesalahan mulai tingkat {0}: di sana {1} pemain menemukan langkah bagus."
-    },
-    "mkUpNone": {
-     "t": "Ini bukan kesalahan bahkan di tingkat {0} (di sana langkah bagus ditemukan oleh {1}) — tingkat kesalahan ini di atas {0}."
     },
     "mkUpAlts": {
      "t": "Pemain {0} akan menemukan"
@@ -8479,6 +8563,30 @@
       "1": "Біздің деңгейден тыс қателер"
      }
     },
+    "mkLevelL": {
+     "t": "Қателерді іздейтін деңгей"
+    },
+    "mkLevelH": {
+     "t": "Деңгей ойыншылар не жүретінін анықтайды: тақырыптар және «біздің деңгейден тыс». Өзгертсең — талданған партиялар қайта есептеледі, Stockfish бағалары өзгермейді."
+    },
+    "mkLevelDown": {
+     "t": "Төменірек"
+    },
+    "mkLevelUp": {
+     "t": "Жоғарырақ"
+    },
+    "mkAtLevel": {
+     "t": "деңгей {0}"
+    },
+    "mkUpLevel": {
+     "t": "{0} деңгейінен бастап қате"
+    },
+    "mkUpNone": {
+     "t": "2600-де де қате емес"
+    },
+    "mkRelevel": {
+     "t": "Қателер {0} деңгейінде қайта есептелуде: {1} партия"
+    },
     "mkFrom": {
      "t": "Maia {0}-мен ойыннан, {1}"
     },
@@ -8600,9 +8708,6 @@
     },
     "mkUp": {
      "t": "Бұл {0} деңгейінен қатеге айналады: онда ойыншылардың {1} жақсы жүріс табады."
-    },
-    "mkUpNone": {
-     "t": "Бұл {0} деңгейінде де қате емес (онда жақсы жүрісті {1} табады) — бұл қатенің деңгейі {0}-ден жоғары."
     },
     "mkUpAlts": {
      "t": "{0} ойыншылары табар еді"
@@ -10439,6 +10544,30 @@
       "1": "Ошибки не нашего уровня"
      }
     },
+    "mkLevelL": {
+     "t": "Ошибки ищем на уровне"
+    },
+    "mkLevelH": {
+     "t": "От уровня зависит, что сыграли бы игроки: темы и «не нашего уровня». Сменили — разобранные партии пересчитаются, оценки Stockfish те же."
+    },
+    "mkLevelDown": {
+     "t": "Ниже"
+    },
+    "mkLevelUp": {
+     "t": "Выше"
+    },
+    "mkAtLevel": {
+     "t": "уровень {0}"
+    },
+    "mkUpLevel": {
+     "t": "ошибка с уровня {0}"
+    },
+    "mkUpNone": {
+     "t": "не ошибка и на 2600"
+    },
+    "mkRelevel": {
+     "t": "Пересчитываем ошибки на уровне {0}: {1} парт."
+    },
     "mkFrom": {
      "t": "Из партии с Майей {0}, {1}"
     },
@@ -10560,9 +10689,6 @@
     },
     "mkUp": {
      "t": "Ошибкой это становится с уровня {0}: там хороший ход находят {1} игроков."
-    },
-    "mkUpNone": {
-     "t": "Ошибкой это не становится и на уровне {0} (хороший ход там находят {1}) — уровень этой ошибки выше {0}."
     },
     "mkUpAlts": {
      "t": "Игроки {0} нашли бы"
@@ -12443,6 +12569,30 @@
       "1": "Bizning darajadan tashqari xatolar"
      }
     },
+    "mkLevelL": {
+     "t": "Xatolarni qidiradigan daraja"
+    },
+    "mkLevelH": {
+     "t": "Daraja oʻyinchilar nima yurishini belgilaydi: mavzular va «bizning darajadan tashqari». Oʻzgartirsang — tahlil qilingan partiyalar qayta hisoblanadi, Stockfish baholari oʻzgarmaydi."
+    },
+    "mkLevelDown": {
+     "t": "Pastroq"
+    },
+    "mkLevelUp": {
+     "t": "Yuqoriroq"
+    },
+    "mkAtLevel": {
+     "t": "daraja {0}"
+    },
+    "mkUpLevel": {
+     "t": "{0} darajasidan xato"
+    },
+    "mkUpNone": {
+     "t": "2600 da ham xato emas"
+    },
+    "mkRelevel": {
+     "t": "Xatolar {0} darajasida qayta hisoblanmoqda: {1} ta partiya"
+    },
     "mkFrom": {
      "t": "Maia {0} bilan o‘yindan, {1}"
     },
@@ -12564,9 +12714,6 @@
     },
     "mkUp": {
      "t": "Bu {0} darajasidan xatoga aylanadi: u yerda oʻyinchilarning {1} qismi yaxshi yurish topadi."
-    },
-    "mkUpNone": {
-     "t": "Bu {0} darajasida ham xato emas (u yerda yaxshi yurishni {1} topadi) — bu xatoning darajasi {0} dan yuqori."
     },
     "mkUpAlts": {
      "t": "{0} oʻyinchilari topardi"

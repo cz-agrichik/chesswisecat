@@ -274,6 +274,10 @@ Texts.add('en', { name: "English", locale: 'en-GB',
   mkPlayAll: 'Play my mistakes', mkNoneYet: 'Nothing yet',
   mkAside: 'Set aside', mkAsideHint: '“Play my mistakes” leaves these out — open a folder to look at them or play them.',   // «Ошибки»: the aside folders (v156)
   mkAsideNames: ['Mistakes without a theme', 'Mistakes beyond our level'],
+  mkLevelL: 'Looking for mistakes at level', mkLevelDown: 'Lower', mkLevelUp: 'Higher',   // «Ошибки ищем на уровне …» (v157)
+  mkLevelH: 'The level decides what its players would play: the themes and “beyond our level”. Changed — analysed games are counted again; Stockfish\'s judgements stay.',
+  mkAtLevel: n => `level ${n}`, mkUpLevel: n => `a mistake from level ${n}`, mkUpNone: 'not a mistake even at 2600',
+  mkRelevel: (n, k) => `Counting mistakes again at level ${n}: ${k} games`,
   mkEmpty: "Mistakes from your games («My games») will be here. Open a game: «View» → «Analyse».",
   mkCount: (n, ok) => `${n} ${n === 1 ? 'mistake' : 'mistakes'} · fixed ${ok}`, mkVolCount: (ok, n) => `fixed ${ok} of ${n}`,
   mkFrom: (e, date) => `From the game with Maia ${e}, ${date}`, mkPrep: 'Getting ready…',
