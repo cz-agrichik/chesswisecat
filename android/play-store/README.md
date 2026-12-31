@@ -13,3 +13,4 @@ These files sit in the repo so that Play Console can take them from https://wise
 Play Console app 4974057787588776529): en-US (default), ru-RU, el-GR, kk, es-419, id — all of them in the console from the first release.
 
 `whatsnew.txt` — the release notes («What's new») of the last release, in Play Console's format (a `<en-US>…</en-US>` block per language, ≤500 characters each): paste it whole into the release notes field.
+`whatsnew-adult.txt` — the same for the grown-up app (en-US, ru-RU, el-GR, kk, es-419, id; on «вы»).

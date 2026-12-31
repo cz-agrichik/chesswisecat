@@ -1,0 +1,44 @@
+<en-US>
+What's new:
+• Mistakes: pick the level your mistakes are judged at; tricky moves no longer count; Stockfish double-checks every mistake.
+• Appeal: Stockfish takes a longer look; if it is not a mistake, it goes to «Appealed mistakes». «This position on Lichess».
+• New theme «Underestimated the reply» and a button «The opponent’s best reply».
+• Mistakes without a theme and beyond your level — in folders of their own.
+• A more compact game view; analysis runs in the background.
+</en-US>
+<ru-RU>
+Что нового:
+• «Ошибки»: уровень, на котором судят ваши ошибки, можно выбрать; хитрые ходы больше не ошибки; Stockfish перепроверяет каждую.
+• «Апеллировать»: Stockfish смотрит дольше; не ошибка — в «Обжалованные ошибки». «Эта позиция на Lichess».
+• Новая тема «Недооценили ответ соперника» и кнопка «Лучший ответ соперника».
+• Ошибки без темы и не нашего уровня — в своих папках.
+• Просмотр партии компактнее, разбор идёт в фоне.
+</ru-RU>
+<el-GR>
+Τι νέο υπάρχει:
+• Λάθη: διαλέξτε το επίπεδο στο οποίο κρίνονται τα λάθη σας· οι πονηρές κινήσεις δεν μετρούν πια· το Stockfish ξαναελέγχει κάθε λάθος.
+• Ένσταση: το Stockfish κοιτάζει περισσότερο· αν δεν είναι λάθος, πηγαίνει στα «Λάθη σε ένσταση». «Αυτή η θέση στο Lichess».
+• Νέο θέμα «Υποτίμησε την απάντηση του αντιπάλου» και κουμπί «Η καλύτερη απάντηση του αντιπάλου».
+• Πιο συμπαγής προβολή παρτίδας· η ανάλυση τρέχει στο παρασκήνιο.
+</el-GR>
+<kk>
+Не жаңа:
+• «Қателер»: қателеріңіз қай деңгейде бағаланатынын таңдауға болады; айлалы жүрістер енді қате емес; Stockfish әр қатені қайта тексереді.
+• «Шағымдану»: Stockfish ұзағырақ қарайды; қате болмаса — «Шағымданған қателерге». «Бұл позиция Lichess-те».
+• Жаңа тақырып «Қарсыластың жауабын бағаламады» және «Қарсыластың ең жақсы жауабы» батырмасы.
+• Партияны қарау ықшамырақ, талдау фонда жүреді.
+</kk>
+<es-419>
+Novedades:
+• Errores: elija el nivel con el que se juzgan sus errores; las jugadas tramposas ya no cuentan; Stockfish revisa cada error otra vez.
+• Apelar: Stockfish mira más tiempo; si no es un error, pasa a «Errores apelados». «Esta posición en Lichess».
+• Nuevo tema «Subestimó la respuesta del rival» y un botón «La mejor respuesta del rival».
+• Una vista de partida más compacta; el análisis corre en segundo plano.
+</es-419>
+<id>
+Yang baru:
+• Kesalahan: pilih tingkat untuk menilai kesalahan Anda; langkah jebakan tidak lagi dihitung; Stockfish memeriksa ulang setiap kesalahan.
+• Ajukan banding: Stockfish melihat lebih lama; jika bukan kesalahan, masuk ke «Kesalahan yang dibanding». «Posisi ini di Lichess».
+• Tema baru «Meremehkan balasan lawan» dan tombol «Balasan terbaik lawan».
+• Tampilan permainan lebih ringkas; analisis berjalan di latar belakang.
+</id>

@@ -96,6 +96,12 @@
     "histDrillShown": {
      "t": "Γνωριμία με {0}"
     },
+    "gamesMine": {
+     "t": "το επίπεδό σας στους γρίφους ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "το επίπεδό σας στους γρίφους είναι ακόμη κάτω από {0}"
+    },
     "gamesPlayHint": {
      "t": "Η Μάια παίζει σαν άνθρωπος του επιπέδου σας ({0}). Το χρώμα τυχαία. Η νίκη ανεβάζει τη βαθμολογία, η ήττα την κατεβάζει."
     },
@@ -139,6 +145,9 @@
     "gAllBusy": {
      "t": "Γίνεται ανάλυση — περιμένετε να τελειώσει."
     },
+    "impAbout": {
+     "t": "Ανοίξτε οποιαδήποτε παρτίδα — αρχείο PGN, κείμενο PGN ή από το Lichess και το Chess.com με όνομα χρήστη — και αναλύστε τη: το επίπεδο κάθε πλευράς, τα λάθη, οι καλές κινήσεις, η ιστορία της παρτίδας. Αυτές οι παρτίδες είναι μόνο για ανάλυση. Στείλτε τη δική σας παρτίδα «Στις παρτίδες μου» (κουμπί στη λίστα και στην προβολή) — τότε τα λάθη της πηγαίνουν στα «Λάθη» και στα μαθήματα."
+    },
     "impPasteH": {
      "t": "Επικολλήστε PGN — μία παρτίδα ή περισσότερες"
     },
@@ -153,6 +162,43 @@
     },
     "nicksHint": {
      "t": "Με κόμματα. Με αυτά σας αναγνωρίζει σε παρτίδες από το Lichess, το Chess.com και από PGN."
+    },
+    "gameLoadFail": {
+     "t": "Η Μάια δεν φόρτωσε. Ελέγξτε το ίντερνετ και δοκιμάστε ξανά."
+    },
+    "gameStartW": {
+     "t": "Παίζετε με τα λευκά. Εσείς ξεκινάτε."
+    },
+    "gameStartB": {
+     "t": "Παίζετε με τα μαύρα. Η Μάια ξεκινά."
+    },
+    "gameYourTurn": {
+     "t": "Σειρά σας"
+    },
+    "gameCheck": {
+     "t": "Σαχ! Προστατέψτε τον βασιλιά σας."
+    },
+    "gameYou": {
+     "t": "Εσείς:"
+    },
+    "gameSayLost": {
+     "t": "Δεν πειράζει, την επόμενη φορά θα τα καταφέρετε."
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Επίπεδο: λευκά {0} (εσείς) · μαύρα {1}"
+      },
+      "b": {
+       "t": "Επίπεδο: λευκά {0} · μαύρα {1} (εσείς)"
+      },
+      "n": {
+       "t": "Επίπεδο: λευκά {0} · μαύρα {1}"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Το επίπεδό σας από τις παρτίδες ≈ {0}"
     },
     "adultOpenings": {
      "t": "Ανοίγματα"
@@ -1112,11 +1158,20 @@
       "n": "No importa"
      }
     },
+    "accStaleText": {
+     "t": "Alguien jugó con su cuenta en otro dispositivo. El progreso más reciente está en la cuenta, y aquí es viejo. Cárguelo y siga aquí: este dispositivo volverá a ser el principal."
+    },
     "histEmpty": {
      "t": "Todavía no hay problemas resueltos. Toque «Resolver»."
     },
     "histDrillShown": {
      "t": "Primera vez: {0}"
+    },
+    "gamesMine": {
+     "t": "su nivel por los problemas ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "su nivel por los problemas todavía es menor que {0}"
     },
     "gamesPlayHint": {
      "t": "Maia juega como una persona de su nivel ({0}). El color, al azar. Ganar sube el rating; perder lo baja."
@@ -1154,6 +1209,9 @@
     },
     "mkShownDone": {
      "t": "Recuerde esta jugada."
+    },
+    "mkAppealWon": {
+     "t": "Stockfish: no es un error (se pierde un {0} % de las posibilidades). La jugada sale de sus errores y pasa a la carpeta «{1}»."
     },
     "mkAppealFail": {
      "t": "Stockfish no respondió. Inténtelo de nuevo."
@@ -1193,6 +1251,56 @@
     },
     "ccFail": {
      "t": "Chess.com no respondió. Intente de nuevo un poco más tarde."
+    },
+    "gameLoadFail": {
+     "t": "Maia no cargó. Revise internet e inténtelo de nuevo."
+    },
+    "gameStartW": {
+     "t": "Juega con blancas. Usted empieza."
+    },
+    "gameStartB": {
+     "t": "Juega con negras. Maia empieza."
+    },
+    "gameYourTurn": {
+     "t": "Su turno"
+    },
+    "gameCheck": {
+     "t": "¡Jaque! Proteja a su rey."
+    },
+    "gameYou": {
+     "t": "Usted:"
+    },
+    "gameWon": {
+     "t": "¡Ganó!"
+    },
+    "gameSayWon": {
+     "t": "Le ganó a Maia."
+    },
+    "gameSayLost": {
+     "t": "No importa, la próxima vez lo logrará."
+    },
+    "accDelText": {
+     "v": {
+      "g": {
+       "t": "Se borrará la cuenta Google del juego y el progreso de la familia que tiene, en todos los dispositivos; los dispositivos que la usan cerrarán sesión. Los jugadores de este dispositivo se quedan. Google le pedirá iniciar sesión una vez más, con la misma cuenta."
+      }
+     }
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Nivel: blancas {0} (usted) · negras {1}"
+      },
+      "b": {
+       "t": "Nivel: blancas {0} · negras {1} (usted)"
+      },
+      "n": {
+       "t": "Nivel: blancas {0} · negras {1}"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Su nivel por sus partidas ≈ {0}"
     },
     "adultOpenings": {
      "t": "Aperturas"
@@ -1295,6 +1403,9 @@
     },
     "drillRouteFail": {
      "t": "{L22}"
+    },
+    "quitConfirm": {
+     "t": "¿Salir? Sus puntos de la lección quedan guardados."
     },
     "resAllClean": {
      "t": "{L23}"
@@ -1650,6 +1761,12 @@
     "histDrillShown": {
      "t": "Dikenalkan: {0}"
     },
+    "gamesMine": {
+     "t": "tingkat Anda menurut soal ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "tingkat Anda menurut soal masih di bawah {0}"
+    },
     "gamesPlayHint": {
      "t": "Maia bermain seperti manusia di tingkat Anda ({0}). Warnanya acak. Menang menaikkan rating, kalah menurunkannya."
     },
@@ -1658,6 +1775,19 @@
     },
     "gamesCustomHint": {
      "t": "Tingkat Maia dan warna Anda bebas dipilih. Tidak memengaruhi rating."
+    },
+    "bookModeHint": {
+     "v": {
+      "": {
+       "t": "Soal dari buku ini muncul dalam pelajaran bersama soal lainnya."
+      },
+      "p": {
+       "t": "Sekitar {1}% soal dalam satu pelajaran diambil dari buku ini — urutan dan tingkat kesulitannya acak. Porsinya diatur di pengaturan pemain: ✏️ → «Bobot soal biasa»."
+      },
+      "off": {
+       "t": "Pelajaran tidak akan memberi soal dari buku ini. Anda tetap bisa memecahkannya di sini, dengan tombol di atas."
+      }
+     }
     },
     "mkTileSub": {
      "v": {
@@ -1683,6 +1813,9 @@
     },
     "mkShownDone": {
      "t": "Ingat langkah ini."
+    },
+    "mkAppealWon": {
+     "t": "Stockfish: ini bukan kesalahan (peluang berkurang {0} %). Langkah ini dikeluarkan dari kesalahan Anda — ke folder «{1}»."
     },
     "gAllBusy": {
      "t": "Analisis sedang berjalan — tunggu sampai selesai."
@@ -1719,6 +1852,46 @@
     },
     "ccFail": {
      "t": "Chess.com tidak menjawab. Coba lagi nanti."
+    },
+    "gameStartW": {
+     "t": "Anda bermain dengan Putih. Anda jalan duluan."
+    },
+    "gameStartB": {
+     "t": "Anda bermain dengan Hitam. Maia jalan duluan."
+    },
+    "gameYourTurn": {
+     "t": "Giliran Anda"
+    },
+    "gameCheck": {
+     "t": "Skak! Lindungi raja Anda."
+    },
+    "gameYou": {
+     "t": "Anda:"
+    },
+    "gameWon": {
+     "t": "Anda menang!"
+    },
+    "gameSayWon": {
+     "t": "Anda mengalahkan Maia!"
+    },
+    "gameSayLost": {
+     "t": "Tidak apa-apa, lain kali pasti bisa."
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Tingkat: Putih {0} (Anda) · Hitam {1}"
+      },
+      "b": {
+       "t": "Tingkat: Putih {0} · Hitam {1} (Anda)"
+      },
+      "n": {
+       "t": "Tingkat: Putih {0} · Hitam {1}"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Tingkat Anda menurut permainan Anda ≈ {0}"
     },
     "adultOpenings": {
      "t": "Pembukaan"
@@ -1821,6 +1994,9 @@
     },
     "drillRouteFail": {
      "t": "{L22}"
+    },
+    "quitConfirm": {
+     "t": "Keluar? Poin pelajaran Anda tetap tersimpan."
     },
     "resAllClean": {
      "t": "{L23}"
@@ -2173,6 +2349,12 @@
     "histEmpty": {
      "t": "Әзірге шешілген есеп жоқ. «Шешу» батырмасын басыңыз."
     },
+    "gamesMine": {
+     "t": "есептер бойынша деңгейіңіз ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "есептер бойынша деңгейіңіз әзірге {0}-ден төмен"
+    },
     "gamesPlayHint": {
      "t": "Майя сіздің деңгейіңіздегі адам сияқты жүреді ({0}). Түсі — кездейсоқ. Жеңіс рейтингті көтереді, жеңіліс — түсіреді."
     },
@@ -2251,6 +2433,43 @@
     },
     "ccFail": {
      "t": "Chess.com жауап бермеді. Сәлден кейін қайта көріңіз."
+    },
+    "gameLoadFail": {
+     "t": "Майя жүктелмеді. Интернетті тексеріп, қайта көріңіз."
+    },
+    "gameStartW": {
+     "t": "Сіз ақтармен ойнайсыз. Бірінші жүріс сіздікі."
+    },
+    "gameStartB": {
+     "t": "Сіз қаралармен ойнайсыз. Майя бірінші жүреді."
+    },
+    "gameYourTurn": {
+     "t": "Сіздің жүрісіңіз"
+    },
+    "gameCheck": {
+     "t": "Шах! Патшаңызды қорғаңыз."
+    },
+    "gameYou": {
+     "t": "Сіз:"
+    },
+    "gameSayWon": {
+     "t": "Майяны жеңдіңіз!"
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Деңгей: ақтар {0} (сіз) · қаралар {1}"
+      },
+      "b": {
+       "t": "Деңгей: ақтар {0} · қаралар {1} (сіз)"
+      },
+      "n": {
+       "t": "Деңгей: ақтар {0} · қаралар {1}"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Партиялар бойынша деңгейіңіз ≈ {0}"
     },
     "adultOpenings": {
      "t": "Дебюттер"
@@ -2707,6 +2926,12 @@
     "histDrillShown": {
      "t": "Знакомство с {0}"
     },
+    "gamesMine": {
+     "t": "ваш уровень по задачам ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "ваш уровень по задачам пока ниже {0}"
+    },
     "gamesPlayHint": {
      "t": "Майя ходит как человек вашего уровня ({0}). Цвет — случайно. Победа поднимает рейтинг, поражение — опускает."
     },
@@ -2782,6 +3007,40 @@
     },
     "ccFail": {
      "t": "Chess.com не ответил. Попробуйте ещё раз чуть позже."
+    },
+    "gameLoadFail": {
+     "t": "Майя не загрузилась. Проверьте интернет и попробуйте ещё раз."
+    },
+    "gameStartW": {
+     "t": "Вы играете белыми. Ваш ход первый."
+    },
+    "gameStartB": {
+     "t": "Вы играете чёрными. Майя ходит первой."
+    },
+    "gameYourTurn": {
+     "t": "Ваш ход"
+    },
+    "gameCheck": {
+     "t": "Шах! Защищайте короля."
+    },
+    "gameYou": {
+     "t": "Вы:"
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Уровень: белые {0} (вы) · чёрные {1}"
+      },
+      "b": {
+       "t": "Уровень: белые {0} · чёрные {1} (вы)"
+      },
+      "n": {
+       "t": "Уровень: белые {0} · чёрные {1}"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Ваш уровень по партиям ≈ {0}"
     },
     "adultOpenings": {
      "t": "Дебюты"
@@ -3236,6 +3495,12 @@
     "histEmpty": {
      "t": "Hali yechilgan masala yoʻq. «Yechish»ni bosing."
     },
+    "gamesMine": {
+     "t": "masalalar boʻyicha darajangiz ≈ {0}"
+    },
+    "gamesMineLow": {
+     "t": "masalalar boʻyicha darajangiz hozircha {0} dan past"
+    },
     "gamesPlayHint": {
      "t": "Maia sizning darajangizdagi odamdek yuradi ({0}). Rang — tasodifan. Gʻalaba reytingni oshiradi, magʻlubiyat — tushiradi."
     },
@@ -3278,6 +3543,40 @@
     },
     "mkAppealFail": {
      "t": "Stockfish javob bermadi. Yana urinib ko‘ring."
+    },
+    "gameLoadFail": {
+     "t": "Maia yuklanmadi. Internetni tekshirib, qayta urinib koʻring."
+    },
+    "gameStartW": {
+     "t": "Siz oqlar bilan oʻynaysiz. Birinchi yurish sizniki."
+    },
+    "gameStartB": {
+     "t": "Siz qoralar bilan oʻynaysiz. Maia birinchi yuradi."
+    },
+    "gameYourTurn": {
+     "t": "Sizning yurishingiz"
+    },
+    "gameCheck": {
+     "t": "Sizga shoh berildi! Shohingizni himoya qiling."
+    },
+    "gameYou": {
+     "t": "Siz:"
+    },
+    "gLvGame": {
+     "v": {
+      "w": {
+       "t": "Daraja: oqlar {0} (siz) · qoralar {1}"
+      },
+      "b": {
+       "t": "Daraja: oqlar {0} · qoralar {1} (siz)"
+      },
+      "n": {
+       "t": "Daraja: oqlar {0} · qoralar {1}"
+      }
+     }
+    },
+    "gLvAll": {
+     "t": "Partiyalar boʻyicha darajangiz ≈ {0}"
     },
     "adultOpenings": {
      "t": "Debyutlar"

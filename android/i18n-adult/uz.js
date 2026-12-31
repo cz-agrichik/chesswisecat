@@ -67,5 +67,12 @@ Texts.add('uz', { name: "Oʻzbekcha" }, ({ plural, pick, pickG, g }) => ({
   mkEmpty: 'Bu yerda oʻyinlaringizdagi («Mening oʻyinlarim») xatolar boʻladi. Oʻyinni oching: «Koʻrish» → «Tahlil qilish».',
   mkAsideHint: '«Xatolarimni o‘ynash» ularni olmaydi — ko‘rish yoki o‘ynash uchun jildni oching.',   // «Ошибки»: the aside folders — on «вы»
   mkLevelH: 'Daraja oʻyinchilar nima yurishini belgilaydi: mavzular va «bizning darajadan tashqari». Oʻzgartirsangiz — tahlil qilingan partiyalar qayta hisoblanadi, Stockfish baholari oʻzgarmaydi.',   // «Ошибки ищем на уровне …» — on «вы»
-  mkAppealFail: 'Stockfish javob bermadi. Yana urinib ko‘ring.',   // «Апеллировать»: Stockfish didn't answer — on «вы»
+  mkAppealFail: 'Stockfish javob bermadi. Yana urinib ko‘ring.',   // «Апеллировать»: Stockfish didn't answer — on «вы»,
+  // «Maia bilan oʻyinlar» va partiyalar boʻyicha daraja — «siz» (31.12.2026)
+  gamesMine: n => `masalalar boʻyicha darajangiz ≈ ${n}`, gamesMineLow: n => `masalalar boʻyicha darajangiz hozircha ${n} dan past`,
+  gameLoadFail: 'Maia yuklanmadi. Internetni tekshirib, qayta urinib koʻring.',
+  gameStartW: 'Siz oqlar bilan oʻynaysiz. Birinchi yurish sizniki.', gameStartB: 'Siz qoralar bilan oʻynaysiz. Maia birinchi yuradi.',
+  gameYourTurn: 'Sizning yurishingiz', gameYou: 'Siz:', gameCheck: 'Sizga shoh berildi! Shohingizni himoya qiling.',
+  gLvGame: (w, b, you) => `Daraja: oqlar ${w}${you === 'w' ? ' (siz)' : ''} · qoralar ${b}${you === 'b' ? ' (siz)' : ''}`,
+  gLvAll: v => `Partiyalar boʻyicha darajangiz ≈ ${v}`,
 }));

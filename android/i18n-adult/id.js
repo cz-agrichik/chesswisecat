@@ -75,4 +75,16 @@ Texts.add('id', { name: "Indonesia" }, ({ plural, pick, pickG, g }) => ({
   liBad: 'Tulis nama pengguna Lichess: huruf Latin, angka, _ dan -.', liFail: 'Lichess tidak menjawab. Coba lagi nanti.',
   liTotal: (n, k) => `Total permainan: ${n}. Ditampilkan: ${k}. Centang yang mau dibuka.`,
   ccBad: 'Tulis nama pengguna Chess.com: huruf Latin, angka, _ dan -.', ccFail: 'Chess.com tidak menjawab. Coba lagi nanti.',
+  // «Bermain dengan Maia», tingkat menurut permainan, «Kesalahan», buku — dengan «Anda» (31.12.2026)
+  gamesMine: n => `tingkat Anda menurut soal ≈ ${n}`, gamesMineLow: n => `tingkat Anda menurut soal masih di bawah ${n}`,
+  gameStartW: 'Anda bermain dengan Putih. Anda jalan duluan.', gameStartB: 'Anda bermain dengan Hitam. Maia jalan duluan.',
+  gameYourTurn: 'Giliran Anda', gameYou: 'Anda:', gameCheck: 'Skak! Lindungi raja Anda.',
+  gLvGame: (w, b, you) => `Tingkat: Putih ${w}${you === 'w' ? ' (Anda)' : ''} · Hitam ${b}${you === 'b' ? ' (Anda)' : ''}`,
+  gLvAll: v => `Tingkat Anda menurut permainan Anda ≈ ${v}`,
+  gameWon: 'Anda menang!', gameSayWon: 'Anda mengalahkan Maia!', gameSayLost: 'Tidak apa-apa, lain kali pasti bisa.',
+  quitConfirm: 'Keluar? Poin pelajaran Anda tetap tersimpan.',
+  mkAppealWon: (p, f) => `Stockfish: ini bukan kesalahan (peluang berkurang ${p} %). Langkah ini dikeluarkan dari kesalahan Anda — ke folder «${f}».`,
+  bookModeHint: (m, pct) => (m === 'p' ? `Sekitar ${pct}% soal dalam satu pelajaran diambil dari buku ini — urutan dan tingkat kesulitannya acak. Porsinya diatur di pengaturan pemain: ✏️ → «Bobot soal biasa».`
+    : m === 'off' ? 'Pelajaran tidak akan memberi soal dari buku ini. Anda tetap bisa memecahkannya di sini, dengan tombol di atas.'
+      : 'Soal dari buku ini muncul dalam pelajaran bersama soal lainnya.'),
 }));

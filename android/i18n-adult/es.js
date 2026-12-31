@@ -76,5 +76,17 @@ Texts.add('es', { name: "Español" }, ({ plural, pick, pickG, g }) => ({
   liTotal: (n, k) => `Partidas en total: ${n}. Mostradas: ${k}. Marque las que quiera abrir.`,
   ccBad: 'Escriba un usuario de Chess.com: letras latinas, números, _ y -.', ccFail: 'Chess.com no respondió. Intente de nuevo un poco más tarde.',
   mkAsideHint: '«Jugar mis errores» no los incluye: abra una carpeta para verlos o jugarlos.',   // «Ошибки»: the aside folders — on «вы»
-  mkAppealFail: 'Stockfish no respondió. Inténtelo de nuevo.',   // «Апеллировать»: Stockfish didn't answer — on «вы»
+  mkAppealFail: 'Stockfish no respondió. Inténtelo de nuevo.',   // «Апеллировать»: Stockfish didn't answer — on «вы»,
+  // «Partidas con Maia», el nivel por partidas, «Errores», la cuenta — de usted (31.12.2026)
+  gamesMine: n => `su nivel por los problemas ≈ ${n}`, gamesMineLow: n => `su nivel por los problemas todavía es menor que ${n}`,
+  gameLoadFail: 'Maia no cargó. Revise internet e inténtelo de nuevo.',
+  gameStartW: 'Juega con blancas. Usted empieza.', gameStartB: 'Juega con negras. Maia empieza.',
+  gameYourTurn: 'Su turno', gameYou: 'Usted:', gameCheck: '¡Jaque! Proteja a su rey.',
+  gLvGame: (w, b, you) => `Nivel: blancas ${w}${you === 'w' ? ' (usted)' : ''} · negras ${b}${you === 'b' ? ' (usted)' : ''}`,
+  gLvAll: v => `Su nivel por sus partidas ≈ ${v}`,
+  gameWon: '¡Ganó!', gameSayWon: 'Le ganó a Maia.', gameSayLost: 'No importa, la próxima vez lo logrará.',
+  quitConfirm: '¿Salir? Sus puntos de la lección quedan guardados.',
+  mkAppealWon: (p, f) => `Stockfish: no es un error (se pierde un ${p} % de las posibilidades). La jugada sale de sus errores y pasa a la carpeta «${f}».`,
+  accStaleText: 'Alguien jugó con su cuenta en otro dispositivo. El progreso más reciente está en la cuenta, y aquí es viejo. Cárguelo y siga aquí: este dispositivo volverá a ser el principal.',
+  accDelText: n => `Se borrará la cuenta ${n} del juego y el progreso de la familia que tiene, en todos los dispositivos; los dispositivos que la usan cerrarán sesión. Los jugadores de este dispositivo se quedan.${n === 'Google' ? ' Google le pedirá iniciar sesión una vez más, con la misma cuenta.' : ''}`,
 }));
