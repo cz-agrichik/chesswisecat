@@ -163,7 +163,7 @@ module.exports = {
     await p.evaluate(() => App.openMistakes()); await p.waitForSelector('.mkvol');
     await p.click('.mkvol .mkvol-open'); await p.waitForSelector('.mkitem');
     const from = await p.evaluate(() => [...document.querySelectorAll('.mkitem small')].map(s => s.textContent));
-    assert(from.some(t => /^Из партии с Opp, /.test(t)), 'where it came from: ' + JSON.stringify(from));
+    assert(from.some(t => /^Из партии «Club», /.test(t)), 'where it came from — the game\'s name, as «Мои игры» (v163): ' + JSON.stringify(from));
     await shot(p, 'import-mine-mistakes');
 
     // the Lichess one (opened as the login's side, no nickname for it): «В мои игры» — that side, not asked; its PGN

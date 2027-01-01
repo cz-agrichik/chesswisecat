@@ -232,6 +232,7 @@ Texts.add('es', { name: "Español", locale: 'es-419',
   nicksLabel: 'Usuarios en sitios de ajedrez', nicksPh: 'por ejemplo: sofi2015, Sofi_chess', nicksHint: 'Separados por comas. Con ellos el sitio te reconoce en partidas de Lichess, Chess.com y PGN.',
   pfTab_who: 'Básico', pfTab_learn: 'Aprendizaje', pfTab_nicks: 'Usuarios',
   mkFromImp: (o, date) => `De la partida con ${o}, ${date}`,
+  mkFromNamed: (nm, date) => `De la partida «${nm}», ${date}`,   // v163: a game with its own name — by the name
   outerOpp: 'rival', outerVs: (o, r) => `contra ${o}${r ? ` (${r})` : ''}`,
   toMineUnfinished: 'La partida no terminó: a «Mis partidas» solo van partidas terminadas.', toMineOld: 'La partida es más vieja que las últimas cien terminadas: «Mis partidas» no puede guardarla.',
   gvLichess: 'Esta posición en Lichess',

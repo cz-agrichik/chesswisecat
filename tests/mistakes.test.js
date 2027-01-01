@@ -89,18 +89,41 @@ module.exports = {
       themes: (Progress.current().mbook || []).map(x => x.theme) }));
     assert(lost.cls === 'mkappres bad' && /^Stockfish подтверждает: это ошибка \(теряется \d+ % шансов\)\.$/.test(lost.text) && !lost.themes.includes(7), 'appeal lost: ' + JSON.stringify(lost));
     await shot(p, 'mistakes-appeal');
-    // «Лучший ответ соперника»: the position after 3.d3, 3.d3 as the last move, Stockfish's reply — an arrow and its name;
-    // again — back to the mistake
+    // «Лучший ответ соперника»: the position after 3.d3, 3.d3 as the last move and still its red arrow, Stockfish's reply —
+    // a neutral arrow (v163) and its name; again — back to the mistake
     await p.click('[data-reply]');
     await p.waitForFunction(() => /^После 3\.d3 лучший ответ соперника по Stockfish — 3…\S+ \(стрелка\)\.$/.test(document.querySelector('.mkcap').textContent), null, { timeout: 30000 });
-    const rp = await p.evaluate(() => ({ btn: document.querySelector('[data-reply]').textContent, sol: document.querySelectorAll('.mktheme .arrow.solution').length,
-      bad: document.querySelectorAll('.mktheme .arrow.bad').length, last: document.querySelectorAll('.mktheme .last').length }));
-    assert(rp.btn === '↩ Назад к ошибке' && rp.sol === 1 && rp.bad === 0 && rp.last === 2, 'the best reply: ' + JSON.stringify(rp));
+    const rp = await p.evaluate(() => ({ btn: document.querySelector('[data-reply]').textContent, sol: document.querySelectorAll('.mktheme .arrow.solution, .mktheme .arrow.alt').length,
+      reply: document.querySelectorAll('.mktheme .arrow.reply').length, bad: document.querySelectorAll('.mktheme .arrow.bad').length, last: document.querySelectorAll('.mktheme .last').length,
+      bang: document.querySelectorAll('.mktheme .glyph.reply').length, cap: document.querySelector('.mkcap').textContent }));
+    assert(rp.btn === '↩ Назад к ошибке' && rp.sol === 0 && rp.reply === 1 && rp.bad === 1 && rp.last === 2 && rp.bang === (/!\s\(стрелка\)\.$/.test(rp.cap) ? 1 : 0),
+      'the best reply: ' + JSON.stringify(rp));
     await shot(p, 'mistakes-reply');
     await p.click('[data-reply]');
     const back = await p.evaluate(() => ({ btn: document.querySelector('[data-reply]').textContent, bad: document.querySelectorAll('.mktheme .arrow.bad').length,
       sol: document.querySelectorAll('.mktheme .arrow.solution').length }));
     assert(back.btn === '👀 Лучший ответ соперника' && back.bad === 1 && back.sol === 0, 'back to the mistake: ' + JSON.stringify(back));
+    // the one reply (v163): Stockfish's best far above its second (level/mistakes.js onlyReply, > 100 for the opponent) —
+    // «!» on the board and in the caption; the best close to the second — none
+    const bang = await p.evaluate(async () => {
+      const top0 = Engines.top, out = [];
+      for (const gap of [300, 50]) {
+        Engines.top = async fen => { const ms = ChessCore.legal(ChessCore.parseFEN(fen)).map(m => ChessCore.uci(m)), s = fen.split(' ')[1] === 'b' ? -1 : 1;
+          return [{ uci: ms[0], score: { cp: s * gap } }, { uci: ms[1], score: { cp: 0 } }]; };
+        App.go('mktheme', 3); await new Promise(r => setTimeout(r, 200));
+        document.querySelector('[data-reply]').click();
+        for (let i = 0; i < 50 && !document.querySelector('.mktheme .arrow.reply'); i++) await new Promise(r => setTimeout(r, 100));
+        const g = document.querySelector('.mktheme .glyph.reply');
+        out.push({ g: g ? g.textContent : null, cap: document.querySelector('.mkcap').textContent.replace(/^.* — /, '') });
+      }
+      Engines.top = top0; return out;
+    });
+    assert(bang[0].g === '!' && /!\s\(стрелка\)\.$/.test(bang[0].cap) && bang[1].g === null && !/!\s\(стрелка\)/.test(bang[1].cap), 'the one reply — «!»: ' + JSON.stringify(bang));
+    // a game with its own name (✏️) — the mistake says it by the name (v163), not by the opponent
+    const named = await p.evaluate(async () => { const pl = Progress.current(), it = App.mistakes.itemsOf(pl).find(x => x.theme === 3);
+      Progress.setGameInfo(pl, it.gid, { nm: 'Турнир в школе', ds: '' }); App.go('mktheme', 3); await new Promise(r => setTimeout(r, 200));
+      const t = document.querySelector('.mkitem small').textContent; Progress.setGameInfo(Progress.current(), it.gid, { nm: '', ds: '' }); return t; });
+    assert(/Из партии «Турнир в школе», /.test(named) && !/с Майей/.test(named), 'by the game\'s name: ' + named);
     // Stockfish's two best moves (engines.js top — for «недооценили ответ соперника»): two, the best first, each with a score
     const t2 = await p.evaluate(() => Engines.top('rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', 2));
     assert(t2.length === 2 && t2.every(x => /^[a-h][1-8][a-h][1-8]$/.test(x.uci) && x.score && (x.score.cp != null || x.score.mate != null)) && t2[0].uci !== t2[1].uci, 'top 2: ' + JSON.stringify(t2));

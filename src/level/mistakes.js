@@ -65,6 +65,9 @@ export const DEV_OPENING = 0, DEV = 1, BAD_DEV = 2, HANGING = 3, TACTIC = 4, MAT
   MISSED_REPLY = 11;
 /** «Недооценили ответ соперника»: the best reply beats the second best by more than this (centipawns). */
 export const REPLY_CP = 100;
+/** Stockfish's two best (top) of the opponent `opp`: the best beats the second by more than REPLY_CP — the one reply
+    («недооценили ответ соперника»; the page's «Лучший ответ соперника» marks it «!», v163). */
+export const onlyReply = (r, opp) => !!(r && r.length >= 2 && cpOf(r[0].score, opp) - cpOf(r[1].score, opp) > REPLY_CP);
 export const IDLE_CP = 600;   // «праздная ошибка»: still +6 pawns or more after it
 /** The themes in the order of the lists (not «без темы», not «не ошибки на нашем уровне»). */
 export const ORDER = [BLUNDER, DEV_OPENING, DEV, BAD_DEV, HANGING, TACTIC, MATE, MISSED_REPLY];
@@ -313,7 +316,7 @@ export async function findMistakes({ core, sf, maia, deep, top, plies, colour, l
       if (theme === UNCLASSIFIED && top) {
         // «недооценили ответ соперника» (v161): one reply far above the rest — the move did not see it
         const r = await top(x.after), opp = colour === 'w' ? 'b' : 'w';
-        if (r && r.length >= 2 && cpOf(r[0].score, opp) - cpOf(r[1].score, opp) > REPLY_CP) theme = MISSED_REPLY;
+        if (onlyReply(r, opp)) theme = MISSED_REPLY;
       }
     }
     const share = alts.reduce((a, g) => a + g.p, 0);

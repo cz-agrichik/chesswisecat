@@ -228,6 +228,7 @@ Texts.add('ru', { name: "Русский", locale: 'ru-RU',
   nicksLabel: 'Ники на шахматных сайтах', nicksPh: 'например: tema2015, Tema_chess', nicksHint: 'Через запятую. По ним сайт узнаёт тебя в партиях с Lichess, Chess.com и из PGN.',
   pfTab_who: 'Основное', pfTab_learn: 'Обучение', pfTab_nicks: 'Ники',
   mkFromImp: (o, date) => `Из партии с ${o}, ${date}`,
+  mkFromNamed: (nm, date) => `Из партии «${nm}», ${date}`,   // v163: a game with its own name — by the name
   outerOpp: 'соперник', outerVs: (o, r) => `с ${o}${r ? ` (${r})` : ''}`,
   toMineUnfinished: 'Партия не закончена: в «Мои игры» переносятся только законченные.', toMineOld: 'Партия старше ста последних законченных — в «Моих играх» её не оставить.',
   gvLichess: "Эта позиция на Lichess",

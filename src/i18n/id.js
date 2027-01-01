@@ -230,6 +230,7 @@ Texts.add('id', { name: "Indonesia", locale: 'id-ID',
   nicksLabel: 'Nama pengguna di situs catur', nicksPh: 'misalnya: budi2015, Budi_catur', nicksHint: 'Pisahkan dengan koma. Dengan ini situs mengenalimu di permainan dari Lichess, Chess.com, dan PGN.',
   pfTab_who: 'Dasar', pfTab_learn: 'Belajar', pfTab_nicks: 'Nama pengguna',
   mkFromImp: (o, date) => `Dari permainan dengan ${o}, ${date}`,
+  mkFromNamed: (nm, date) => `Dari permainan «${nm}», ${date}`,   // v163: a game with its own name — by the name
   outerOpp: 'lawan', outerVs: (o, r) => `lawan ${o}${r ? ` (${r})` : ''}`,
   toMineUnfinished: 'Permainan belum selesai: hanya permainan yang selesai yang masuk ke «Permainanku».', toMineOld: 'Permainan ini lebih lama dari seratus permainan selesai terakhir — «Permainanku» tidak bisa menyimpannya.',
   gvLichess: 'Posisi ini di Lichess',

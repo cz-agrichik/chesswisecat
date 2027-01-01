@@ -228,6 +228,7 @@ Texts.add('el', { name: "Ελληνικά", locale: 'el-GR',
   nicksLabel: 'Ψευδώνυμα σε ιστότοπους σκακιού', nicksPh: 'π.χ. tema2015, Tema_chess', nicksHint: 'Με κόμματα. Με αυτά ο ιστότοπος σε αναγνωρίζει σε παρτίδες από το Lichess, το Chess.com και από PGN.',
   pfTab_who: 'Βασικά', pfTab_learn: 'Μάθηση', pfTab_nicks: 'Ψευδώνυμα',
   mkFromImp: (o, date) => `Από την παρτίδα με ${o}, ${date}`,
+  mkFromNamed: (nm, date) => `Από την παρτίδα «${nm}», ${date}`,   // v163: a game with its own name — by the name
   outerOpp: 'αντίπαλος', outerVs: (o, r) => `με ${o}${r ? ` (${r})` : ''}`,
   toMineUnfinished: 'Η παρτίδα δεν έχει τελειώσει: στις «Οι παρτίδες μου» πηγαίνουν μόνο τελειωμένες.', toMineOld: 'Η παρτίδα είναι παλαιότερη από τις εκατό τελευταίες τελειωμένες — δεν μπορεί να μείνει στις «Οι παρτίδες μου».',
   gvLichess: "Αυτή η θέση στο Lichess",

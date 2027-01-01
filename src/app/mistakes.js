@@ -36,11 +36,13 @@
   const COL = c => `var(--mk-${['r', 'y', 'n', 'g', 'i'].includes(c) ? c : 'y'})`;   // the skin's, as the game viewer (styles.css --mk-…)
 
   /** Where a mistake came from: «Из партии с Майей 800, 27 дек.» — or, a game the child played elsewhere («В мои
-      игры», Progress.isOuterGame), «Из партии с <the opponent>, …». */
+      игры», Progress.isOuterGame), «Из партии с <the opponent>, …»; a game with its own name (✏️, `nm`) — by the name,
+      as the list of games (v163): «Из партии «Турнир в школе», …». */
   function fromText(pl, it, fmt) {
     const g = (pl.games || []).find(x => x.id === it.gid);
     if (!g) return '';
-    return Progress.isOuterGame(g) ? T.t('mkFromImp', g.op || T.t('outerOpp'), fmt(new Date(g.t0))) : T.t('mkFrom', g.e, fmt(new Date(g.t0)));
+    const d = fmt(new Date(g.t0));
+    return g.nm ? T.t('mkFromNamed', g.nm, d) : Progress.isOuterGame(g) ? T.t('mkFromImp', g.op || T.t('outerOpp'), d) : T.t('mkFrom', g.e, d);
   }
   /** At which level a mistake is one (v157, said outright): found at — «уровень 800»; «не ошибка на нашем уровне» — from
       which level it is one («ошибка с уровня 1200»; none — «не ошибка и на 2600»). */
@@ -268,7 +270,7 @@
     look = new BoardController(el.querySelector('#board'));
     const list = el.querySelector('.mklist'), cap = el.querySelector('.mkcap');
     const li = el.querySelector('.mkli'), appeal = el.querySelector('[data-appeal]'), res = el.querySelector('.mkappres');
-    const reply = el.querySelector('[data-reply]'), replies = new Map();   // item id → Stockfish's best reply (uci | null)
+    const reply = el.querySelector('[data-reply]'), replies = new Map();   // item id → { best: Stockfish's reply (uci | null), only }
     let shown = null, replyOn = false;
     const df = new Intl.DateTimeFormat(T.locale(), { day: 'numeric', month: 'short' });
     const show = it => {
@@ -287,8 +289,9 @@
       appeal.hidden = it.theme === 10; appeal.disabled = false; appeal.textContent = `⚖️ ${T.t('mkAppeal')}`;
       res.hidden = true; res.className = 'mkappres';
     };
-    // «Лучший ответ соперника»: the position after the mistake, the mistake as the last move, Stockfish's best reply —
-    // an arrow; again — back to the mistake
+    // «Лучший ответ соперника»: the position after the mistake, the mistake as the last move — still its red arrow (the
+    // reply is to it), Stockfish's best reply — a neutral arrow (v163: theirs, not a move for us); far above the rest
+    // (level/mistakes.js onlyReply, as «недооценили ответ соперника») — «!» on it and in the caption; again — back
     reply.onclick = async () => {
       const it = shown; if (!it) return;
       if (replyOn) { show(it); return; }
@@ -296,16 +299,23 @@
       const after = ChessCore.make(st, mv);
       if (!replies.has(it.id)) {
         reply.disabled = true; reply.textContent = `⏳ ${T.t('mkReplyThinking')}`;
-        let best = null;
-        try { best = (await Engines.analyse(ChessCore.toFEN(after))).best; } catch (e) { console.warn('mistakes: reply', e); }
-        replies.set(it.id, best);
+        let best = null, only = false;
+        try {
+          const [M, r] = await Promise.all([Engines.mistakes(), Engines.top(ChessCore.toFEN(after), 2)]);
+          best = r.length ? r[0].uci : null; only = M.onlyReply(r, after.turn);
+        } catch (e) {
+          console.warn('mistakes: reply (two best)', e);
+          try { best = (await Engines.analyse(ChessCore.toFEN(after))).best; } catch (e2) { console.warn('mistakes: reply', e2); }
+        }
+        replies.set(it.id, { best, only });
         if (shown !== it || !el.isConnected) return;
       }
-      const best = replies.get(it.id), rm = best && ChessCore.findMove(after, best);
+      const { best, only } = replies.get(it.id), rm = best && ChessCore.findMove(after, best);
       look.setPosition(after, st.turn); look.setLastMove(mv);
-      if (rm) look.showArrow(rm.from, rm.to, 'solution');
+      look.showArrow(mv.from, mv.to, 'bad');
+      if (rm) { look.showArrow(rm.from, rm.to, 'reply'); if (only) look.showGlyph(rm.to, '!', 'reply'); }
       const no = k => `${Math.floor(k / 2) + 1}${k % 2 ? '…' : '.'}`;
-      cap.textContent = rm ? T.t('mkReplyCap', no(it.ply) + sanOf(st, it.uci), no(it.ply + 1) + sanOf(after, best)) : T.t('mkReplyNone');
+      cap.textContent = rm ? T.t('mkReplyCap', no(it.ply) + sanOf(st, it.uci), no(it.ply + 1) + sanOf(after, best) + (only ? '!' : '')) : T.t('mkReplyNone');
       replyOn = true; reply.disabled = false; reply.textContent = `↩ ${T.t('mkReplyBack')}`;
     };
     appeal.onclick = async () => {

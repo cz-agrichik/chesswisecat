@@ -231,6 +231,7 @@ Texts.add('kk', { name: "Қазақша", locale: 'kk-KZ',
   nicksLabel: 'Шахмат сайттарындағы лақап аттар', nicksPh: 'мысалы: tema2015, Tema_chess', nicksHint: 'Үтір арқылы. Солар бойынша сайт сені Lichess, Chess.com және PGN партияларында таниды.',
   pfTab_who: 'Негізгі', pfTab_learn: 'Оқу', pfTab_nicks: 'Лақап аттар',
   mkFromImp: (o, date) => `${o} ойыншысымен партиядан, ${date}`,
+  mkFromNamed: (nm, date) => `«${nm}» партиясынан, ${date}`,   // v163: a game with its own name — by the name
   outerOpp: 'қарсылас', outerVs: (o, r) => `${o}${r ? ` (${r})` : ''} ойыншысымен`,
   toMineUnfinished: 'Партия аяқталмаған: «Менің ойындарыма» тек аяқталған партиялар ауысады.', toMineOld: 'Партия соңғы жүз аяқталған партиядан ескі — «Менің ойындарымда» сақталмайды.',
   gvLichess: "Бұл позиция Lichess-те",

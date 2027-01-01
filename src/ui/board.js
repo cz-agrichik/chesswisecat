@@ -8,11 +8,13 @@
    children's (:root), the dark one, the grown-up (.adult) — gives each kind its colour, through CSS variables. So
    every look has every kind, told apart (tests/board-skins.test.js). */
 /** The arrows' kinds: a hint (the move to play: puzzles, openings, «Ошибки» after two slips), a good move (the
-    answers of «Ошибки», the viewer's), the move of a game that was a mistake. */
-const ARROW_KINDS = ['solution', 'alt', 'bad'];
+    answers of «Ошибки», the viewer's), the move of a game that was a mistake, the opponent's reply (v163, «Лучший
+    ответ соперника»: neutral — their move, not one for us to play). */
+const ARROW_KINDS = ['solution', 'alt', 'bad', 'reply'];
 /** The badges' kinds (a move's mark in the corner of its square): the mistake's class sev0…sev6 (how bad, as
-    level/mistakes.js classOf), a good move, a tricky one, and a study's marks by their sign (nag-…). */
-const MARK_KINDS = ['sev0', 'sev1', 'sev2', 'sev3', 'sev4', 'sev5', 'sev6', 'good', 'trick',
+    level/mistakes.js classOf), a good move, a tricky one, the opponent's one reply (v163: «!» — far above the rest),
+    and a study's marks by their sign (nag-…). */
+const MARK_KINDS = ['sev0', 'sev1', 'sev2', 'sev3', 'sev4', 'sev5', 'sev6', 'good', 'trick', 'reply',
   'nag-good', 'nag-best', 'nag-interesting', 'nag-dubious', 'nag-mistake', 'nag-blunder'];
 const NAG_KIND = { '!': 'nag-good', '!!': 'nag-best', '!?': 'nag-interesting', '?!': 'nag-dubious', '?': 'nag-mistake', '??': 'nag-blunder' };
 class BoardController {

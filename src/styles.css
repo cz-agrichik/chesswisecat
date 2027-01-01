@@ -29,6 +29,7 @@
   --sq-check: radial-gradient(circle, rgba(255, 92, 122, 1) 0, rgba(255, 92, 122, .65) 42%, rgba(255, 92, 122, 0) 74%);
   --dot-size: 30%; --cap-inset: 5%; --cap-w: 5px;
   --arrow-hint: #5CC181; --arrow-good: #5CC181; --arrow-bad: #DF5353;   /* a hint, a good move, the move of a game that was a mistake */
+  --arrow-reply: #A9AEC4; --mark-reply: #5E6483;   /* the opponent's reply (v163): neutral — theirs, not ours */
   --arrow-stroke: #23264A; --arrow-hint-stroke-w: 5px; --arrow-stroke-w: 5px; --arrow-op: .95;
   /* the marks' colours — one set for the board's badges and the lists, chips, graph around it (app/game.js,
      app/mistakes.js): a mistake's class sev0…6 (how bad), a good move, a tricky one; what a mistake teaches (mk-r…i:
@@ -327,6 +328,7 @@ h1, h2, h3 { margin: 0; line-height: 1.15; }
 .arrows polygon.arrow { fill: var(--arrow-hint); stroke: var(--arrow-stroke); stroke-width: var(--arrow-hint-stroke-w); stroke-linejoin: round; opacity: var(--arrow-op); }
 .arrows polygon.arrow.alt { fill: var(--arrow-good); stroke-width: var(--arrow-stroke-w); }
 .arrows polygon.arrow.bad { fill: var(--arrow-bad); stroke-width: var(--arrow-stroke-w); }
+.arrows polygon.arrow.reply { fill: var(--arrow-reply); stroke-width: var(--arrow-stroke-w); }
 .arrows .glyph circle { stroke: var(--mark-ring); stroke-width: 4px; }
 .arrows .glyph text { fill: var(--mark-sign); }
 
@@ -755,6 +757,7 @@ svg.hicon { width: 20px; height: 20px; display: block; }
   --dot-size: 32%; --cap-inset: 3%; --cap-w: 6px;
   /* the arrows flat: a hint orange (no edge), a good move green, the game's mistake red */
   --arrow-hint: rgba(255, 170, 0, .82); --arrow-good: rgba(46, 160, 67, .88); --arrow-bad: rgba(214, 48, 49, .86);
+  --arrow-reply: rgba(96, 104, 128, .78); --mark-reply: #4A5068;
   --arrow-stroke: rgba(0, 0, 0, .35); --arrow-hint-stroke-w: 0px; --arrow-stroke-w: 3px; --arrow-op: 1;
   background: #739552; border: 0; border-radius: 3px; box-shadow: 0 3px 12px rgba(0, 0, 0, .28); }
 .adult .board .sqs { border-radius: 3px; }

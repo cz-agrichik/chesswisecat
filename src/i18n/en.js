@@ -226,6 +226,7 @@ Texts.add('en', { name: "English", locale: 'en-GB',
   nicksLabel: 'Nicknames on chess sites', nicksPh: 'e.g. tema2015, Tema_chess', nicksHint: 'Separated by commas. By them the site knows you in games from Lichess, Chess.com and PGN.',
   pfTab_who: 'Basics', pfTab_learn: 'Learning', pfTab_nicks: 'Nicknames',
   mkFromImp: (o, date) => `From the game with ${o}, ${date}`,
+  mkFromNamed: (nm, date) => `From the game “${nm}”, ${date}`,   // v163: a game with its own name — by the name
   outerOpp: 'opponent', outerVs: (o, r) => `vs ${o}${r ? ` (${r})` : ''}`,
   toMineUnfinished: 'The game isn\'t finished: only finished games go to «My games».', toMineOld: 'The game is older than the last hundred finished ones — «My games» can\'t keep it.',
   gvLichess: "This position on Lichess",

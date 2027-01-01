@@ -230,6 +230,7 @@ Texts.add('uz', { name: "Oʻzbekcha", locale: 'uz-UZ',
   nicksLabel: 'Shaxmat saytlaridagi laqablar', nicksPh: 'masalan: tema2015, Tema_chess', nicksHint: 'Vergul bilan. Ular orqali sayt sizni Lichess, Chess.com va PGN partiyalarida taniydi.',
   pfTab_who: 'Asosiy', pfTab_learn: 'Oʻqish', pfTab_nicks: 'Laqablar',
   mkFromImp: (o, date) => `${o} bilan partiyadan, ${date}`,
+  mkFromNamed: (nm, date) => `«${nm}» partiyasidan, ${date}`,   // v163: a game with its own name — by the name
   outerOpp: 'raqib', outerVs: (o, r) => `${o}${r ? ` (${r})` : ''} bilan`,
   toMineUnfinished: 'Partiya tugamagan: «Mening oʻyinlarim»ga faqat tugagan partiyalar oʻtadi.', toMineOld: 'Partiya oxirgi yuzta tugagan partiyadan eskiroq — «Mening oʻyinlarim»da saqlanmaydi.',
   gvLichess: "Bu pozitsiya Lichess’da",

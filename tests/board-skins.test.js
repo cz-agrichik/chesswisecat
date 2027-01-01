@@ -2,13 +2,14 @@
    kind, never a colour (board.js has none); each skin — the children's, the children's dark, the grown-up — gives
    every kind its colour: every variable set, and the kinds told apart where they meet on one board:
    - the arrows: the move of a game that was a mistake (bad) — not as a good move (alt), not as a hint (solution);
+     the opponent's reply (reply, v163) — not as any of them;
    - the badges: the seven classes of a mistake, each its own; a good move, a tricky one — not as any class's;
    - the squares: the last move, the one picked, check, a refused move — each shown. */
 const fs = require('fs'), path = require('path');
 const { openApp, onePlayer, assert, shot } = require('./helpers');
 
 const TOKENS = ['--sq-last', '--sq-sel', '--sq-bad', '--sq-hover', '--sq-check', '--dot-size', '--cap-inset', '--cap-w',
-  '--arrow-hint', '--arrow-good', '--arrow-bad', '--arrow-stroke', '--arrow-hint-stroke-w', '--arrow-stroke-w', '--arrow-op',
+  '--arrow-hint', '--arrow-good', '--arrow-bad', '--arrow-reply', '--mark-reply', '--arrow-stroke', '--arrow-hint-stroke-w', '--arrow-stroke-w', '--arrow-op',
   '--mark-sev0', '--mark-sev1', '--mark-sev2', '--mark-sev3', '--mark-sev4', '--mark-sev5', '--mark-sev6', '--mark-good', '--mark-trick',
   '--mk-r', '--mk-y', '--mk-n', '--mk-g', '--mk-i',
   '--mark-nag-good', '--mark-nag-best', '--mark-nag-interesting', '--mark-nag-dubious', '--mark-nag-mistake', '--mark-nag-blunder', '--mark-ring', '--mark-sign'];
@@ -31,9 +32,9 @@ module.exports = {
         b.setPosition(ChessCore.parseFEN('rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2'), 'w');
         const cs = getComputedStyle(d), missing = TOKENS.filter(t => !cs.getPropertyValue(t).trim());
         const mv = u => ChessCore.findMove(b.state, u);
-        for (const [u, k] of [['d2d4', 'bad'], ['d2d3', 'alt'], ['g1f3', 'solution']]) { const m = mv(u); b.showArrow(m.from, m.to, k); }
+        for (const [u, k] of [['d2d4', 'bad'], ['d2d3', 'alt'], ['g1f3', 'solution'], ['b1c3', 'reply']]) { const m = mv(u); b.showArrow(m.from, m.to, k); }
         const arrows = Object.fromEntries([...d.querySelectorAll('polygon.arrow')].map(x => [x.classList[1], getComputedStyle(x).fill]));
-        const kinds = ['sev0', 'sev1', 'sev2', 'sev3', 'sev4', 'sev5', 'sev6', 'good', 'trick'];
+        const kinds = ['sev0', 'sev1', 'sev2', 'sev3', 'sev4', 'sev5', 'sev6', 'good', 'trick', 'reply'];
         kinds.forEach((k, i) => b.showGlyph(i, '!', k));
         b.showGlyph(20, '??');   // a study's mark: by its sign
         const marks = Object.fromEntries([...d.querySelectorAll('.glyph')].map(g => [g.classList[1], getComputedStyle(g.querySelector('circle')).fill]));
@@ -51,6 +52,8 @@ module.exports = {
       assert(r.adult === (skin === 'grown-up'), where + 'the skin on');
       assert(!r.missing.length, where + 'every variable set, missing: ' + r.missing);
       assert(r.arrows.bad !== r.arrows.alt && r.arrows.bad !== r.arrows.solution, where + 'the game\'s mistake told from a good move and a hint: ' + JSON.stringify(r.arrows));
+      assert(r.arrows.reply && ![r.arrows.bad, r.arrows.alt, r.arrows.solution].includes(r.arrows.reply) && r.marks.reply && r.marks.reply !== r.marks.good,
+        where + 'the opponent\'s reply — neutral, told from ours: ' + JSON.stringify([r.arrows, r.marks.reply]));
       const sev = ['sev0', 'sev1', 'sev2', 'sev3', 'sev4', 'sev5', 'sev6'].map(k => r.marks[k]);
       assert(new Set(sev).size === 7 && !sev.includes(r.marks.good) && !sev.includes(r.marks.trick) && r.marks.good !== r.marks.trick && r.marks['nag-blunder'],
         where + 'the badges told apart: ' + JSON.stringify(r.marks));
