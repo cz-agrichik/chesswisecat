@@ -274,6 +274,14 @@ Texts.add('en', { name: "English", locale: 'en-GB',
   mkPlayAll: 'Play my mistakes', mkNoneYet: 'Nothing yet',
   mkAside: 'Set aside', mkAsideHint: '“Play my mistakes” leaves these out — open a folder to look at them or play them.',   // «Ошибки»: the aside folders (v156)
   mkAsideNames: ['Mistakes without a theme', 'Mistakes beyond our level', 'Appealed mistakes'],
+  // «Mistakes» (v162): which folders the lessons take — a switch on each; «beyond our level» — by level
+  mkOnLabel: 'In lessons',
+  mkOnNone: 'Switch on folders below — their mistakes go into the lessons and here.',
+  mkOnShare: n => `${n}% of lesson cards are mistakes from the folders switched on. Change the share in the player settings: ✏️ → “Learning”.`,
+  mkOnShare0: 'The share of mistakes in lessons is 0%: the folders switched on won’t get there. Set the share in the player settings: ✏️ → “Learning”.',
+  mkShareNoOn: 'No folder of “Mistakes” is switched on — there will be no mistakes in lessons. Switch folders on on the “Mistakes” page.',
+  mkUpHead: n => `Mistakes from level ${n}`,
+  mkUpHeadNone: 'Above 2600 — unclear',
   mkLevelL: 'Looking for mistakes at level', mkLevelDown: 'Lower', mkLevelUp: 'Higher',   // «Ошибки ищем на уровне …» (v157)
   mkLevelH: 'The level decides what its players would play: the themes and “beyond our level”. Changed — analysed games are counted again; Stockfish\'s judgements stay.',
   mkAtLevel: n => `level ${n}`, mkUpLevel: n => `a mistake from level ${n}`, mkUpNone: 'not a mistake even at 2600',

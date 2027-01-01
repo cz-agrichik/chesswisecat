@@ -84,10 +84,14 @@
       </div></form>`);
     const mark = (sel, attr, val) => el.querySelectorAll(sel).forEach(x => { const on = x.dataset[attr] === String(val); x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
     const showAv = () => { el.querySelector('.pf-av').textContent = Progress.AVATARS[d.av]; mark('.avb', 'i', d.av); };
-    // the mistakes' share: as the openings'; together above 100% — no puzzles (the hint says so)
+    // the mistakes' share: as the openings'; together above 100% — no puzzles (the hint says so). No volume of «Ошибки»
+    // switched on (v162) — it would do nothing: 0, still, and the hint says where to switch them on (the value kept)
+    const mkOff = !(p && Progress.mkOn(p).length);
     const showMk = () => {
-      const i = Math.max(0, SH.indexOf(d.mk)); el.mk.value = i; el.querySelector('.mk-val').textContent = `${T.t('mkShares')[i]} · ${SH[i]}%`; el.mk.style.setProperty('--p', `${i / (SH.length - 1) * 100}%`);
-      const hint = el.querySelector('.mk-hint'); hint.textContent = d.sh + d.mk > 100 ? T.t('mkShareOver', d.sh + d.mk) : ''; hint.hidden = !hint.textContent;
+      const i = mkOff ? 0 : Math.max(0, SH.indexOf(d.mk)); el.mk.value = i; el.mk.disabled = mkOff;
+      el.querySelector('.mk-val').textContent = `${T.t('mkShares')[i]} · ${SH[i]}%`; el.mk.style.setProperty('--p', `${i / (SH.length - 1) * 100}%`);
+      const hint = el.querySelector('.mk-hint');
+      hint.textContent = mkOff ? T.t('mkShareNoOn') : d.sh + d.mk > 100 ? T.t('mkShareOver', d.sh + d.mk) : ''; hint.hidden = !hint.textContent;
     };
     const showSh = () => { const i = Math.max(0, SH.indexOf(d.sh)); el.sh.value = i; el.querySelector('.sh-val').textContent = `${T.t('drillShares')[i]} · ${SH[i]}%`; el.sh.style.setProperty('--p', `${i / (SH.length - 1) * 100}%`); if (el.mk) showMk(); };
     // the weight of the normal flow beside the ⭐ books (CONFIG.bookPick): the hint counts this player's ⭐ books

@@ -66,7 +66,7 @@ module.exports = {
     await p.waitForSelector('.mkpage .gmklv');
     const page = await p.evaluate(() => ({ n: document.querySelector('.gmklv-n').textContent, lv: (Progress.current().mbook || []).map(it => it.lv + ':' + it.v) }));
     assert(page.n === '1000' && page.lv.every(s => s === '1000:' + 10), 'the book: at 1000, today\'s version: ' + JSON.stringify(page));
-    const vol = await p.$('.mkvol');
+    const vol = await p.$('.mkvol .mkvol-open');
     if (vol) {
       await vol.click(); await p.waitForSelector('.mkitem');
       const meta = await p.$eval('.mkitem small', s => s.textContent);

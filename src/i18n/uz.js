@@ -278,6 +278,14 @@ Texts.add('uz', { name: "Oʻzbekcha", locale: 'uz-UZ',
   mkPlayAll: 'Xatolarimni o‘ynash', mkNoneYet: 'Hozircha bo‘sh',
   mkAside: 'Alohida', mkAsideHint: '«Xatolarimni o‘ynash» ularni olmaydi — ko‘rish yoki o‘ynash uchun jildni och.',   // «Ошибки»: the aside folders (v156)
   mkAsideNames: ['Mavzusiz xatolar', 'Bizning darajadan tashqari xatolar', 'Eʼtiroz bildirilgan xatolar'],
+  // «Xatolar» (v162): qaysi jildlar darslarga tushadi — har birida almashtirgich; «bizning darajadan tashqari» — daraja boʻyicha
+  mkOnLabel: 'Darslarda',
+  mkOnNone: 'Quyidagi jildlarni yoq — ularning xatolari darslarga va shu yerga tushadi.',
+  mkOnShare: n => `Darslardagi kartochkalarning ${n}% — yoqilgan jildlarning xatolari. Ulushi oʻyinchi sozlamalarida oʻzgaradi: ✏️ → «Oʻqish».`,
+  mkOnShare0: 'Darslardagi xatolar ulushi — 0%: yoqilgan jildlar u yerga tushmaydi. Ulushni oʻyinchi sozlamalarida qoʻy: ✏️ → «Oʻqish».',
+  mkShareNoOn: '«Xatolar»ning birorta jildi yoqilmagan — darslarda xatolar boʻlmaydi. Jildlarni «Xatolar» sahifasida yoq.',
+  mkUpHead: n => `${n} darajasidan xatolar`,
+  mkUpHeadNone: '2600 dan yuqori — tushunarsiz',
   mkLevelL: 'Xatolarni qidiradigan daraja', mkLevelDown: 'Pastroq', mkLevelUp: 'Yuqoriroq',   // «Ошибки ищем на уровне …» (v157)
   mkLevelH: 'Daraja oʻyinchilar nima yurishini belgilaydi: mavzular va «bizning darajadan tashqari». Oʻzgartirsang — tahlil qilingan partiyalar qayta hisoblanadi, Stockfish baholari oʻzgarmaydi.',
   mkAtLevel: n => `daraja ${n}`, mkUpLevel: n => `${n} darajasidan xato`, mkUpNone: '2600 da ham xato emas',

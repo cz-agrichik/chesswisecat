@@ -34,29 +34,42 @@ module.exports = {
     const syn = await p.evaluate(() => { const pl = Progress.current(); return [JSON.stringify(Progress._sync.sanitize(pl.id, JSON.parse(JSON.stringify(pl))).mbook) === JSON.stringify(pl.mbook), JSON.stringify(pl).includes('"x":[')]; });
     assert(syn[0] && !syn[1], 'the book in the progress, kept as is; the analysis not: ' + syn);
     assert(book.every(x => x.theme <= 8), 'our themes and the aside ones («без темы», «не ошибка на нашем уровне») — no idle ones: ' + book.map(x => x.theme));
-    const ours = book.filter(x => x.theme < 6 || x.theme === 8), aside = book.filter(x => x.theme === 6 || x.theme === 7);
+    // the main volumes — our themes and «без темы» (v162); apart — «не ошибка на нашем уровне»
+    const ours = book.filter(x => x.theme !== 7), aside = book.filter(x => x.theme === 7);
 
     // home: the tile counts; the page: all + a volume per theme
     await p.evaluate(() => App.go('home'));
     await p.waitForSelector('[data-mistakes]');
     const tileSub = await p.$eval('[data-mistakes] small', e => e.textContent);
-    assert(new RegExp(`^${ours.length} ошиб\\S+ из твоих партий$`).test(tileSub), 'the tile counts our themes only: ' + tileSub);
+    assert(new RegExp(`^${ours.length} ошиб\\S+ из твоих партий$`).test(tileSub), 'the tile counts the main volumes only: ' + tileSub);
     await p.click('[data-mistakes]');
     await p.waitForSelector('.mkvol');
     const vols = await p.$$eval('.mkpage > .mkvols .mkvol', bs => bs.map(b => [+b.dataset.theme, b.querySelector('b').textContent, b.querySelector('small').textContent]));
     assert(vols.some(([th, name, sub]) => th === 3 && name === 'Не воспользовались висячей фигурой' && /^исправлено 0 из \d+$/.test(sub))
-      && vols.every(([th]) => th < 6 || th === 8), 'the volumes — our themes only: ' + JSON.stringify(vols));
+      && vols.every(([th, name]) => th < 6 || th === 8 || th === 11 || (th === 6 && name === 'Ошибки без темы')), 'the volumes — our themes and «без темы»: ' + JSON.stringify(vols));
     // the aside folders: apart, under them (only when there are some); their names — a list kept whole (not one at random)
     assert(await p.evaluate(() => JSON.stringify(Texts.t('mkAsideNames')) === JSON.stringify(['Ошибки без темы', 'Ошибки не нашего уровня', 'Обжалованные ошибки'])), 'the folders\' names');
     const asideVols = await p.evaluate(() => ({ shown: !document.querySelector('.mkaside').hidden, h: document.querySelector('.mkaside-h').textContent,
       vols: [...document.querySelectorAll('.mkaside .mkvol.aside')].map(b => [+b.dataset.theme, b.querySelector('b').textContent]) }));
-    assert(asideVols.shown === !!aside.length && asideVols.vols.every(([th, n]) => (th === 6 && n === 'Ошибки без темы') || (th === 7 && n === 'Ошибки не нашего уровня'))
+    assert(asideVols.shown === !!aside.length && asideVols.vols.every(([th, n]) => th === 7 && n === 'Ошибки не нашего уровня')
       && asideVols.vols.length === new Set(aside.map(x => x.theme)).size && (!aside.length || asideVols.h === 'Не в общей игре'), 'the aside folders: ' + JSON.stringify(asideVols));
     assert(await p.$eval('[data-all]', b => b.classList.contains('btn') && !b.classList.contains('cta') && b.textContent === '▶ Играть мои ошибки'), '«Играть мои ошибки» — an ordinary button');
+    // the switches «В уроках» (v162): on every main volume, none on at first — «Играть мои ошибки» has nothing, says how;
+    // the lessons take none whatever the share
+    const off = await p.evaluate(() => ({ sw: [...document.querySelectorAll('.mkpage > .mkvols .mkvol')].map(b => { const s = b.querySelector('.mksw'); return s && s.getAttribute('aria-checked') === 'false' && s.textContent === 'В уроках'; }),
+      aside: document.querySelectorAll('.mkaside .mksw').length, all: document.querySelector('[data-all]').disabled, sub: document.querySelector('.mkall small').textContent,
+      line: document.querySelector('.mkonline').hidden, share: Progress.mkShareOf(Object.assign({}, Progress.current(), { mistakeShare: 50 })) }));
+    assert(off.sw.length && off.sw.every(Boolean) && off.aside === 0 && off.all && off.sub === 'Включи папки ниже — их ошибки пойдут в уроки и сюда.' && off.line && off.share === 0, 'none on at first: ' + JSON.stringify(off));
+    await p.click('.mkvol[data-theme="3"] .mksw');
+    const on = await p.evaluate(() => { const pl = Progress.current();
+      return { sw: document.querySelector('.mkvol[data-theme="3"] .mksw').getAttribute('aria-checked'), all: document.querySelector('[data-all]').disabled, sub: document.querySelector('.mkall small').textContent,
+        line: document.querySelector('.mkonline').textContent, mkOn: pl.mkOn, share: pl.mistakeShare, kept: Progress._sync.sanitize(pl.id, JSON.parse(JSON.stringify(pl))).mkOn }; });
+    assert(on.sw === 'true' && !on.all && /^\d+ ошиб\S+ · исправлено 0$/.test(on.sub) && /^В уроках 20% карточек — ошибки включённых папок/.test(on.line)
+      && JSON.stringify(on.mkOn) === '[3]' && on.share === 20 && JSON.stringify(on.kept) === '[3]', 'one switched on (the share at 0 — «Потихоньку»): ' + JSON.stringify(on));
     await shot(p, 'mistakes-page');
 
     // a volume: its mistakes to look through — the move played (a red arrow), the good answers (green), how well learned
-    await p.click('.mkvol[data-theme="3"]');
+    await p.click('.mkvol[data-theme="3"] .mkvol-open');
     await p.waitForSelector('.mktheme .mkitem');
     const lookAt = await p.evaluate(() => ({ h1: document.querySelector('.mktheme h1').textContent, items: document.querySelectorAll('.mkitem').length,
       first: document.querySelector('.mkitem').innerText.replace(/\s+/g, ' '), bad: document.querySelectorAll('#board .arrow.bad').length, alt: document.querySelectorAll('#board .arrow.alt').length,
@@ -178,7 +191,7 @@ module.exports = {
     assert(w.w.join() === [1, 1 / 3, 1 / 9].join() && w.share > 0.06 && w.share < 0.16 && w.notLast === 'b', 'the weights: ' + JSON.stringify(w));
     // in the main lesson too, with the player's share (like the openings'): «Только ошибки» — the first card is a mistake
     // of the book on the lesson's board (where it came from under the cat); solved — its sheet, «Дальше» — the next card
-    await p.evaluate(() => { Progress.updatePlayer(Progress.current().id, { mistakeShare: 100, openingShare: 0 }); App.play.start(PuzzleSource.getMixed()); });
+    await p.evaluate(() => { Progress.updatePlayer(Progress.current().id, { mistakeShare: 100, openingShare: 0 }); App.play.start(PuzzleSource.getMixed()); });   // theme 3 on (above)
     await p.waitForSelector('.play .mkfrom:not([hidden])', { timeout: 60000 });
     await p.waitForFunction(() => App.mistakes.session() && App.mistakes.session().phase === 'player', null, { timeout: 60000 });
     const inl = await p.evaluate(() => ({ from: document.querySelector('.play .mkfrom b').textContent, lesson: /^Урок \d+$/.test(document.querySelector('.ptxt b').textContent), hearts: document.querySelectorAll('.hearts svg').length }));
@@ -191,10 +204,11 @@ module.exports = {
     // the shares: both 100 — no puzzles, half and half; 20 and 0 — a fifth mistakes, the rest puzzles
     const kinds = await p.evaluate(() => {
       const r = Math.random, out = [];
-      for (const [o, m, x] of [[100, 100, 0.4], [100, 100, 0.6], [0, 20, 0.1], [0, 20, 0.3]]) { Math.random = () => x; out.push(App.play.pickKind({ openingShare: o, mistakeShare: m })); }
+      for (const [o, m, x] of [[100, 100, 0.4], [100, 100, 0.6], [0, 20, 0.1], [0, 20, 0.3]]) { Math.random = () => x; out.push(App.play.pickKind({ openingShare: o, mistakeShare: m, mkOn: [3] })); }
+      Math.random = () => 0.1; out.push(App.play.pickKind({ openingShare: 0, mistakeShare: 100 }));   // no volume on — no mistakes
       Math.random = r; App.play.end(); return out;
     });
-    assert(kinds.join() === 'mistake,opening,mistake,puzzle', 'the kinds by the shares: ' + kinds);
+    assert(kinds.join() === 'mistake,opening,mistake,puzzle,puzzle', 'the kinds by the shares: ' + kinds);
     // the setting: a slider beside the openings'; together above 100 — the hint
     await p.evaluate(() => App.go('home'));
     const kept = await p.evaluate(() => { const pl = Progress.current(); return [pl.mistakeShare, Progress._sync.sanitize(pl.id, JSON.parse(JSON.stringify(pl))).mistakeShare]; });
@@ -215,7 +229,7 @@ module.exports = {
     const f10 = await p.evaluate(() => { const b = document.querySelector('.mkaside .mkvol[data-theme="10"]'); return { name: b.querySelector('b').textContent, sub: b.querySelector('small').textContent, bar: !!b.querySelector('.bar') }; });
     await shot(p, 'mistakes-aside', true);
     assert(f10.name === 'Обжалованные ошибки' && /^\d+ · Stockfish: не ошибки$/.test(f10.sub) && !f10.bar, 'the third grey folder: ' + JSON.stringify(f10));
-    await p.click('.mkvol[data-theme="10"]'); await p.waitForSelector('.mktheme .mkitem');
+    await p.click('.mkvol[data-theme="10"] .mkvol-open'); await p.waitForSelector('.mktheme .mkitem');
     const in10 = await p.evaluate(() => ({ play: document.querySelector('[data-play]').hidden, appeal: document.querySelector('[data-appeal]').hidden,
       row: document.querySelector('.mkitem').innerText.replace(/\s+/g, ' '), li: !!document.querySelector('.mkli').href }));
     assert(in10.play && in10.appeal && /обжалована: Stockfish — не ошибка/.test(in10.row) && !/ещё не пробовали/.test(in10.row) && in10.li, 'inside it: ' + JSON.stringify(in10));
@@ -229,6 +243,15 @@ module.exports = {
       const b = document.querySelector('[data-appeal]'); const out = { hidden: b.hidden, text: b.textContent };
       it.theme = 10; delete it.ulv; Progress.save(); return out; });
     assert(!in7.hidden && in7.text === '⚖️ Апеллировать', 'appeal in «не нашего уровня»: ' + JSON.stringify(in7));
+    // «не нашего уровня» by the level (v162): the lowest first, a heading where it changes, none (not even at 2600) last
+    const by = await p.evaluate(async () => { const pl = Progress.current(), b = JSON.parse(JSON.stringify(pl.mbook)), base = b.find(x => x.theme === 10);
+      const mk = (ply, ulv) => Object.assign({}, base, { id: `${base.gid}:${ply}`, ply, theme: 7, ulv });
+      Progress.setMistakeBook(pl, b.filter(x => x.theme !== 7).concat([mk(91, 2000), mk(93), mk(95, 1200), mk(97, 2000)]).map(x => { if (x.ulv === undefined) delete x.ulv; return x; }));
+      App.go('mktheme', 7); await new Promise(r => setTimeout(r, 300));
+      const out = [...document.querySelectorAll('.mklist > *')].map(e => (e.matches('.mkgroup') ? '#' + e.textContent : e.dataset.id.split(':')[1]));
+      Progress.setMistakeBook(Progress.current(), b); return { out, sw: !!document.querySelector('.mktheme .mksw') }; });
+    const order = by.out.join();
+    assert(order === '#Ошибки с уровня 1200,95,#Ошибки с уровня 2000,91,97,#Выше 2600 — непонятные,93' && !by.sw, '«не нашего уровня» by the level: ' + JSON.stringify(by));
     // the game deleted — its mistakes go too
     await p.evaluate(id => { App.mistakes.removeGame(Progress.current(), id); }, gid);
     assert(await p.evaluate(() => !Progress.current().mbook), 'gone with the game');

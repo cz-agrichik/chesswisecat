@@ -90,7 +90,8 @@ const AccountUI = (function () {
     closeSticky();
     if (!r.ok) {
       btn.disabled = false; btn.innerHTML = label;
-      if (r.error !== 'cancelled') UI.toast(errorText(r.error, p));
+      // «не получилось» — with the code of what failed (Firebase's, v162): so a report from a phone says what it was
+      if (r.error !== 'cancelled') UI.toast(errorText(r.error, p) + (r.error === 'failed' && p === 'google' && Account.lastCode ? ` (${Account.lastCode})` : ''));
       return;
     }
     if (r.result === 'ask') return showChoice('panel');

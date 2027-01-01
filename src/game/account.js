@@ -188,7 +188,7 @@ const Account = {
     if (location.protocol === 'file:') return { ok: false, error: 'fileProtocol' };
     if (navigator.onLine === false) return { ok: false, error: 'offline' };
     try {
-      const auth = await this.fbAuth();
+      const auth = this.fbReady() || await this.fbAuth();   // started — no waiting before the Google window (Safari)
       if (s.provider === 'google') await this.freshGoogle(auth);
       else await this.session(s);
       const db = await this.fbDb();
@@ -210,8 +210,8 @@ const Account = {
   async freshGoogle(auth) {
     const s = this.state, provider = new firebase.auth.GoogleAuthProvider();
     try {
-      const u = auth.currentUser;
-      const res = u && u.uid === s.fbUid && u.reauthenticateWithPopup ? await u.reauthenticateWithPopup(provider) : await auth.signInWithPopup(provider);
+      const u = auth.currentUser;   // the window asked for before any wait (Safari)
+      const res = await (u && u.uid === s.fbUid && u.reauthenticateWithPopup ? u.reauthenticateWithPopup(provider) : auth.signInWithPopup(provider));
       if (!res || !res.user || res.user.uid !== s.fbUid) throw 'mismatch';
     } catch (e) {
       if (e === 'mismatch') { try { if (auth.currentUser && auth.currentUser.uid !== s.fbUid) await auth.signOut(); } catch (x) { /* out anyway */ } throw e; }
@@ -512,12 +512,19 @@ const Account = {
   },
   unwatchRow() { if (this.unwatch) { try { this.unwatch(); } catch (e) { /* already */ } this.unwatch = null; } },
 
-  /** Load the sign-in library in advance (when the button is shown): then the sign-in window opens right on the tap. */
+  /** Load the sign-in library in advance (when the button is shown): then the sign-in window opens right on the tap.
+   *  Google: Firebase's auth started too (v162) — on an iPhone (Safari) it readies its helper frame from the auth domain
+   *  only then, and a window opened later than the tap (after that frame loads) is blocked there. */
   preload(p) {
     if (!this.configured(p) || location.protocol === 'file:') return;
     const C = ACCOUNT_CONFIG;
     const fb = [C.firebaseSdk + 'firebase-app-compat.js', C.firebaseSdk + 'firebase-auth-compat.js'];   // Telegram too: the row in the database
-    (p === 'telegram' ? [C.telegramSdk, ...fb] : fb).reduce((pr, src) => pr.then(() => this.loadScript(src)), Promise.resolve()).catch(() => {});
+    (p === 'telegram' ? [C.telegramSdk, ...fb] : fb).reduce((pr, src) => pr.then(() => this.loadScript(src)), Promise.resolve())
+      .then(() => (p === 'google' ? this.fbAuth() : null)).catch(() => {});
+  },
+  /** Firebase's auth, if already started (no waiting: a sign-in window must open right on the tap). */
+  fbReady() {
+    try { return window.firebase && firebase.apps && firebase.apps.length && firebase.auth ? firebase.auth() : null; } catch (e) { return null; }
   },
   scripts: {},
   loadScript(src) {
@@ -530,18 +537,21 @@ const Account = {
       document.head.appendChild(el);
     }));
   },
-  /** Google through Firebase Authentication (a pop-up window). */
-  async google() {
-    const auth = await this.fbAuth();
-    try {
-      const res = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+  /** Google through Firebase Authentication (a pop-up window). Not async on purpose (v162): with Firebase started
+   *  (preload) the window is asked for in the same tap — an iPhone's Safari opens no window a moment later. The code
+   *  of a failure — lastCode (shown with «failed»). */
+  google() {
+    const go = auth => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(res => {
       const u = res.user;
       return { uid: u.uid, fbUid: u.uid, name: u.displayName, email: u.email, photo: u.photoURL };
-    } catch (e) {
-      const code = (e && e.code) || '';
+    }, e => {
+      const code = this.lastCode = String((e && (e.code || e.message)) || e || '');
       throw /popup-closed|cancelled-popup/.test(code) ? 'cancelled' : /popup-blocked/.test(code) ? 'popupBlocked'
         : /unauthorized-domain|operation-not-allowed/.test(code) ? 'domain' : /network/.test(code) ? 'offline' : 'failed';
-    }
+    });
+    this.lastCode = '';
+    const auth = this.fbReady();
+    return auth ? go(auth) : this.fbAuth().then(go);
   },
   /** Telegram: "Log In With Telegram" (OpenID Connect) — a pop-up; the answer is id_token (JWT) and the user. The account — the Telegram number. */
   async telegram() {

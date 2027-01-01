@@ -280,6 +280,14 @@ Texts.add('es', { name: "Español", locale: 'es-419',
   mkPlayAll: 'Jugar mis errores', mkNoneYet: 'Todavía nada',
   mkAside: 'Aparte', mkAsideHint: '«Jugar mis errores» no los incluye: abre una carpeta para verlos o jugarlos.',   // «Ошибки»: the aside folders (v156)
   mkAsideNames: ['Errores sin tema', 'Errores fuera de nuestro nivel', 'Errores apelados'],
+  // «Errores» (v162): qué carpetas entran en las lecciones — un interruptor en cada una; «fuera de nuestro nivel» — por nivel
+  mkOnLabel: 'En lecciones',
+  mkOnNone: 'Activa carpetas abajo: sus errores irán a las lecciones y aquí.',
+  mkOnShare: n => `En las lecciones, el ${n}% de las tarjetas son errores de las carpetas activadas. La proporción se cambia en los ajustes del jugador: ✏️ → «Aprendizaje».`,
+  mkOnShare0: 'La proporción de errores en las lecciones es 0%: las carpetas activadas no llegarán allí. Ponla en los ajustes del jugador: ✏️ → «Aprendizaje».',
+  mkShareNoOn: 'No hay ninguna carpeta de «Errores» activada: no habrá errores en las lecciones. Actívalas en la página «Errores».',
+  mkUpHead: n => `Errores desde el nivel ${n}`,
+  mkUpHeadNone: 'Más de 2600 — poco claros',
   mkLevelL: 'Buscamos errores al nivel', mkLevelDown: 'Más bajo', mkLevelUp: 'Más alto',   // «Ошибки ищем на уровне …» (v157)
   mkLevelH: 'El nivel decide qué jugarían sus jugadores: los temas y «fuera de nuestro nivel». Si cambia, las partidas analizadas se recalculan; las valoraciones de Stockfish se quedan.',
   mkAtLevel: n => `nivel ${n}`, mkUpLevel: n => `error desde el nivel ${n}`, mkUpNone: 'no es error ni a 2600',

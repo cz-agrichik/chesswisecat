@@ -43,6 +43,10 @@ module.exports = {
     await p.click('.chip'); await p.click('.pcard-wrap:nth-child(1) .pedit'); await p.waitForTimeout(150);
     await p.click('.pf-tab[data-t="learn"]');
     assert(!(await p.$('input[name=rt]')) && await p.inputValue('input[name=lv]') === '700', 'the form has the level, not the rating');
+    // the mistakes' share: no volume of «Ошибки» on (v162) — still at 0, the hint says where to switch them on
+    const mk = await p.evaluate(() => ({ dis: document.querySelector('.pf-range.mk').disabled, v: document.querySelector('.pf-range.mk').value,
+      hint: document.querySelector('.mk-hint').textContent }));
+    assert(mk.dis && mk.v === '0' && /«Λαθών»/.test(mk.hint), 'the mistakes\' share with no volume on: ' + JSON.stringify(mk));
     await p.fill('input[name=lv]', '950'); await p.click('button[type=submit]'); await p.waitForTimeout(250);
     let r = await p.evaluate(() => Progress.current());
     assert(r.level === 950 && r.rating === 100 && !r.history.length, 'level 950: ' + JSON.stringify([r.level, r.rating, r.history.length]));

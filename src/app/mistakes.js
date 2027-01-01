@@ -14,8 +14,10 @@
    each went kept); a game deleted — its mistakes go too. Games analysed before the book existed come in when the page
    opens (from the analysis kept, MISTAKES_KEY).
 
-   The page ('mistakes'): «Играть мои ошибки» (all; an ordinary button — the big one is the main Solve's alone), then a
-   volume for each of our themes (level/mistakes.js order). A volume ('mktheme') — its mistakes to look through (as an
+   The page ('mistakes'): «Играть мои ошибки» (the volumes switched on; an ordinary button — the big one is the main
+   Solve's alone), then a volume for each of our themes (level/mistakes.js order) and «без темы» — each with a switch
+   «В уроках» (v162, Progress.setMkOn: what the lessons and «Играть мои ошибки» take; none on by default — then no
+   mistakes there, whatever the share); under them, apart, «не нашего уровня» and «Обжалованные» (no switch). A volume ('mktheme') — its mistakes to look through (as an
    opening): the list (the move played, the good answers, how well learned), the one picked on the board (the position
    before the mistake: the move played — a red arrow, the good answers — green ones), and «Играть эту тему».
    Playing ('mkplay'), inside the lesson of the puzzles (the same 40 stars, the same points: at once — 2, one slip — 1,
@@ -62,15 +64,15 @@
   }
   const keep = (pl, o) => Progress.setMistakeBook(pl, Object.values(o));
   // the mistakes of our themes, in the order of the list (level/mistakes.js ORDER: 8 — a blunder, 0…5 — activity,
-  // poor development, a hanging piece, a tactic, a mate); and apart (v156) — «без темы» (6) and «не ошибка на нашем
-  // уровне» (7): kept, a folder each under the themes, to look at or play there, not in «Играть мои ошибки», not in the
-  // lessons, not counted on the tile; idle ones (9) — not kept
-  // and (v159) «Обжалованные» (10): an appeal won — Stockfish, looking longer, says the move is not a mistake at all;
-  // only to look at (nothing to play), kept through a new analysis of the game
-  const ORDER = [8, 0, 1, 2, 3, 4, 5, 11], ASIDE = [6, 7, 10];
-  const themed = th => ORDER.includes(th), kept = th => themed(th) || ASIDE.includes(th);
-  /** A volume's name: a theme's, or an aside folder's (mkAsideNames). */
-  const volName = th => (ASIDE.includes(th) ? T.t('mkAsideNames')[ASIDE.indexOf(th)] : T.t('mkThemes')[th]);
+  // poor development, a hanging piece, a tactic, a mate, 11 — the reply missed), and «без темы» (6) after them — since
+  // v162 a volume like the others (a switch too; v156–161 it was apart); apart — «не ошибка на нашем уровне» (7): kept,
+  // a folder under the themes, to look at or play there, not in «Играть мои ошибки», not in the lessons, not counted on
+  // the tile; idle ones (9) — not kept; and (v159) «Обжалованные» (10): an appeal won — Stockfish, looking longer, says
+  // the move is not a mistake at all; only to look at (nothing to play), kept through a new analysis of the game
+  const ORDER = [8, 0, 1, 2, 3, 4, 5, 11], MAIN = ORDER.concat(6), ASIDE = [7, 10];
+  const main = th => MAIN.includes(th), kept = th => main(th) || ASIDE.includes(th);
+  /** A volume's name: a theme's, or a folder's (mkAsideNames: «без темы», «не нашего уровня», «Обжалованные»). */
+  const volName = th => ([6, 7, 10].includes(th) ? T.t('mkAsideNames')[[6, 7, 10].indexOf(th)] : T.t('mkThemes')[th]);
   // a move in words, with the pieces' figurines (as the game viewer: ♘xh4)
   const FIG = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘' };
   const sanOf = (state, u) => {
@@ -78,8 +80,10 @@
     return GameController.san(state, m).replace(/^[KQRBN]/, c => FIG[c]).replace(/=([QRBN])/, (_, c) => '=' + FIG[c]);
   };
   const allOf = pl => Object.values(bookOf(pl)).filter(it => kept(it.theme));
-  /** The book's mistakes of our themes (the aside folders not: allOf). */
-  const itemsOf = pl => allOf(pl).filter(it => themed(it.theme));
+  /** The book's mistakes of the main volumes — our themes and «без темы» (the folders apart not: allOf). */
+  const itemsOf = pl => allOf(pl).filter(it => main(it.theme));
+  /** Those the lessons and «Играть мои ошибки» take: of the volumes switched on (v162, Progress.mkOn). */
+  const onItems = pl => { const on = Progress.mkOn(pl); return allOf(pl).filter(it => on.includes(it.theme)); };
 
   /** A game's mistakes into the book (those of an earlier analysis of it replaced; how each went — kept). */
   function addGame(pl, rec, x, lv, v = App.game.MK_V) {
@@ -171,12 +175,23 @@
   const badCount = its => its.filter(it => stateOf(it) === 'bad').length;
 
   /* ---------- the page: all, then the volumes by theme ---------- */
+  /** The switch «В уроках» of a main volume (v162): on — its mistakes go into the lessons and «Играть мои ошибки». */
+  function onSwitch(pl, th, onChange) {
+    const sw = h(`<button type="button" class="mksw" role="switch" data-sw="${th}"><span class="knob" aria-hidden="true"></span><em></em></button>`);
+    const show = () => { const on = Progress.mkOn(pl).includes(th); sw.setAttribute('aria-checked', on); sw.classList.toggle('on', on); };
+    sw.querySelector('em').textContent = T.t('mkOnLabel');
+    sw.setAttribute('aria-label', `${T.t('mkOnLabel')}: ${volName(th)}`);
+    sw.onclick = e => { e.stopPropagation(); Progress.setMkOn(pl, th, !Progress.mkOn(pl).includes(th)); show(); if (onChange) onChange(); };
+    show();
+    return sw;
+  }
   function pageScreen() {
     const pl = Progress.current();
     importOld(pl);
     const items = itemsOf(pl), aside = allOf(pl).filter(it => ASIDE.includes(it.theme));
     const el = h(`<section class="page mkpage"><h1></h1>
       <div class="mkall"><button class="btn" data-all></button><small class="muted"></small></div>
+      <p class="muted mkonline" hidden></p>
       <div class="mklvbox"></div>
       <div class="mkvols"></div>
       <div class="mkaside" hidden><h2 class="mkaside-h"></h2><p class="muted mkaside-p"></p><div class="mkvols"></div></div></section>`);
@@ -189,10 +204,16 @@
       el.append(h(`<p class="card mkempty">${esc(T.t('mkEmpty'))}</p>`));
       return el;
     }
-    if (items.length) {
-      el.querySelector('.mkall small').textContent = T.t('mkCount', items.length, items.filter(it => it.lrn).length);
-      all.onclick = () => { UI.sound.unlock(); start(null); };
-    } else { all.disabled = true; el.querySelector('.mkall small').textContent = T.t('mkNoneYet'); }
+    // «Играть мои ошибки» — the volumes switched on; none on — how to; the share of the lessons beside
+    all.onclick = () => { UI.sound.unlock(); start(null); };
+    const showAll = () => {
+      const on = onItems(pl), small = el.querySelector('.mkall small'), line = el.querySelector('.mkonline');
+      all.disabled = !on.length;
+      small.textContent = on.length ? T.t('mkCount', on.length, on.filter(it => it.lrn).length) : items.length ? T.t('mkOnNone') : T.t('mkNoneYet');
+      line.hidden = !Progress.mkOn(pl).length || !items.length;
+      line.textContent = Progress.mkShareOf(pl) > 0 ? T.t('mkOnShare', Progress.mkShareOf(pl)) : T.t('mkOnShare0');
+    };
+    showAll();
     const vols = el.querySelector('.mkvols');
     // the aside folders: under the themes, apart — their own heading, «not in Играть мои ошибки», a quieter look
     if (aside.length) {
@@ -201,17 +222,21 @@
       box.querySelector('h2').textContent = T.t('mkAside');
       box.querySelector('p').textContent = T.t('mkAsideHint');
     }
-    ORDER.concat(ASIDE).forEach(th => {
+    // a volume: a card to open (its name, how it goes, the bar); a main one — with its switch «В уроках» under it
+    MAIN.concat(ASIDE).forEach(th => {
       const name = volName(th), its = (ASIDE.includes(th) ? aside : items).filter(it => it.theme === th); if (!its.length) return;
       const ok = its.filter(it => it.lrn).length;
       const bad = badCount(its);
-      const b = h(`<button class="card mkvol" data-theme="${th}"><b></b><small></small><span class="bar"><i style="width:${Math.round(ok / its.length * 100)}%"></i><i class="bad" style="width:${Math.round(bad / its.length * 100)}%"></i></span></button>`);
+      const b = h(`<div class="card mkvol" data-theme="${th}"><button type="button" class="mkvol-open"><b></b><small></small><span class="bar"><i style="width:${Math.round(ok / its.length * 100)}%"></i><i class="bad" style="width:${Math.round(bad / its.length * 100)}%"></i></span></button></div>`);
       b.querySelector('b').textContent = name;
       b.querySelector('small').textContent = th === 10 ? T.t('mkAppealedSub', its.length) : countText(its);
       if (th === 10) b.querySelector('.bar').remove();
       if (bad) b.querySelector('small').append(' · ', h(`<span class="mkbad">${esc(T.t('mkBadCount', bad))}</span>`));
-      b.onclick = () => App.go('mktheme', th);
-      if (ASIDE.includes(th)) { b.classList.add('aside'); el.querySelector('.mkaside .mkvols').append(b); } else vols.append(b);
+      b.querySelector('.mkvol-open').onclick = () => App.go('mktheme', th);
+      if (ASIDE.includes(th)) { b.classList.add('aside'); el.querySelector('.mkaside .mkvols').append(b); return; }
+      b.append(onSwitch(pl, th, () => { b.classList.toggle('off', !Progress.mkOn(pl).includes(th)); showAll(); }));
+      b.classList.toggle('off', !Progress.mkOn(pl).includes(th));
+      vols.append(b);
     });
     return el;
   }
@@ -220,7 +245,10 @@
   let look = null;   // the board of the volume's page
   function themeScreen(th) {
     const pl = Progress.current();
-    const items = allOf(pl).filter(it => it.theme === th).sort((a, b) => b.t - a.t || a.ply - b.ply);
+    // «не нашего уровня» (v162): by the level it is a mistake from — the lowest first, none (not one even at 2600) last
+    const upOf = it => (it.ulv ? it.ulv : Infinity);
+    const items = allOf(pl).filter(it => it.theme === th)
+      .sort((a, b) => (th === 7 ? upOf(a) - upOf(b) : 0) || b.t - a.t || a.ply - b.ply);
     const el = h(`<section class="page mktheme"><button class="linkbtn mkback" data-back></button><h1></h1>
       <div class="mkall"><button class="btn" data-play></button><small class="muted"></small></div>
       <div class="mklook"><div class="mkboard"><div id="board"></div><p class="mkcap muted"></p>
@@ -236,6 +264,7 @@
     play.onclick = () => { UI.sound.unlock(); start(th); };
     el.querySelector('.mkall small').textContent = th === 10 ? T.t('mkAppealedSub', items.length) : countText(items);
     if (badCount(items)) el.querySelector('.mkall small').append(' · ', h(`<span class="mkbad">${esc(T.t('mkBadCount', badCount(items)))}</span>`));
+    if (main(th)) el.querySelector('.mkall').append(onSwitch(pl, th));   // «В уроках» here too
     look = new BoardController(el.querySelector('#board'));
     const list = el.querySelector('.mklist'), cap = el.querySelector('.mkcap');
     const li = el.querySelector('.mkli'), appeal = el.querySelector('[data-appeal]'), res = el.querySelector('.mkappres');
@@ -298,7 +327,13 @@
         if (row) row.classList.add('gone');
       } else { res.className = 'mkappres bad'; res.textContent = T.t('mkAppealLost', p); }
     };
+    let group = null;
     for (const it of items) {
+      // «не нашего уровня»: a heading where the level changes — «Ошибки с уровня 1200» …, «Выше 2600 — непонятные»
+      if (th === 7 && upOf(it) !== group) {
+        group = upOf(it);
+        list.append(h(`<h3 class="mkgroup">${esc(group === Infinity ? T.t('mkUpHeadNone') : T.t('mkUpHead', group))}</h3>`));
+      }
       const st = ChessCore.parseFEN(it.fen);
       const no = `${Math.floor(it.ply / 2) + 1}${it.ply % 2 ? '…' : '.'}`, mark = ['', '', '?!', '?!', '?', '?', '??'][it.cls] || '?';
       const row = h(`<button class="mkitem" data-id="${esc(it.id)}"><span class="mkmv"><b></b><i></i></span><span class="mkgood"></span><small></small>${it.theme === 10 ? '' : lvDots(it)}</button>`);
@@ -323,7 +358,7 @@
   /** One mistake as a card of the main lesson, on its board: false — none to play (the lesson plays something else). */
   function inLesson(board, onNext) {
     const pl = Progress.current();
-    if (!itemsOf(pl).length) return false;
+    if (!onItems(pl).length) return false;   // the volumes switched on only (v162)
     end();
     session = { theme: null, board, it: null, lastId: lastInLesson, M: null, timers: new Set(), lesson: { onNext } };
     say(T.t('mkPrep'));
@@ -393,7 +428,7 @@
   }
   function next() {
     const pl = Progress.current(), s = session;
-    const items = s.theme == null ? itemsOf(pl) : allOf(pl).filter(it => it.theme === s.theme);   // all — our themes only
+    const items = s.theme == null ? onItems(pl) : allOf(pl).filter(it => it.theme === s.theme);   // all — the volumes switched on
     const it = s.it = pick(items, s.lastId);
     $('#sheet').hidden = true;
     if (!it) { say(T.t('mkEmpty')); return; }
@@ -404,7 +439,7 @@
     const hs = $('.hearts'); if (hs) hs.hidden = false;
     s.board.clearHints(); s.board.clearGlyphs();
     lessonBar(Progress.lessonOf(pl));   // the lesson of the puzzles: the same 40 stars
-    $('.mkfrom b').textContent = T.t('mkThemes')[it.theme];
+    $('.mkfrom b').textContent = it.theme === 6 ? volName(6) : T.t('mkThemes')[it.theme];
     $('.mkfrom span').textContent = fromLv(pl, it, d => d.toLocaleDateString(T.locale(), { day: 'numeric', month: 'short' }));
     hearts(LIVES);
     const board = s.board, st = ChessCore.parseFEN(it.fen);

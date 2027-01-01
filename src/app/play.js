@@ -2,7 +2,7 @@
    after a mistake and the result sheet after each card. A card is a puzzle
    (PuzzleController) or, with the player's share, an opening card (DrillController,
    game/drill.js) — while the checked openings have moves to learn — or, with its own share, a mistake of the
-   player's games (app/mistakes.js inLesson: the «Ошибки» book). The two shares together above 100% — no puzzles,
+   player's games (app/mistakes.js inLesson: the «Ошибки» book, the volumes switched on — v162; none on — no share). The two shares together above 100% — no puzzles,
    openings and mistakes in proportion (pickKind). Opening cards and the books
    marked «more often» / «off» (PuzzleSource.pickLesson) are only for the main Solve (all books);
    a book chosen on the shelf gives its own puzzles and nothing else. Owns no chess logic. */
@@ -15,7 +15,7 @@
     const pl = Progress.current();
     end();
     session = { vol, board: null, puzzle: null, z: null };
-    if (vol.mixed && (pl.mistakeShare || 0) > 0 && !App.mistakes) App.loadGame().catch(e => console.warn('mistakes:', e));   // the mistakes' code, for the next cards
+    if (vol.mixed && Progress.mkShareOf(pl) > 0 && !App.mistakes) App.loadGame().catch(e => console.warn('mistakes:', e));   // the mistakes' code, for the next cards
     Progress.markBusy(pl.id, true);
     App.show('play');
     loadPuzzle();
@@ -70,7 +70,8 @@
 
   /** The next card's kind in the main lesson by the player's shares (%): 'mistake', 'opening' or 'puzzle'; together
       above 100 — no puzzles, the two in proportion. A kind with nothing to play gives way to the next. */
-  const sharesOf = pl => [Number.isFinite(pl.openingShare) ? pl.openingShare : CONFIG.drill.defaultShare, pl.mistakeShare || 0];
+  // the mistakes' share as it works: 0 while no volume of «Ошибки» is on (v162, Progress.mkShareOf)
+  const sharesOf = pl => [Number.isFinite(pl.openingShare) ? pl.openingShare : CONFIG.drill.defaultShare, Progress.mkShareOf(pl)];
   function pickKind(pl) {
     const [o, m] = sharesOf(pl);
     const r = Math.random() * Math.max(100, o + m);
@@ -81,8 +82,8 @@
     App.hidePause();
     const pl = Progress.current(), lesson = !!session.vol.mixed;   // the main Solve; else one book from the shelf
     // no mistakes' share — as before: an opening card by its share (Drill.maybe), else a puzzle
-    if (lesson && !(pl.mistakeShare > 0)) { const c = Drill.maybe(pl); if (c) return loadCard(c); }
-    const kind = lesson && pl.mistakeShare > 0 ? pickKind(pl) : 'puzzle';
+    if (lesson && !(Progress.mkShareOf(pl) > 0)) { const c = Drill.maybe(pl); if (c) return loadCard(c); }
+    const kind = lesson && Progress.mkShareOf(pl) > 0 ? pickKind(pl) : 'puzzle';
     const from = $('.mkfrom'); if (from) from.hidden = true;
     if (kind === 'mistake' && App.mistakes) {
       if (session.puzzle) { session.puzzle.dispose(); session.puzzle = null; }

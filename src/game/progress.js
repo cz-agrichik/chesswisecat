@@ -88,6 +88,22 @@ const Progress = (function () {
     touch(p);
     return lv;
   }
+  /** The volumes of «Ошибки» the lessons take (v162; player.mkOn — their themes): a switch on each — the themes and
+      «без темы» (6); «не нашего уровня» (7) and «Обжалованные» (10) — none. Nothing on (the default) — no mistakes in the
+      lessons or in «Играть мои ошибки», whatever the share (mkShareOf). */
+  const MK_ON = [8, 0, 1, 2, 3, 4, 5, 11, 6];
+  const cleanMkOn = v => (Array.isArray(v) ? MK_ON.filter(th => v.some(x => +x === th)) : []);
+  const mkOn = p => cleanMkOn(p && p.mkOn);
+  /** A volume on or off; the first one on with the share at 0 — the share goes to «Потихоньку» (20%), so that it shows. */
+  function setMkOn(p, th, on) {
+    const was = mkOn(p), next = on ? cleanMkOn(was.concat(th)) : was.filter(x => x !== +th);
+    if (next.length) p.mkOn = next; else delete p.mkOn;
+    if (on && !was.length && next.length && !(p.mistakeShare > 0)) p.mistakeShare = CONFIG.drill.shares[1];
+    touch(p);
+    return next;
+  }
+  /** The share of a lesson's cards that are mistakes, as it works: 0 while no volume is on. */
+  const mkShareOf = p => (mkOn(p).length ? (p && p.mistakeShare) || 0 : 0);
   /** The puzzle level: a whole number 0 … LEVEL_MAX, or null (by the rating). */
   const cleanLevel = x => (x === null || x === undefined || x === '' || !Number.isFinite(+x) ? null : Math.min(LEVEL_MAX, Math.max(0, Math.round(+x))));
   /** What the puzzles are picked by: the level set by hand, else the rating. */
@@ -126,6 +142,7 @@ const Progress = (function () {
     const nicks = cleanNicks(v.nicks); if (nicks.length) p.nicks = nicks;
     const mbook = cleanMbook(v.mbook); if (mbook.length) p.mbook = mbook;
     const mklv = cleanMkLevel(v.mklv); if (mklv !== MK_LEVEL) p.mklv = mklv;
+    const mkon = cleanMkOn(v.mkOn); if (mkon.length) p.mkOn = mkon;
     if (v.books && typeof v.books === 'object') {
       for (const k of Object.keys(v.books).slice(0, 200)) if (BOOK_MODES.includes(v.books[k])) p.books[String(k).slice(0, 40)] = v.books[k];
     }
@@ -567,7 +584,7 @@ const Progress = (function () {
     AVATARS, NAME_MAX, HISTORY_MAX, cleanNicks, LEVEL_MAX, state: S, load, save, current, setCurrent, addPlayer, updatePlayer, removePlayer, setMuted, levelOf,
     record, recordMistake, recordOpening, openingWindow, setDrillOn, setDrillFam, recordDrill, pointsFor, expected, lessonOf, volumeStats, bookMode, setBookMode,
     startGame, gameMove, endGame, gameLevel, settleRated, isRated, deleteGame, setGameInfo, gameOf, gameMoves, GAMES_MAX, GAME_NAME_MAX, GAME_DESC_MAX,
-    addOuterGame, isOuterGame, GAME_ENDS, setMistakeBook, MBOOK_MAX, mkLevel, setMkLevel, MK_LEVEL, MK_MIN, MK_MAX, MK_STEP,
+    addOuterGame, isOuterGame, GAME_ENDS, setMistakeBook, MBOOK_MAX, mkLevel, setMkLevel, MK_LEVEL, MK_MIN, MK_MAX, MK_STEP, MK_ON, mkOn, setMkOn, mkShareOf,
     family, normFamily, familyEmpty, applyFamily, canon, hasProgress,
     initCloud: () => Cloud.init(), markBusy: (id, on) => Cloud.markBusy(id, on),
     onChange: fn => listeners.add(fn),

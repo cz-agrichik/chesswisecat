@@ -161,7 +161,7 @@ module.exports = {
     assert(await p.evaluate(id => !document.querySelector(`.grow[data-gid="${id}"]`) && !!document.querySelector('.grow[data-gid^="i"]'), mineId), 'gone from «Анализ партии»');
     // «Ошибки»: where it came from
     await p.evaluate(() => App.openMistakes()); await p.waitForSelector('.mkvol');
-    await p.click('.mkvol'); await p.waitForSelector('.mkitem');
+    await p.click('.mkvol .mkvol-open'); await p.waitForSelector('.mkitem');
     const from = await p.evaluate(() => [...document.querySelectorAll('.mkitem small')].map(s => s.textContent));
     assert(from.some(t => /^Из партии с Opp, /.test(t)), 'where it came from: ' + JSON.stringify(from));
     await shot(p, 'import-mine-mistakes');

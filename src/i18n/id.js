@@ -278,6 +278,14 @@ Texts.add('id', { name: "Indonesia", locale: 'id-ID',
   mkPlayAll: 'Mainkan kesalahanku', mkNoneYet: 'Belum ada',
   mkAside: 'Terpisah', mkAsideHint: '«Mainkan kesalahanku» tidak memasukkannya — buka folder untuk melihat atau memainkannya.',   // «Ошибки»: the aside folders (v156)
   mkAsideNames: ['Kesalahan tanpa tema', 'Kesalahan di luar tingkat kita', 'Kesalahan yang dibanding'],
+  // «Kesalahan» (v162): folder mana yang masuk pelajaran — sakelar di tiap folder; «di luar tingkat kita» — menurut tingkat
+  mkOnLabel: 'Di pelajaran',
+  mkOnNone: 'Nyalakan folder di bawah — kesalahannya masuk ke pelajaran dan ke sini.',
+  mkOnShare: n => `Di pelajaran, ${n}% kartu adalah kesalahan dari folder yang menyala. Porsinya diatur di pengaturan pemain: ✏️ → «Belajar».`,
+  mkOnShare0: 'Porsi kesalahan di pelajaran 0%: folder yang menyala tidak akan masuk ke sana. Atur porsinya di pengaturan pemain: ✏️ → «Belajar».',
+  mkShareNoOn: 'Belum ada folder «Kesalahan» yang menyala — tidak akan ada kesalahan di pelajaran. Nyalakan folder di halaman «Kesalahan».',
+  mkUpHead: n => `Kesalahan mulai tingkat ${n}`,
+  mkUpHeadNone: 'Di atas 2600 — belum jelas',
   mkLevelL: 'Mencari kesalahan di tingkat', mkLevelDown: 'Lebih rendah', mkLevelUp: 'Lebih tinggi',   // «Ошибки ищем на уровне …» (v157)
   mkLevelH: 'Tingkat menentukan langkah apa yang dimainkan pemainnya: tema dan «di luar tingkat kita». Diganti — permainan yang sudah dianalisis dihitung ulang; penilaian Stockfish tetap.',
   mkAtLevel: n => `tingkat ${n}`, mkUpLevel: n => `kesalahan mulai tingkat ${n}`, mkUpNone: 'bukan kesalahan bahkan di 2600',
