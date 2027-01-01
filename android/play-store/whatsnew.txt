@@ -1,32 +1,48 @@
 <en-US>
-A big update:
-• My games: play Maia for a game rating; games by day; PGN.
-• Analyse a game on the phone: mistakes, good and tricky moves, the graph, the story of the game.
-• Mistakes: replay your own mistakes from your games — they come into the lessons too.
-• Game analysis: open a PGN or your games from Lichess and Chess.com by login.
-• Progress and mistakes sync with wisecatchess.com.
+What's new:
+• Spanish and Indonesian: the whole app, the Cat included.
+• Mistakes: choose the level they are judged at; tricky moves are no longer mistakes.
+• Don't agree with a mistake? Appeal, and Stockfish looks longer.
+• Mistakes now also show the opponent's reply that was missed.
+• Viewing a game is more compact, and the analysis runs in the background.
 </en-US>
 <ru-RU>
-Большое обновление:
-• «Мои игры»: игра с Майей на игровой рейтинг, партии по дням, PGN.
-• Разбор партии прямо на телефоне: ошибки, хорошие и хитрые ходы, график, история партии.
-• «Ошибки»: переиграй свои ошибки из партий — они попадают и в уроки.
-• «Анализ партии»: открой PGN или свои партии с Lichess и Chess.com по логину.
-• Прогресс и ошибки синхронизируются с wisecatchess.com.
+Что нового:
+• Испанский и индонезийский: всё приложение, вместе с Котом.
+• «Ошибки»: можно выбрать уровень, на котором их судят; хитрые ходы больше не ошибки.
+• Не согласен с ошибкой? Жми «Апеллировать»: Stockfish посмотрит дольше.
+• Новая тема «Недооценили ответ соперника».
+• Просмотр партии компактнее, разбор идёт в фоне.
 </ru-RU>
+<es-419>
+Novedades:
+• ¡La app ya habla español! Y también indonesio.
+• Errores: elige el nivel con el que se juzgan; las jugadas ingeniosas ya no cuentan como errores.
+• ¿No estás de acuerdo con un error? Apela y Stockfish lo mira con más calma.
+• Nuevo tema: respuestas del rival que se pasaron por alto.
+• Ver una partida es más cómodo y el análisis corre en segundo plano.
+</es-419>
+<id>
+Yang baru:
+• Aplikasi kini berbahasa Indonesia! Juga Spanyol.
+• Kesalahan: pilih tingkat penilaiannya; langkah cerdik tidak lagi dihitung sebagai kesalahan.
+• Tidak setuju dengan suatu kesalahan? Ajukan banding, Stockfish akan melihat lebih lama.
+• Tema baru: jawaban lawan yang terlewat.
+• Tampilan permainan lebih ringkas, dan analisis berjalan di latar belakang.
+</id>
 <el-GR>
-Μεγάλη ενημέρωση:
-• Οι παρτίδες μου: παίξε με τη Μάια για βαθμολογία· παρτίδες ανά ημέρα· PGN.
-• Ανάλυση παρτίδας στο τηλέφωνο: λάθη, καλές και πονηρές κινήσεις, γράφημα, η ιστορία της παρτίδας.
-• Λάθη: ξαναπαίξε τα λάθη από τις παρτίδες σου — μπαίνουν και στα μαθήματα.
-• Ανάλυση παρτίδας: άνοιξε ένα PGN ή τις παρτίδες σου από το Lichess και το Chess.com με όνομα χρήστη.
-• Η πρόοδος και τα λάθη συγχρονίζονται με το wisecatchess.com.
+Τι νέο υπάρχει:
+• Ισπανικά και ινδονησιακά: όλη η εφαρμογή, μαζί με τον Γάτο.
+• Λάθη: διάλεξε το επίπεδο στο οποίο κρίνονται· οι πονηρές κινήσεις δεν μετρούν πια.
+• Δεν συμφωνείς με ένα λάθος; Κάνε ένσταση και το Stockfish κοιτάζει περισσότερο.
+• Νέο θέμα: «Υποτίμησε την απάντηση του αντιπάλου».
+• Πιο συμπαγής προβολή παρτίδας· η ανάλυση τρέχει στο παρασκήνιο.
 </el-GR>
 <kk>
-Үлкен жаңарту:
-• «Менің ойындарым»: Майямен ойын рейтингіне ойна, партиялар күндер бойынша, PGN.
-• Партияны телефонда талдау: қателер, жақсы және айлалы жүрістер, график, партия тарихы.
-• «Қателер»: өз партияларыңдағы қателерді қайта ойна — олар сабақтарға да түседі.
-• «Партияны талдау»: PGN аш немесе Lichess пен Chess.com-тағы партияларыңды логин бойынша аш.
-• Прогресс пен қателер wisecatchess.com-пен синхрондалады.
+Не жаңалық:
+• Испан және индонезия тілдері: бүкіл қосымша, Мысықпен бірге.
+• «Қателер»: олар бағаланатын деңгейді таңдауға болады; айлалы жүрістер енді қате емес.
+• Қатемен келіспейсің бе? Шағым бер: Stockfish ұзағырақ қарайды.
+• Жаңа тақырып: қарсыластың байқалмай қалған жауабы.
+• Партияны қарау ықшамдалды, талдау фонда жүреді.
 </kk>
