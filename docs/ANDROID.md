@@ -496,7 +496,8 @@ Play нет; feature-1024x500.png; screens/ — 6 скриншотов 1080×192
 (wisecatchess.com/android/play-store/…), поэтому они в репозитории. Подписанные бандлы (Build → Generate Signed App
 Bundle → `app/<сборка>/release/`) — в `.gitignore`: в репозиторий не класть.
 
-Как выпускать — `docs/RELEASE.md`. Выпуски: 1 / 0.1 — 22.12.2026 (первый); 2 / 0.2 — 28.12.2026, «Догоняем сайт» шаги 1–5 (versionCode / versionName —
+Как выпускать — `docs/RELEASE.md`. Выпуски: 1 / 0.1 — 22.12.2026 (первый); 2 / 0.2 — 28.12.2026, «Догоняем сайт» шаги 1–5; 3 / 0.3 — 02.01.2027
+(отправлен на проверку), сайт до v161, es и id (versionCode / versionName —
 `app/build.gradle.kts`, у каждой загрузки в магазин на 1 больше; «Что нового» — `android/play-store/whatsnew.txt`,
 вставляется в Play Console как есть: блоки по языкам, до 500 знаков).
 
